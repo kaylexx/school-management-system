@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maryland School - Find Your Spark</title>
+
+    <!-- Google Fonts - Lato -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== EXACT DESIGN SYSTEM FROM FIGMA ===== */
+        :root {
+            /* Colors */
+            --primary-blue: #5B8DEF;
+            --light-blue: #7BA5F5;
+            --button-blue: #4A90E2;
+            --text-dark: #2D3748;
+            --text-gray: #718096;
+            --bg-light: #F7FAFC;
+            --footer-dark: #1A202C;
+            --white: #FFFFFF;
+
+            /* Typography */
+            --font-family: 'Lato', sans-serif;
+
+            /* Spacing */
+            --section-padding: 80px;
+            --container-max: 1200px;
+            --grid-gap: 24px;
+            --card-padding: 24px;
+        }
+
+        /* ===== GLOBAL RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--white);
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== NAVIGATION BAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: transparent;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo img {
+            height: 40px;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-dropdown-wrapper {
+            position: relative;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.3s ease;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .navbar.scrolled .nav-link {
+            color: var(--text-dark);
+        }
+
+        .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Dropdown arrow animation */
+        .dropdown-arrow {
+            font-size: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-dropdown-toggle.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown menu */
+        .nav-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: 0;
+            background-color: var(--white);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            padding: 8px 0;
+            min-width: 220px;
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 1000;
+        }
+
+        .nav-dropdown.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-dropdown .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.15s ease;
+        }
+
+        .nav-dropdown .dropdown-item:hover {
+            background-color: var(--bg-light);
+        }
+
+        /* Active state for dropdown toggle */
+        .nav-dropdown-toggle.active {
+            opacity: 1;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .contact-btn {
+            background-color: transparent;
+            border: 2px solid var(--white);
+            color: var(--white);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled .contact-btn {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .contact-btn:hover {
+            background-color: var(--white);
+            color: var(--primary-blue);
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--light-blue) 100%);
+            padding: 160px 0 80px 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--white);
+            margin-bottom: 24px;
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--white);
+            margin-bottom: 32px;
+            opacity: 0.95;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: var(--white);
+            color: var(--primary-blue);
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--bg-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--white);
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            border: 2px solid var(--white);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--white);
+            color: var(--primary-blue);
+        }
+
+        /* ===== IMPORTANT INFORMATION SECTION 1 (4 CARDS) ===== */
+        .info-section-1 {
+            background-color: var(--bg-light);
+            padding: var(--section-padding) 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .see-all-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.3s ease;
+        }
+
+        .see-all-link:hover {
+            opacity: 0.8;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--grid-gap);
+        }
+
+        .info-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .info-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: var(--card-padding);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.3;
+            min-height: 48px;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: var(--text-gray);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-date {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .card-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: gap 0.3s ease;
+        }
+
+        .card-link:hover {
+            gap: 8px;
+        }
+
+        /* ===== IMPORTANT INFORMATION SECTION 2 (FEATURED + NEWS) ===== */
+        .info-section-2 {
+            background-color: var(--white);
+            padding: var(--section-padding) 0;
+        }
+
+        .featured-news-grid {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            gap: 40px;
+        }
+
+        .featured-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .featured-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .featured-image {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .featured-content {
+            padding: 32px;
+        }
+
+        .featured-badge {
+            display: inline-block;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .featured-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .featured-subtitle {
+            font-size: 16px;
+            color: var(--text-gray);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .featured-date {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 16px;
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .news-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .news-item:hover {
+            background-color: var(--bg-light);
+        }
+
+        .news-thumbnail {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .news-content {
+            flex: 1;
+        }
+
+        .news-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .news-date {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+
+        .news-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .news-link:hover {
+            gap: 8px;
+        }
+
+        /* ===== STATS SECTION ===== */
+        .stats-section {
+            background-color: var(--white);
+            padding: var(--section-padding) 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 60px;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 64px;
+            font-weight: 900;
+            color: var(--text-dark);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: var(--text-gray);
+            font-weight: 400;
+        }
+
+        /* ===== UPCOMING EVENTS SECTION ===== */
+        .events-section {
+            background-color: var(--bg-light);
+            padding: var(--section-padding) 0;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            gap: 40px;
+        }
+
+        .event-featured {
+            background-color: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .event-featured-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .event-featured-content {
+            padding: 24px;
+        }
+
+        .event-badge {
+            display: inline-block;
+            background-color: #10B981;
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .event-featured-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .event-featured-subtitle {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        .event-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .event-item {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            background-color: var(--white);
+            border-radius: 8px;
+            border-bottom: 1px solid var(--bg-light);
+        }
+
+        .event-date-box {
+            flex-shrink: 0;
+            width: 60px;
+            height: 60px;
+            background-color: var(--bg-light);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .event-date-day {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .event-date-month {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 4px;
+        }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .event-location {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+
+        .event-time {
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        /* ===== NEWSLETTER SECTION ===== */
+        .newsletter-section {
+            background-color: var(--white);
+            padding: var(--section-padding) 0;
+            text-align: center;
+        }
+
+        .newsletter-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 32px;
+        }
+
+        .newsletter-form {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--bg-light);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: var(--font-family);
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .newsletter-btn {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-btn:hover {
+            background-color: var(--button-blue);
+            box-shadow: 0 4px 12px rgba(91, 141, 239, 0.3);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background-color: var(--footer-dark);
+            color: var(--white);
+            padding: 60px 0 30px 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h4 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .footer-address {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.8;
+            margin-bottom: 12px;
+        }
+
+        .footer-phone {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background-color: var(--primary-blue);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.6;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .featured-news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-content h1 {
+                font-size: 40px;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 120px 0 60px 0;
+                min-height: auto;
+            }
+
+            .hero-content h1 {
+                font-size: 32px;
+            }
+
+            .hero-content p {
+                font-size: 16px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+
+            .stat-number {
+                font-size: 48px;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .newsletter-input,
+            .newsletter-btn {
+                width: 100%;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="index.html">
+                    <img src="assets/images/Logo.png" alt="Maryland School">
+                </a>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">Home</a>
+                </li>
+                <li class="nav-item nav-dropdown-wrapper">
+                    <button class="nav-link nav-dropdown-toggle" type="button" data-dropdown="parents">
+                        <img src="assets/svg/header parent.svg" alt="" class="nav-icon">
+                        Parents
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dropdown-parents">
+                        <a href="portal/index.php" class="dropdown-item">Parent Login</a>
+                        <a href="portal/parent_register.php" class="dropdown-item">Parent Registration</a>
+                        <a href="portal/student_enroll.php" class="dropdown-item">Enroll Your Child</a>
+                    </div>
+                </li>
+                <li class="nav-item nav-dropdown-wrapper">
+                    <button class="nav-link nav-dropdown-toggle" type="button" data-dropdown="students">
+                        <img src="assets/svg/header student.svg" alt="" class="nav-icon">
+                        Students
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dropdown-students">
+                        <a href="portal/index.php" class="dropdown-item">Student Login</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#academics" class="nav-link">Academics</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link">About Us</a>
+                </li>
+            </ul>
+
+            <div class="nav-right">
+                <div class="nav-item nav-dropdown-wrapper">
+                    <button class="nav-link nav-dropdown-toggle" type="button" data-dropdown="language">
+                        <img src="assets/svg/header english.svg" alt="" class="nav-icon">
+                        English
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="nav-dropdown" id="dropdown-language">
+                        <a href="#" class="dropdown-item">English</a>
+                        <a href="#" class="dropdown-item">Spanish</a>
+                    </div>
+                </div>
+                <a href="#contact" class="contact-btn">Contact Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Find Your Spark. Own Your Path Apply Today!</h1>
+                <p>Apply now for 2026-27 specialty programs that spark passion and open doors. From Visual and Performing Arts to International Baccalaureate, Career and Technical Education, and more - Maryland Schools has a path for every student. Apply by December 13.</p>
+                <div class="hero-buttons">
+                    <a href="portal/student_enroll.php" class="btn-primary">Get Started</a>
+                    <a href="#contact" class="btn-secondary">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: IMPORTANT INFORMATION (4 CARDS) -->
+    <section class="info-section-1">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Important Information</h2>
+                <a href="#" class="see-all-link">
+                    See All News
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Card 1 -->
+                <div class="info-card">
+                    <img src="assets/images/maryland general assembly.png" alt="Maryland General Assembly" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">Maryland General Assembly Student Page Program</h3>
+                        <p class="card-description">Enable your student to apply for Global the 2025 Maryland General Assembly Student Page...</p>
+                        <div class="card-meta">
+                            <span class="card-date">April 29, 2025</span>
+                            <a href="#" class="card-link">
+                                Read More
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="info-card">
+                    <img src="assets/images/school year.png" alt="School Year Programs" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">School Year 2026-2027 Specialty Programs application</h3>
+                        <p class="card-description">The School Year 2026-2027 Specialty Programs application window is now open. Visit the site for...</p>
+                        <div class="card-meta">
+                            <span class="card-date">March 15, 2025</span>
+                            <a href="#" class="card-link">
+                                Read More
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="info-card">
+                    <img src="assets/images/your voice your achool.png" alt="Student Survey" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">Your Voice. Your School. Your Survey.</h3>
+                        <p class="card-description">We need your help! Tell us what Maryland Schools is doing right and where we need to improve...</p>
+                        <div class="card-meta">
+                            <span class="card-date">March 10, 2025</span>
+                            <a href="#" class="card-link">
+                                Read More
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="info-card">
+                    <img src="assets/images/last frame.png" alt="School Safety" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">School Safety Information</h3>
+                        <p class="card-description">Maryland Schools is committed to providing a safe learning environment for all students and staff...</p>
+                        <div class="card-meta">
+                            <span class="card-date">March 5, 2025</span>
+                            <a href="#" class="card-link">
+                                Read More
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: IMPORTANT INFORMATION (FEATURED + NEWS LIST) -->
+    <section class="info-section-2">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Important Information</h2>
+                <a href="#" class="see-all-link">
+                    See All
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="featured-news-grid">
+                <!-- Featured Card -->
+                <div class="featured-card">
+                    <img src="assets/images/free-and-reduced-meal.png" alt="Free and Reduced Meals" class="featured-image">
+                    <div class="featured-content">
+                        <span class="featured-badge">Featured</span>
+                        <h3 class="featured-title">Apply Today! Free and Reduced Priced Meals</h3>
+                        <p class="featured-subtitle">Don't Lose Benefits! Complete Your FARMS Application by October 10!</p>
+                        <p class="featured-date">March 2025</p>
+                        <a href="#" class="card-link">
+                            Read Article
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- News List -->
+                <div class="news-list">
+                    <!-- News Item 1 -->
+                    <div class="news-item">
+                        <img src="assets/images/international-parent-leadership-consortium-group.png" alt="Leadership Consortium" class="news-thumbnail">
+                        <div class="news-content">
+                            <h4 class="news-title">International Parent Leadership Consortium</h4>
+                            <p class="news-date">October 9, 2025</p>
+                            <a href="#" class="news-link">
+                                Read Article
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- News Item 2 -->
+                    <div class="news-item">
+                        <img src="assets/images/celebrating hispanic heritage pupusa.png" alt="Hispanic Heritage" class="news-thumbnail">
+                        <div class="news-content">
+                            <h4 class="news-title">Pride in Community Celebration</h4>
+                            <p class="news-date">October 8, 2025</p>
+                            <a href="#" class="news-link">
+                                Read Article
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- News Item 3 -->
+                    <div class="news-item">
+                        <img src="assets/images/celebrating hispanic heritage dance.png" alt="Heritage Dance" class="news-thumbnail">
+                        <div class="news-content">
+                            <h4 class="news-title">Pride in Community Celebration</h4>
+                            <p class="news-date">October 8, 2025</p>
+                            <a href="#" class="news-link">
+                                Read Article
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- News Item 4 -->
+                    <div class="news-item">
+                        <img src="assets/images/event image.png" alt="Hispanic Heritage Month" class="news-thumbnail">
+                        <div class="news-content">
+                            <h4 class="news-title">Celebrating Hispanic Heritage Month</h4>
+                            <p class="news-date">October 7, 2025</p>
+                            <a href="#" class="news-link">
+                                Read Article
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: STATS -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">400+</div>
+                    <div class="stat-label">Projects completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">600%</div>
+                    <div class="stat-label">Return on investment</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">10k</div>
+                    <div class="stat-label">Global downloads</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">5-star reviews</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: UPCOMING EVENTS -->
+    <section class="events-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Upcoming Events</h2>
+                <a href="#" class="see-all-link">
+                    Quick View
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="events-grid">
+                <!-- Featured Event -->
+                <div class="event-featured">
+                    <img src="assets/images/celebrating hispanic heritage dance.png" alt="Hispanic Heritage Month" class="event-featured-image">
+                    <div class="event-featured-content">
+                        <span class="event-badge">Featured Event</span>
+                        <h3 class="event-featured-title">Celebrating Hispanic Heritage Month</h3>
+                        <p class="event-featured-subtitle">Latinx Engagement Event</p>
+                    </div>
+                </div>
+
+                <!-- Event List -->
+                <div class="event-list">
+                    <!-- Event 1 -->
+                    <div class="event-item">
+                        <div class="event-date-box">
+                            <div class="event-date-day">14</div>
+                            <div class="event-date-month">Oct 2025</div>
+                        </div>
+                        <div class="event-details">
+                            <h4 class="event-title">In-Person Advisory Session with Dr. Jessica Chavez</h4>
+                            <p class="event-location">Location: Session room (AT) 1978, HQ</p>
+                            <p class="event-time">11:00 AM - 12:00 PM</p>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="event-item">
+                        <div class="event-date-box">
+                            <div class="event-date-day">17</div>
+                            <div class="event-date-month">Oct 2025</div>
+                        </div>
+                        <div class="event-details">
+                            <h4 class="event-title">Professional Development - Schools & Systems</h4>
+                            <p class="event-location">All schools and Offices</p>
+                            <p class="event-time">All Day</p>
+                        </div>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="event-item">
+                        <div class="event-date-box">
+                            <div class="event-date-day">18</div>
+                            <div class="event-date-month">Oct 2025</div>
+                        </div>
+                        <div class="event-details">
+                            <h4 class="event-title">Board - Joint Exec Session 10 on October 18</h4>
+                            <p class="event-location">At Building 13010...</p>
+                            <p class="event-time">All Day</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: NEWSLETTER SIGNUP -->
+    <section class="newsletter-section">
+        <div class="container">
+            <h2 class="newsletter-title">Sign up for Text Messages, Emails and Newsletters</h2>
+            <form class="newsletter-form">
+                <input type="email" class="newsletter-input" placeholder="Enter your email" required>
+                <button type="submit" class="newsletter-btn">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- SECTION 8: FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Contact -->
+                <div class="footer-column">
+                    <h4 class="footer-logo">MARYLAND SCHOOL</h4>
+                    <p class="footer-address">
+                        Baltimore City Public Schools<br>
+                        14201 School Lane<br>
+                        Upper Marlboro, MD 20772
+                    </p>
+                    <p class="footer-phone">Phone: 410-396-8800</p>
+                </div>
+
+                <!-- Column 2: Contact -->
+                <div class="footer-column">
+                    <h4>CONTACT</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">News In Spotlight</a></li>
+                        <li><a href="#">Calendars, Weather Alerts</a></li>
+                        <li><a href="#">Title IX Info</a></li>
+                        <li><a href="#">Our Affiliates Inc</a></li>
+                        <li><a href="#">Staff Portal</a></li>
+                        <li><a href="#">Calendar</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Admissions -->
+                <div class="footer-column">
+                    <h4>ADMISSIONS</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">About / North</a></li>
+                        <li><a href="#">Athletics Programs</a></li>
+                        <li><a href="#">Community Portal</a></li>
+                        <li><a href="#">Meals & Nutrition</a></li>
+                        <li><a href="#">Staff Portal</a></li>
+                        <li><a href="#">News & Latest Schedules</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Connect -->
+                <div class="footer-column">
+                    <h4>CONNECT WITH US</h4>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Maryland School. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownToggles = document.querySelectorAll('.nav-dropdown-toggle');
+            const dropdowns = document.querySelectorAll('.nav-dropdown');
+
+            // Function to close all dropdowns
+            function closeAllDropdowns() {
+                dropdownToggles.forEach(toggle => {
+                    toggle.classList.remove('active');
+                });
+                dropdowns.forEach(dropdown => {
+                    dropdown.classList.remove('show');
+                });
+            }
+
+            // Toggle dropdown on click
+            dropdownToggles.forEach(toggle => {
+                toggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    const dropdownId = this.getAttribute('data-dropdown');
+                    const dropdown = document.getElementById('dropdown-' + dropdownId);
+                    const isActive = this.classList.contains('active');
+
+                    // Close all dropdowns first
+                    closeAllDropdowns();
+
+                    // If it wasn't active, open it
+                    if (!isActive) {
+                        this.classList.add('active');
+                        dropdown.classList.add('show');
+                    }
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.nav-dropdown-wrapper')) {
+                    closeAllDropdowns();
+                }
+            });
+
+            // Close dropdown when pressing Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeAllDropdowns();
+                }
+            });
+
+            // Close dropdown when clicking on a dropdown item
+            document.querySelectorAll('.nav-dropdown .dropdown-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    closeAllDropdowns();
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

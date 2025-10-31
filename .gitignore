@@ -1,0 +1,22 @@
+# Sensitive configuration files
+essentials/config.php
+essentials/config.production.php
+*.env
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+*.cache
+
+# Backup files
+*.backup
+*.bak

@@ -1,0 +1,511 @@
+/* ═══════════════════════════════════════════════════════
+   MODERN GRADES PAGE - 2025 DESIGN
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+    --english-color: #FF6B6B;
+    --history-color: #4ECDC4;
+    --math-color: #95E1D3;
+    --science-color: #38ADA9;
+}
+
+/* ─────────────────────────────────────────────────────
+   PAGE HEADER WITH CIRCULAR GPA
+   ───────────────────────────────────────────────────── */
+.grades-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.page-title-section h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.page-title-section p {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+}
+
+/* Circular GPA Indicator */
+.circular-gpa-container {
+    position: relative;
+    width: 180px;
+    height: 180px;
+}
+
+.circular-gpa {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.circular-gpa::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: white;
+}
+
+.circular-gpa-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.gpa-number {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.gpa-label {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* ─────────────────────────────────────────────────────
+   SUBJECT OVERVIEW CARDS
+   ───────────────────────────────────────────────────── */
+.subject-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.modern-subject-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    border-top: 5px solid var(--primary-teal);
+}
+
+.modern-subject-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(23,162,184,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.modern-subject-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-xl);
+}
+
+/* Subject-specific colors */
+.modern-subject-card.english { border-top-color: #FF6B6B; }
+.modern-subject-card.history { border-top-color: #4ECDC4; }
+.modern-subject-card.mathematics { border-top-color: #95E1D3; }
+.modern-subject-card.science { border-top-color: #38ADA9; }
+
+.subject-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.subject-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.subject-info h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 0.25rem;
+}
+
+.subject-code {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.subject-grade-badge {
+    padding: 0.75rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    min-width: 80px;
+}
+
+.subject-grade-badge.grade-a {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.subject-grade-badge.grade-b {
+    background: linear-gradient(135deg, #17a2b8, #20c997);
+    color: white;
+}
+
+/* Progress Bar */
+.subject-progress {
+    margin-bottom: 1.5rem;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.progress-bar-container {
+    height: 12px;
+    background: var(--bg-light);
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    transition: width 1s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.progress-bar-fill.english {
+    background: linear-gradient(90deg, #FF6B6B, #FF8E8E);
+}
+
+.progress-bar-fill.history {
+    background: linear-gradient(90deg, #4ECDC4, #44A08D);
+}
+
+.progress-bar-fill.mathematics {
+    background: linear-gradient(90deg, #95E1D3, #56C596);
+}
+
+.progress-bar-fill.science {
+    background: linear-gradient(90deg, #38ADA9, #3DBDAF);
+}
+
+/* Subject Meta Info */
+.subject-meta {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.subject-teacher {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.subject-teacher::before {
+    content: '👨‍🏫';
+    font-size: 1.25rem;
+}
+
+.subject-stats {
+    text-align: right;
+}
+
+/* ─────────────────────────────────────────────────────
+   ENHANCED DATA TABLE
+   ───────────────────────────────────────────────────── */
+.grades-table-section {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    overflow-x: auto;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.table-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.modern-grades-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+}
+
+.modern-grades-table thead th {
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    color: white;
+    padding: 1.25rem 1rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+    border: none;
+}
+
+.modern-grades-table thead th:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.modern-grades-table thead th:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.modern-grades-table tbody tr {
+    background: var(--bg-light);
+    transition: var(--transition-fast);
+    border-radius: var(--radius-md);
+}
+
+.modern-grades-table tbody tr:hover {
+    background: white;
+    box-shadow: var(--shadow-sm);
+    transform: translateX(5px);
+}
+
+.modern-grades-table tbody td {
+    padding: 1.25rem 1rem;
+    border: none;
+    font-size: 0.9375rem;
+    color: var(--text-dark);
+}
+
+.modern-grades-table tbody tr td:first-child {
+    font-weight: 600;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.modern-grades-table tbody tr td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Type Badges in Table */
+.type-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.type-badge.quiz { background: #E3F2FD; color: #1976D2; }
+.type-badge.test { background: #F3E5F5; color: #7B1FA2; }
+.type-badge.project { background: #E8F5E9; color: #388E3C; }
+.type-badge.homework { background: #FFF3E0; color: #F57C00; }
+.type-badge.exam { background: #FCE4EC; color: #C2185B; }
+.type-badge.essay { background: #E0F2F1; color: #00796B; }
+.type-badge.lab { background: #F1F8E9; color: #689F38; }
+
+/* Grade Badges in Table */
+.table-grade-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 1rem;
+    display: inline-block;
+    min-width: 70px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.table-grade-badge.grade-a {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.table-grade-badge.grade-b {
+    background: linear-gradient(135deg, #17a2b8, #20c997);
+    color: white;
+}
+
+.table-grade-badge.grade-c {
+    background: linear-gradient(135deg, #ffc107, #ffdb4d);
+    color: #000;
+}
+
+/* Percentage Column Styling */
+.percentage-cell {
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.percentage-cell.high { color: #28a745; }
+.percentage-cell.medium { color: #17a2b8; }
+.percentage-cell.low { color: #ffc107; }
+
+/* ─────────────────────────────────────────────────────
+   FILTER SECTION
+   ───────────────────────────────────────────────────── */
+.filter-section {
+    margin-bottom: 2rem;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.modern-select {
+    width: 100%;
+    max-width: 300px;
+    padding: 0.875rem 1.25rem;
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    color: var(--text-dark);
+    background: white;
+    transition: var(--transition-fast);
+    cursor: pointer;
+}
+
+.modern-select:hover {
+    border-color: var(--primary-teal);
+}
+
+.modern-select:focus {
+    outline: none;
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1);
+}
+
+/* ─────────────────────────────────────────────────────
+   RESPONSIVE DESIGN
+   ───────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .grades-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+
+    .circular-gpa-container {
+        width: 140px;
+        height: 140px;
+    }
+
+    .circular-gpa {
+        width: 140px;
+        height: 140px;
+    }
+
+    .gpa-number {
+        font-size: 2.5rem;
+    }
+
+    .subject-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .grades-table-section {
+        padding: 1rem;
+    }
+
+    .modern-grades-table {
+        font-size: 0.875rem;
+    }
+
+    .modern-grades-table thead th,
+    .modern-grades-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+/* ─────────────────────────────────────────────────────
+   ANIMATIONS
+   ───────────────────────────────────────────────────── */
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }

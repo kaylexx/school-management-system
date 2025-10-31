@@ -1,0 +1,633 @@
+/* ================================================
+   Maryland School Sign-In Page Styles
+   Pixel-perfect match to Figma designs
+   ================================================ */
+
+/* Import Lato Font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500;600;700&display=swap');
+
+/* ================================================
+   CSS Variables - Design System
+   ================================================ */
+:root {
+    /* Primary Colors */
+    --primary-blue: #5B8FFC;
+    --primary-blue-hover: #4A7EEB;
+    --brand-blue: #5B8FFC;
+
+    /* Text Colors */
+    --text-dark: #1A1A1A;
+    --text-gray: #6B7280;
+    --text-light: #9CA3AF;
+    --text-error: #DC2626;
+
+    /* Background Colors */
+    --bg-white: #FFFFFF;
+    --bg-light-gray: #F9FAFB;
+    --bg-overlay: rgba(0, 0, 0, 0.4);
+
+    /* Border Colors */
+    --border-default: #E5E7EB;
+    --border-active: #5B8FFC;
+    --border-error: #DC2626;
+
+    /* Button Colors */
+    --btn-primary-bg: #5B8FFC;
+    --btn-primary-text: #FFFFFF;
+    --btn-disabled-bg: #D1D5DB;
+    --btn-disabled-text: #9CA3AF;
+}
+
+/* ================================================
+   Global Reset & Base Styles
+   ================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Lato', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-dark);
+    background-color: var(--bg-white);
+    overflow-x: hidden;
+}
+
+/* ================================================
+   Main Container - Split Screen Layout
+   ================================================ */
+.signin-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* ================================================
+   Left Side - Image with Overlay & Testimonial
+   ================================================ */
+.signin-left {
+    flex: 1;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
+
+.signin-left::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-overlay);
+    z-index: 1;
+}
+
+/* Testimonial Card */
+.testimonial-card {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    right: 40px;
+    z-index: 2;
+    color: white;
+}
+
+.testimonial-quote {
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-weight: 400;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.author-info h4 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.author-info p {
+    font-size: 14px;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.testimonial-stars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.star {
+    color: #FFC107;
+    font-size: 16px;
+}
+
+.testimonial-navigation {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.nav-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.nav-arrow:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ================================================
+   Right Side - Form Container
+   ================================================ */
+.signin-right {
+    flex: 1;
+    background: var(--bg-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    position: relative;
+}
+
+/* Logo */
+.signin-logo {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    font-size: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo-image {
+    height: 40px;
+    width: auto;
+}
+
+.logo-text {
+    display: flex;
+    gap: 4px;
+}
+
+.logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--text-gray);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+}
+
+.logo-text-gray {
+    color: var(--text-gray);
+}
+
+.logo-text-blue {
+    color: var(--brand-blue);
+}
+
+.input-icon-svg {
+    width: 20px;
+    height: 20px;
+    opacity: 0.6;
+}
+
+/* Form Container */
+.signin-form-container {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Form Title & Subtitle */
+.form-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.form-subtitle {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text-gray);
+    line-height: 1.5;
+    margin-bottom: 32px;
+}
+
+/* ================================================
+   Form Elements
+   ================================================ */
+.signin-form {
+    width: 100%;
+}
+
+/* Input Group */
+.input-group {
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.input-group.has-error {
+    margin-bottom: 8px;
+}
+
+/* Input Label */
+.input-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+/* Input Wrapper */
+.input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+/* Input Field */
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 12px 16px;
+    padding-right: 44px;
+    font-size: 14px;
+    font-family: 'Lato', sans-serif;
+    color: var(--text-dark);
+    background: var(--bg-light-gray);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--text-light);
+}
+
+/* Input Focus State */
+.form-input:focus {
+    background: var(--bg-white);
+    border: 2px solid var(--border-active);
+    padding: 12px 15px;
+    padding-right: 43px;
+    box-shadow: 0 0 0 3px rgba(91, 143, 252, 0.1);
+}
+
+/* Input Error State */
+.form-input.error {
+    border: 2px solid var(--border-error);
+    background: var(--bg-white);
+    padding: 12px 15px;
+    padding-right: 43px;
+}
+
+.form-input.error:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Input Icon */
+.input-icon {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.input-icon.clickable {
+    pointer-events: auto;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.input-icon.clickable:hover {
+    color: var(--text-gray);
+}
+
+/* Error Message */
+.error-message {
+    display: none;
+    font-size: 12px;
+    color: var(--text-error);
+    margin-top: 6px;
+    margin-bottom: 10px;
+}
+
+.error-message.show {
+    display: block;
+}
+
+/* ================================================
+   Checkbox & Links Row
+   ================================================ */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 24px;
+}
+
+/* Custom Checkbox */
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.custom-checkbox {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.custom-checkbox input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.checkbox-box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.custom-checkbox input:checked ~ .checkbox-box {
+    background: var(--primary-blue);
+    border-color: var(--primary-blue);
+}
+
+.checkbox-box::after {
+    content: '';
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 3px;
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.custom-checkbox input:checked ~ .checkbox-box::after {
+    display: block;
+}
+
+.checkbox-label {
+    font-size: 14px;
+    color: var(--text-dark);
+    font-weight: 400;
+}
+
+/* Forgot Password Link */
+.forgot-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--primary-blue);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.forgot-link:hover {
+    color: var(--primary-blue-hover);
+    text-decoration: none;
+}
+
+/* ================================================
+   Buttons
+   ================================================ */
+.btn-primary {
+    width: 100%;
+    height: 48px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Lato', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background: var(--primary-blue-hover);
+    box-shadow: 0 4px 12px rgba(91, 143, 252, 0.3);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+    background: var(--btn-disabled-bg);
+    color: var(--btn-disabled-text);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ================================================
+   Sign Up Link
+   ================================================ */
+.signup-link-wrapper {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--text-gray);
+}
+
+.signup-link {
+    color: var(--primary-blue);
+    font-weight: 500;
+    text-decoration: none;
+    margin-left: 4px;
+    transition: color 0.2s ease;
+}
+
+.signup-link:hover {
+    color: var(--primary-blue-hover);
+    text-decoration: underline;
+}
+
+/* ================================================
+   Responsive Design - Mobile
+   ================================================ */
+@media (max-width: 768px) {
+    .signin-container {
+        flex-direction: column;
+    }
+
+    .signin-left {
+        min-height: 300px;
+        flex: none;
+    }
+
+    .testimonial-card {
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+    }
+
+    .testimonial-quote {
+        font-size: 16px;
+    }
+
+    .signin-right {
+        padding: 24px;
+    }
+
+    .signin-logo {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 32px;
+    }
+
+    .signin-form-container {
+        max-width: 100%;
+    }
+
+    .form-title {
+        font-size: 36px;
+    }
+
+    .form-subtitle {
+        font-size: 14px;
+    }
+
+    .form-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-title {
+        font-size: 32px;
+    }
+
+    .signin-left {
+        min-height: 250px;
+    }
+
+    .testimonial-quote {
+        font-size: 14px;
+    }
+
+    .author-info h4 {
+        font-size: 16px;
+    }
+}
+
+/* ================================================
+   Utility Classes
+   ================================================ */
+.hidden {
+    display: none !important;
+}
+
+.show {
+    display: block !important;
+}
+
+/* Password Toggle Animation */
+.input-icon.toggle-password {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Focus Visible for Accessibility */
+.form-input:focus-visible,
+.btn-primary:focus-visible,
+.custom-checkbox input:focus-visible ~ .checkbox-box {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+/* ================================================
+   Loading State (Optional)
+   ================================================ */
+.btn-primary.loading {
+    position: relative;
+    color: transparent;
+}
+
+.btn-primary.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spinner 0.6s linear infinite;
+}
+
+@keyframes spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}

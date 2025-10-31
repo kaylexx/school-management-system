@@ -1,0 +1,600 @@
+/* ═══════════════════════════════════════════════════════
+   MODERN PARENT DASHBOARD - 2025 DESIGN
+   Blue/Purple Theme with Circular Progress Indicators
+   CSS-ONLY Enhancements - NO PHP Changes
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+    /* Blue/Purple Parent Theme */
+    --parent-primary: #5e72e4;
+    --parent-secondary: #825ee4;
+    --parent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success: #2dce89;
+    --warning: #fb6340;
+    --info: #11cdef;
+    --danger: #f5365c;
+
+    /* Card Styling */
+    --card-shadow: 0 0.15rem 1.75rem 0 rgba(94, 114, 228, 0.15);
+    --card-shadow-hover: 0 0.5rem 2rem 0 rgba(94, 114, 228, 0.25);
+    --card-radius: 0.75rem;
+
+    /* Transitions */
+    --transition-smooth: all 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CIRCULAR PROGRESS INDICATORS FOR STAT CARDS
+   ═══════════════════════════════════════════════════════ */
+
+.modern-stat-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border-radius: var(--card-radius);
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    transition: var(--transition-smooth);
+    animation: fadeInUp 0.6s ease-out;
+    overflow: hidden;
+}
+
+.modern-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--parent-gradient);
+}
+
+.modern-stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+/* Circular Progress Container */
+.circular-progress-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-bottom: 1.5rem;
+}
+
+.circular-progress-svg {
+    transform: rotate(-90deg);
+    width: 150px;
+    height: 150px;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #f0f0f0;
+    stroke-width: 12;
+}
+
+.circle-progress {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 1.5s ease-out;
+}
+
+/* Color variations for different stats */
+.circle-progress.attendance {
+    stroke: url(#attendanceGradient);
+}
+
+.circle-progress.gpa {
+    stroke: url(#gpaGradient);
+}
+
+.circle-progress.assignments {
+    stroke: url(#assignmentsGradient);
+}
+
+.circle-progress.children {
+    stroke: url(#childrenGradient);
+}
+
+/* Animate on load */
+.modern-stat-card.loaded .circle-progress {
+    stroke-dashoffset: calc(440 - (440 * var(--progress)) / 100);
+}
+
+/* Center content inside circle */
+.circular-progress-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.stat-value-large {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.modern-stat-card.attendance .stat-value-large {
+    color: var(--success);
+}
+
+.modern-stat-card.gpa .stat-value-large {
+    color: var(--parent-primary);
+}
+
+.modern-stat-card.assignments .stat-value-large {
+    color: var(--warning);
+}
+
+.modern-stat-card.children .stat-value-large {
+    color: var(--info);
+}
+
+.stat-label-small {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: #8898aa;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.stat-description {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #32325d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-icon-modern {
+    font-size: 1.75rem;
+    margin-top: 0.5rem;
+    opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODERN DASHBOARD CARDS
+   ═══════════════════════════════════════════════════════ */
+
+.modern-dashboard-card {
+    background: white;
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: var(--transition-smooth);
+    animation: fadeInUp 0.6s ease-out;
+    margin-bottom: 1.5rem;
+}
+
+.modern-dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.modern-card-header {
+    background: var(--parent-gradient);
+    color: white;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.modern-card-header i {
+    font-size: 1.5rem;
+    opacity: 0.9;
+}
+
+.modern-card-body {
+    padding: 1.5rem;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODERN TABLE STYLING
+   ═══════════════════════════════════════════════════════ */
+
+.modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.modern-table thead {
+    background: var(--parent-gradient);
+}
+
+.modern-table thead th {
+    color: white;
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+.modern-table thead th:first-child {
+    border-radius: 0.5rem 0 0 0;
+}
+
+.modern-table thead th:last-child {
+    border-radius: 0 0.5rem 0 0;
+}
+
+.modern-table tbody tr {
+    transition: var(--transition-smooth);
+}
+
+.modern-table tbody tr:nth-child(even) {
+    background-color: #f8f9fe;
+}
+
+.modern-table tbody tr:hover {
+    background-color: #e9ecf5;
+    transform: translateX(5px);
+}
+
+.modern-table tbody td {
+    padding: 1rem 1.25rem;
+    border: none;
+    color: #32325d;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODERN BADGE SYSTEM
+   ═══════════════════════════════════════════════════════ */
+
+.badge-modern {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: var(--transition-smooth);
+}
+
+.badge-modern:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Grade-based badges */
+.badge-modern.grade-a,
+.badge-modern.bg-success {
+    background: linear-gradient(135deg, #2dce89 0%, #20c997 100%);
+    color: white;
+}
+
+.badge-modern.grade-b,
+.badge-modern.bg-info {
+    background: linear-gradient(135deg, #11cdef 0%, #36d1dc 100%);
+    color: white;
+}
+
+.badge-modern.grade-c,
+.badge-modern.bg-warning {
+    background: linear-gradient(135deg, #fb6340 0%, #ffdb4d 100%);
+    color: #32325d;
+}
+
+.badge-modern.grade-d,
+.badge-modern.grade-f,
+.badge-modern.bg-danger {
+    background: linear-gradient(135deg, #f5365c 0%, #ff6b6b 100%);
+    color: white;
+}
+
+.badge-modern.bg-primary {
+    background: var(--parent-gradient);
+    color: white;
+}
+
+.badge-modern.bg-secondary {
+    background: linear-gradient(135deg, #8898aa 0%, #5e72e4 100%);
+    color: white;
+}
+
+/* Status badges */
+.badge-modern.status-present {
+    background: linear-gradient(135deg, #2dce89 0%, #20c997 100%);
+    color: white;
+}
+
+.badge-modern.status-absent {
+    background: linear-gradient(135deg, #f5365c 0%, #ff6b6b 100%);
+    color: white;
+}
+
+.badge-modern.status-late {
+    background: linear-gradient(135deg, #fb6340 0%, #ffdb4d 100%);
+    color: #32325d;
+}
+
+/* ═══════════════════════════════════════════════════════
+   GRADIENT DEFINITIONS FOR SVG CIRCLES
+   ═══════════════════════════════════════════════════════ */
+
+/* These will be added via JavaScript or inline SVG */
+
+/* ═══════════════════════════════════════════════════════
+   INFO ALERTS & NOTIFICATIONS
+   ═══════════════════════════════════════════════════════ */
+
+.modern-alert {
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    border: none;
+    border-left: 4px solid;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.modern-alert.alert-danger {
+    background: linear-gradient(135deg, #fff5f5 0%, #fee 100%);
+    border-left-color: var(--danger);
+}
+
+.modern-alert.alert-warning {
+    background: linear-gradient(135deg, #fff9e6 0%, #fef3c7 100%);
+    border-left-color: var(--warning);
+}
+
+.modern-alert.alert-success {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-left-color: var(--success);
+}
+
+.modern-alert.alert-info {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-left-color: var(--info);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════════════ */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.pulse-animation {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Staggered animation delays */
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+/* ═══════════════════════════════════════════════════════
+   BUTTON ENHANCEMENTS
+   ═══════════════════════════════════════════════════════ */
+
+.btn-modern-primary {
+    background: var(--parent-gradient);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 12px rgba(94, 114, 228, 0.3);
+}
+
+.btn-modern-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(94, 114, 228, 0.4);
+    color: white;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHILD SELECTOR ENHANCEMENTS
+   ═══════════════════════════════════════════════════════ */
+
+.modern-child-selector {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 2rem;
+}
+
+.modern-child-card {
+    background: var(--parent-gradient);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    color: white;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    border: 3px solid transparent;
+    box-shadow: 0 4px 15px rgba(94, 114, 228, 0.3);
+}
+
+.modern-child-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(94, 114, 228, 0.4);
+}
+
+.modern-child-card.active {
+    border-color: var(--success);
+    transform: translateY(-5px) scale(1.02);
+}
+
+/* ═══════════════════════════════════════════════════════
+   QUICK ACTIONS SECTION
+   ═══════════════════════════════════════════════════════ */
+
+.quick-action-modern {
+    background: var(--parent-gradient);
+    color: white;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 15px rgba(94, 114, 228, 0.3);
+    text-decoration: none;
+    display: block;
+}
+
+.quick-action-modern:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(94, 114, 228, 0.5);
+    color: white;
+}
+
+.quick-action-modern i {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ACTIVITY FEED
+   ═══════════════════════════════════════════════════════ */
+
+.activity-item-modern {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    transition: var(--transition-smooth);
+    margin-bottom: 0.75rem;
+}
+
+.activity-item-modern:hover {
+    background: #f8f9fe;
+    transform: translateX(5px);
+}
+
+.activity-icon-modern {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.activity-icon-modern.attendance { background: linear-gradient(135deg, #2dce89, #20c997); }
+.activity-icon-modern.grades { background: linear-gradient(135deg, #5e72e4, #825ee4); }
+.activity-icon-modern.message { background: linear-gradient(135deg, #11cdef, #36d1dc); }
+.activity-icon-modern.assignment { background: linear-gradient(135deg, #fb6340, #ffdb4d); }
+
+/* ═══════════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+   ═══════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .circular-progress-container {
+        width: 120px;
+        height: 120px;
+    }
+
+    .circular-progress-svg {
+        width: 120px;
+        height: 120px;
+    }
+
+    .stat-value-large {
+        font-size: 2rem;
+    }
+
+    .modern-stat-card {
+        padding: 1.5rem;
+    }
+
+    .modern-card-body {
+        padding: 1rem;
+    }
+
+    .modern-table thead th,
+    .modern-table tbody td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .circular-progress-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .circular-progress-svg {
+        width: 100px;
+        height: 100px;
+    }
+
+    .stat-value-large {
+        font-size: 1.75rem;
+    }
+
+    .circle-progress {
+        stroke-width: 10;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════════════════ */
+
+.text-gradient {
+    background: var(--parent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+}
+
+.shadow-modern {
+    box-shadow: var(--card-shadow);
+}
+
+.shadow-modern-hover:hover {
+    box-shadow: var(--card-shadow-hover);
+}
+
+.rounded-modern {
+    border-radius: var(--card-radius);
+}
