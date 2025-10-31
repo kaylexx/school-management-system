@@ -2,10 +2,11 @@
 // SMS Functions for Twilio Integration
 // File: sms_functions.php
 
-// Twilio Configuration
-define('TWILIO_ACCOUNT_SID', 'AC59c8b13f998bd9b867153e4c9de87814');
-define('TWILIO_AUTH_TOKEN', '674334e82a2f45f2d56979fd47255d48');
-define('TWILIO_PHONE_NUMBER', '+13073573142');
+// Twilio Configuration - PLACEHOLDER VALUES
+// Replace with your actual credentials in production
+define('TWILIO_ACCOUNT_SID', 'YOUR_TWILIO_ACCOUNT_SID');
+define('TWILIO_AUTH_TOKEN', 'YOUR_TWILIO_AUTH_TOKEN');
+define('TWILIO_PHONE_NUMBER', 'YOUR_TWILIO_PHONE_NUMBER');
 
 /**
  * Send SMS using Twilio API
