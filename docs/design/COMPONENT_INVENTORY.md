@@ -1,0 +1,19 @@
+# Component inventory
+
+P0 components serve the two proposed pilots. P1 expands the shared system after pilot review. Each component handoff includes anatomy, variants, content rules, behavior, accessibility, responsive examples and an owning PHP partial or JS module.
+
+| Priority | Component | Existing evidence | Shared contract |
+|---|---|---|---|
+| P0 | App shell, side navigation and mobile drawer | [Teacher sidebar](../../portal/teacher/index.php#L254), [admin menu include](../../portal/admin/LeftMenu.php) | Role menu configuration, active destination, skip link, collapsed/mobile behavior, focus return and account actions. Server owns permissions. |
+| P0 | Page header and context controls | [Parent dashboard](../../portal/parent/index.php#L535), [teacher attendance](../../portal/teacher/attendance.php#L447) | Title, school or child context, filter labels and applied state. Keep scope visible when navigating and after a failed request. |
+| P0 | Buttons, icon buttons, links and fields | [Sign-in](../../portal/index.php#L97), [admin user form](../../portal/admin/user.php#L101) | Primary/secondary/destructive hierarchy, accessible names, pending and disabled states, descriptive errors, field grouping and native controls. |
+| P0 | Roster and data table | [Attendance](../../portal/teacher/attendance.php#L459), [admin users](../../portal/admin/user.php) | Semantic headers and captions, labelled overflow, filter and sort states, optional pagination and row actions. Attendance uses a labelled radio group or equivalent native single-select per row. |
+| P0 | Status labels and feedback | [Attendance](../../portal/teacher/attendance.php), [principal attendance](../../portal/principal/attendance.php) | Text plus colour, explicit unmarked state, distinct save and notification results, actionable errors and accessible announcements. |
+| P0 | Metric card, chart and activity list | [Principal dashboard](../../portal/principal/index.php), [principal charts](../../portal/principal/analytics.php#L514) | Label, value, denominator, time window, scope, trend description and source freshness where known. Supply an equivalent text or table view. |
+| P0 | Empty, loading, blocked and error states | [Dashboard updates](../../portal/admin/dashboard.php#L165), [attendance save](../../portal/teacher/attendance.php#L738) | Distinguish no results, valid zero, missing data, request failure and access denial. Describe the next available action. |
+| P1 | Dialog and confirmation | [Admin user modal](../../portal/admin/user.php#L339), [shared OTP modal](../../portal/components/otp_modal.php) | Label, focus entry/exit, safe cancel, clear consequence, retry and success state. Use inline feedback for routine field errors. |
+| P1 | Auth form and verification | [Sign-in](../../portal/index.php), [OTP page](../../portal/verify_otp.php), [parent registration](../../portal/parent_register.php) | Labelled fields, password reveal, autofill, paste, expiry and resend. Distinguish account verification from child-link approval. |
+| P1 | Calendar and agenda | [Principal schedule](../../portal/principal/schedule.php), [student schedule](../../portal/student/schedule.php) | Confirm schedule source. Supply agenda fallback with date, time and timezone. Offer keyboard access to date selection and event details. |
+| P1 | Directory, search and detail panel | [Principal students](../../portal/principal/students.php), [Principal teachers](../../portal/principal/teachers.php) | Scope, clear filters, totals, row detail and permission-aware actions. Enable persistent URLs for detail views where supported. |
+
+Reuse the PHP admin include pattern and existing OTP integration as starting points. Preserve request and response semantics. Adopt a new shared partial only once its behavior and states have been reviewed on both pilots or on its first approved workflow. [Accessibility acceptance](ACCESSIBILITY_AUDIT.md) · [Handoff](FIGMA_HANDOFF_WORKFLOW.md)
