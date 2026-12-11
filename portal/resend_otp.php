@@ -5,6 +5,7 @@ ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 
 require_once('../essentials/config.php');
+require_once(__DIR__ . '/lib/notify.php');
 
 header('Content-Type: application/json');
 
@@ -67,7 +68,7 @@ try {
         }
 
         // Generate new OTP
-        $newOtp = sprintf("%06d", mt_rand(100000, 999999));
+        $newOtp = sprintf("%06d", random_int(0, 999999));
         
         // Set new expiry (15 minutes)
         $newExpiry = date('Y-m-d H:i:s', strtotime('+15 minutes'));
@@ -133,27 +134,26 @@ try {
         </html>
         ";
 
-        $headers = "MIME-Version: 1.0" . "\r\n";
-        $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-        $headers .= "From: Maryland Public School <noreply@marylandschool.edu>" . "\r\n";
-        $headers .= "Reply-To: support@marylandschool.edu" . "\r\n";
-
-        // Send email
-        $emailSent = @mail($email, $subject, $message, $headers);
+        // Send email through the notification gateway (sender identity comes from config).
+        // The verification code is never returned in the response or written to logs.
+        $mailResult = notify_mail($email, $subject, $message, ['template' => 'otp_resend', 'user_id' => (int) $user['userID']]);
+        $emailSent = $mailResult['success'];
 
         // Success response
         $response['status'] = 'success';
-        $response['otp'] = $newOtp; // For testing (remove in production)
-        
-        if ($emailSent) {
+        $response['delivery'] = !empty($mailResult['simulated']) ? 'simulated' : 'live';
+
+        if (!empty($mailResult['simulated'])) {
+            $response['message'] = "A new verification code was generated. Email delivery is simulated in local mode (no email was sent).";
+        } elseif ($emailSent) {
             $response['message'] = "A new verification code has been sent to your email.";
         } else {
             $response['message'] = "New code generated. Please check your email. (Delivery may be delayed)";
-            error_log("Resend OTP email failed for: {$email}. New OTP: {$newOtp}");
+            error_log("[otp] resend email delivery failed (user ID {$user['userID']})");
         }
 
-        // Log action
-        error_log("OTP resent for {$roleName}: {$email} (ID: {$user['userID']})");
+        // Log action (no email address, no code)
+        error_log("[otp] code re-issued for {$roleName} account (user ID {$user['userID']})");
 
     } else {
         throw new Exception("Invalid request method.");

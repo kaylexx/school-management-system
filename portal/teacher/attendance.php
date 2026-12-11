@@ -68,7 +68,7 @@ if ($_POST && isset($_POST['action']) && $_POST['action'] == 'submit_attendance'
         
         $responseMessage = "Attendance saved for $successCount students";
         if ($smsCount > 0) {
-            $responseMessage .= ". SMS notifications sent to $smsCount parents";
+            $responseMessage .= ". SMS notifications " . notify_outcome_label() . " for $smsCount parents";
         }
         if ($smsFailedCount > 0) {
             $responseMessage .= ". $smsFailedCount SMS notifications failed";

@@ -1,7 +1,16 @@
 # Sensitive configuration files
-essentials/config.php
+# essentials/config.php is now a tracked, credential-free shim (D-010, Batch 01A).
+# Real settings live ONLY in config/app.local.php (never commit it).
+config/app.local.php
+config/*.local.php
 essentials/config.production.php
 *.env
+
+# Runtime data (notification log, etc.)
+storage/
+
+# Local tooling
+node_modules/
 
 # System files
 .DS_Store
@@ -20,3 +29,5 @@ desktop.ini
 # Backup files
 *.backup
 *.bak
+# Local browser-test artefacts (Playwright MCP)
+.playwright-mcp/

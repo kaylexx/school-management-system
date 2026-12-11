@@ -11,6 +11,7 @@ ini_set('session.use_strict_mode', 1);
 
 // Include database configuration
 require_once('../essentials/config.php');
+require_once(__DIR__ . '/lib/notify.php');
 
 // Set JSON header
 header('Content-Type: application/json');
@@ -138,7 +139,7 @@ try {
         }
 
         // Generate 6-digit OTP
-        $otp = sprintf("%06d", mt_rand(100000, 999999));
+        $otp = sprintf("%06d", random_int(0, 999999));
         
         // Set OTP expiry (15 minutes from now)
         $otpExpiry = date('Y-m-d H:i:s', strtotime('+15 minutes'));
@@ -274,9 +275,6 @@ try {
 
                 error_log("✅ Usertable Updated Successfully");
                 error_log("   UserID: {$userID}");
-                error_log("   Name: {$firstName} " . ($middleName ? $middleName . " " : "") . "{$surName}");
-                error_log("   Email: {$email}");
-                error_log("   DOB: {$dateOfBirth}");
                 error_log("   CategoryID: {$verifyData['categoryID']}");
 
                 // ═══════════════════════════════════════════════════════
@@ -327,7 +325,7 @@ try {
                     $insertStmt->bindParam(':relationship', $relationship, PDO::PARAM_STR); // Can be NULL
                     $insertStmt->execute();
 
-                    error_log("✅ Created student table with parent info: parentName=" . ($parentName ?? 'NULL') . ", relationship=" . ($relationship ?? 'NULL'));
+                    error_log("✅ Created student table row (user ID {$userID})");
 
                 } else {
                     // Record exists - update with complete data
@@ -351,7 +349,7 @@ try {
                     $updateStmt->bindParam(':relationship', $relationship, PDO::PARAM_STR); // Can be NULL
                     $updateStmt->execute();
 
-                    error_log("✅ Updated student table with parent info: parentName=" . ($parentName ?? 'NULL') . ", relationship=" . ($relationship ?? 'NULL'));
+                    error_log("✅ Updated student table row (user ID {$userID})");
                 }
 
                 error_log("✅ STUDENT REGISTRATION COMPLETE");
@@ -438,7 +436,7 @@ try {
                 $insertStmt->bindParam(':relationship', $relationship, PDO::PARAM_STR);
                 $insertStmt->execute();
 
-                error_log("✅ Created student table with parent info: parentName=" . ($parentName ?? 'NULL') . ", relationship=" . ($relationship ?? 'NULL'));
+                error_log("✅ Created student table row (user ID {$userID})");
                 error_log("✅ NEW STUDENT REGISTRATION COMPLETE");
                 error_log("   Both usertable and student table created");
                 error_log("========================================");
@@ -474,7 +472,7 @@ try {
 
             $userID = $dbh->lastInsertId();
 
-            error_log("✅ New {$role} created - UserID: {$userID}, Email: {$email}");
+            error_log("✅ New {$role} created - UserID: {$userID}");
         }
 
         // At this point, $userID is set (either reused or newly created)
@@ -510,9 +508,7 @@ try {
             // Note: This assumes the parent registration form collects relationship
             $parentRelationship = trim($_POST['relationship'] ?? 'Parent');
 
-            error_log("✅ Parent-Student Link Created");
-            error_log("   Parent: {$parentFullName} (ID: {$userID})");
-            error_log("   Relationship: {$parentRelationship}");
+            error_log("✅ Parent-Student Link Created (parent user ID {$userID})");
 
             // Update each linked student's records with parent information
             foreach ($validStudentIDs as $studentID) {
@@ -541,10 +537,7 @@ try {
                 $updateUserStmt->bindParam(':studentID', $studentID, PDO::PARAM_INT);
                 $updateUserStmt->execute();
 
-                error_log("✅ Updated student's parent information");
-                error_log("   StudentID: {$studentID}");
-                error_log("   Parent: {$parentFullName}");
-                error_log("   Relationship: {$parentRelationship}");
+                error_log("✅ Updated student's parent information (student ID {$studentID})");
             }
         }
 
@@ -620,13 +613,11 @@ try {
         </html>
         ";
 
-        $headers = "MIME-Version: 1.0" . "\r\n";
-        $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
-        $headers .= "From: Maryland Public School <noreply@marylandschool.edu>" . "\r\n";
-        $headers .= "Reply-To: support@marylandschool.edu" . "\r\n";
-
-        // Send email
-        $emailSent = @mail($email, $subject, $message, $headers);
+        // Send email through the notification gateway (sender identity comes from config).
+        // The verification code is never returned in the response or written to logs.
+        $mailResult = notify_mail($email, $subject, $message, ['template' => 'otp_registration', 'user_id' => (int) $userID]);
+        $emailSent = $mailResult['success'];
+        $response['delivery'] = !empty($mailResult['simulated']) ? 'simulated' : 'live';
 
         // Success response
         $response['status'] = 'success';
@@ -640,11 +631,13 @@ try {
             $response['isReusedID'] = $isReusedID;
         }
         
-        if ($emailSent) {
+        if (!empty($mailResult['simulated'])) {
+            $response['message'] = "Registration successful! Email delivery is simulated in local mode, so no verification email was sent.";
+        } elseif ($emailSent) {
             $response['message'] = "Registration successful! We've sent a 6-digit verification code to {$email}. Please check your email and enter the code to complete registration.";
         } else {
             $response['message'] = "Registration successful! Please check your email for the verification code. (Email sending may be delayed)";
-            error_log("OTP Email failed to send to: {$email}. OTP Code: {$otp}");
+            error_log("[otp] registration email delivery failed (user ID {$userID})");
         }
         
         $response['redirectUrl'] = 'verify_otp.php?email=' . urlencode($email) . '&role=' . $role;

@@ -29,7 +29,8 @@ try {
 
 // Log all incoming requests for debugging
 error_log("SMS Reply Handler called at " . date('Y-m-d H:i:s'));
-error_log("POST data: " . print_r($_POST, true));
+// Raw POST bodies (phone numbers, message text) are no longer logged (Batch 01A).
+error_log("SMS webhook request received (message SID present: " . (isset($_POST['MessageSid']) ? 'yes' : 'no') . ")");
 
 // Test if database connection is working
 if (!isset($dbh)) {

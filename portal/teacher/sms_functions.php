@@ -2,57 +2,16 @@
 // SMS Functions for Twilio Integration
 // File: sms_functions.php
 
-// Twilio Configuration - PLACEHOLDER VALUES
-// Replace with your actual credentials in production
-define('TWILIO_ACCOUNT_SID', 'YOUR_TWILIO_ACCOUNT_SID');
-define('TWILIO_AUTH_TOKEN', 'YOUR_TWILIO_AUTH_TOKEN');
-define('TWILIO_PHONE_NUMBER', 'YOUR_TWILIO_PHONE_NUMBER');
+// All delivery goes through the notification gateway (Batch 01A, B1-03).
+// Twilio credentials live only in config/app.local.php; in local mode delivery is always simulated.
+require_once __DIR__ . '/../lib/notify.php';
 
 /**
- * Send SMS using Twilio API
+ * Send an SMS through the notification gateway.
+ * Same return shape as before (success / message_sid / status / error), plus 'simulated'.
  */
 function sendSMS($to, $message) {
-    $accountSid = TWILIO_ACCOUNT_SID;
-    $authToken = TWILIO_AUTH_TOKEN;
-    $twilioNumber = TWILIO_PHONE_NUMBER;
-    
-    // Prepare data for Twilio API
-    $data = array(
-        'From' => $twilioNumber,
-        'To' => $to,
-        'Body' => $message
-    );
-    
-    // Initialize cURL
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, "https://api.twilio.com/2010-04-01/Accounts/{$accountSid}/Messages.json");
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_USERPWD, "{$accountSid}:{$authToken}");
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/x-www-form-urlencoded'));
-    
-    // Execute request
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    
-    // Parse response
-    $responseData = json_decode($response, true);
-    
-    if ($httpCode == 201) {
-        return array(
-            'success' => true,
-            'message_sid' => $responseData['sid'],
-            'status' => $responseData['status']
-        );
-    } else {
-        return array(
-            'success' => false,
-            'error' => $responseData['message'] ?? 'Unknown error',
-            'code' => $responseData['code'] ?? $httpCode
-        );
-    }
+    return notify_sms((string) $to, (string) $message, ['source' => 'sendSMS']);
 }
 
 /**
@@ -232,7 +191,9 @@ function sendAbsenceNotification($studentID, $period, $teacherID, $dbh) {
         if ($smsResult['success']) {
             $result['success'] = true;
             $result['sms_sent'] = true;
-            $result['message'] = "SMS sent to {$parentInfo['name']} ({$parentPhone}) for {$studentName}";
+            $result['simulated'] = !empty($smsResult['simulated']);
+            $smsVerb = $result['simulated'] ? 'SMS simulated (not sent, local mode)' : 'SMS sent';
+            $result['message'] = "{$smsVerb} to {$parentInfo['name']} ({$parentPhone}) for {$studentName}";
             $result['total_absences'] = $totalAbsences;
         } else {
             $result['message'] = "Failed to send SMS: " . $smsResult['error'];

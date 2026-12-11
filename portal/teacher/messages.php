@@ -111,7 +111,8 @@ function respondToParent($replyId, $responseMessage, $dbh) {
                 ':replyId' => $replyId
             ]);
             
-            return ['success' => true, 'message' => 'Response sent successfully'];
+            $outcome = !empty($smsResult['simulated']) ? 'Response simulated (not sent, local mode)' : 'Response sent successfully';
+            return ['success' => true, 'simulated' => !empty($smsResult['simulated']), 'message' => $outcome];
         } else {
             return ['success' => false, 'message' => 'Failed to send SMS: ' . $smsResult['error']];
         }

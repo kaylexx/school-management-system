@@ -1,0 +1,42 @@
+# Baltimore Schools 2.0: project-level access rules (Batch 01A, B1-01 / B1-05, D-014)
+#
+# Scope: this project folder only. No XAMPP-wide or system configuration is changed.
+# Rollback: delete or rename this file (it is read on every request; no restart needed).
+
+# 1. Local-only access: requests from other devices get 403 Forbidden.
+#    "local" = 127.0.0.0/8, ::1, and this machine's own addresses.
+<IfModule mod_authz_core.c>
+    Require local
+</IfModule>
+
+# 2. No directory listings.
+Options -Indexes
+
+# 3. Never serve repository internals, configuration, data exports, docs or tooling.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Dotfiles and dot-folders (.git, .gitignore, .htaccess, .vscode, ...)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Non-public folders
+    RewriteRule ^(config|storage|database|docs|tools|tests|node_modules|scss|essentials)(/|$) - [F,L]
+    RewriteRule ^portal/(lib|twilio)(/|$) - [F,L]
+
+    # Developer tools and disabled legacy file transfer (B1-05)
+    RewriteRule ^portal/teacher/(test_sms|sms_functions)\.php$ - [F,L,NC]
+    RewriteRule ^portal/admin/(download|upload|uploaddata|functions)\.php$ - [F,L,NC]
+
+    # Data exports, logs, backups, notes and machine files
+    RewriteRule \.(sql|md|log|bak|orig|backup|ini|lock|json|env|sh|ya?ml|dist|phar)$ - [F,L,NC]
+
+    # Unrelated personal documents committed under public/assets/img (SEC-28)
+    RewriteRule ^public/assets/img/.+\.(pdf|zip)$ - [F,L,NC]
+</IfModule>
+
+# Fail closed if mod_rewrite is ever unavailable: block the most sensitive file types.
+<IfModule !mod_rewrite.c>
+    <FilesMatch "\.(sql|md|log|bak|orig|ini|env|json)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

@@ -243,7 +243,7 @@ function runAutoAbsence() {
         
         $responseMessage = "Auto-absence completed for {$currentPeriod} period. Marked {$markedCount} students absent.";
         if ($smsCount > 0) {
-            $responseMessage .= " SMS notifications sent to {$smsCount} parents.";
+            $responseMessage .= " SMS notifications " . notify_outcome_label() . " for {$smsCount} parents.";
         }
         if ($smsFailedCount > 0) {
             $responseMessage .= " {$smsFailedCount} SMS notifications failed.";

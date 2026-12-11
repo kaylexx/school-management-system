@@ -17,15 +17,7 @@ try {
         $otp = trim($_POST['otp'] ?? '');
         $role = trim($_POST['role'] ?? 'parent');
 
-        // ===== DEBUG LOGGING START =====
-        error_log("========================================");
-        error_log("OTP VERIFICATION ATTEMPT");
-        error_log("========================================");
-        error_log("Received Email: " . $email);
-        error_log("Received OTP: " . $otp);
-        error_log("Received Role: " . $role);
-        error_log("POST Data: " . print_r($_POST, true));
-        error_log("----------------------------------------");
+        // Debug logging of emails, codes and POST data was removed (Batch 01A, B1-04).
 
         // Map role to categoryID
         $roleMap = [
@@ -39,9 +31,6 @@ try {
         // Get categoryID for this role
         // CRITICAL: Explicit integer casting to prevent type mismatch
         $categoryID = (int)($roleMap[$role] ?? 4);
-
-        error_log("Role Mapping: '" . $role . "' => CategoryID: " . $categoryID . " (type: " . gettype($categoryID) . ")");
-        error_log("----------------------------------------");
 
         // Validation
         if (empty($email) || empty($otp)) {
@@ -66,43 +55,11 @@ try {
         $stmt->bindParam(':categoryID', $categoryID, PDO::PARAM_INT);  // MUST be PARAM_INT
         $stmt->execute();
 
-        // Debug logging for troubleshooting
-        error_log("========================================");
-        error_log("OTP VERIFICATION QUERY RESULT");
-        error_log("========================================");
-        error_log("Email: {$email}");
-        error_log("Role: {$role}");
-        error_log("CategoryID: {$categoryID} (type: " . gettype($categoryID) . ")");
-        error_log("Rows found: " . $stmt->rowCount());
-
         if ($stmt->rowCount() === 0) {
-            // Diagnostic query to find the issue
-            error_log("❌ NO MATCH FOUND - Running diagnostic...");
-
-            $debugSQL = "SELECT userID, email, categoryID, verification_token, email_verified
-                         FROM usertable
-                         WHERE email = :email";
-            $debugStmt = $dbh->prepare($debugSQL);
-            $debugStmt->bindParam(':email', $email, PDO::PARAM_STR);
-            $debugStmt->execute();
-
-            if ($debugStmt->rowCount() > 0) {
-                $debugUser = $debugStmt->fetch(PDO::FETCH_ASSOC);
-                error_log("✓ Email EXISTS in database");
-                error_log("  Database CategoryID: {$debugUser['categoryID']} (type: " . gettype($debugUser['categoryID']) . ")");
-                error_log("  Expected CategoryID: {$categoryID} (type: " . gettype($categoryID) . ")");
-                error_log("  CategoryID Match: " . ($debugUser['categoryID'] == $categoryID ? 'YES' : 'NO'));
-                error_log("  Email Verified: {$debugUser['email_verified']}");
-                error_log("  Has Token: " . (!empty($debugUser['verification_token']) ? 'YES' : 'NO'));
-            } else {
-                error_log("❌ Email does NOT exist in database");
-            }
-
+            // (A diagnostic query that read verification tokens and logged account details
+            //  was removed in Batch 01A, B1-04.)
             throw new Exception("No registration found for this email and role.");
         }
-
-        error_log("✅ User found - proceeding with OTP verification");
-        error_log("========================================");
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -151,7 +108,7 @@ try {
         $response['role'] = $role;
 
         // Log success
-        error_log("Email verified for {$roleName}: {$email} (ID: {$user['userID']})");
+        error_log("[otp] email verified for {$roleName} account (user ID {$user['userID']})");
 
     } else {
         throw new Exception("Invalid request method.");
