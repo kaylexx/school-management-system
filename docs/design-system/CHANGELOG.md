@@ -6,14 +6,16 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 
 | ID | Change | Current approved value | Status |
 |---|---|---|---|
-| CR-01 | Page title 36/44 | Display 44/52 | Pending |
-| CR-02 | Sidebar width 240 | 224 | Pending |
-| CR-03 | Desktop gutter 24 | 16 | Pending |
-| CR-04 | Consolidate overlay shadow colour #17261F into #18261F | Two near-identical values | Pending |
+| CR-01 | Page title 36/44 | Display 44/52 | Deferred (D-032) |
+| CR-02 | Sidebar width 240 | 224 | Deferred (D-032) |
+| CR-03 | Desktop gutter 24 | 16 | Deferred (D-032) |
+| CR-04 | Consolidate overlay shadow colour #17261F into #18261F | Two near-identical values | Deferred (D-032) |
 | CR-05 | Compact density (36 / 44 / 16 / 48 / 8 / 16 / 12 / 8), desktop only | Comfortable only | **Approved (D-031)**. The CSS applies it from 1280 px only. |
-| CR-06 | Tabular figures on `Number/Default` | Proportional figures | Pending. **Proposal ready:** [board](previews/phase-2/CR-06-tabular-figures-proposal.png), [real rendering](previews/phase-2/CR-06-real-rendering.png). Recommended for `Number/Default` only, not the Metric styles. |
-| CR-07 | Icon stroke 1.65 on the 24 px grid | Mixed 1.65, 1.70 and 1.80 | **Approved (D-031)** for the library. Product screens unchanged until migration. Evidence: [v1-usage-census.json](migration/v1-usage-census.json) |
+| CR-06 | Tabular figures for numeric table cells and comparable numeric columns | Proportional figures | **Approved (D-032)**. Dashboard metrics and display type stay proportional. Figma cannot set this through its API, so it is applied in code with `--bs2-numeric-tabular`. Evidence: [board](previews/phase-2/CR-06-tabular-figures-proposal.png), [real rendering](previews/phase-2/CR-06-real-rendering.png). |
+| CR-07 | Icon stroke 1.65 on the 24 px grid | Mixed 1.65, 1.70 and 1.80 | **Approved (D-031)** for the library. Product screens unchanged until migration. The Teacher field row difference is an accepted exception, limited to its three icons (D-032, [BASELINES.md](BASELINES.md)). Evidence: [v1-usage-census.json](migration/v1-usage-census.json) |
 | CR-08 | Mark all present fills only unmarked rows | Legacy overwrites the draft | **Design approved (D-030, D-031)**. Not implemented until Codex confirms it. [Findings](ATTENDANCE_SCOPE_FINDINGS.md) |
+| CR-09 | Metric card: equal 15 px side padding. The icon tile moves 2 px left. | 15 px left, 13 px right | **Approved (D-033).** Intentional difference. [Evidence](PHASE_3_REPORT.md#cr-09-metric-card-side-padding) |
+| CR-10 | Saved alert: use the library check icon | Teacher V1 check icon, slightly different shape | **Approved (D-033).** Intentional difference. [Evidence](PHASE_3_REPORT.md#cr-10-saved-alert-icon) |
 
 ### Phase 1 additions, approved in D-031
 
@@ -24,7 +26,48 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
-## 2.0.0: Phase 2 Core Components and Navigation (2026-12-12, awaiting owner review)
+## 3.0.0: Phase 3 Data Display, Feedback and Form Patterns (2026-12-12, approved in D-033)
+
+**Approval outcome**
+
+- CR-09 and CR-10 approved as intentional visual differences. Baseline images and the 0.1% limit are unchanged.
+- Dialog 400 and 560, side panel 440, toast 360 and horizontal bar 16 approved as **preferred** sizes. Components shrink to fit smaller viewports.
+- Metric cards: at the 320 px viewport, a simple card may be 136 px wide in two columns if its text stays readable and inside the card. Any card with a chart, a long label or more supporting text takes the full width. `Layout/Card/Min width` stays 240 and 160.
+- Grade distribution: horizontal bars preferred. The approved doughnut screen stays as a historical baseline until migration.
+- Teacher sidebar: Overview; Attendance (Take attendance, Auto-absence); My classes (Grades, Assignments, Roster, Schedule); Follow-up (Messages, Reports).
+- Navigation group: new property `Show item 2`, so a group can hold one item.
+
+**Added**
+
+- 36 components with 123 variants on pages 05, 06 and 07: tables, metric cards, charts, alerts, banners, toasts, loading and empty states, dialogs, side panel and form patterns. The library now has 69 components and 356 variants.
+- 52 variables (376 in total): Primitives 23, Component 29. Most carry values measured in the approved screens. New sizes: dialog widths 400 and 560, side panel 440, toast 360, horizontal chart bar 16.
+- 19 icons (45 in total), on the same 24 px grid and 1.65 stroke.
+- Boards 4.8, 5.1 to 5.5, 6.2 to 6.4, 7.1 and 7.2.
+
+**Changed, as decided in D-032**
+
+| Component | Change |
+|---|---|
+| Sidebar, drawer | Principal has three groups: Overview, School operations, Management. The drawer uses the same selected style as the sidebar. |
+| Sidebar | 16 px margins on both sides. This is an **intentional refinement** of the approved 17 and 15 px. A frozen copy of the Phase 2 version stays on board 4.7. |
+| Administrator sidebar | Each setup item has its own icon. Book is no longer used twice. |
+| Avatar | Optional photo and a loading state. Initials stay the default and the fallback. |
+| Tabs | Scrolls inside its own row when the tabs do not fit, with a fade on the side that has more. |
+| Button | Long labels wrap and the button grows. Labels are no longer cut with an ellipsis. |
+
+**Fixed**
+
+- Text input, Textarea and Select: the error message and placeholder could not be edited as properties. They now can (`Error text`, `Placeholder`). The 123 existing instances kept their text.
+
+**Tokens**
+
+- `bs2-tokens.css` and `.json` regenerated as 3.0.0. The focus-ring and Compact density corrections from 2.0.0 are kept and listed in both files. Checked in a browser: Compact applies at 1300 px and not at 1000 px, and the focus ring renders.
+
+**Unchanged**
+
+- All 324 earlier variables keep their values. Pixel regression: 11 of 11 `IDENTICAL`. The product file was read only.
+
+## 2.0.0: Phase 2 Core Components and Navigation (2026-12-12, approved in D-032)
 
 **Added**
 

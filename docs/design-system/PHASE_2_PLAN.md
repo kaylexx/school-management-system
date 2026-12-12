@@ -1,6 +1,6 @@
 # Phase 2 Plan: Core Components and Navigation
 
-**Status:** Delivered 2026-12-12 under D-031, awaiting owner review. The plan below is kept as written; section 9 records the outcome.
+**Status:** Delivered 2026-12-12 under D-031 and approved in D-032. The plan below is kept as written; section 9 records the outcome.
 **Owner:** Claude, Lead Product Designer and Design System Architect (D-028).
 **Target file:** Baltimore Schools — Design System (`ztCormP5f8byyaVkJV1GZ2`), pages `03 — Core Components` and `04 — Navigation`, plus `Tooltip` and `Menu` on page `06`.
 **Built on:** the Phase 1 foundations (variables, styles, icons, documentation kit). No new values are introduced unless they are raised as proposals.

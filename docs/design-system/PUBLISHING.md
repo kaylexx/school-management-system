@@ -1,15 +1,15 @@
 # Publishing the Library
 
-For the project owner. These steps are done by hand in Figma, because the API cannot create projects, move files or publish. Publish only after approving Phase 2.
+For the project owner. These steps are done by hand in Figma, because the API cannot publish. Steps 1 to 3 are done (2026-12-12). Steps 4 to 8 are pending.
 
 ## Steps
 
-1. In Figma, open the **Website** team and create a project called **Baltimore Schools**.
-2. Move these three files from Drafts into it: **Baltimore Schools — Design System**, the existing product design file, and **Baltimore Schools — Explorations**.
-3. Rename the product file to **Baltimore Schools — Product Design**.
+1. ~~Create a folder in the **Website** team.~~ Done: **Baltimore Schools Product Design**.
+2. ~~Move the three files into it.~~ Done.
+3. ~~Name the product file.~~ Done: **Baltimore Schools 2.0 — Product Design**.
 4. In the product file, open version history and save a named version: **Pre-migration baseline 2026-12-12**.
 5. Open **Baltimore Schools — Design System**. Open the **Assets** panel, choose the **library (book) icon**, and find the current file.
-6. Choose **Publish**. Use this description: `2.0.0 — Foundations, Core Components and Navigation (D-031)`.
+6. Choose **Publish**. Use this description: `3.0.0 — Foundations, Core Components, Navigation, Data Display, Feedback and Forms (D-033)`.
 7. Check the list before confirming. It should contain the components, styles and variables. The Primitives collection is hidden from publishing on purpose.
 8. In the product file, open the same library panel and turn on **Baltimore Schools — Design System**. **If Figma offers to update or swap existing components, do not accept.** The approved screens must stay as they are until Phase 6.
 

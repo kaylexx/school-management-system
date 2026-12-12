@@ -1269,6 +1269,236 @@
      "values": {
       "Value": 22
      }
+    },
+    {
+     "name": "Size/Table header",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-table-header)",
+     "scopes": [],
+     "description": "Primitive 38 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 38
+     }
+    },
+    {
+     "name": "Size/Table summary row",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-table-summary-row)",
+     "scopes": [],
+     "description": "Primitive 42 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 42
+     }
+    },
+    {
+     "name": "Size/Table row inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-table-row-inset)",
+     "scopes": [],
+     "description": "Primitive 14 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 14
+     }
+    },
+    {
+     "name": "Size/Metric card inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-metric-card-inset)",
+     "scopes": [],
+     "description": "Primitive 14 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 14
+     }
+    },
+    {
+     "name": "Size/Metric card gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-metric-card-gap)",
+     "scopes": [],
+     "description": "Primitive 6 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 6
+     }
+    },
+    {
+     "name": "Size/Metric card min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-metric-card-min)",
+     "scopes": [],
+     "description": "Primitive 156 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 156
+     }
+    },
+    {
+     "name": "Size/Feature metric min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-feature-metric-min)",
+     "scopes": [],
+     "description": "Primitive 142 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 142
+     }
+    },
+    {
+     "name": "Size/Meter",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-meter)",
+     "scopes": [],
+     "description": "Primitive 9 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 9
+     }
+    },
+    {
+     "name": "Size/Chart plot",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chart-plot)",
+     "scopes": [],
+     "description": "Primitive 228 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 228
+     }
+    },
+    {
+     "name": "Size/Chart track",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chart-track)",
+     "scopes": [],
+     "description": "Primitive 151 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 151
+     }
+    },
+    {
+     "name": "Size/Chart bar",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chart-bar)",
+     "scopes": [],
+     "description": "Primitive 50 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 50
+     }
+    },
+    {
+     "name": "Size/Chart row bar",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chart-row-bar)",
+     "scopes": [],
+     "description": "Primitive 16 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 16
+     }
+    },
+    {
+     "name": "Size/Alert min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-alert-min)",
+     "scopes": [],
+     "description": "Primitive 64 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 64
+     }
+    },
+    {
+     "name": "Size/Save bar",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-save-bar)",
+     "scopes": [],
+     "description": "Primitive 72 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 72
+     }
+    },
+    {
+     "name": "Size/Skeleton line",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-skeleton-line)",
+     "scopes": [],
+     "description": "Primitive 9 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 9
+     }
+    },
+    {
+     "name": "Size/Dialog/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-dialog-s)",
+     "scopes": [],
+     "description": "Primitive 400 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 400
+     }
+    },
+    {
+     "name": "Size/Dialog/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-dialog-m)",
+     "scopes": [],
+     "description": "Primitive 560 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 560
+     }
+    },
+    {
+     "name": "Size/Side panel",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-side-panel)",
+     "scopes": [],
+     "description": "Primitive 440 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 440
+     }
+    },
+    {
+     "name": "Size/Toast",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-toast)",
+     "scopes": [],
+     "description": "Primitive 360 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 360
+     }
+    },
+    {
+     "name": "Size/Feature metric inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-feature-metric-inset)",
+     "scopes": [],
+     "description": "Primitive 18 px. Added in Phase 3 (D-032) for component tokens.",
+     "values": {
+      "Value": 18
+     }
+    },
+    {
+     "name": "Spacing/5",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-5)",
+     "scopes": [],
+     "description": "Primitive 5 px. Added in Phase 3 (D-032), measured from approved Principal V2.",
+     "values": {
+      "Value": 5
+     }
+    },
+    {
+     "name": "Size/Chart value radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chart-value-radius)",
+     "scopes": [],
+     "description": "Primitive 7 px. Added in Phase 3 (D-032), measured from approved Principal V2.",
+     "values": {
+      "Value": 7
+     }
+    },
+    {
+     "name": "Size/Save action min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-save-action-min)",
+     "scopes": [],
+     "description": "Primitive 174 px. Added in Phase 3 (D-032), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 174
+     }
     }
    ]
   },
@@ -4504,6 +4734,443 @@
        "resolved": 3
       }
      }
+    },
+    {
+     "name": "Table/Header height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-table-header-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Column header row minimum. From approved Principal V2 Daily records.",
+     "values": {
+      "Value": {
+       "alias": "Size/Table header",
+       "resolved": 38
+      }
+     }
+    },
+    {
+     "name": "Table/Summary row height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-table-summary-row-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Summary table row, 41 plus a 1 px divider. From approved Principal V2 Daily records.",
+     "values": {
+      "Value": {
+       "alias": "Size/Table summary row",
+       "resolved": 42
+      }
+     }
+    },
+    {
+     "name": "Table/Record row height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-table-record-row-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Record table row minimum. Follows Density: 62 Comfortable, 48 Compact.",
+     "values": {
+      "Value": {
+       "alias": "Table/Row height",
+       "resolved": 62
+      }
+     }
+    },
+    {
+     "name": "Table/Row inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-table-row-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Left and right padding of header and body rows. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Table row inset",
+       "resolved": 14
+      }
+     }
+    },
+    {
+     "name": "Metric card/Inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-metric-card-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Supporting metric card padding. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Metric card inset",
+       "resolved": 14
+      }
+     }
+    },
+    {
+     "name": "Metric card/Gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-metric-card-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Supporting metric card vertical gap. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Metric card gap",
+       "resolved": 6
+      }
+     }
+    },
+    {
+     "name": "Metric card/Min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-metric-card-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Supporting metric card height. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Metric card min",
+       "resolved": 156
+      }
+     }
+    },
+    {
+     "name": "Feature metric/Min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-feature-metric-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Featured metric panel height. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Feature metric min",
+       "resolved": 142
+      }
+     }
+    },
+    {
+     "name": "Meter/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-meter-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Coverage meter track. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Meter",
+       "resolved": 9
+      }
+     }
+    },
+    {
+     "name": "Chart/Plot height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-plot-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Plot area height at desktop. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Chart plot",
+       "resolved": 228
+      }
+     }
+    },
+    {
+     "name": "Chart/Track height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-track-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "100% column height. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Chart track",
+       "resolved": 151
+      }
+     }
+    },
+    {
+     "name": "Chart/Bar width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-bar-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Column bar width at desktop. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Chart bar",
+       "resolved": 50
+      }
+     }
+    },
+    {
+     "name": "Chart/Bar radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-bar-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Column bar radius. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Radius/Small",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Chart/Row bar height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-row-bar-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Approved (D-033). Preferred thickness of a horizontal chart bar.",
+     "values": {
+      "Value": {
+       "alias": "Size/Chart row bar",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Alert/Min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-alert-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Inline alert height with a single line. From approved Teacher attendance states.",
+     "values": {
+      "Value": {
+       "alias": "Size/Alert min",
+       "resolved": 64
+      }
+     }
+    },
+    {
+     "name": "Save bar/Min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-save-bar-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Form action bar height. From approved Teacher attendance (72).",
+     "values": {
+      "Value": {
+       "alias": "Size/Save bar",
+       "resolved": 72
+      }
+     }
+    },
+    {
+     "name": "Skeleton/Line height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-skeleton-line-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Skeleton line. From approved Loading roster state.",
+     "values": {
+      "Value": {
+       "alias": "Size/Skeleton line",
+       "resolved": 9
+      }
+     }
+    },
+    {
+     "name": "Dialog/Width S",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-dialog-width-s)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Approved (D-033). Preferred width of confirmation dialogs. Below this plus the gutters, fill the viewport minus the gutters.",
+     "values": {
+      "Value": {
+       "alias": "Size/Dialog/S",
+       "resolved": 400
+      }
+     }
+    },
+    {
+     "name": "Dialog/Width M",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-dialog-width-m)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Approved (D-033). Preferred width of dialogs with a short form or detail. Same rule on small screens.",
+     "values": {
+      "Value": {
+       "alias": "Size/Dialog/M",
+       "resolved": 560
+      }
+     }
+    },
+    {
+     "name": "Side panel/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-side-panel-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Approved (D-033). Preferred width of the detail and filter panel. Full width below 768 px.",
+     "values": {
+      "Value": {
+       "alias": "Size/Side panel",
+       "resolved": 440
+      }
+     }
+    },
+    {
+     "name": "Toast/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-toast-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Approved (D-033). Preferred toast width. Fills the viewport minus the gutters on small screens.",
+     "values": {
+      "Value": {
+       "alias": "Size/Toast",
+       "resolved": 360
+      }
+     }
+    },
+    {
+     "name": "Feature metric/Inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-feature-metric-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Featured metric side padding. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Feature metric inset",
+       "resolved": 18
+      }
+     }
+    },
+    {
+     "name": "Count tile/Inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-count-tile-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Count tile side and bottom padding. From approved Teacher attendance.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Chart/Value gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-value-gap)",
+     "scopes": [
+      "WIDTH_HEIGHT",
+      "GAP"
+     ],
+     "description": "Gap between a value label and its bar. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/5",
+       "resolved": 5
+      }
+     }
+    },
+    {
+     "name": "Chart/Category gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-category-gap)",
+     "scopes": [
+      "WIDTH_HEIGHT",
+      "GAP"
+     ],
+     "description": "Gap between the baseline and the category label. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Chart/Value radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-value-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Radius of the exception value label. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Size/Chart value radius",
+       "resolved": 7
+      }
+     }
+    },
+    {
+     "name": "Chart/Column inset small",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chart-column-inset-small)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Space on each side of a column below 768 px, so columns never touch at 320. Gives 40 px bars at 390, as approved.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/7",
+       "resolved": 7
+      }
+     }
+    },
+    {
+     "name": "Insight panel/Gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-insight-panel-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Line gap inside the insight panel. From approved Principal V2.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/3",
+       "resolved": 3
+      }
+     }
+    },
+    {
+     "name": "Save bar/Action min width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-save-bar-action-min-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Minimum width of the primary action at desktop, so it does not change size between states. From approved Teacher attendance.",
+     "values": {
+      "Value": {
+       "alias": "Size/Save action min",
+       "resolved": 174
+      }
+     }
     }
    ]
   }
@@ -4858,5 +5525,17 @@
    "name": "Gradient/Feature",
    "description": "Featured metric card background: Surface/Feature (#153D31) to Surface/Feature edge (#1C6047), linear. Stops are bound to Semantic variables. Source: approved Principal V2 \"Featured attendance rate\" card. CSS: linear-gradient(118deg, var(--bs2-surface-feature), var(--bs2-surface-feature-edge))."
   }
+ ],
+ "version": "3.0.0",
+ "cssOnly": [
+  {
+   "css": "--bs2-numeric-tabular",
+   "value": "tabular-nums",
+   "use": "font-variant-numeric on numeric table cells and comparable numeric columns (CR-06, approved D-032). Not on dashboard metrics or display type. Figma cannot export OpenType features, so this value exists only in code."
+  }
+ ],
+ "corrections": [
+  "Focus ring: --bs2-focus-ring is the colour; --bs2-focus-ring-style is the complete shadow. Files exported before 2.0.0 used one name for both, which made the shadow invalid.",
+  "Compact density: component tokens that read density are declared again inside [data-density=\"compact\"], and Compact applies only from 1280 px. Files exported before 2.0.0 did not switch component sizes."
  ]
 }

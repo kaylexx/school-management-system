@@ -66,6 +66,61 @@ Three approved areas were also rebuilt from library components. The images are i
 | Principal top bar, 1216 × 72 | `IDENTICAL` |
 | Teacher field row, 1160 × 110 | `FAIL`: 150 px, 0.1176% against a 0.1% limit. All changed pixels are inside the three icon boxes. The library draws the calendar and chevron differently (CR-07, approved). |
 
+### Accepted exception: Teacher field row (D-032)
+
+| | |
+|---|---|
+| Scope | Only the Teacher field row composition: approved node 31:67 (1160 × 110) against library node 46:529 |
+| Size | 150 px, 0.1176% |
+| Cause | The library icon family (CR-07) |
+| Confirmed again in Phase 3 | All 150 px are in three places: calendar icon (90 px), first select chevron (30 px), second select chevron (30 px). No pixel differs anywhere else. |
+| Limit | Stays at 0.1% for every other comparison. Any changed pixel outside those three icons is a failure. |
+
+## Phase 3 check (2026-12-12)
+
+Approved frames, exported again after Phase 3: **11 of 11 `IDENTICAL`**.
+
+Ten approved areas were rebuilt from Phase 3 components (board 5.5, node 87:309). Same rule: more than 8/255 on any channel, limit 0.1%. Pixels in the rounded outer corners are skipped because the two files have different page backgrounds.
+
+| Area | Result |
+|---|---|
+| Featured metric | `PASS`, 1 px |
+| Recording coverage | `PASS`, 2 px. The component is 1 px taller than the approved 105. |
+| Lowest day insight | `PASS`, 1 px |
+| Daily chart | `PASS`, 77 px, 0.0684% |
+| Daily records table | `PASS`, 38 px, 0.0212% |
+| Save bar | `PASS`, 0 px |
+| Loading roster | `PASS`, 37 px, 0.0406%. Compared over the top 140 px, because the approved frame is 28 px taller. |
+| Absent metric | `FAIL`, 274 px, 0.8796%. Icon tile only, 2 px further left (CR-09). |
+| Missing attendance metric | `FAIL`, 287 px, 0.9213%. Same cause (CR-09). |
+| Saved alert | `FAIL`, 47 px, 0.1135%. Check icon only (CR-10). |
+
+### Closeout check (2026-12-12, after the Phase 3 approval)
+
+Everything was exported and compared again after the approval edits.
+
+- Approved frames: **11 of 11 `IDENTICAL`**.
+- Ten rebuilt areas: the same result as above (the chart moved from 77 to 80 px, 0.0711%, still `PASS`).
+- Teacher field row: 150 px, 0.1176%, in the same three icons and nowhere else.
+
+### Intentional differences (approved)
+
+The baseline images are not edited to hide these. The tool still reports `FAIL` for them, and each must match this list exactly.
+
+| Difference | Expected result | Allowed area | Approved in |
+|---|---|---|---|
+| Absent metric card | 274 px, 0.8796% | Icon tile only | CR-09, D-033 |
+| Missing attendance metric card | 287 px, 0.9213% | Icon tile only | CR-09, D-033 |
+| Saved alert | 47 px, 0.1135% | Check icon only | CR-10, D-033 |
+| Teacher field row | 150 px, 0.1176% | Calendar icon and two chevrons only | CR-07, D-032 |
+| Sidebar margins and groups | Not compared with the live component | Whole sidebar; the Phase 2 copy on board 4.7 is still identical | D-032, D-033 |
+
+### Unexpected regressions
+
+None.
+
+The Phase 2 sidebar result applies to the frozen copy on board 4.7 (77:1722). The live sidebar differs on purpose since D-032.
+
 ## Additional safeguard (owner action)
 
 Save a named version in the product file's version history, for example **"Pre-migration baseline 2026-12-12"**. This keeps a restorable copy of the frames as well as the images.
