@@ -1,0 +1,4862 @@
+{
+ "exported": "2026-12-12",
+ "source": "Figma library ztCormP5f8byyaVkJV1GZ2",
+ "collections": [
+  {
+   "name": "Primitives",
+   "id": "VariableCollectionId:3:2",
+   "modes": [
+    "Value"
+   ],
+   "hidden": true,
+   "variables": [
+    {
+     "name": "Color/Brand/25",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-25)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F8FCF7. Approved V1 value (flat name onFeature). Added as a ramp step so on-feature text has a primitive.",
+     "values": {
+      "Value": "#F8FCF7"
+     }
+    },
+    {
+     "name": "Color/Brand/50",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-50)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F0F7F2. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F0F7F2"
+     }
+    },
+    {
+     "name": "Color/Brand/100",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-100)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #DDEDE3. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#DDEDE3"
+     }
+    },
+    {
+     "name": "Color/Brand/200",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-200)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #C2DACD. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#C2DACD"
+     }
+    },
+    {
+     "name": "Color/Brand/300",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-300)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #A0C9B4. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#A0C9B4"
+     }
+    },
+    {
+     "name": "Color/Brand/400",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-400)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #6BAC90. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#6BAC90"
+     }
+    },
+    {
+     "name": "Color/Brand/500",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-500)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #3C886A. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#3C886A"
+     }
+    },
+    {
+     "name": "Color/Brand/600",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-600)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #287355. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#287355"
+     }
+    },
+    {
+     "name": "Color/Brand/700",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-700)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #1C6047. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#1C6047"
+     }
+    },
+    {
+     "name": "Color/Brand/800",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-800)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #175442. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#175442"
+     }
+    },
+    {
+     "name": "Color/Brand/900",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-900)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #153D31. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#153D31"
+     }
+    },
+    {
+     "name": "Color/Brand/950",
+     "type": "COLOR",
+     "css": "var(--bs2-color-brand-950)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #0D2D24. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#0D2D24"
+     }
+    },
+    {
+     "name": "Color/Neutral/0",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-0)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #FFFFFF. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#FFFFFF"
+     }
+    },
+    {
+     "name": "Color/Neutral/25",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-25)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F8FAF8. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F8FAF8"
+     }
+    },
+    {
+     "name": "Color/Neutral/50",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-50)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F4F6F4. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F4F6F4"
+     }
+    },
+    {
+     "name": "Color/Neutral/75",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-75)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F2F5F2. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F2F5F2"
+     }
+    },
+    {
+     "name": "Color/Neutral/100",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-100)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #E5EBE5. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#E5EBE5"
+     }
+    },
+    {
+     "name": "Color/Neutral/150",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-150)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #DEE8E0. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#DEE8E0"
+     }
+    },
+    {
+     "name": "Color/Neutral/160",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-160)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #DDE7E0. Approved V1 value (Chart/Expected span). Kept exact; one unit darker than Neutral/150.",
+     "values": {
+      "Value": "#DDE7E0"
+     }
+    },
+    {
+     "name": "Color/Neutral/200",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-200)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #D0DBD3. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#D0DBD3"
+     }
+    },
+    {
+     "name": "Color/Neutral/300",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-300)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #B6C4BA. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#B6C4BA"
+     }
+    },
+    {
+     "name": "Color/Neutral/400",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-400)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #98A89E. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#98A89E"
+     }
+    },
+    {
+     "name": "Color/Neutral/500",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-500)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #7B897F. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#7B897F"
+     }
+    },
+    {
+     "name": "Color/Neutral/600",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-600)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #596A60. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#596A60"
+     }
+    },
+    {
+     "name": "Color/Neutral/700",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-700)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #4C5E54. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#4C5E54"
+     }
+    },
+    {
+     "name": "Color/Neutral/800",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-800)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #34453B. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#34453B"
+     }
+    },
+    {
+     "name": "Color/Neutral/900",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-900)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #18261F. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#18261F"
+     }
+    },
+    {
+     "name": "Color/Neutral/950",
+     "type": "COLOR",
+     "css": "var(--bs2-color-neutral-950)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #101B15. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#101B15"
+     }
+    },
+    {
+     "name": "Color/Warning/50",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-50)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #FBF2E3. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#FBF2E3"
+     }
+    },
+    {
+     "name": "Color/Warning/100",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-100)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F3E3C5. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F3E3C5"
+     }
+    },
+    {
+     "name": "Color/Warning/300",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-300)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #DEBE83. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#DEBE83"
+     }
+    },
+    {
+     "name": "Color/Warning/500",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-500)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #BC8A41. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#BC8A41"
+     }
+    },
+    {
+     "name": "Color/Warning/650",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-650)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #916426. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#916426"
+     }
+    },
+    {
+     "name": "Color/Warning/800",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-800)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #704817. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#704817"
+     }
+    },
+    {
+     "name": "Color/Warning/900",
+     "type": "COLOR",
+     "css": "var(--bs2-color-warning-900)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #4E2E10. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#4E2E10"
+     }
+    },
+    {
+     "name": "Color/Danger/50",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-50)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #FFF5F6. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#FFF5F6"
+     }
+    },
+    {
+     "name": "Color/Danger/100",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-100)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #FAE9EC. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#FAE9EC"
+     }
+    },
+    {
+     "name": "Color/Danger/300",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-300)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #EAB4BE. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#EAB4BE"
+     }
+    },
+    {
+     "name": "Color/Danger/500",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-500)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #C55D70. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#C55D70"
+     }
+    },
+    {
+     "name": "Color/Danger/700",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-700)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #9D2F3D. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#9D2F3D"
+     }
+    },
+    {
+     "name": "Color/Danger/800",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-800)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #7E2130. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#7E2130"
+     }
+    },
+    {
+     "name": "Color/Danger/900",
+     "type": "COLOR",
+     "css": "var(--bs2-color-danger-900)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #581722. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#581722"
+     }
+    },
+    {
+     "name": "Color/Information/50",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-50)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #F4F7FB. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#F4F7FB"
+     }
+    },
+    {
+     "name": "Color/Information/100",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-100)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #E8EFF8. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#E8EFF8"
+     }
+    },
+    {
+     "name": "Color/Information/300",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-300)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #BCD0E9. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#BCD0E9"
+     }
+    },
+    {
+     "name": "Color/Information/500",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-500)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #6D95C4. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#6D95C4"
+     }
+    },
+    {
+     "name": "Color/Information/650",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-650)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #245CA0. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#245CA0"
+     }
+    },
+    {
+     "name": "Color/Information/750",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-750)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #334E79. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#334E79"
+     }
+    },
+    {
+     "name": "Color/Information/900",
+     "type": "COLOR",
+     "css": "var(--bs2-color-information-900)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value #1C3457. Never bind directly; use a Semantic token.",
+     "values": {
+      "Value": "#1C3457"
+     }
+    },
+    {
+     "name": "Color/Overlay/Scrim",
+     "type": "COLOR",
+     "css": "var(--bs2-color-overlay-scrim)",
+     "scopes": [],
+     "description": "Primitive. APPROVED (P1-01, D-031): modal and drawer scrim, Neutral/950 #101B15 at 48%.",
+     "values": {
+      "Value": "#101B157A"
+     }
+    },
+    {
+     "name": "Spacing/0",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-0)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 0
+     }
+    },
+    {
+     "name": "Spacing/4",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-4)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 4
+     }
+    },
+    {
+     "name": "Spacing/8",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-8)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 8
+     }
+    },
+    {
+     "name": "Spacing/12",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-12)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 12
+     }
+    },
+    {
+     "name": "Spacing/16",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-16)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 16
+     }
+    },
+    {
+     "name": "Spacing/20",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-20)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 20
+     }
+    },
+    {
+     "name": "Spacing/24",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-24)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 24
+     }
+    },
+    {
+     "name": "Spacing/28",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-28)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 28
+     }
+    },
+    {
+     "name": "Spacing/32",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-32)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 32
+     }
+    },
+    {
+     "name": "Spacing/40",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-40)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 40
+     }
+    },
+    {
+     "name": "Spacing/48",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-48)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 48
+     }
+    },
+    {
+     "name": "Spacing/64",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-64)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 64
+     }
+    },
+    {
+     "name": "Radius/4",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-4)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 4
+     }
+    },
+    {
+     "name": "Radius/8",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-8)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 8
+     }
+    },
+    {
+     "name": "Radius/10",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-10)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 10
+     }
+    },
+    {
+     "name": "Radius/12",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-12)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 12
+     }
+    },
+    {
+     "name": "Radius/14",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-14)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 14
+     }
+    },
+    {
+     "name": "Radius/18",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-18)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 18
+     }
+    },
+    {
+     "name": "Radius/24",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-24)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 24
+     }
+    },
+    {
+     "name": "Radius/99",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-99)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 99
+     }
+    },
+    {
+     "name": "Size/Control/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-control-s)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 36
+     }
+    },
+    {
+     "name": "Size/Control/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-control-m)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 44
+     }
+    },
+    {
+     "name": "Size/Control/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-control-l)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 48
+     }
+    },
+    {
+     "name": "Size/Icon/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-icon-s)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 16
+     }
+    },
+    {
+     "name": "Size/Icon/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-icon-m)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 18
+     }
+    },
+    {
+     "name": "Size/Icon/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-icon-l)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 20
+     }
+    },
+    {
+     "name": "Size/Icon/XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-icon-xl)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 24
+     }
+    },
+    {
+     "name": "Size/Target/Minimum",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-target-minimum)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 24
+     }
+    },
+    {
+     "name": "Size/Target/Preferred",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-target-preferred)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 44
+     }
+    },
+    {
+     "name": "Size/Row/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-row-s)",
+     "scopes": [],
+     "description": "Primitive. APPROVED with Compact density (CR-05, D-031): compact table and roster row 48.",
+     "values": {
+      "Value": 48
+     }
+    },
+    {
+     "name": "Size/Row/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-row-l)",
+     "scopes": [],
+     "description": "Primitive. Approved: roster row height in the Teacher attendance pilot (62).",
+     "values": {
+      "Value": 62
+     }
+    },
+    {
+     "name": "Width/Sidebar",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-sidebar)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 224
+     }
+    },
+    {
+     "name": "Width/Drawer",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-drawer)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 288
+     }
+    },
+    {
+     "name": "Width/Content max",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-content-max)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 1440
+     }
+    },
+    {
+     "name": "Width/Reading max",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-reading-max)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 720
+     }
+    },
+    {
+     "name": "Stroke/Subtle",
+     "type": "FLOAT",
+     "css": "var(--bs2-stroke-subtle)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 1
+     }
+    },
+    {
+     "name": "Stroke/Focus",
+     "type": "FLOAT",
+     "css": "var(--bs2-stroke-focus)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 2
+     }
+    },
+    {
+     "name": "Motion/Fast",
+     "type": "FLOAT",
+     "css": "var(--bs2-duration-fast)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 100
+     }
+    },
+    {
+     "name": "Motion/Standard",
+     "type": "FLOAT",
+     "css": "var(--bs2-duration-standard)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 160
+     }
+    },
+    {
+     "name": "Motion/Slow",
+     "type": "FLOAT",
+     "css": "var(--bs2-duration-slow)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 220
+     }
+    },
+    {
+     "name": "Motion/Reduced",
+     "type": "FLOAT",
+     "css": "var(--bs2-duration-reduced)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 0
+     }
+    },
+    {
+     "name": "Viewport/390",
+     "type": "FLOAT",
+     "css": "var(--bs2-viewport-390)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 390
+     }
+    },
+    {
+     "name": "Viewport/768",
+     "type": "FLOAT",
+     "css": "var(--bs2-viewport-768)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 768
+     }
+    },
+    {
+     "name": "Viewport/1280",
+     "type": "FLOAT",
+     "css": "var(--bs2-viewport-1280)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 1280
+     }
+    },
+    {
+     "name": "Viewport/1440",
+     "type": "FLOAT",
+     "css": "var(--bs2-viewport-1440)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 1440
+     }
+    },
+    {
+     "name": "Grid/Mobile columns",
+     "type": "FLOAT",
+     "css": "var(--bs2-grid-mobile-columns)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 4
+     }
+    },
+    {
+     "name": "Grid/Tablet columns",
+     "type": "FLOAT",
+     "css": "var(--bs2-grid-tablet-columns)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 8
+     }
+    },
+    {
+     "name": "Grid/Desktop columns",
+     "type": "FLOAT",
+     "css": "var(--bs2-grid-desktop-columns)",
+     "scopes": [],
+     "description": "Primitive. Approved V1 value.",
+     "values": {
+      "Value": 12
+     }
+    },
+    {
+     "name": "Font/Family/Display",
+     "type": "STRING",
+     "css": "var(--bs2-font-family-display)",
+     "scopes": [],
+     "description": "Primitive font family. Display = headings, metrics, wordmark. Text = interface, body, tables, forms.",
+     "values": {
+      "Value": "Bricolage Grotesque"
+     }
+    },
+    {
+     "name": "Font/Family/Text",
+     "type": "STRING",
+     "css": "var(--bs2-font-family-text)",
+     "scopes": [],
+     "description": "Primitive font family. Display = headings, metrics, wordmark. Text = interface, body, tables, forms.",
+     "values": {
+      "Value": "Inter"
+     }
+    },
+    {
+     "name": "Width/Card min",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-card-min)",
+     "scopes": [],
+     "description": "Primitive. APPROVED (P1-04, D-031): minimum card width in wrapping rows on Desktop XL, Desktop and Tablet. Subject to realistic-content overflow tests.",
+     "values": {
+      "Value": 240
+     }
+    },
+    {
+     "name": "Width/Card min compact",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-card-min-compact)",
+     "scopes": [],
+     "description": "Primitive. APPROVED (P1-04, D-031): minimum card width on Mobile (2 across at 390, 1 at 320).",
+     "values": {
+      "Value": 160
+     }
+    },
+    {
+     "name": "Spacing/2",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-2)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new value): micro padding for badges.",
+     "values": {
+      "Value": 2
+     }
+    },
+    {
+     "name": "Spacing/6",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-6)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved V1 value — icon-to-label gap in fields and status badges.",
+     "values": {
+      "Value": 6
+     }
+    },
+    {
+     "name": "Radius/11",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-11)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 value — icon tiles and the account chip.",
+     "values": {
+      "Value": 11
+     }
+    },
+    {
+     "name": "Navigation/Item height",
+     "type": "FLOAT",
+     "css": "var(--bs2-navigation-item-height)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 navigation item height.",
+     "values": {
+      "Value": 42
+     }
+    },
+    {
+     "name": "Navigation/Icon gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-navigation-icon-gap)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 icon-to-label gap in navigation items.",
+     "values": {
+      "Value": 9
+     }
+    },
+    {
+     "name": "Navigation/Item spacing",
+     "type": "FLOAT",
+     "css": "var(--bs2-navigation-item-spacing)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 gap between navigation items.",
+     "values": {
+      "Value": 3
+     }
+    },
+    {
+     "name": "Navigation/Indicator width",
+     "type": "FLOAT",
+     "css": "var(--bs2-navigation-indicator-width)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 current-destination indicator width.",
+     "values": {
+      "Value": 3
+     }
+    },
+    {
+     "name": "Navigation/Indicator height",
+     "type": "FLOAT",
+     "css": "var(--bs2-navigation-indicator-height)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 current-destination indicator height.",
+     "values": {
+      "Value": 20
+     }
+    },
+    {
+     "name": "Size/Chip",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-chip)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved V1 status badge height.",
+     "values": {
+      "Value": 30
+     }
+    },
+    {
+     "name": "Size/Tile",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-tile)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 icon tile size.",
+     "values": {
+      "Value": 36
+     }
+    },
+    {
+     "name": "Size/Header",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-header)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved application header height.",
+     "values": {
+      "Value": 72
+     }
+    },
+    {
+     "name": "Size/Avatar/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-avatar-s)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): small avatar.",
+     "values": {
+      "Value": 24
+     }
+    },
+    {
+     "name": "Size/Avatar/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-avatar-m)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2): approved Principal V2 account avatar.",
+     "values": {
+      "Value": 34
+     }
+    },
+    {
+     "name": "Size/Avatar/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-avatar-l)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): large avatar.",
+     "values": {
+      "Value": 44
+     }
+    },
+    {
+     "name": "Size/Badge",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-badge)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): count badge height.",
+     "values": {
+      "Value": 20
+     }
+    },
+    {
+     "name": "Size/Selection control",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-selection-control)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): checkbox and radio box size; the touch target is the whole row.",
+     "values": {
+      "Value": 20
+     }
+    },
+    {
+     "name": "Size/Switch width",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-switch-width)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): switch track width (height 24 = Size/Target/Minimum).",
+     "values": {
+      "Value": 40
+     }
+    },
+    {
+     "name": "Size/Textarea min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-textarea-min)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): textarea minimum height (3 lines plus padding).",
+     "values": {
+      "Value": 96
+     }
+    },
+    {
+     "name": "Width/Tooltip max",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-tooltip-max)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): tooltip maximum width.",
+     "values": {
+      "Value": 280
+     }
+    },
+    {
+     "name": "Width/Menu min",
+     "type": "FLOAT",
+     "css": "var(--bs2-width-menu-min)",
+     "scopes": [],
+     "description": "Primitive. ADDITION (Phase 2, new): menu minimum width.",
+     "values": {
+      "Value": 200
+     }
+    },
+    {
+     "name": "Spacing/3",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-3)",
+     "scopes": [],
+     "description": "Primitive. Approved V2 value (Principal V2 navigation item spacing; switch knob inset). Addition with no new value, Phase 2.",
+     "values": {
+      "Value": 3
+     }
+    },
+    {
+     "name": "Spacing/7",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-7)",
+     "scopes": [],
+     "description": "Primitive. Approved V2 value (Brand lockup and Account chip inset and gap). Addition with no new value, Phase 2.",
+     "values": {
+      "Value": 7
+     }
+    },
+    {
+     "name": "Spacing/10",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-10)",
+     "scopes": [],
+     "description": "Primitive. Approved V2 value (navigation group label inset, selected item end inset, top-bar school context gap). Addition with no new value, Phase 2.",
+     "values": {
+      "Value": 10
+     }
+    },
+    {
+     "name": "Spacing/22",
+     "type": "FLOAT",
+     "css": "var(--bs2-spacing-22)",
+     "scopes": [],
+     "description": "Primitive. Approved V2 value (gap between sidebar sections). Addition with no new value, Phase 2.",
+     "values": {
+      "Value": 22
+     }
+    }
+   ]
+  },
+  {
+   "name": "Semantic",
+   "id": "VariableCollectionId:3:103",
+   "modes": [
+    "Light"
+   ],
+   "hidden": false,
+   "variables": [
+    {
+     "name": "Surface/Canvas",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-canvas)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Page background behind cards. V1 Surface/Canvas (flat: canvas).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/50",
+       "resolved": "#F4F6F4"
+      }
+     }
+    },
+    {
+     "name": "Surface/Raised",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-raised)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Cards, panels, tables, inputs. V1 Surface/Raised (flat: surface).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/0",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Surface/Nested",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-nested)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Inset areas inside a raised surface. V1 Surface/Nested (flat: nested).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/75",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Surface/Sidebar",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-sidebar)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Sidebar and navigation group background. V1 Surface/Sidebar (flat: Navigation/Group surface).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/25",
+       "resolved": "#F8FAF8"
+      }
+     }
+    },
+    {
+     "name": "Surface/Selected",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-selected)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Selected row, active segment. V1 Surface/Selected (flat: highlight).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/100",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Surface/Hover",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Hover on rows and quiet controls. V1 Surface/Hover.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/75",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Surface/Pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Pressed quiet controls. V1 Surface/Pressed.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/100",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Surface/Disabled",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-disabled)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Disabled control background. V1 Surface/Disabled (flat: disabledBg).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/100",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Surface/Feature",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-feature)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Featured metric card, gradient start. V1 Surface/Feature (flat: feature).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/900",
+       "resolved": "#153D31"
+      }
+     }
+    },
+    {
+     "name": "Surface/Feature edge",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-feature-edge)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Featured card gradient end. V1 Surface/Feature edge (flat: Feature/Gradient edge).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/700",
+       "resolved": "#1C6047"
+      }
+     }
+    },
+    {
+     "name": "Surface/Scrim",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-scrim)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Backdrop behind modals and the mobile navigation drawer. APPROVED (P1-01, D-031).",
+     "values": {
+      "Light": {
+       "alias": "Color/Overlay/Scrim",
+       "resolved": "#101B157A"
+      }
+     }
+    },
+    {
+     "name": "Text/Primary",
+     "type": "COLOR",
+     "css": "var(--bs2-text-primary)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Headings, values, primary copy. V1 Text/Primary (flat: ink). 15.7:1 on Raised.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/900",
+       "resolved": "#18261F"
+      }
+     }
+    },
+    {
+     "name": "Text/Secondary",
+     "type": "COLOR",
+     "css": "var(--bs2-text-secondary)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Supporting copy, labels. V1 Text/Secondary (flat: muted).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/700",
+       "resolved": "#4C5E54"
+      }
+     }
+    },
+    {
+     "name": "Text/Subdued",
+     "type": "COLOR",
+     "css": "var(--bs2-text-subdued)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Captions, metadata. V1 Text/Subdued (flat: quiet).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/600",
+       "resolved": "#596A60"
+      }
+     }
+    },
+    {
+     "name": "Text/Disabled",
+     "type": "COLOR",
+     "css": "var(--bs2-text-disabled)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Disabled labels. V1 Text/Disabled (flat: disabled).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/600",
+       "resolved": "#596A60"
+      }
+     }
+    },
+    {
+     "name": "Text/On action",
+     "type": "COLOR",
+     "css": "var(--bs2-text-on-action)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Text on Action/Primary. V1 Text/On action.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/0",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Text/On feature",
+     "type": "COLOR",
+     "css": "var(--bs2-text-on-feature)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Text on Surface/Feature. V1 Text/On feature (flat: onFeature).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/25",
+       "resolved": "#F8FCF7"
+      }
+     }
+    },
+    {
+     "name": "Text/On feature secondary",
+     "type": "COLOR",
+     "css": "var(--bs2-text-on-feature-secondary)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Secondary text on Surface/Feature. V1 (flat: featureMuted).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/200",
+       "resolved": "#C2DACD"
+      }
+     }
+    },
+    {
+     "name": "Text/Link",
+     "type": "COLOR",
+     "css": "var(--bs2-text-link)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "ADDITION (no new value): inline links. Same value as Action/Primary.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Icon/Default",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-default)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Default icon colour. V1 Icon/Default.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/700",
+       "resolved": "#4C5E54"
+      }
+     }
+    },
+    {
+     "name": "Icon/Strong",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-strong)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Emphasised icons. V1 Icon/Strong.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/900",
+       "resolved": "#18261F"
+      }
+     }
+    },
+    {
+     "name": "Icon/Subdued",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-subdued)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "ADDITION (no new value): decorative and metadata icons.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/600",
+       "resolved": "#596A60"
+      }
+     }
+    },
+    {
+     "name": "Icon/Selected",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-selected)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Icons in selected navigation and controls. V1 Icon/Selected.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Icon/Inverse",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-inverse)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Icons on Action/Primary. V1 Icon/Inverse.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/0",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Icon/On feature",
+     "type": "COLOR",
+     "css": "var(--bs2-icon-on-feature)",
+     "scopes": [
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "ADDITION (no new value): icons on Surface/Feature.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/25",
+       "resolved": "#F8FCF7"
+      }
+     }
+    },
+    {
+     "name": "Border/Divider",
+     "type": "COLOR",
+     "css": "var(--bs2-border-divider)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Card outlines, dividers, table rules. V1 Border/Divider (flat: line, grid).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/100",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Border/Control",
+     "type": "COLOR",
+     "css": "var(--bs2-border-control)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Input and checkbox outlines (3:1 non-text contrast). V1 Border/Control (flat: control).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/500",
+       "resolved": "#7B897F"
+      }
+     }
+    },
+    {
+     "name": "Border/Strong",
+     "type": "COLOR",
+     "css": "var(--bs2-border-strong)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Emphasised outlines. V1 Border/Strong.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/600",
+       "resolved": "#596A60"
+      }
+     }
+    },
+    {
+     "name": "Border/Selected",
+     "type": "COLOR",
+     "css": "var(--bs2-border-selected)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Selected card or segment outline. V1 Border/Selected.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Action/Primary",
+     "type": "COLOR",
+     "css": "var(--bs2-action-primary)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Primary buttons, active toggles. V1 Action/Primary (flat: action, success).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Action/Primary hover",
+     "type": "COLOR",
+     "css": "var(--bs2-action-primary-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Primary hover.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/700",
+       "resolved": "#1C6047"
+      }
+     }
+    },
+    {
+     "name": "Action/Primary pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-action-primary-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Primary pressed.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/900",
+       "resolved": "#153D31"
+      }
+     }
+    },
+    {
+     "name": "Action/Secondary hover",
+     "type": "COLOR",
+     "css": "var(--bs2-action-secondary-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Secondary hover.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/75",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Action/Secondary pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-action-secondary-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Secondary pressed.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/100",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Action/Destructive",
+     "type": "COLOR",
+     "css": "var(--bs2-action-destructive)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Destructive buttons. V1 Action/Destructive.",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/700",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Action/Destructive hover",
+     "type": "COLOR",
+     "css": "var(--bs2-action-destructive-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Destructive hover.",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/800",
+       "resolved": "#7E2130"
+      }
+     }
+    },
+    {
+     "name": "Action/Destructive pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-action-destructive-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Destructive pressed.",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/900",
+       "resolved": "#581722"
+      }
+     }
+    },
+    {
+     "name": "Action/Disabled",
+     "type": "COLOR",
+     "css": "var(--bs2-action-disabled)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Action/Disabled.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/100",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Focus/Ring",
+     "type": "COLOR",
+     "css": "var(--bs2-focus-ring)",
+     "scopes": [
+      "STROKE_COLOR",
+      "EFFECT_COLOR"
+     ],
+     "description": "Keyboard focus indicator, 2 px with 2 px offset. V1 Focus/Ring (flat: focus).",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/650",
+       "resolved": "#245CA0"
+      }
+     }
+    },
+    {
+     "name": "Selection/Fill",
+     "type": "COLOR",
+     "css": "var(--bs2-selection-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Active navigation item, selected option. V1 Selection/Fill.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/100",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Selection/Text",
+     "type": "COLOR",
+     "css": "var(--bs2-selection-text)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Text in active navigation. V1 Selection/Text.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Selection/Indicator",
+     "type": "COLOR",
+     "css": "var(--bs2-selection-indicator)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Active indicator bar or dot. V1 Selection/Indicator.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Success surface",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-success-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Feedback/Success surface (flat: successBg).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/100",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Success ink",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-success-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "V1 Feedback/Success ink (flat: success).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Warning surface",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-warning-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Feedback/Warning surface (flat: warnBg).",
+     "values": {
+      "Light": {
+       "alias": "Color/Warning/50",
+       "resolved": "#FBF2E3"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Warning ink",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-warning-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "V1 Feedback/Warning ink (flat: warnInk).",
+     "values": {
+      "Light": {
+       "alias": "Color/Warning/800",
+       "resolved": "#704817"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Danger surface",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-danger-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Feedback/Danger surface (flat: dangerBg).",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/100",
+       "resolved": "#FAE9EC"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Danger ink",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-danger-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "V1 Feedback/Danger ink (flat: danger).",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/700",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Info surface",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-info-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "V1 Feedback/Info surface (flat: infoBg).",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/100",
+       "resolved": "#E8EFF8"
+      }
+     }
+    },
+    {
+     "name": "Feedback/Info ink",
+     "type": "COLOR",
+     "css": "var(--bs2-feedback-info-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "V1 Feedback/Info ink (flat: info).",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/750",
+       "resolved": "#334E79"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Present ink",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-present-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Present status text and icon. Matches the approved Teacher attendance pilot (#175442).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/800",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Present surface",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-present-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Selected Present segment and status chip background.",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/100",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Absent ink",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-absent-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Absent status text and icon. Matches the approved pilot (#9D2F3D).",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/700",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Absent surface",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-absent-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Selected Absent segment and status chip background.",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/100",
+       "resolved": "#FAE9EC"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Late ink",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-late-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Late status text and icon. Matches the approved pilot (#704817).",
+     "values": {
+      "Light": {
+       "alias": "Color/Warning/800",
+       "resolved": "#704817"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Late surface",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-late-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Selected Late segment and status chip background.",
+     "values": {
+      "Light": {
+       "alias": "Color/Warning/50",
+       "resolved": "#FBF2E3"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Unmarked ink",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-unmarked-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Draft state, not a recorded status (D-030). Matches the approved pilot (#4C5E54).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/700",
+       "resolved": "#4C5E54"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Unmarked surface",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-unmarked-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Background of an unmarked (draft) row or chip.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/75",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Attendance/Unmarked border",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-unmarked-border)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Dashed outline for unmarked rows that still need a decision.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/500",
+       "resolved": "#7B897F"
+      }
+     }
+    },
+    {
+     "name": "Attendance/No SMS ink",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-no-sms-ink)",
+     "scopes": [
+      "SHAPE_FILL",
+      "TEXT_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "ADDITION (no new value): No SMS indicator. Uses the information hue so it never reads as an attendance status.",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/750",
+       "resolved": "#334E79"
+      }
+     }
+    },
+    {
+     "name": "Attendance/No SMS surface",
+     "type": "COLOR",
+     "css": "var(--bs2-attendance-no-sms-surface)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "ADDITION (no new value): No SMS indicator background.",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/100",
+       "resolved": "#E8EFF8"
+      }
+     }
+    },
+    {
+     "name": "Chart/Primary series",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-primary-series)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Main data series. V1 Chart/Primary series (flat: chart).",
+     "values": {
+      "Light": {
+       "alias": "Color/Brand/600",
+       "resolved": "#287355"
+      }
+     }
+    },
+    {
+     "name": "Chart/Secondary series",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-secondary-series)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Comparison series. V1 Chart/Secondary series.",
+     "values": {
+      "Light": {
+       "alias": "Color/Information/650",
+       "resolved": "#245CA0"
+      }
+     }
+    },
+    {
+     "name": "Chart/Third series",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-third-series)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Third series. V1 Chart/Third series.",
+     "values": {
+      "Light": {
+       "alias": "Color/Danger/700",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Chart/Exception",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-exception)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Lowest value, exceptions, focused point. V1 Chart/Exception (flat: chartLow, chartFocus).",
+     "values": {
+      "Light": {
+       "alias": "Color/Warning/650",
+       "resolved": "#916426"
+      }
+     }
+    },
+    {
+     "name": "Chart/Full scale track",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-full-scale-track)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Bar and progress tracks. V1 Chart/Full scale track (flat: Chart/Track).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/150",
+       "resolved": "#DEE8E0"
+      }
+     }
+    },
+    {
+     "name": "Chart/Expected span",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-expected-span)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Expected-range band. V1 (flat: Chart/Expected span).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/160",
+       "resolved": "#DDE7E0"
+      }
+     }
+    },
+    {
+     "name": "Chart/Grid",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-grid)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Gridlines. V1 Chart/Grid (flat: grid).",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/100",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Chart/Labels",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-labels)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Axis and value labels. V1 Chart/Labels.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/700",
+       "resolved": "#4C5E54"
+      }
+     }
+    },
+    {
+     "name": "Chart/Unknown",
+     "type": "COLOR",
+     "css": "var(--bs2-chart-unknown)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL",
+      "STROKE_COLOR"
+     ],
+     "description": "Missing or unknown data. V1 Chart/Unknown.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/500",
+       "resolved": "#7B897F"
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/4. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/4",
+       "resolved": 4
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-s)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/8. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-m)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/12. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-l)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/16. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/20. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/20",
+       "resolved": 20
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/2XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-2xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/24. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/3XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-3xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/28. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/28",
+       "resolved": 28
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/2XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-2xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/4. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/4",
+       "resolved": 4
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/8. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-s)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/12. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-m)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/16. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-l)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/24. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/32. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/32",
+       "resolved": 32
+      }
+     }
+    },
+    {
+     "name": "Space/Stack/2XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-stack-2xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/40. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/40",
+       "resolved": 40
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/2XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-2xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/4. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/4",
+       "resolved": 4
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/8. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-s)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/12. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-m)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/16. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-l)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/24. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Space/Section/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-section-m)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/24. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Space/Section/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-section-l)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/32. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/32",
+       "resolved": 32
+      }
+     }
+    },
+    {
+     "name": "Space/Section/XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-section-xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/48. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/48",
+       "resolved": 48
+      }
+     }
+    },
+    {
+     "name": "Space/Section/2XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-section-2xl)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/64. ",
+     "values": {
+      "Light": {
+       "alias": "Spacing/64",
+       "resolved": 64
+      }
+     }
+    },
+    {
+     "name": "Radius/Tiny",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-tiny)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/4. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/4",
+       "resolved": 4
+      }
+     }
+    },
+    {
+     "name": "Radius/Small",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-small)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/8. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Radius/Control",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-control)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/10. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Radius/Panel",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-panel)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/12. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Radius/Card",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-card)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/14. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/14",
+       "resolved": 14
+      }
+     }
+    },
+    {
+     "name": "Radius/Card large",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-card-large)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/18. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/18",
+       "resolved": 18
+      }
+     }
+    },
+    {
+     "name": "Radius/Sheet",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-sheet)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/24. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/24",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Radius/Pill",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-pill)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/99. ",
+     "values": {
+      "Light": {
+       "alias": "Radius/99",
+       "resolved": 99
+      }
+     }
+    },
+    {
+     "name": "Stroke/Divider",
+     "type": "FLOAT",
+     "css": "var(--bs2-stroke-divider)",
+     "scopes": [
+      "STROKE_FLOAT"
+     ],
+     "description": "Aliases Primitives/Stroke/Subtle. ",
+     "values": {
+      "Light": {
+       "alias": "Stroke/Subtle",
+       "resolved": 1
+      }
+     }
+    },
+    {
+     "name": "Stroke/Keyboard focus",
+     "type": "FLOAT",
+     "css": "var(--bs2-stroke-keyboard-focus)",
+     "scopes": [
+      "STROKE_FLOAT"
+     ],
+     "description": "Aliases Primitives/Stroke/Focus. ",
+     "values": {
+      "Light": {
+       "alias": "Stroke/Focus",
+       "resolved": 2
+      }
+     }
+    },
+    {
+     "name": "Icon/Size/S",
+     "type": "FLOAT",
+     "css": "var(--bs2-icon-size-s)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Icon/S. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Icon/S",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Icon/Size/M",
+     "type": "FLOAT",
+     "css": "var(--bs2-icon-size-m)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Icon/M. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Icon/M",
+       "resolved": 18
+      }
+     }
+    },
+    {
+     "name": "Icon/Size/L",
+     "type": "FLOAT",
+     "css": "var(--bs2-icon-size-l)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Icon/L. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Icon/L",
+       "resolved": 20
+      }
+     }
+    },
+    {
+     "name": "Icon/Size/XL",
+     "type": "FLOAT",
+     "css": "var(--bs2-icon-size-xl)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Icon/XL. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Icon/XL",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Control/Touch target",
+     "type": "FLOAT",
+     "css": "var(--bs2-control-touch-target)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Target/Preferred. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Target/Preferred",
+       "resolved": 44
+      }
+     }
+    },
+    {
+     "name": "Control/Minimum target",
+     "type": "FLOAT",
+     "css": "var(--bs2-control-minimum-target)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Target/Minimum. ",
+     "values": {
+      "Light": {
+       "alias": "Size/Target/Minimum",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Motion/Fast",
+     "type": "FLOAT",
+     "css": "var(--bs2-motion-fast)",
+     "scopes": [],
+     "description": "Aliases Primitives/Motion/Fast. Duration in ms; no Figma scope (code only).",
+     "values": {
+      "Light": {
+       "alias": "Motion/Fast",
+       "resolved": 100
+      }
+     }
+    },
+    {
+     "name": "Motion/Interaction duration",
+     "type": "FLOAT",
+     "css": "var(--bs2-motion-interaction-duration)",
+     "scopes": [],
+     "description": "Aliases Primitives/Motion/Standard. Duration in ms; no Figma scope (code only).",
+     "values": {
+      "Light": {
+       "alias": "Motion/Standard",
+       "resolved": 160
+      }
+     }
+    },
+    {
+     "name": "Motion/Slow",
+     "type": "FLOAT",
+     "css": "var(--bs2-motion-slow)",
+     "scopes": [],
+     "description": "Aliases Primitives/Motion/Slow. Duration in ms; no Figma scope (code only).",
+     "values": {
+      "Light": {
+       "alias": "Motion/Slow",
+       "resolved": 220
+      }
+     }
+    },
+    {
+     "name": "Motion/Reduced duration",
+     "type": "FLOAT",
+     "css": "var(--bs2-motion-reduced-duration)",
+     "scopes": [],
+     "description": "Aliases Primitives/Motion/Reduced. Duration in ms; no Figma scope (code only).",
+     "values": {
+      "Light": {
+       "alias": "Motion/Reduced",
+       "resolved": 0
+      }
+     }
+    },
+    {
+     "name": "Surface/Inverse",
+     "type": "COLOR",
+     "css": "var(--bs2-surface-inverse)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "ADDITION (no new value): dark surface for tooltips. Text/On action on it is 15.7:1.",
+     "values": {
+      "Light": {
+       "alias": "Color/Neutral/900",
+       "resolved": "#18261F"
+      }
+     }
+    },
+    {
+     "name": "Space/Inset/2XS",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inset-2xs)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/2. ADDITION (Phase 2).",
+     "values": {
+      "Light": {
+       "alias": "Spacing/2",
+       "resolved": 2
+      }
+     }
+    },
+    {
+     "name": "Space/Inline/Icon",
+     "type": "FLOAT",
+     "css": "var(--bs2-space-inline-icon)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Spacing/6. Icon-to-label gap in fields and chips (approved V1).",
+     "values": {
+      "Light": {
+       "alias": "Spacing/6",
+       "resolved": 6
+      }
+     }
+    },
+    {
+     "name": "Radius/Tile",
+     "type": "FLOAT",
+     "css": "var(--bs2-radius-tile)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Primitives/Radius/11. Icon tiles and account chip (approved Principal V2).",
+     "values": {
+      "Light": {
+       "alias": "Radius/11",
+       "resolved": 11
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Density",
+   "id": "VariableCollectionId:3:217",
+   "modes": [
+    "Comfortable",
+    "Compact"
+   ],
+   "hidden": false,
+   "variables": [
+    {
+     "name": "Control/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-control-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Buttons and inputs. Comfortable 44 = V1 Control/Height. Compact 36 is desktop-only; never below the 24 minimum target. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Size/Control/M",
+       "resolved": 44
+      },
+      "Compact": {
+       "alias": "Size/Control/S",
+       "resolved": 36
+      }
+     }
+    },
+    {
+     "name": "Control/Large height",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-control-large-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Large fields. Comfortable 48 = V1 Control/Large height. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Size/Control/L",
+       "resolved": 48
+      },
+      "Compact": {
+       "alias": "Size/Control/M",
+       "resolved": 44
+      }
+     }
+    },
+    {
+     "name": "Control/Icon",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-control-icon)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Icon size inside controls and navigation. Comfortable 18 = V1 Control/Icon. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Size/Icon/M",
+       "resolved": 18
+      },
+      "Compact": {
+       "alias": "Size/Icon/S",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Table/Row height",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-table-row-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Roster and table rows. Comfortable 62 = approved attendance pilot. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Size/Row/L",
+       "resolved": 62
+      },
+      "Compact": {
+       "alias": "Size/Row/S",
+       "resolved": 48
+      }
+     }
+    },
+    {
+     "name": "Table/Cell padding",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-table-cell-padding)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Horizontal cell padding. Comfortable 12 = V1 Table/Cell padding. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      },
+      "Compact": {
+       "alias": "Spacing/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Card/Padding",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-card-padding)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Inner padding of cards and panels. Compact values are CR-05 (approved in principle, D-029).",
+     "values": {
+      "Comfortable": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      },
+      "Compact": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Stack/Gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-stack-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Default gap between stacked blocks in a card. Compact values approved (CR-05, D-031): desktop data views only; touch layouts stay Comfortable.",
+     "values": {
+      "Comfortable": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      },
+      "Compact": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "List/Gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-list-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Gap between list items and form fields. Compact values are CR-05 (approved in principle, D-029).",
+     "values": {
+      "Comfortable": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      },
+      "Compact": {
+       "alias": "Spacing/8",
+       "resolved": 8
+      }
+     }
+    },
+    {
+     "name": "Navigation/Item height",
+     "type": "FLOAT",
+     "css": "var(--bs2-density-navigation-item-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Navigation item height. Comfortable 42 = approved Principal V2. Compact 36 (CR-05, D-031), desktop only.",
+     "values": {
+      "Comfortable": {
+       "alias": "Navigation/Item height",
+       "resolved": 42
+      },
+      "Compact": {
+       "alias": "Size/Control/S",
+       "resolved": 36
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Layout",
+   "id": "VariableCollectionId:3:226",
+   "modes": [
+    "Desktop XL",
+    "Desktop",
+    "Tablet",
+    "Mobile"
+   ],
+   "hidden": false,
+   "variables": [
+    {
+     "name": "Viewport/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-viewport-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Reference frame width for each mode.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Viewport/1440",
+       "resolved": 1440
+      },
+      "Desktop": {
+       "alias": "Viewport/1280",
+       "resolved": 1280
+      },
+      "Tablet": {
+       "alias": "Viewport/768",
+       "resolved": 768
+      },
+      "Mobile": {
+       "alias": "Viewport/390",
+       "resolved": 390
+      }
+     }
+    },
+    {
+     "name": "Grid/Columns",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-grid-columns)",
+     "scopes": [],
+     "description": "Column count. Matches the V1 grid styles.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Grid/Desktop columns",
+       "resolved": 12
+      },
+      "Desktop": {
+       "alias": "Grid/Desktop columns",
+       "resolved": 12
+      },
+      "Tablet": {
+       "alias": "Grid/Tablet columns",
+       "resolved": 8
+      },
+      "Mobile": {
+       "alias": "Grid/Mobile columns",
+       "resolved": 4
+      }
+     }
+    },
+    {
+     "name": "Grid/Gutter",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-grid-gutter)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Column gutter. V1 Layout/Default gutter and Mobile gutter.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      },
+      "Desktop": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      },
+      "Tablet": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      },
+      "Mobile": {
+       "alias": "Spacing/12",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Grid/Margin",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-grid-margin)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Page margin (content offset). V1 Layout/Desktop, Laptop, Tablet and Mobile margin.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Spacing/28",
+       "resolved": 28
+      },
+      "Desktop": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      },
+      "Tablet": {
+       "alias": "Spacing/24",
+       "resolved": 24
+      },
+      "Mobile": {
+       "alias": "Spacing/16",
+       "resolved": 16
+      }
+     }
+    },
+    {
+     "name": "Sidebar/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-sidebar-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Persistent sidebar width; 0 where navigation moves into the drawer. V1 Layout/Sidebar.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Width/Sidebar",
+       "resolved": 224
+      },
+      "Desktop": {
+       "alias": "Width/Sidebar",
+       "resolved": 224
+      },
+      "Tablet": {
+       "alias": "Spacing/0",
+       "resolved": 0
+      },
+      "Mobile": {
+       "alias": "Spacing/0",
+       "resolved": 0
+      }
+     }
+    },
+    {
+     "name": "Drawer/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-drawer-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Navigation drawer width. V1 Layout/Drawer.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Width/Drawer",
+       "resolved": 288
+      },
+      "Desktop": {
+       "alias": "Width/Drawer",
+       "resolved": 288
+      },
+      "Tablet": {
+       "alias": "Width/Drawer",
+       "resolved": 288
+      },
+      "Mobile": {
+       "alias": "Width/Drawer",
+       "resolved": 288
+      }
+     }
+    },
+    {
+     "name": "Content/Max width",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-content-max-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "V1 Layout/Content max.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Width/Content max",
+       "resolved": 1440
+      },
+      "Desktop": {
+       "alias": "Width/Content max",
+       "resolved": 1440
+      },
+      "Tablet": {
+       "alias": "Width/Content max",
+       "resolved": 1440
+      },
+      "Mobile": {
+       "alias": "Width/Content max",
+       "resolved": 1440
+      }
+     }
+    },
+    {
+     "name": "Content/Reading max",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-content-reading-max)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Maximum width for long text. V1 Layout/Reading max.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Width/Reading max",
+       "resolved": 720
+      },
+      "Desktop": {
+       "alias": "Width/Reading max",
+       "resolved": 720
+      },
+      "Tablet": {
+       "alias": "Width/Reading max",
+       "resolved": 720
+      },
+      "Mobile": {
+       "alias": "Width/Reading max",
+       "resolved": 720
+      }
+     }
+    },
+    {
+     "name": "Sidebar/Behaviour",
+     "type": "STRING",
+     "css": "var(--bs2-layout-sidebar-behaviour)",
+     "scopes": [],
+     "description": "Persistent sidebar on desktop modes; overlay drawer on tablet and mobile.",
+     "values": {
+      "Desktop XL": "Persistent",
+      "Desktop": "Persistent",
+      "Tablet": "Drawer",
+      "Mobile": "Drawer"
+     }
+    },
+    {
+     "name": "Card/Min width",
+     "type": "FLOAT",
+     "css": "var(--bs2-layout-card-min-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "APPROVED (P1-04, D-031): min width for cards in wrapping rows. Desktop XL/Desktop/Tablet 240; Mobile 160.",
+     "values": {
+      "Desktop XL": {
+       "alias": "Width/Card min",
+       "resolved": 240
+      },
+      "Desktop": {
+       "alias": "Width/Card min",
+       "resolved": 240
+      },
+      "Tablet": {
+       "alias": "Width/Card min",
+       "resolved": 240
+      },
+      "Mobile": {
+       "alias": "Width/Card min compact",
+       "resolved": 160
+      }
+     }
+    },
+    {
+     "name": "Sidebar/Visible",
+     "type": "BOOLEAN",
+     "css": "var(--bs2-layout-sidebar-visible)",
+     "scopes": [
+      "ALL_SCOPES"
+     ],
+     "description": "ADDITION: true where the sidebar is persistent (desktop modes). Bind to the sidebar layer visibility.",
+     "values": {
+      "Desktop XL": true,
+      "Desktop": true,
+      "Tablet": false,
+      "Mobile": false
+     }
+    },
+    {
+     "name": "Navigation/Menu button visible",
+     "type": "BOOLEAN",
+     "css": "var(--bs2-layout-navigation-menu-button-visible)",
+     "scopes": [
+      "ALL_SCOPES"
+     ],
+     "description": "ADDITION: true where navigation moves into the drawer (tablet, mobile). Bind to the menu button visibility.",
+     "values": {
+      "Desktop XL": false,
+      "Desktop": false,
+      "Tablet": true,
+      "Mobile": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Component",
+   "id": "VariableCollectionId:3:236",
+   "modes": [
+    "Value"
+   ],
+   "hidden": false,
+   "variables": [
+    {
+     "name": "Button/Primary fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-primary-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Primary fill. Aliases Semantic/Action/Primary.",
+     "values": {
+      "Value": {
+       "alias": "Action/Primary",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Button/Primary text",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-primary-text)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Primary text. Aliases Semantic/Text/On action.",
+     "values": {
+      "Value": {
+       "alias": "Text/On action",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Button/Primary hover",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-primary-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Primary hover. Aliases Semantic/Action/Primary hover.",
+     "values": {
+      "Value": {
+       "alias": "Action/Primary hover",
+       "resolved": "#1C6047"
+      }
+     }
+    },
+    {
+     "name": "Button/Primary pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-primary-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Primary pressed. Aliases Semantic/Action/Primary pressed.",
+     "values": {
+      "Value": {
+       "alias": "Action/Primary pressed",
+       "resolved": "#153D31"
+      }
+     }
+    },
+    {
+     "name": "Field/Outline",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-outline)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Mirrors V1 Component tokens/Field/Outline. Aliases Semantic/Border/Control.",
+     "values": {
+      "Value": {
+       "alias": "Border/Control",
+       "resolved": "#7B897F"
+      }
+     }
+    },
+    {
+     "name": "Field/Focus ring",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-focus-ring)",
+     "scopes": [
+      "STROKE_COLOR",
+      "EFFECT_COLOR"
+     ],
+     "description": "Mirrors V1 Component tokens/Field/Focus ring. Aliases Semantic/Focus/Ring.",
+     "values": {
+      "Value": {
+       "alias": "Focus/Ring",
+       "resolved": "#245CA0"
+      }
+     }
+    },
+    {
+     "name": "Navigation/Active fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-navigation-active-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Navigation/Active fill. Aliases Semantic/Selection/Fill.",
+     "values": {
+      "Value": {
+       "alias": "Selection/Fill",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Navigation/Active text",
+     "type": "COLOR",
+     "css": "var(--bs2-component-navigation-active-text)",
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Navigation/Active text. Aliases Semantic/Selection/Text.",
+     "values": {
+      "Value": {
+       "alias": "Selection/Text",
+       "resolved": "#175442"
+      }
+     }
+    },
+    {
+     "name": "Card/Feature start",
+     "type": "COLOR",
+     "css": "var(--bs2-component-card-feature-start)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Card/Feature start. Aliases Semantic/Surface/Feature.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Feature",
+       "resolved": "#153D31"
+      }
+     }
+    },
+    {
+     "name": "Card/Feature end",
+     "type": "COLOR",
+     "css": "var(--bs2-component-card-feature-end)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Card/Feature end. Aliases Semantic/Surface/Feature edge.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Feature edge",
+       "resolved": "#1C6047"
+      }
+     }
+    },
+    {
+     "name": "Table/Divider",
+     "type": "COLOR",
+     "css": "var(--bs2-component-table-divider)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Mirrors V1 Component tokens/Table/Divider. Aliases Semantic/Border/Divider.",
+     "values": {
+      "Value": {
+       "alias": "Border/Divider",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Table/Exception fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-table-exception-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Mirrors V1 Component tokens/Table/Exception fill. Aliases Semantic/Feedback/Warning surface.",
+     "values": {
+      "Value": {
+       "alias": "Feedback/Warning surface",
+       "resolved": "#FBF2E3"
+      }
+     }
+    },
+    {
+     "name": "Button/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-button-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Height. Aliases Density/Control/Height.",
+     "values": {
+      "Value": {
+       "alias": "Control/Height",
+       "resolved": 44
+      }
+     }
+    },
+    {
+     "name": "Field/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-field-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Mirrors V1 Component tokens/Field/Height. Aliases Density/Control/Large height.",
+     "values": {
+      "Value": {
+       "alias": "Control/Large height",
+       "resolved": 48
+      }
+     }
+    },
+    {
+     "name": "Navigation/Icon size",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-icon-size)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Mirrors V1 Component tokens/Navigation/Icon size. Aliases Density/Control/Icon.",
+     "values": {
+      "Value": {
+       "alias": "Control/Icon",
+       "resolved": 18
+      }
+     }
+    },
+    {
+     "name": "Panel/Radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-panel-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Mirrors V1 Component tokens/Panel/Radius. Aliases Semantic/Radius/Card large.",
+     "values": {
+      "Value": {
+       "alias": "Radius/Card large",
+       "resolved": 18
+      }
+     }
+    },
+    {
+     "name": "Button/Radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-button-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Mirrors V1 Component tokens/Button/Radius. Aliases Semantic/Radius/Control.",
+     "values": {
+      "Value": {
+       "alias": "Radius/Control",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Field/Radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-field-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Mirrors V1 Component tokens/Field/Radius. Aliases Semantic/Radius/Control.",
+     "values": {
+      "Value": {
+       "alias": "Radius/Control",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Table/Cell padding",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-table-cell-padding)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Mirrors V1 Component tokens/Table/Cell padding. Aliases Density/Table/Cell padding.",
+     "values": {
+      "Value": {
+       "alias": "Table/Cell padding",
+       "resolved": 12
+      }
+     }
+    },
+    {
+     "name": "Button/Secondary fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-secondary-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Surface/Raised.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Raised",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Button/Secondary outline",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-secondary-outline)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Aliases Semantic/Border/Control (3:1 non-text).",
+     "values": {
+      "Value": {
+       "alias": "Border/Control",
+       "resolved": "#7B897F"
+      }
+     }
+    },
+    {
+     "name": "Button/Secondary hover",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-secondary-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Action/Secondary hover.",
+     "values": {
+      "Value": {
+       "alias": "Action/Secondary hover",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Button/Secondary pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-secondary-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Action/Secondary pressed.",
+     "values": {
+      "Value": {
+       "alias": "Action/Secondary pressed",
+       "resolved": "#DDEDE3"
+      }
+     }
+    },
+    {
+     "name": "Button/Destructive fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-destructive-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Action/Destructive.",
+     "values": {
+      "Value": {
+       "alias": "Action/Destructive",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Button/Destructive hover",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-destructive-hover)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Action/Destructive hover.",
+     "values": {
+      "Value": {
+       "alias": "Action/Destructive hover",
+       "resolved": "#7E2130"
+      }
+     }
+    },
+    {
+     "name": "Button/Destructive pressed",
+     "type": "COLOR",
+     "css": "var(--bs2-component-button-destructive-pressed)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Action/Destructive pressed.",
+     "values": {
+      "Value": {
+       "alias": "Action/Destructive pressed",
+       "resolved": "#581722"
+      }
+     }
+    },
+    {
+     "name": "Button/Large height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-button-large-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Density/Control/Large height.",
+     "values": {
+      "Value": {
+       "alias": "Control/Large height",
+       "resolved": 48
+      }
+     }
+    },
+    {
+     "name": "Field/Fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Surface/Raised.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Raised",
+       "resolved": "#FFFFFF"
+      }
+     }
+    },
+    {
+     "name": "Field/Hover outline",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-hover-outline)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Aliases Semantic/Border/Strong.",
+     "values": {
+      "Value": {
+       "alias": "Border/Strong",
+       "resolved": "#596A60"
+      }
+     }
+    },
+    {
+     "name": "Field/Error outline",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-error-outline)",
+     "scopes": [
+      "STROKE_COLOR"
+     ],
+     "description": "Aliases Semantic/Feedback/Danger ink.",
+     "values": {
+      "Value": {
+       "alias": "Feedback/Danger ink",
+       "resolved": "#9D2F3D"
+      }
+     }
+    },
+    {
+     "name": "Field/Disabled fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-disabled-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Surface/Disabled.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Disabled",
+       "resolved": "#E5EBE5"
+      }
+     }
+    },
+    {
+     "name": "Field/Read-only fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-field-read-only-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Surface/Nested.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Nested",
+       "resolved": "#F2F5F2"
+      }
+     }
+    },
+    {
+     "name": "Field/Textarea min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-field-textarea-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Textarea min.",
+     "values": {
+      "Value": {
+       "alias": "Size/Textarea min",
+       "resolved": 96
+      }
+     }
+    },
+    {
+     "name": "Navigation/Item height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-item-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Density/Navigation/Item height (42 / 36).",
+     "values": {
+      "Value": {
+       "alias": "Navigation/Item height",
+       "resolved": 42
+      }
+     }
+    },
+    {
+     "name": "Navigation/Icon gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-icon-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Navigation/Icon gap (approved 9).",
+     "values": {
+      "Value": {
+       "alias": "Navigation/Icon gap",
+       "resolved": 9
+      }
+     }
+    },
+    {
+     "name": "Navigation/Item spacing",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-item-spacing)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Aliases Primitives/Navigation/Item spacing (approved 3).",
+     "values": {
+      "Value": {
+       "alias": "Navigation/Item spacing",
+       "resolved": 3
+      }
+     }
+    },
+    {
+     "name": "Navigation/Indicator width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-indicator-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Navigation/Indicator width.",
+     "values": {
+      "Value": {
+       "alias": "Navigation/Indicator width",
+       "resolved": 3
+      }
+     }
+    },
+    {
+     "name": "Navigation/Indicator height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-indicator-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Navigation/Indicator height.",
+     "values": {
+      "Value": {
+       "alias": "Navigation/Indicator height",
+       "resolved": 20
+      }
+     }
+    },
+    {
+     "name": "Chip/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-chip-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Chip (approved 30).",
+     "values": {
+      "Value": {
+       "alias": "Size/Chip",
+       "resolved": 30
+      }
+     }
+    },
+    {
+     "name": "Badge/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-badge-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Badge.",
+     "values": {
+      "Value": {
+       "alias": "Size/Badge",
+       "resolved": 20
+      }
+     }
+    },
+    {
+     "name": "Tile/Size",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-tile-size)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Tile (approved 36).",
+     "values": {
+      "Value": {
+       "alias": "Size/Tile",
+       "resolved": 36
+      }
+     }
+    },
+    {
+     "name": "Tile/Radius",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-tile-radius)",
+     "scopes": [
+      "CORNER_RADIUS"
+     ],
+     "description": "Aliases Semantic/Radius/Tile (approved 11).",
+     "values": {
+      "Value": {
+       "alias": "Radius/Tile",
+       "resolved": 11
+      }
+     }
+    },
+    {
+     "name": "Avatar/Size S",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-avatar-size-s)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Avatar/S.",
+     "values": {
+      "Value": {
+       "alias": "Size/Avatar/S",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Avatar/Size M",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-avatar-size-m)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Avatar/M (approved 34).",
+     "values": {
+      "Value": {
+       "alias": "Size/Avatar/M",
+       "resolved": 34
+      }
+     }
+    },
+    {
+     "name": "Avatar/Size L",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-avatar-size-l)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Avatar/L.",
+     "values": {
+      "Value": {
+       "alias": "Size/Avatar/L",
+       "resolved": 44
+      }
+     }
+    },
+    {
+     "name": "Top bar/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-top-bar-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Header (approved 72).",
+     "values": {
+      "Value": {
+       "alias": "Size/Header",
+       "resolved": 72
+      }
+     }
+    },
+    {
+     "name": "Selection control/Size",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-selection-control-size)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Selection control.",
+     "values": {
+      "Value": {
+       "alias": "Size/Selection control",
+       "resolved": 20
+      }
+     }
+    },
+    {
+     "name": "Switch/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-switch-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Switch width.",
+     "values": {
+      "Value": {
+       "alias": "Size/Switch width",
+       "resolved": 40
+      }
+     }
+    },
+    {
+     "name": "Switch/Height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-switch-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Size/Target/Minimum (24).",
+     "values": {
+      "Value": {
+       "alias": "Size/Target/Minimum",
+       "resolved": 24
+      }
+     }
+    },
+    {
+     "name": "Tooltip/Fill",
+     "type": "COLOR",
+     "css": "var(--bs2-component-tooltip-fill)",
+     "scopes": [
+      "FRAME_FILL",
+      "SHAPE_FILL"
+     ],
+     "description": "Aliases Semantic/Surface/Inverse.",
+     "values": {
+      "Value": {
+       "alias": "Surface/Inverse",
+       "resolved": "#18261F"
+      }
+     }
+    },
+    {
+     "name": "Tooltip/Max width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-tooltip-max-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Width/Tooltip max.",
+     "values": {
+      "Value": {
+       "alias": "Width/Tooltip max",
+       "resolved": 280
+      }
+     }
+    },
+    {
+     "name": "Menu/Min width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-menu-min-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Width/Menu min.",
+     "values": {
+      "Value": {
+       "alias": "Width/Menu min",
+       "resolved": 200
+      }
+     }
+    },
+    {
+     "name": "Drawer/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-drawer-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Aliases Primitives/Width/Drawer (288).",
+     "values": {
+      "Value": {
+       "alias": "Width/Drawer",
+       "resolved": 288
+      }
+     }
+    },
+    {
+     "name": "Sidebar/Section gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-sidebar-section-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Gap between sidebar sections (lockup, groups, footer). Approved V2 22. Used by Sidebar and Mobile navigation drawer.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/22",
+       "resolved": 22
+      }
+     }
+    },
+    {
+     "name": "Navigation/Label inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-navigation-label-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Horizontal inset of the navigation group label and the end inset of a selected navigation item. Approved V2 10.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Top bar/Context gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-top-bar-context-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Gap between the school tile and the school name in the desktop top bar. Approved V2 10.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Identity/Inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-identity-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Inner inset of the Brand lockup (left) and Account chip (both sides). Approved V2 7.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/7",
+       "resolved": 7
+      }
+     }
+    },
+    {
+     "name": "Identity/Gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-identity-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Gap between tile and wordmark in the Brand lockup. Approved V2 7.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/7",
+       "resolved": 7
+      }
+     }
+    },
+    {
+     "name": "Identity/Inset end",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-identity-inset-end)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Right inset of the Brand lockup. Approved V2 6.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/6",
+       "resolved": 6
+      }
+     }
+    },
+    {
+     "name": "Switch/Inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-switch-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Component. Inset between the switch track and its knob (24 − 18) / 2 = 3.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/3",
+       "resolved": 3
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "textStyles": [
+  {
+   "name": "Display/Page title",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 44,
+   "lineHeight": 52,
+   "letterSpacing": 0,
+   "description": "Page title on desktop (1440, 1280). Source: V1 Display, Foundations Display/Page desktop, exploration V2/Page title. CSS: --bs2-type-display-page-title."
+  },
+  {
+   "name": "Display/Page title compact",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 36,
+   "lineHeight": 40,
+   "letterSpacing": 0,
+   "description": "Page title on tablet and dense layouts. Source: Foundations Display/Page compact."
+  },
+  {
+   "name": "Display/Page title mobile",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 32,
+   "lineHeight": 40,
+   "letterSpacing": 0,
+   "description": "Page title on mobile (390 and below). Source: Foundations Display/Page mobile."
+  },
+  {
+   "name": "Metric/Featured",
+   "family": "Bricolage Grotesque",
+   "style": "Bold",
+   "size": 60,
+   "lineHeight": 64,
+   "letterSpacing": 0,
+   "description": "Single hero metric in a featured card. Source: V1 Feature, exploration V2/Featured metric."
+  },
+  {
+   "name": "Metric/Standard",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 36,
+   "lineHeight": 40,
+   "letterSpacing": 0,
+   "description": "Metric card values. Source: V1 Metric, exploration V2/Secondary metric."
+  },
+  {
+   "name": "Metric/Insight",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 34,
+   "lineHeight": 38,
+   "letterSpacing": 0,
+   "description": "Insight values (lowest day, comparisons). Source: Foundations Metric/Insight, exploration V2/Lowest day metric."
+  },
+  {
+   "name": "Metric/Compact",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 28,
+   "lineHeight": 36,
+   "letterSpacing": 0,
+   "description": "Metric values on tablet and mobile. Source: Foundations Metric/Compact."
+  },
+  {
+   "name": "Heading/Section",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 22,
+   "lineHeight": 28,
+   "letterSpacing": 0,
+   "description": "Section headings within a page. Source: V1 Section, exploration V2/Section title."
+  },
+  {
+   "name": "Heading/Card",
+   "family": "Bricolage Grotesque",
+   "style": "Medium",
+   "size": 18,
+   "lineHeight": 24,
+   "letterSpacing": 0,
+   "description": "Card and panel titles. Source: V1 Title, Foundations Heading/Subheading."
+  },
+  {
+   "name": "Body/Large",
+   "family": "Inter",
+   "style": "Regular",
+   "size": 16,
+   "lineHeight": 24,
+   "letterSpacing": 0,
+   "description": "Lead paragraphs and empty-state copy. Source: Foundations Body/Large."
+  },
+  {
+   "name": "Body/Default",
+   "family": "Inter",
+   "style": "Regular",
+   "size": 14,
+   "lineHeight": 22,
+   "letterSpacing": 0,
+   "description": "Default interface and body text, table cells. Source: V1 Body, Foundations Body/Default and Table/Cell."
+  },
+  {
+   "name": "Body/Supporting",
+   "family": "Inter",
+   "style": "Regular",
+   "size": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Supporting copy under headings (tighter leading). Source: exploration V2/Supporting copy (used by Principal V2)."
+  },
+  {
+   "name": "Body/Small",
+   "family": "Inter",
+   "style": "Regular",
+   "size": 13,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Helper text, secondary details. Source: V1 Small, Foundations Body/Small and Support/Helper."
+  },
+  {
+   "name": "Body/Strong",
+   "family": "Inter",
+   "style": "Semi Bold",
+   "size": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Emphasised inline text, names in rows. Source: V1 Strong."
+  },
+  {
+   "name": "Label/Default",
+   "family": "Inter",
+   "style": "Medium",
+   "size": 13,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Form labels, status labels, chips. Source: V1 Label, Foundations Label/Default and Support/Status."
+  },
+  {
+   "name": "Label/Strong",
+   "family": "Inter",
+   "style": "Semi Bold",
+   "size": 13,
+   "lineHeight": 18,
+   "letterSpacing": 0,
+   "description": "Compact emphasised labels in dense rows. Source: exploration SmallStrong (used by Principal V2)."
+  },
+  {
+   "name": "Caption/Default",
+   "family": "Inter",
+   "style": "Regular",
+   "size": 12,
+   "lineHeight": 16,
+   "letterSpacing": 0,
+   "description": "Captions, timestamps, axis labels. Source: V1 Caption, Foundations Label/Caption."
+  },
+  {
+   "name": "Action/Button",
+   "family": "Inter",
+   "style": "Semi Bold",
+   "size": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Button and link-button labels. Source: Foundations Action/Button. Same values as Body/Strong; separate role so buttons can change independently."
+  },
+  {
+   "name": "Navigation/Item",
+   "family": "Inter",
+   "style": "Medium",
+   "size": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Sidebar and tab items. Source: V1 Nav, Foundations Navigation/Item."
+  },
+  {
+   "name": "Navigation/Group",
+   "family": "Inter",
+   "style": "Semi Bold",
+   "size": 12,
+   "lineHeight": 16,
+   "letterSpacing": 0,
+   "description": "Sidebar group labels. Source: Foundations Navigation/Group, exploration V2/Navigation group."
+  },
+  {
+   "name": "Number/Default",
+   "family": "Inter",
+   "style": "Semi Bold",
+   "size": 14,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Numbers in tables, charts and records. Source: Foundations Table/Number, exploration V2/Chart value and Records value. Tabular figures pending CR-06."
+  },
+  {
+   "name": "Brand/Wordmark",
+   "family": "Bricolage Grotesque",
+   "style": "SemiBold",
+   "size": 15,
+   "lineHeight": 20,
+   "letterSpacing": 0,
+   "description": "Product wordmark in the sidebar. Source: V1 Brand, exploration V2/Wordmark."
+  }
+ ],
+ "effectStyles": [
+  {
+   "name": "Elevation/Flat",
+   "description": "No shadow. Default for cards on Surface/Canvas; separation comes from Border/Divider. Source: Foundations Elevation/Base.",
+   "effects": []
+  },
+  {
+   "name": "Elevation/Raised",
+   "description": "Cards that need lift: featured cards, sticky summaries. Source: Foundations Elevation/Raised.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 3,
+     "radius": 10,
+     "spread": 0,
+     "color": "#18261F12"
+    }
+   ]
+  },
+  {
+   "name": "Elevation/Overlay",
+   "description": "Dropdowns, popovers, menus, tooltips. Source: Foundations Elevation/Overlay.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 8,
+     "radius": 24,
+     "spread": 0,
+     "color": "#18261F1F"
+    }
+   ]
+  },
+  {
+   "name": "Elevation/Overlay legacy",
+   "description": "V1 Elevation/Overlay, kept for exact parity of approved frames. Colour differs by one unit from Elevation/Overlay; consolidation is CR-04. Do not use in new work.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 8,
+     "radius": 24,
+     "spread": 0,
+     "color": "#17261F1F"
+    }
+   ]
+  },
+  {
+   "name": "Elevation/Modal",
+   "description": "APPROVED (P1-02, D-031): modals and full drawers. 0 16 48, #18261F 16%.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 16,
+     "radius": 48,
+     "spread": 0,
+     "color": "#18261F29"
+    }
+   ]
+  },
+  {
+   "name": "Elevation/Floating",
+   "description": "APPROVED (P1-03, D-031): bottom-anchored floating elements such as the sticky attendance save bar. 0 -4 16, #18261F 8%.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": -4,
+     "radius": 16,
+     "spread": 0,
+     "color": "#18261F14"
+    }
+   ]
+  },
+  {
+   "name": "Focus/Ring",
+   "description": "Keyboard focus: 2 px Surface/Raised gap + 2 px Focus/Ring (#245CA0), drawn as two spread shadows. Ring colour bound to Semantic Focus/Ring. Figma renders shadow spread only when the layer clips content, so Focus variants have Clip content on. In code: box-shadow var(--bs2-focus-ring-style) or outline 2 px with 2 px offset.",
+   "effects": [
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 0,
+     "radius": 0,
+     "spread": 2,
+     "color": "#FFFFFF"
+    },
+    {
+     "type": "DROP_SHADOW",
+     "x": 0,
+     "y": 0,
+     "radius": 0,
+     "spread": 4,
+     "color": "#245CA0"
+    }
+   ]
+  }
+ ],
+ "gridStyles": [
+  {
+   "name": "Layout/Desktop XL · 1440",
+   "grids": [
+    {
+     "pattern": "COLUMNS",
+     "count": 12,
+     "gutter": 16,
+     "offset": 28
+    }
+   ]
+  },
+  {
+   "name": "Layout/Desktop · 1280",
+   "grids": [
+    {
+     "pattern": "COLUMNS",
+     "count": 12,
+     "gutter": 16,
+     "offset": 24
+    }
+   ]
+  },
+  {
+   "name": "Layout/Tablet · 768",
+   "grids": [
+    {
+     "pattern": "COLUMNS",
+     "count": 8,
+     "gutter": 16,
+     "offset": 24
+    }
+   ]
+  },
+  {
+   "name": "Layout/Mobile · 390",
+   "grids": [
+    {
+     "pattern": "COLUMNS",
+     "count": 4,
+     "gutter": 12,
+     "offset": 16
+    }
+   ]
+  }
+ ],
+ "paintStyles": [
+  {
+   "name": "Gradient/Feature",
+   "description": "Featured metric card background: Surface/Feature (#153D31) to Surface/Feature edge (#1C6047), linear. Stops are bound to Semantic variables. Source: approved Principal V2 \"Featured attendance rate\" card. CSS: linear-gradient(118deg, var(--bs2-surface-feature), var(--bs2-surface-feature-edge))."
+  }
+ ]
+}

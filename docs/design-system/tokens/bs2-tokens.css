@@ -1,0 +1,425 @@
+/*
+ * Baltimore Schools Design System: design tokens (Phase 1 Foundations, Phase 2 Core and Navigation)
+ * Generated 2026-12-12 from Figma library ztCormP5f8byyaVkJV1GZ2. Do not edit by hand;
+ * regenerate from the library export. Handoff artefact for Codex (T-E-30); not yet wired into the application.
+ *
+ * Layers: primitives (never use directly in components) -> semantic -> component.
+ * Density: :root = Comfortable; [data-density="compact"] = Compact (desktop data views only).
+ * Layout: :root = Desktop XL (>=1440); media queries for Desktop, Tablet, Mobile.
+ * P1-01 to P1-04 and Compact density are approved (D-031). CR-06 (tabular figures) is proposed and not included.
+ */
+
+:root {
+  /* ---- Primitives ---- */
+  --bs2-color-brand-25: #F8FCF7;
+  --bs2-color-brand-50: #F0F7F2;
+  --bs2-color-brand-100: #DDEDE3;
+  --bs2-color-brand-200: #C2DACD;
+  --bs2-color-brand-300: #A0C9B4;
+  --bs2-color-brand-400: #6BAC90;
+  --bs2-color-brand-500: #3C886A;
+  --bs2-color-brand-600: #287355;
+  --bs2-color-brand-700: #1C6047;
+  --bs2-color-brand-800: #175442;
+  --bs2-color-brand-900: #153D31;
+  --bs2-color-brand-950: #0D2D24;
+  --bs2-color-neutral-0: #FFFFFF;
+  --bs2-color-neutral-25: #F8FAF8;
+  --bs2-color-neutral-50: #F4F6F4;
+  --bs2-color-neutral-75: #F2F5F2;
+  --bs2-color-neutral-100: #E5EBE5;
+  --bs2-color-neutral-150: #DEE8E0;
+  --bs2-color-neutral-160: #DDE7E0;
+  --bs2-color-neutral-200: #D0DBD3;
+  --bs2-color-neutral-300: #B6C4BA;
+  --bs2-color-neutral-400: #98A89E;
+  --bs2-color-neutral-500: #7B897F;
+  --bs2-color-neutral-600: #596A60;
+  --bs2-color-neutral-700: #4C5E54;
+  --bs2-color-neutral-800: #34453B;
+  --bs2-color-neutral-900: #18261F;
+  --bs2-color-neutral-950: #101B15;
+  --bs2-color-warning-50: #FBF2E3;
+  --bs2-color-warning-100: #F3E3C5;
+  --bs2-color-warning-300: #DEBE83;
+  --bs2-color-warning-500: #BC8A41;
+  --bs2-color-warning-650: #916426;
+  --bs2-color-warning-800: #704817;
+  --bs2-color-warning-900: #4E2E10;
+  --bs2-color-danger-50: #FFF5F6;
+  --bs2-color-danger-100: #FAE9EC;
+  --bs2-color-danger-300: #EAB4BE;
+  --bs2-color-danger-500: #C55D70;
+  --bs2-color-danger-700: #9D2F3D;
+  --bs2-color-danger-800: #7E2130;
+  --bs2-color-danger-900: #581722;
+  --bs2-color-information-50: #F4F7FB;
+  --bs2-color-information-100: #E8EFF8;
+  --bs2-color-information-300: #BCD0E9;
+  --bs2-color-information-500: #6D95C4;
+  --bs2-color-information-650: #245CA0;
+  --bs2-color-information-750: #334E79;
+  --bs2-color-information-900: #1C3457;
+  --bs2-color-overlay-scrim: #101B157A;
+  --bs2-spacing-0: 0;
+  --bs2-spacing-4: 4px;
+  --bs2-spacing-8: 8px;
+  --bs2-spacing-12: 12px;
+  --bs2-spacing-16: 16px;
+  --bs2-spacing-20: 20px;
+  --bs2-spacing-24: 24px;
+  --bs2-spacing-28: 28px;
+  --bs2-spacing-32: 32px;
+  --bs2-spacing-40: 40px;
+  --bs2-spacing-48: 48px;
+  --bs2-spacing-64: 64px;
+  --bs2-radius-4: 4px;
+  --bs2-radius-8: 8px;
+  --bs2-radius-10: 10px;
+  --bs2-radius-12: 12px;
+  --bs2-radius-14: 14px;
+  --bs2-radius-18: 18px;
+  --bs2-radius-24: 24px;
+  --bs2-radius-99: 99px;
+  --bs2-size-control-s: 36px;
+  --bs2-size-control-m: 44px;
+  --bs2-size-control-l: 48px;
+  --bs2-size-icon-s: 16px;
+  --bs2-size-icon-m: 18px;
+  --bs2-size-icon-l: 20px;
+  --bs2-size-icon-xl: 24px;
+  --bs2-size-target-minimum: 24px;
+  --bs2-size-target-preferred: 44px;
+  --bs2-size-row-s: 48px;
+  --bs2-size-row-l: 62px;
+  --bs2-width-sidebar: 224px;
+  --bs2-width-drawer: 288px;
+  --bs2-width-content-max: 1440px;
+  --bs2-width-reading-max: 720px;
+  --bs2-stroke-subtle: 1px;
+  --bs2-stroke-focus: 2px;
+  --bs2-duration-fast: 100ms;
+  --bs2-duration-standard: 160ms;
+  --bs2-duration-slow: 220ms;
+  --bs2-duration-reduced: 0ms;
+  --bs2-viewport-390: 390px;
+  --bs2-viewport-768: 768px;
+  --bs2-viewport-1280: 1280px;
+  --bs2-viewport-1440: 1440px;
+  --bs2-grid-mobile-columns: 4;
+  --bs2-grid-tablet-columns: 8;
+  --bs2-grid-desktop-columns: 12;
+  --bs2-font-family-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --bs2-font-family-text: "Inter", system-ui, sans-serif;
+  --bs2-width-card-min: 240px;
+  --bs2-width-card-min-compact: 160px;
+  --bs2-spacing-2: 2px;
+  --bs2-spacing-6: 6px;
+  --bs2-radius-11: 11px;
+  --bs2-navigation-item-height: 42px;
+  --bs2-navigation-icon-gap: 9px;
+  --bs2-navigation-item-spacing: 3px;
+  --bs2-navigation-indicator-width: 3px;
+  --bs2-navigation-indicator-height: 20px;
+  --bs2-size-chip: 30px;
+  --bs2-size-tile: 36px;
+  --bs2-size-header: 72px;
+  --bs2-size-avatar-s: 24px;
+  --bs2-size-avatar-m: 34px;
+  --bs2-size-avatar-l: 44px;
+  --bs2-size-badge: 20px;
+  --bs2-size-selection-control: 20px;
+  --bs2-size-switch-width: 40px;
+  --bs2-size-textarea-min: 96px;
+  --bs2-width-tooltip-max: 280px;
+  --bs2-width-menu-min: 200px;
+  --bs2-spacing-3: 3px;
+  --bs2-spacing-7: 7px;
+  --bs2-spacing-10: 10px;
+  --bs2-spacing-22: 22px;
+  /* ---- Semantic ---- */
+  --bs2-surface-canvas: var(--bs2-color-neutral-50);
+  --bs2-surface-raised: var(--bs2-color-neutral-0);
+  --bs2-surface-nested: var(--bs2-color-neutral-75);
+  --bs2-surface-sidebar: var(--bs2-color-neutral-25);
+  --bs2-surface-selected: var(--bs2-color-brand-100);
+  --bs2-surface-hover: var(--bs2-color-neutral-75);
+  --bs2-surface-pressed: var(--bs2-color-neutral-100);
+  --bs2-surface-disabled: var(--bs2-color-neutral-100);
+  --bs2-surface-feature: var(--bs2-color-brand-900);
+  --bs2-surface-feature-edge: var(--bs2-color-brand-700);
+  --bs2-surface-scrim: var(--bs2-color-overlay-scrim);
+  --bs2-text-primary: var(--bs2-color-neutral-900);
+  --bs2-text-secondary: var(--bs2-color-neutral-700);
+  --bs2-text-subdued: var(--bs2-color-neutral-600);
+  --bs2-text-disabled: var(--bs2-color-neutral-600);
+  --bs2-text-on-action: var(--bs2-color-neutral-0);
+  --bs2-text-on-feature: var(--bs2-color-brand-25);
+  --bs2-text-on-feature-secondary: var(--bs2-color-brand-200);
+  --bs2-text-link: var(--bs2-color-brand-800);
+  --bs2-icon-default: var(--bs2-color-neutral-700);
+  --bs2-icon-strong: var(--bs2-color-neutral-900);
+  --bs2-icon-subdued: var(--bs2-color-neutral-600);
+  --bs2-icon-selected: var(--bs2-color-brand-800);
+  --bs2-icon-inverse: var(--bs2-color-neutral-0);
+  --bs2-icon-on-feature: var(--bs2-color-brand-25);
+  --bs2-border-divider: var(--bs2-color-neutral-100);
+  --bs2-border-control: var(--bs2-color-neutral-500);
+  --bs2-border-strong: var(--bs2-color-neutral-600);
+  --bs2-border-selected: var(--bs2-color-brand-800);
+  --bs2-action-primary: var(--bs2-color-brand-800);
+  --bs2-action-primary-hover: var(--bs2-color-brand-700);
+  --bs2-action-primary-pressed: var(--bs2-color-brand-900);
+  --bs2-action-secondary-hover: var(--bs2-color-neutral-75);
+  --bs2-action-secondary-pressed: var(--bs2-color-brand-100);
+  --bs2-action-destructive: var(--bs2-color-danger-700);
+  --bs2-action-destructive-hover: var(--bs2-color-danger-800);
+  --bs2-action-destructive-pressed: var(--bs2-color-danger-900);
+  --bs2-action-disabled: var(--bs2-color-neutral-100);
+  --bs2-focus-ring: var(--bs2-color-information-650);
+  --bs2-selection-fill: var(--bs2-color-brand-100);
+  --bs2-selection-text: var(--bs2-color-brand-800);
+  --bs2-selection-indicator: var(--bs2-color-brand-800);
+  --bs2-feedback-success-surface: var(--bs2-color-brand-100);
+  --bs2-feedback-success-ink: var(--bs2-color-brand-800);
+  --bs2-feedback-warning-surface: var(--bs2-color-warning-50);
+  --bs2-feedback-warning-ink: var(--bs2-color-warning-800);
+  --bs2-feedback-danger-surface: var(--bs2-color-danger-100);
+  --bs2-feedback-danger-ink: var(--bs2-color-danger-700);
+  --bs2-feedback-info-surface: var(--bs2-color-information-100);
+  --bs2-feedback-info-ink: var(--bs2-color-information-750);
+  --bs2-attendance-present-ink: var(--bs2-color-brand-800);
+  --bs2-attendance-present-surface: var(--bs2-color-brand-100);
+  --bs2-attendance-absent-ink: var(--bs2-color-danger-700);
+  --bs2-attendance-absent-surface: var(--bs2-color-danger-100);
+  --bs2-attendance-late-ink: var(--bs2-color-warning-800);
+  --bs2-attendance-late-surface: var(--bs2-color-warning-50);
+  --bs2-attendance-unmarked-ink: var(--bs2-color-neutral-700);
+  --bs2-attendance-unmarked-surface: var(--bs2-color-neutral-75);
+  --bs2-attendance-unmarked-border: var(--bs2-color-neutral-500);
+  --bs2-attendance-no-sms-ink: var(--bs2-color-information-750);
+  --bs2-attendance-no-sms-surface: var(--bs2-color-information-100);
+  --bs2-chart-primary-series: var(--bs2-color-brand-600);
+  --bs2-chart-secondary-series: var(--bs2-color-information-650);
+  --bs2-chart-third-series: var(--bs2-color-danger-700);
+  --bs2-chart-exception: var(--bs2-color-warning-650);
+  --bs2-chart-full-scale-track: var(--bs2-color-neutral-150);
+  --bs2-chart-expected-span: var(--bs2-color-neutral-160);
+  --bs2-chart-grid: var(--bs2-color-neutral-100);
+  --bs2-chart-labels: var(--bs2-color-neutral-700);
+  --bs2-chart-unknown: var(--bs2-color-neutral-500);
+  --bs2-space-inset-xs: var(--bs2-spacing-4);
+  --bs2-space-inset-s: var(--bs2-spacing-8);
+  --bs2-space-inset-m: var(--bs2-spacing-12);
+  --bs2-space-inset-l: var(--bs2-spacing-16);
+  --bs2-space-inset-xl: var(--bs2-spacing-20);
+  --bs2-space-inset-2xl: var(--bs2-spacing-24);
+  --bs2-space-inset-3xl: var(--bs2-spacing-28);
+  --bs2-space-stack-2xs: var(--bs2-spacing-4);
+  --bs2-space-stack-xs: var(--bs2-spacing-8);
+  --bs2-space-stack-s: var(--bs2-spacing-12);
+  --bs2-space-stack-m: var(--bs2-spacing-16);
+  --bs2-space-stack-l: var(--bs2-spacing-24);
+  --bs2-space-stack-xl: var(--bs2-spacing-32);
+  --bs2-space-stack-2xl: var(--bs2-spacing-40);
+  --bs2-space-inline-2xs: var(--bs2-spacing-4);
+  --bs2-space-inline-xs: var(--bs2-spacing-8);
+  --bs2-space-inline-s: var(--bs2-spacing-12);
+  --bs2-space-inline-m: var(--bs2-spacing-16);
+  --bs2-space-inline-l: var(--bs2-spacing-24);
+  --bs2-space-section-m: var(--bs2-spacing-24);
+  --bs2-space-section-l: var(--bs2-spacing-32);
+  --bs2-space-section-xl: var(--bs2-spacing-48);
+  --bs2-space-section-2xl: var(--bs2-spacing-64);
+  --bs2-radius-tiny: var(--bs2-radius-4);
+  --bs2-radius-small: var(--bs2-radius-8);
+  --bs2-radius-control: var(--bs2-radius-10);
+  --bs2-radius-panel: var(--bs2-radius-12);
+  --bs2-radius-card: var(--bs2-radius-14);
+  --bs2-radius-card-large: var(--bs2-radius-18);
+  --bs2-radius-sheet: var(--bs2-radius-24);
+  --bs2-radius-pill: var(--bs2-radius-99);
+  --bs2-stroke-divider: var(--bs2-stroke-subtle);
+  --bs2-stroke-keyboard-focus: var(--bs2-stroke-focus);
+  --bs2-icon-size-s: var(--bs2-size-icon-s);
+  --bs2-icon-size-m: var(--bs2-size-icon-m);
+  --bs2-icon-size-l: var(--bs2-size-icon-l);
+  --bs2-icon-size-xl: var(--bs2-size-icon-xl);
+  --bs2-control-touch-target: var(--bs2-size-target-preferred);
+  --bs2-control-minimum-target: var(--bs2-size-target-minimum);
+  --bs2-motion-fast: var(--bs2-duration-fast);
+  --bs2-motion-interaction-duration: var(--bs2-duration-standard);
+  --bs2-motion-slow: var(--bs2-duration-slow);
+  --bs2-motion-reduced-duration: var(--bs2-duration-reduced);
+  --bs2-surface-inverse: var(--bs2-color-neutral-900);
+  --bs2-space-inset-2xs: var(--bs2-spacing-2);
+  --bs2-space-inline-icon: var(--bs2-spacing-6);
+  --bs2-radius-tile: var(--bs2-radius-11);
+  /* ---- Component ---- */
+  --bs2-component-button-primary-fill: var(--bs2-action-primary);
+  --bs2-component-button-primary-text: var(--bs2-text-on-action);
+  --bs2-component-button-primary-hover: var(--bs2-action-primary-hover);
+  --bs2-component-button-primary-pressed: var(--bs2-action-primary-pressed);
+  --bs2-component-field-outline: var(--bs2-border-control);
+  --bs2-component-field-focus-ring: var(--bs2-focus-ring);
+  --bs2-component-navigation-active-fill: var(--bs2-selection-fill);
+  --bs2-component-navigation-active-text: var(--bs2-selection-text);
+  --bs2-component-card-feature-start: var(--bs2-surface-feature);
+  --bs2-component-card-feature-end: var(--bs2-surface-feature-edge);
+  --bs2-component-table-divider: var(--bs2-border-divider);
+  --bs2-component-table-exception-fill: var(--bs2-feedback-warning-surface);
+  --bs2-component-button-height: var(--bs2-density-control-height);
+  --bs2-component-field-height: var(--bs2-density-control-large-height);
+  --bs2-component-navigation-icon-size: var(--bs2-density-control-icon);
+  --bs2-component-panel-radius: var(--bs2-radius-card-large);
+  --bs2-component-button-radius: var(--bs2-radius-control);
+  --bs2-component-field-radius: var(--bs2-radius-control);
+  --bs2-component-table-cell-padding: var(--bs2-density-table-cell-padding);
+  --bs2-component-button-secondary-fill: var(--bs2-surface-raised);
+  --bs2-component-button-secondary-outline: var(--bs2-border-control);
+  --bs2-component-button-secondary-hover: var(--bs2-action-secondary-hover);
+  --bs2-component-button-secondary-pressed: var(--bs2-action-secondary-pressed);
+  --bs2-component-button-destructive-fill: var(--bs2-action-destructive);
+  --bs2-component-button-destructive-hover: var(--bs2-action-destructive-hover);
+  --bs2-component-button-destructive-pressed: var(--bs2-action-destructive-pressed);
+  --bs2-component-button-large-height: var(--bs2-density-control-large-height);
+  --bs2-component-field-fill: var(--bs2-surface-raised);
+  --bs2-component-field-hover-outline: var(--bs2-border-strong);
+  --bs2-component-field-error-outline: var(--bs2-feedback-danger-ink);
+  --bs2-component-field-disabled-fill: var(--bs2-surface-disabled);
+  --bs2-component-field-read-only-fill: var(--bs2-surface-nested);
+  --bs2-component-field-textarea-min-height: var(--bs2-size-textarea-min);
+  --bs2-component-navigation-item-height: var(--bs2-density-navigation-item-height);
+  --bs2-component-navigation-icon-gap: var(--bs2-navigation-icon-gap);
+  --bs2-component-navigation-item-spacing: var(--bs2-navigation-item-spacing);
+  --bs2-component-navigation-indicator-width: var(--bs2-navigation-indicator-width);
+  --bs2-component-navigation-indicator-height: var(--bs2-navigation-indicator-height);
+  --bs2-component-chip-height: var(--bs2-size-chip);
+  --bs2-component-badge-height: var(--bs2-size-badge);
+  --bs2-component-tile-size: var(--bs2-size-tile);
+  --bs2-component-tile-radius: var(--bs2-radius-tile);
+  --bs2-component-avatar-size-s: var(--bs2-size-avatar-s);
+  --bs2-component-avatar-size-m: var(--bs2-size-avatar-m);
+  --bs2-component-avatar-size-l: var(--bs2-size-avatar-l);
+  --bs2-component-top-bar-height: var(--bs2-size-header);
+  --bs2-component-selection-control-size: var(--bs2-size-selection-control);
+  --bs2-component-switch-width: var(--bs2-size-switch-width);
+  --bs2-component-switch-height: var(--bs2-size-target-minimum);
+  --bs2-component-tooltip-fill: var(--bs2-surface-inverse);
+  --bs2-component-tooltip-max-width: var(--bs2-width-tooltip-max);
+  --bs2-component-menu-min-width: var(--bs2-width-menu-min);
+  --bs2-component-drawer-width: var(--bs2-width-drawer);
+  --bs2-component-sidebar-section-gap: var(--bs2-spacing-22);
+  --bs2-component-navigation-label-inset: var(--bs2-spacing-10);
+  --bs2-component-top-bar-context-gap: var(--bs2-spacing-10);
+  --bs2-component-identity-inset: var(--bs2-spacing-7);
+  --bs2-component-identity-gap: var(--bs2-spacing-7);
+  --bs2-component-identity-inset-end: var(--bs2-spacing-6);
+  --bs2-component-switch-inset: var(--bs2-spacing-3);
+  /* ---- Density: Comfortable (default) ---- */
+  --bs2-density-control-height: var(--bs2-size-control-m);
+  --bs2-density-control-large-height: var(--bs2-size-control-l);
+  --bs2-density-control-icon: var(--bs2-size-icon-m);
+  --bs2-density-table-row-height: var(--bs2-size-row-l);
+  --bs2-density-table-cell-padding: var(--bs2-spacing-12);
+  --bs2-density-card-padding: var(--bs2-spacing-24);
+  --bs2-density-stack-gap: var(--bs2-spacing-16);
+  --bs2-density-list-gap: var(--bs2-spacing-12);
+  --bs2-density-navigation-item-height: var(--bs2-navigation-item-height);
+  /* ---- Layout: Desktop XL (default) ---- */
+  --bs2-layout-viewport-width: var(--bs2-viewport-1440);
+  --bs2-layout-grid-columns: var(--bs2-grid-desktop-columns);
+  --bs2-layout-grid-gutter: var(--bs2-spacing-16);
+  --bs2-layout-grid-margin: var(--bs2-spacing-28);
+  --bs2-layout-sidebar-width: var(--bs2-width-sidebar);
+  --bs2-layout-drawer-width: var(--bs2-width-drawer);
+  --bs2-layout-content-max-width: var(--bs2-width-content-max);
+  --bs2-layout-content-reading-max: var(--bs2-width-reading-max);
+  --bs2-layout-sidebar-behaviour: "Persistent";
+  --bs2-layout-card-min-width: var(--bs2-width-card-min);
+  /* ---- Typography (text styles) ---- */
+  --bs2-type-display-page-title: 600 44px/52px var(--bs2-font-family-display);
+  --bs2-type-display-page-title-compact: 600 36px/40px var(--bs2-font-family-display);
+  --bs2-type-display-page-title-mobile: 600 32px/40px var(--bs2-font-family-display);
+  --bs2-type-metric-featured: 700 60px/64px var(--bs2-font-family-display);
+  --bs2-type-metric-standard: 600 36px/40px var(--bs2-font-family-display);
+  --bs2-type-metric-insight: 600 34px/38px var(--bs2-font-family-display);
+  --bs2-type-metric-compact: 600 28px/36px var(--bs2-font-family-display);
+  --bs2-type-heading-section: 600 22px/28px var(--bs2-font-family-display);
+  --bs2-type-heading-card: 500 18px/24px var(--bs2-font-family-display);
+  --bs2-type-body-large: 400 16px/24px var(--bs2-font-family-text);
+  --bs2-type-body-default: 400 14px/22px var(--bs2-font-family-text);
+  --bs2-type-body-supporting: 400 14px/20px var(--bs2-font-family-text);
+  --bs2-type-body-small: 400 13px/20px var(--bs2-font-family-text);
+  --bs2-type-body-strong: 600 14px/20px var(--bs2-font-family-text);
+  --bs2-type-label-default: 500 13px/20px var(--bs2-font-family-text);
+  --bs2-type-label-strong: 600 13px/18px var(--bs2-font-family-text);
+  --bs2-type-caption-default: 400 12px/16px var(--bs2-font-family-text);
+  --bs2-type-action-button: 600 14px/20px var(--bs2-font-family-text);
+  --bs2-type-navigation-item: 500 14px/20px var(--bs2-font-family-text);
+  --bs2-type-navigation-group: 600 12px/16px var(--bs2-font-family-text);
+  --bs2-type-number-default: 600 14px/20px var(--bs2-font-family-text);
+  --bs2-type-brand-wordmark: 600 15px/20px var(--bs2-font-family-display);
+  /* ---- Elevation (effect styles) ---- */
+  --bs2-elevation-flat: none;
+  --bs2-elevation-raised: 0px 3px 10px 0px #18261F12;
+  --bs2-elevation-overlay: 0px 8px 24px 0px #18261F1F;
+  --bs2-elevation-overlay-legacy: 0px 8px 24px 0px #17261F1F; /* DEPRECATED: parity only, CR-04 */
+  --bs2-elevation-modal: 0px 16px 48px 0px #18261F29;
+  --bs2-elevation-floating: 0px -4px 16px 0px #18261F14;
+  --bs2-focus-ring-style: 0 0 0 2px var(--bs2-surface-raised), 0 0 0 4px var(--bs2-focus-ring);
+  --bs2-gradient-feature: linear-gradient(118deg, var(--bs2-surface-feature) 0%, var(--bs2-surface-feature-edge) 100%); /* Figma Gradient/Feature; angle approximated from the paint transform, confirm in design QA */
+}
+
+/* CR-05 (D-031): Compact applies from 1280 px only; below that, Comfortable is kept for touch targets. */
+@media (min-width: 1280px) {
+[data-density="compact"] {
+  --bs2-density-control-height: var(--bs2-size-control-s);
+  --bs2-density-control-large-height: var(--bs2-size-control-m);
+  --bs2-density-control-icon: var(--bs2-size-icon-s);
+  --bs2-density-table-row-height: var(--bs2-size-row-s);
+  --bs2-density-table-cell-padding: var(--bs2-spacing-8);
+  --bs2-density-card-padding: var(--bs2-spacing-16);
+  --bs2-density-stack-gap: var(--bs2-spacing-12);
+  --bs2-density-list-gap: var(--bs2-spacing-8);
+  --bs2-density-navigation-item-height: var(--bs2-size-control-s);
+  /* Component tokens that read density are declared again: a custom property resolves where it is declared, not where it is used. */
+  --bs2-component-button-height: var(--bs2-density-control-height);
+  --bs2-component-field-height: var(--bs2-density-control-large-height);
+  --bs2-component-navigation-icon-size: var(--bs2-density-control-icon);
+  --bs2-component-table-cell-padding: var(--bs2-density-table-cell-padding);
+  --bs2-component-button-large-height: var(--bs2-density-control-large-height);
+  --bs2-component-navigation-item-height: var(--bs2-density-navigation-item-height);
+}
+}
+
+@media (max-width: 1439.98px) {
+  :root { /* Layout: Desktop */
+    --bs2-layout-viewport-width: var(--bs2-viewport-1280);
+    --bs2-layout-grid-margin: var(--bs2-spacing-24);
+  }
+}
+
+@media (max-width: 1279.98px) {
+  :root { /* Layout: Tablet */
+    --bs2-layout-viewport-width: var(--bs2-viewport-768);
+    --bs2-layout-grid-columns: var(--bs2-grid-tablet-columns);
+    --bs2-layout-sidebar-width: var(--bs2-spacing-0);
+    --bs2-layout-sidebar-behaviour: "Drawer";
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root { /* Layout: Mobile */
+    --bs2-layout-viewport-width: var(--bs2-viewport-390);
+    --bs2-layout-grid-columns: var(--bs2-grid-mobile-columns);
+    --bs2-layout-grid-gutter: var(--bs2-spacing-12);
+    --bs2-layout-grid-margin: var(--bs2-spacing-16);
+    --bs2-layout-card-min-width: var(--bs2-width-card-min-compact);
+  }
+}
+
+/* Layout booleans map to display rules, e.g. sidebar persistent >= 1280px, menu button < 1280px (Layout/Sidebar/Visible, Layout/Navigation/Menu button visible). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --bs2-motion-fast: 0ms; --bs2-motion-interaction-duration: 0ms; --bs2-motion-slow: 0ms; }
+}

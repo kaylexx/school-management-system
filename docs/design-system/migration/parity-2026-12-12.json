@@ -1,0 +1,2755 @@
+{
+ "generated": "2026-12-12",
+ "method": "Product file jyGwpHE6PT3YMphxNM8x0o read-only export vs library ztCormP5f8byyaVkJV1GZ2 export. Values compared after alias resolution; hex compared exactly (8-digit with alpha).",
+ "scope": "BS2 V1 (Primitives, Semantics, Component tokens, text and effect styles), BS2 Foundations styles, Reference exploration (Color, V2 accents, styles) used by approved Principal V2. Out of scope (explorations, not baselines): A/B/C exploratory colour and styles, Refined exploration, Claude POC.",
+ "summary": {
+  "variables_checked": 279,
+  "variable_mismatches": 0,
+  "excluded": 1,
+  "unmapped": 0,
+  "text_styles_checked": 57,
+  "text_style_unmatched": [
+   "Reference exploration / Greeting",
+   "Reference exploration / Heading",
+   "Reference exploration / Brand",
+   "Reference exploration / Metric"
+  ],
+  "effect_styles_checked": 4,
+  "effect_unmatched": []
+ },
+ "unmapped": [],
+ "mismatches": [],
+ "variables": [
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/canvas",
+   "value": "#F4F6F4",
+   "library": "Semantic/Surface/Canvas",
+   "libraryValue": "#F4F6F4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/surface",
+   "value": "#FFFFFF",
+   "library": "Semantic/Surface/Raised",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/nested",
+   "value": "#F2F5F2",
+   "library": "Semantic/Surface/Nested",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/ink",
+   "value": "#18261F",
+   "library": "Semantic/Text/Primary",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/muted",
+   "value": "#4C5E54",
+   "library": "Semantic/Text/Secondary",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/quiet",
+   "value": "#596A60",
+   "library": "Semantic/Text/Subdued",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/line",
+   "value": "#E5EBE5",
+   "library": "Semantic/Border/Divider",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/control",
+   "value": "#7B897F",
+   "library": "Semantic/Border/Control",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/action",
+   "value": "#175442",
+   "library": "Semantic/Action/Primary",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/highlight",
+   "value": "#DDEDE3",
+   "library": "Semantic/Surface/Selected",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/feature",
+   "value": "#153D31",
+   "library": "Semantic/Surface/Feature",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/onFeature",
+   "value": "#F8FCF7",
+   "library": "Semantic/Text/On feature",
+   "libraryValue": "#F8FCF7",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/featureMuted",
+   "value": "#C2DACD",
+   "library": "Semantic/Text/On feature secondary",
+   "libraryValue": "#C2DACD",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/chart",
+   "value": "#287355",
+   "library": "Semantic/Chart/Primary series",
+   "libraryValue": "#287355",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/chartLow",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/warnBg",
+   "value": "#FBF2E3",
+   "library": "Semantic/Feedback/Warning surface",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/warnInk",
+   "value": "#704817",
+   "library": "Semantic/Feedback/Warning ink",
+   "libraryValue": "#704817",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/grid",
+   "value": "#E5EBE5",
+   "library": "Semantic/Chart/Grid",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Chart/Expected span",
+   "value": "#DDE7E0",
+   "library": "Semantic/Chart/Expected span",
+   "libraryValue": "#DDE7E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Feature/Gradient edge",
+   "value": "#1C6047",
+   "library": "Semantic/Surface/Feature edge",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Chart/Track",
+   "value": "#DEE8E0",
+   "library": "Semantic/Chart/Full scale track",
+   "libraryValue": "#DEE8E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Navigation/Group surface",
+   "value": "#F8FAF8",
+   "library": "Semantic/Surface/Sidebar",
+   "libraryValue": "#F8FAF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/danger",
+   "value": "#9D2F3D",
+   "library": "Semantic/Feedback/Danger ink",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/dangerBg",
+   "value": "#FAE9EC",
+   "library": "Semantic/Feedback/Danger surface",
+   "libraryValue": "#FAE9EC",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/info",
+   "value": "#334E79",
+   "library": "Semantic/Feedback/Info ink",
+   "libraryValue": "#334E79",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/infoBg",
+   "value": "#E8EFF8",
+   "library": "Semantic/Feedback/Info surface",
+   "libraryValue": "#E8EFF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/focus",
+   "value": "#245CA0",
+   "library": "Semantic/Focus/Ring",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/disabled",
+   "value": "#596A60",
+   "library": "Semantic/Text/Disabled",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/disabledBg",
+   "value": "#E5EBE5",
+   "library": "Semantic/Surface/Disabled",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/success",
+   "value": "#175442",
+   "library": "Semantic/Feedback/Success ink",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/successBg",
+   "value": "#DDEDE3",
+   "library": "Semantic/Feedback/Success surface",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/chartFocus",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/0",
+   "value": 0,
+   "library": "Primitives/Spacing/0",
+   "libraryValue": 0,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/4",
+   "value": 4,
+   "library": "Primitives/Spacing/4",
+   "libraryValue": 4,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/8",
+   "value": 8,
+   "library": "Primitives/Spacing/8",
+   "libraryValue": 8,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/12",
+   "value": 12,
+   "library": "Primitives/Spacing/12",
+   "libraryValue": 12,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/16",
+   "value": 16,
+   "library": "Primitives/Spacing/16",
+   "libraryValue": 16,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/20",
+   "value": 20,
+   "library": "Primitives/Spacing/20",
+   "libraryValue": 20,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/24",
+   "value": 24,
+   "library": "Primitives/Spacing/24",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/28",
+   "value": 28,
+   "library": "Primitives/Spacing/28",
+   "libraryValue": 28,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/32",
+   "value": 32,
+   "library": "Primitives/Spacing/32",
+   "libraryValue": 32,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/40",
+   "value": 40,
+   "library": "Primitives/Spacing/40",
+   "libraryValue": 40,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/48",
+   "value": 48,
+   "library": "Primitives/Spacing/48",
+   "libraryValue": 48,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Spacing/64",
+   "value": 64,
+   "library": "Primitives/Spacing/64",
+   "libraryValue": 64,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/4",
+   "value": 4,
+   "library": "Primitives/Radius/4",
+   "libraryValue": 4,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/8",
+   "value": 8,
+   "library": "Primitives/Radius/8",
+   "libraryValue": 8,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/10",
+   "value": 10,
+   "library": "Primitives/Radius/10",
+   "libraryValue": 10,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/12",
+   "value": 12,
+   "library": "Primitives/Radius/12",
+   "libraryValue": 12,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/14",
+   "value": 14,
+   "library": "Primitives/Radius/14",
+   "libraryValue": 14,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/18",
+   "value": 18,
+   "library": "Primitives/Radius/18",
+   "libraryValue": 18,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/24",
+   "value": 24,
+   "library": "Primitives/Radius/24",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Radius/99",
+   "value": 99,
+   "library": "Primitives/Radius/99",
+   "libraryValue": 99,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Viewport/390",
+   "value": 390,
+   "library": "Primitives/Viewport/390",
+   "libraryValue": 390,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Viewport/768",
+   "value": 768,
+   "library": "Primitives/Viewport/768",
+   "libraryValue": 768,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Viewport/1280",
+   "value": 1280,
+   "library": "Primitives/Viewport/1280",
+   "libraryValue": 1280,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Viewport/1440",
+   "value": 1440,
+   "library": "Primitives/Viewport/1440",
+   "libraryValue": 1440,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/50",
+   "value": "#F0F7F2",
+   "library": "Primitives/Color/Brand/50",
+   "libraryValue": "#F0F7F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/100",
+   "value": "#DDEDE3",
+   "library": "Primitives/Color/Brand/100",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/200",
+   "value": "#C2DACD",
+   "library": "Primitives/Color/Brand/200",
+   "libraryValue": "#C2DACD",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/300",
+   "value": "#A0C9B4",
+   "library": "Primitives/Color/Brand/300",
+   "libraryValue": "#A0C9B4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/400",
+   "value": "#6BAC90",
+   "library": "Primitives/Color/Brand/400",
+   "libraryValue": "#6BAC90",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/500",
+   "value": "#3C886A",
+   "library": "Primitives/Color/Brand/500",
+   "libraryValue": "#3C886A",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/600",
+   "value": "#287355",
+   "library": "Primitives/Color/Brand/600",
+   "libraryValue": "#287355",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/700",
+   "value": "#1C6047",
+   "library": "Primitives/Color/Brand/700",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/800",
+   "value": "#175442",
+   "library": "Primitives/Color/Brand/800",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/900",
+   "value": "#153D31",
+   "library": "Primitives/Color/Brand/900",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Brand/950",
+   "value": "#0D2D24",
+   "library": "Primitives/Color/Brand/950",
+   "libraryValue": "#0D2D24",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/0",
+   "value": "#FFFFFF",
+   "library": "Primitives/Color/Neutral/0",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/25",
+   "value": "#F8FAF8",
+   "library": "Primitives/Color/Neutral/25",
+   "libraryValue": "#F8FAF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/50",
+   "value": "#F4F6F4",
+   "library": "Primitives/Color/Neutral/50",
+   "libraryValue": "#F4F6F4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/75",
+   "value": "#F2F5F2",
+   "library": "Primitives/Color/Neutral/75",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/100",
+   "value": "#E5EBE5",
+   "library": "Primitives/Color/Neutral/100",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/150",
+   "value": "#DEE8E0",
+   "library": "Primitives/Color/Neutral/150",
+   "libraryValue": "#DEE8E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/200",
+   "value": "#D0DBD3",
+   "library": "Primitives/Color/Neutral/200",
+   "libraryValue": "#D0DBD3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/300",
+   "value": "#B6C4BA",
+   "library": "Primitives/Color/Neutral/300",
+   "libraryValue": "#B6C4BA",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/400",
+   "value": "#98A89E",
+   "library": "Primitives/Color/Neutral/400",
+   "libraryValue": "#98A89E",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/500",
+   "value": "#7B897F",
+   "library": "Primitives/Color/Neutral/500",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/600",
+   "value": "#596A60",
+   "library": "Primitives/Color/Neutral/600",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/700",
+   "value": "#4C5E54",
+   "library": "Primitives/Color/Neutral/700",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/800",
+   "value": "#34453B",
+   "library": "Primitives/Color/Neutral/800",
+   "libraryValue": "#34453B",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/900",
+   "value": "#18261F",
+   "library": "Primitives/Color/Neutral/900",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Neutral/950",
+   "value": "#101B15",
+   "library": "Primitives/Color/Neutral/950",
+   "libraryValue": "#101B15",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/50",
+   "value": "#F0F7F2",
+   "library": "Primitives/Color/Brand/50",
+   "libraryValue": "#F0F7F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/100",
+   "value": "#DDEDE3",
+   "library": "Primitives/Color/Brand/100",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/300",
+   "value": "#A0C9B4",
+   "library": "Primitives/Color/Brand/300",
+   "libraryValue": "#A0C9B4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/500",
+   "value": "#3C886A",
+   "library": "Primitives/Color/Brand/500",
+   "libraryValue": "#3C886A",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/700",
+   "value": "#1C6047",
+   "library": "Primitives/Color/Brand/700",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/800",
+   "value": "#175442",
+   "library": "Primitives/Color/Brand/800",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Success/900",
+   "value": "#153D31",
+   "library": "Primitives/Color/Brand/900",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/50",
+   "value": "#FBF2E3",
+   "library": "Primitives/Color/Warning/50",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/100",
+   "value": "#F3E3C5",
+   "library": "Primitives/Color/Warning/100",
+   "libraryValue": "#F3E3C5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/300",
+   "value": "#DEBE83",
+   "library": "Primitives/Color/Warning/300",
+   "libraryValue": "#DEBE83",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/500",
+   "value": "#BC8A41",
+   "library": "Primitives/Color/Warning/500",
+   "libraryValue": "#BC8A41",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/650",
+   "value": "#916426",
+   "library": "Primitives/Color/Warning/650",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/800",
+   "value": "#704817",
+   "library": "Primitives/Color/Warning/800",
+   "libraryValue": "#704817",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Warning/900",
+   "value": "#4E2E10",
+   "library": "Primitives/Color/Warning/900",
+   "libraryValue": "#4E2E10",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/50",
+   "value": "#FFF5F6",
+   "library": "Primitives/Color/Danger/50",
+   "libraryValue": "#FFF5F6",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/100",
+   "value": "#FAE9EC",
+   "library": "Primitives/Color/Danger/100",
+   "libraryValue": "#FAE9EC",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/300",
+   "value": "#EAB4BE",
+   "library": "Primitives/Color/Danger/300",
+   "libraryValue": "#EAB4BE",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/500",
+   "value": "#C55D70",
+   "library": "Primitives/Color/Danger/500",
+   "libraryValue": "#C55D70",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/700",
+   "value": "#9D2F3D",
+   "library": "Primitives/Color/Danger/700",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/800",
+   "value": "#7E2130",
+   "library": "Primitives/Color/Danger/800",
+   "libraryValue": "#7E2130",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Danger/900",
+   "value": "#581722",
+   "library": "Primitives/Color/Danger/900",
+   "libraryValue": "#581722",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/50",
+   "value": "#F4F7FB",
+   "library": "Primitives/Color/Information/50",
+   "libraryValue": "#F4F7FB",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/100",
+   "value": "#E8EFF8",
+   "library": "Primitives/Color/Information/100",
+   "libraryValue": "#E8EFF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/300",
+   "value": "#BCD0E9",
+   "library": "Primitives/Color/Information/300",
+   "libraryValue": "#BCD0E9",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/500",
+   "value": "#6D95C4",
+   "library": "Primitives/Color/Information/500",
+   "libraryValue": "#6D95C4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/650",
+   "value": "#245CA0",
+   "library": "Primitives/Color/Information/650",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/750",
+   "value": "#334E79",
+   "library": "Primitives/Color/Information/750",
+   "libraryValue": "#334E79",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Color/Information/900",
+   "value": "#1C3457",
+   "library": "Primitives/Color/Information/900",
+   "libraryValue": "#1C3457",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Control/S",
+   "value": 36,
+   "library": "Primitives/Size/Control/S",
+   "libraryValue": 36,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Control/M",
+   "value": 44,
+   "library": "Primitives/Size/Control/M",
+   "libraryValue": 44,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Control/L",
+   "value": 48,
+   "library": "Primitives/Size/Control/L",
+   "libraryValue": 48,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Icon/S",
+   "value": 16,
+   "library": "Primitives/Size/Icon/S",
+   "libraryValue": 16,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Icon/M",
+   "value": 18,
+   "library": "Primitives/Size/Icon/M",
+   "libraryValue": 18,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Icon/L",
+   "value": 20,
+   "library": "Primitives/Size/Icon/L",
+   "libraryValue": 20,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Icon/XL",
+   "value": 24,
+   "library": "Primitives/Size/Icon/XL",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Target/Minimum",
+   "value": 24,
+   "library": "Primitives/Size/Target/Minimum",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Size/Target/Preferred",
+   "value": 44,
+   "library": "Primitives/Size/Target/Preferred",
+   "libraryValue": 44,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Width/Sidebar",
+   "value": 224,
+   "library": "Primitives/Width/Sidebar",
+   "libraryValue": 224,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Width/Drawer",
+   "value": 288,
+   "library": "Primitives/Width/Drawer",
+   "libraryValue": 288,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Width/Content max",
+   "value": 1440,
+   "library": "Primitives/Width/Content max",
+   "libraryValue": 1440,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Width/Reading max",
+   "value": 720,
+   "library": "Primitives/Width/Reading max",
+   "libraryValue": 720,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Stroke/Subtle",
+   "value": 1,
+   "library": "Primitives/Stroke/Subtle",
+   "libraryValue": 1,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Stroke/Focus",
+   "value": 2,
+   "library": "Primitives/Stroke/Focus",
+   "libraryValue": 2,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Motion/Fast",
+   "value": 100,
+   "library": "Primitives/Motion/Fast",
+   "libraryValue": 100,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Motion/Standard",
+   "value": 160,
+   "library": "Primitives/Motion/Standard",
+   "libraryValue": 160,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Motion/Slow",
+   "value": 220,
+   "library": "Primitives/Motion/Slow",
+   "libraryValue": 220,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Motion/Reduced",
+   "value": 0,
+   "library": "Primitives/Motion/Reduced",
+   "libraryValue": 0,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Grid/Mobile columns",
+   "value": 4,
+   "library": "Primitives/Grid/Mobile columns",
+   "libraryValue": 4,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Grid/Tablet columns",
+   "value": 8,
+   "library": "Primitives/Grid/Tablet columns",
+   "libraryValue": 8,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Primitives",
+   "name": "Grid/Desktop columns",
+   "value": 12,
+   "library": "Primitives/Grid/Desktop columns",
+   "libraryValue": 12,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "canvas",
+   "value": "#F4F6F4",
+   "library": "Semantic/Surface/Canvas",
+   "libraryValue": "#F4F6F4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "surface",
+   "value": "#FFFFFF",
+   "library": "Semantic/Surface/Raised",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "nested",
+   "value": "#F2F5F2",
+   "library": "Semantic/Surface/Nested",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "ink",
+   "value": "#18261F",
+   "library": "Semantic/Text/Primary",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "muted",
+   "value": "#4C5E54",
+   "library": "Semantic/Text/Secondary",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "quiet",
+   "value": "#596A60",
+   "library": "Semantic/Text/Subdued",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "line",
+   "value": "#E5EBE5",
+   "library": "Semantic/Border/Divider",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "control",
+   "value": "#7B897F",
+   "library": "Semantic/Border/Control",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "action",
+   "value": "#175442",
+   "library": "Semantic/Action/Primary",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "highlight",
+   "value": "#DDEDE3",
+   "library": "Semantic/Surface/Selected",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "feature",
+   "value": "#153D31",
+   "library": "Semantic/Surface/Feature",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "onFeature",
+   "value": "#F8FCF7",
+   "library": "Semantic/Text/On feature",
+   "libraryValue": "#F8FCF7",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "featureMuted",
+   "value": "#C2DACD",
+   "library": "Semantic/Text/On feature secondary",
+   "libraryValue": "#C2DACD",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "chart",
+   "value": "#287355",
+   "library": "Semantic/Chart/Primary series",
+   "libraryValue": "#287355",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "chartLow",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "warnBg",
+   "value": "#FBF2E3",
+   "library": "Semantic/Feedback/Warning surface",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "warnInk",
+   "value": "#704817",
+   "library": "Semantic/Feedback/Warning ink",
+   "libraryValue": "#704817",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "grid",
+   "value": "#E5EBE5",
+   "library": "Semantic/Chart/Grid",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Expected span",
+   "value": "#DDE7E0",
+   "library": "Semantic/Chart/Expected span",
+   "libraryValue": "#DDE7E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feature/Gradient edge",
+   "value": "#1C6047",
+   "library": "Semantic/Surface/Feature edge",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Track",
+   "value": "#DEE8E0",
+   "library": "Semantic/Chart/Full scale track",
+   "libraryValue": "#DEE8E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Navigation/Group surface",
+   "value": "#F8FAF8",
+   "library": "Semantic/Surface/Sidebar",
+   "libraryValue": "#F8FAF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "danger",
+   "value": "#9D2F3D",
+   "library": "Semantic/Feedback/Danger ink",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "dangerBg",
+   "value": "#FAE9EC",
+   "library": "Semantic/Feedback/Danger surface",
+   "libraryValue": "#FAE9EC",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "info",
+   "value": "#334E79",
+   "library": "Semantic/Feedback/Info ink",
+   "libraryValue": "#334E79",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "infoBg",
+   "value": "#E8EFF8",
+   "library": "Semantic/Feedback/Info surface",
+   "libraryValue": "#E8EFF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "focus",
+   "value": "#245CA0",
+   "library": "Semantic/Focus/Ring",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "disabled",
+   "value": "#596A60",
+   "library": "Semantic/Text/Disabled",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "disabledBg",
+   "value": "#E5EBE5",
+   "library": "Semantic/Surface/Disabled",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "success",
+   "value": "#175442",
+   "library": "Semantic/Feedback/Success ink",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "successBg",
+   "value": "#DDEDE3",
+   "library": "Semantic/Feedback/Success surface",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "chartFocus",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Canvas",
+   "value": "#F4F6F4",
+   "library": "Semantic/Surface/Canvas",
+   "libraryValue": "#F4F6F4",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Raised",
+   "value": "#FFFFFF",
+   "library": "Semantic/Surface/Raised",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Nested",
+   "value": "#F2F5F2",
+   "library": "Semantic/Surface/Nested",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Sidebar",
+   "value": "#F8FAF8",
+   "library": "Semantic/Surface/Sidebar",
+   "libraryValue": "#F8FAF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Selected",
+   "value": "#DDEDE3",
+   "library": "Semantic/Surface/Selected",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Hover",
+   "value": "#F2F5F2",
+   "library": "Semantic/Surface/Hover",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Pressed",
+   "value": "#E5EBE5",
+   "library": "Semantic/Surface/Pressed",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Disabled",
+   "value": "#E5EBE5",
+   "library": "Semantic/Surface/Disabled",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Feature",
+   "value": "#153D31",
+   "library": "Semantic/Surface/Feature",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Surface/Feature edge",
+   "value": "#1C6047",
+   "library": "Semantic/Surface/Feature edge",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/Primary",
+   "value": "#18261F",
+   "library": "Semantic/Text/Primary",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/Secondary",
+   "value": "#4C5E54",
+   "library": "Semantic/Text/Secondary",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/Subdued",
+   "value": "#596A60",
+   "library": "Semantic/Text/Subdued",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/Disabled",
+   "value": "#596A60",
+   "library": "Semantic/Text/Disabled",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/On action",
+   "value": "#FFFFFF",
+   "library": "Semantic/Text/On action",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/On feature",
+   "value": "#F8FCF7",
+   "library": "Semantic/Text/On feature",
+   "libraryValue": "#F8FCF7",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Text/On feature secondary",
+   "value": "#C2DACD",
+   "library": "Semantic/Text/On feature secondary",
+   "libraryValue": "#C2DACD",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Icon/Default",
+   "value": "#4C5E54",
+   "library": "Semantic/Icon/Default",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Icon/Strong",
+   "value": "#18261F",
+   "library": "Semantic/Icon/Strong",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Icon/Selected",
+   "value": "#175442",
+   "library": "Semantic/Icon/Selected",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Icon/Inverse",
+   "value": "#FFFFFF",
+   "library": "Semantic/Icon/Inverse",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Border/Divider",
+   "value": "#E5EBE5",
+   "library": "Semantic/Border/Divider",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Border/Control",
+   "value": "#7B897F",
+   "library": "Semantic/Border/Control",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Border/Strong",
+   "value": "#596A60",
+   "library": "Semantic/Border/Strong",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Border/Selected",
+   "value": "#175442",
+   "library": "Semantic/Border/Selected",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Primary",
+   "value": "#175442",
+   "library": "Semantic/Action/Primary",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Primary hover",
+   "value": "#1C6047",
+   "library": "Semantic/Action/Primary hover",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Primary pressed",
+   "value": "#153D31",
+   "library": "Semantic/Action/Primary pressed",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Secondary hover",
+   "value": "#F2F5F2",
+   "library": "Semantic/Action/Secondary hover",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Secondary pressed",
+   "value": "#DDEDE3",
+   "library": "Semantic/Action/Secondary pressed",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Destructive",
+   "value": "#9D2F3D",
+   "library": "Semantic/Action/Destructive",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Destructive hover",
+   "value": "#7E2130",
+   "library": "Semantic/Action/Destructive hover",
+   "libraryValue": "#7E2130",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Destructive pressed",
+   "value": "#581722",
+   "library": "Semantic/Action/Destructive pressed",
+   "libraryValue": "#581722",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Action/Disabled",
+   "value": "#E5EBE5",
+   "library": "Semantic/Action/Disabled",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Focus/Ring",
+   "value": "#245CA0",
+   "library": "Semantic/Focus/Ring",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Selection/Fill",
+   "value": "#DDEDE3",
+   "library": "Semantic/Selection/Fill",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Selection/Text",
+   "value": "#175442",
+   "library": "Semantic/Selection/Text",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Selection/Indicator",
+   "value": "#175442",
+   "library": "Semantic/Selection/Indicator",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Success surface",
+   "value": "#DDEDE3",
+   "library": "Semantic/Feedback/Success surface",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Success ink",
+   "value": "#175442",
+   "library": "Semantic/Feedback/Success ink",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Warning surface",
+   "value": "#FBF2E3",
+   "library": "Semantic/Feedback/Warning surface",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Warning ink",
+   "value": "#704817",
+   "library": "Semantic/Feedback/Warning ink",
+   "libraryValue": "#704817",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Danger surface",
+   "value": "#FAE9EC",
+   "library": "Semantic/Feedback/Danger surface",
+   "libraryValue": "#FAE9EC",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Danger ink",
+   "value": "#9D2F3D",
+   "library": "Semantic/Feedback/Danger ink",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Info surface",
+   "value": "#E8EFF8",
+   "library": "Semantic/Feedback/Info surface",
+   "libraryValue": "#E8EFF8",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Feedback/Info ink",
+   "value": "#334E79",
+   "library": "Semantic/Feedback/Info ink",
+   "libraryValue": "#334E79",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Primary series",
+   "value": "#287355",
+   "library": "Semantic/Chart/Primary series",
+   "libraryValue": "#287355",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Secondary series",
+   "value": "#245CA0",
+   "library": "Semantic/Chart/Secondary series",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Third series",
+   "value": "#9D2F3D",
+   "library": "Semantic/Chart/Third series",
+   "libraryValue": "#9D2F3D",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Exception",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Full scale track",
+   "value": "#DEE8E0",
+   "library": "Semantic/Chart/Full scale track",
+   "libraryValue": "#DEE8E0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Grid",
+   "value": "#E5EBE5",
+   "library": "Semantic/Chart/Grid",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Labels",
+   "value": "#4C5E54",
+   "library": "Semantic/Chart/Labels",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Chart/Unknown",
+   "value": "#7B897F",
+   "library": "Semantic/Chart/Unknown",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Mobile margin",
+   "value": 16,
+   "library": "Layout/Grid/Margin [Mobile]",
+   "libraryValue": 16,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Tablet margin",
+   "value": 24,
+   "library": "Layout/Grid/Margin [Tablet]",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Laptop margin",
+   "value": 24,
+   "library": "Layout/Grid/Margin [Desktop]",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Desktop margin",
+   "value": 28,
+   "library": "Layout/Grid/Margin [Desktop XL]",
+   "libraryValue": 28,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Mobile gutter",
+   "value": 12,
+   "library": "Layout/Grid/Gutter [Mobile]",
+   "libraryValue": 12,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Default gutter",
+   "value": 16,
+   "library": "Layout/Grid/Gutter [Desktop]",
+   "libraryValue": 16,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Sidebar",
+   "value": 224,
+   "library": "Layout/Sidebar/Width [Desktop]",
+   "libraryValue": 224,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Drawer",
+   "value": 288,
+   "library": "Layout/Drawer/Width [Desktop]",
+   "libraryValue": 288,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Content max",
+   "value": 1440,
+   "library": "Layout/Content/Max width [Desktop]",
+   "libraryValue": 1440,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Layout/Reading max",
+   "value": 720,
+   "library": "Layout/Content/Reading max [Desktop]",
+   "libraryValue": 720,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Control/Touch target",
+   "value": 44,
+   "library": "Semantic/Control/Touch target",
+   "libraryValue": 44,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Control/Minimum target",
+   "value": 24,
+   "library": "Semantic/Control/Minimum target",
+   "libraryValue": 24,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Control/Height",
+   "value": 44,
+   "library": "Density/Control/Height [Comfortable]",
+   "libraryValue": 44,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Control/Large height",
+   "value": 48,
+   "library": "Density/Control/Large height [Comfortable]",
+   "libraryValue": 48,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Control/Icon",
+   "value": 18,
+   "library": "Density/Control/Icon [Comfortable]",
+   "libraryValue": 18,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Stroke/Divider",
+   "value": 1,
+   "library": "Semantic/Stroke/Divider",
+   "libraryValue": 1,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Stroke/Keyboard focus",
+   "value": 2,
+   "library": "Semantic/Stroke/Keyboard focus",
+   "libraryValue": 2,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Motion/Interaction duration",
+   "value": 160,
+   "library": "Semantic/Motion/Interaction duration",
+   "libraryValue": 160,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Semantics",
+   "name": "Motion/Reduced duration",
+   "value": 0,
+   "library": "Semantic/Motion/Reduced duration",
+   "libraryValue": 0,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Primary fill",
+   "value": "#175442",
+   "library": "Component/Button/Primary fill",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Primary text",
+   "value": "#FFFFFF",
+   "library": "Component/Button/Primary text",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Primary hover",
+   "value": "#1C6047",
+   "library": "Component/Button/Primary hover",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Primary pressed",
+   "value": "#153D31",
+   "library": "Component/Button/Primary pressed",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Field/Outline",
+   "value": "#7B897F",
+   "library": "Component/Field/Outline",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Field/Focus ring",
+   "value": "#245CA0",
+   "library": "Component/Field/Focus ring",
+   "libraryValue": "#245CA0",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Navigation/Active fill",
+   "value": "#DDEDE3",
+   "library": "Component/Navigation/Active fill",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Navigation/Active text",
+   "value": "#175442",
+   "library": "Component/Navigation/Active text",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Card/Feature start",
+   "value": "#153D31",
+   "library": "Component/Card/Feature start",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Card/Feature end",
+   "value": "#1C6047",
+   "library": "Component/Card/Feature end",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Table/Divider",
+   "value": "#E5EBE5",
+   "library": "Component/Table/Divider",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Table/Exception fill",
+   "value": "#FBF2E3",
+   "library": "Component/Table/Exception fill",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Height",
+   "value": 44,
+   "library": "Component/Button/Height",
+   "libraryValue": 44,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Field/Height",
+   "value": 48,
+   "library": "Component/Field/Height",
+   "libraryValue": 48,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Navigation/Icon size",
+   "value": 18,
+   "library": "Component/Navigation/Icon size",
+   "libraryValue": 18,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Panel/Radius",
+   "value": 18,
+   "library": "Component/Panel/Radius",
+   "libraryValue": 18,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Button/Radius",
+   "value": 10,
+   "library": "Component/Button/Radius",
+   "libraryValue": 10,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Field/Radius",
+   "value": 10,
+   "library": "Component/Field/Radius",
+   "libraryValue": 10,
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Component tokens",
+   "name": "Table/Cell padding",
+   "value": 12,
+   "library": "Component/Table/Cell padding",
+   "libraryValue": 12,
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "canvas",
+   "value": "#F4F6F4",
+   "library": "Semantic/Surface/Canvas",
+   "libraryValue": "#F4F6F4",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "surface",
+   "value": "#FFFFFF",
+   "library": "Semantic/Surface/Raised",
+   "libraryValue": "#FFFFFF",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "nested",
+   "value": "#F2F5F2",
+   "library": "Semantic/Surface/Nested",
+   "libraryValue": "#F2F5F2",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "ink",
+   "value": "#18261F",
+   "library": "Semantic/Text/Primary",
+   "libraryValue": "#18261F",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "muted",
+   "value": "#4C5E54",
+   "library": "Semantic/Text/Secondary",
+   "libraryValue": "#4C5E54",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "quiet",
+   "value": "#596A60",
+   "library": "Semantic/Text/Subdued",
+   "libraryValue": "#596A60",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "line",
+   "value": "#E5EBE5",
+   "library": "Semantic/Border/Divider",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "control",
+   "value": "#7B897F",
+   "library": "Semantic/Border/Control",
+   "libraryValue": "#7B897F",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "action",
+   "value": "#175442",
+   "library": "Semantic/Action/Primary",
+   "libraryValue": "#175442",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "highlight",
+   "value": "#DDEDE3",
+   "library": "Semantic/Surface/Selected",
+   "libraryValue": "#DDEDE3",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "feature",
+   "value": "#153D31",
+   "library": "Semantic/Surface/Feature",
+   "libraryValue": "#153D31",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "onFeature",
+   "value": "#F8FCF7",
+   "library": "Semantic/Text/On feature",
+   "libraryValue": "#F8FCF7",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "featureMuted",
+   "value": "#C2DACD",
+   "library": "Semantic/Text/On feature secondary",
+   "libraryValue": "#C2DACD",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "chart",
+   "value": "#287355",
+   "library": "Semantic/Chart/Primary series",
+   "libraryValue": "#287355",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "chartLow",
+   "value": "#916426",
+   "library": "Semantic/Chart/Exception",
+   "libraryValue": "#916426",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "warnBg",
+   "value": "#FBF2E3",
+   "library": "Semantic/Feedback/Warning surface",
+   "libraryValue": "#FBF2E3",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "warnInk",
+   "value": "#704817",
+   "library": "Semantic/Feedback/Warning ink",
+   "libraryValue": "#704817",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "grid",
+   "value": "#E5EBE5",
+   "library": "Semantic/Chart/Grid",
+   "libraryValue": "#E5EBE5",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Color",
+   "name": "Chart/Expected span",
+   "value": "#DDE7E0",
+   "library": "Semantic/Chart/Expected span",
+   "libraryValue": "#DDE7E0",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 accents",
+   "name": "Feature/Gradient edge",
+   "value": "#1C6047",
+   "library": "Semantic/Surface/Feature edge",
+   "libraryValue": "#1C6047",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 accents",
+   "name": "Feature/Top",
+   "value": "#1A503A",
+   "library": null,
+   "excluded": "unused by any approved frame (census, Phase 0); not migrated"
+  },
+  {
+   "source": "Reference exploration / V2 accents",
+   "name": "Chart/Track",
+   "value": "#DEE8E0",
+   "library": "Semantic/Chart/Full scale track",
+   "libraryValue": "#DEE8E0",
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 accents",
+   "name": "Navigation/Group surface",
+   "value": "#F8FAF8",
+   "library": "Semantic/Surface/Sidebar",
+   "libraryValue": "#F8FAF8",
+   "match": true
+  }
+ ],
+ "textStyles": [
+  {
+   "source": "Reference exploration / Greeting",
+   "spec": "Bricolage Grotesque SemiBold 36/44 ls 0",
+   "library": null,
+   "match": false
+  },
+  {
+   "source": "Reference exploration / Body",
+   "spec": "Inter Regular 14/22 ls 0",
+   "library": [
+    "Body/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Heading",
+   "spec": "Bricolage Grotesque SemiBold 20/28 ls 0",
+   "library": null,
+   "match": false
+  },
+  {
+   "source": "Reference exploration / Small",
+   "spec": "Inter Regular 13/20 ls 0",
+   "library": [
+    "Body/Small"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Strong",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Nav",
+   "spec": "Inter Medium 14/20 ls 0",
+   "library": [
+    "Navigation/Item"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / SmallStrong",
+   "spec": "Inter Semi Bold 13/18 ls 0",
+   "library": [
+    "Label/Strong"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Caption",
+   "spec": "Inter Regular 12/16 ls 0",
+   "library": [
+    "Caption/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Brand",
+   "spec": "Bricolage Grotesque SemiBold 17/24 ls 0",
+   "library": null,
+   "match": false
+  },
+  {
+   "source": "Reference exploration / Label",
+   "spec": "Inter Medium 13/20 ls 0",
+   "library": [
+    "Label/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Metric",
+   "spec": "Bricolage Grotesque Bold 40/44 ls 0",
+   "library": null,
+   "match": false
+  },
+  {
+   "source": "Reference exploration / Count",
+   "spec": "Bricolage Grotesque SemiBold 28/36 ls 0",
+   "library": [
+    "Metric/Compact"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / Subheading",
+   "spec": "Bricolage Grotesque Medium 18/24 ls 0",
+   "library": [
+    "Heading/Card"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Page title",
+   "spec": "Bricolage Grotesque SemiBold 44/52 ls 0",
+   "library": [
+    "Display/Page title"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Featured metric",
+   "spec": "Bricolage Grotesque Bold 60/64 ls 0",
+   "library": [
+    "Metric/Featured"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Secondary metric",
+   "spec": "Bricolage Grotesque SemiBold 36/40 ls 0",
+   "library": [
+    "Display/Page title compact",
+    "Metric/Standard"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Section title",
+   "spec": "Bricolage Grotesque SemiBold 22/28 ls 0",
+   "library": [
+    "Heading/Section"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Chart value",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Records value",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Navigation group",
+   "spec": "Inter Semi Bold 12/16 ls 0",
+   "library": [
+    "Navigation/Group"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Supporting copy",
+   "spec": "Inter Regular 14/20 ls 0",
+   "library": [
+    "Body/Supporting"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Lowest day metric",
+   "spec": "Bricolage Grotesque SemiBold 34/38 ls 0",
+   "library": [
+    "Metric/Insight"
+   ],
+   "match": true
+  },
+  {
+   "source": "Reference exploration / V2 / Wordmark",
+   "spec": "Bricolage Grotesque SemiBold 15/20 ls 0",
+   "library": [
+    "Brand/Wordmark"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Display",
+   "spec": "Bricolage Grotesque SemiBold 44/52 ls 0",
+   "library": [
+    "Display/Page title"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Feature",
+   "spec": "Bricolage Grotesque Bold 60/64 ls 0",
+   "library": [
+    "Metric/Featured"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Metric",
+   "spec": "Bricolage Grotesque SemiBold 36/40 ls 0",
+   "library": [
+    "Display/Page title compact",
+    "Metric/Standard"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Section",
+   "spec": "Bricolage Grotesque SemiBold 22/28 ls 0",
+   "library": [
+    "Heading/Section"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Title",
+   "spec": "Bricolage Grotesque Medium 18/24 ls 0",
+   "library": [
+    "Heading/Card"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Body",
+   "spec": "Inter Regular 14/22 ls 0",
+   "library": [
+    "Body/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Label",
+   "spec": "Inter Medium 13/20 ls 0",
+   "library": [
+    "Label/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Strong",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Small",
+   "spec": "Inter Regular 13/20 ls 0",
+   "library": [
+    "Body/Small"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Caption",
+   "spec": "Inter Regular 12/16 ls 0",
+   "library": [
+    "Caption/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Nav",
+   "spec": "Inter Medium 14/20 ls 0",
+   "library": [
+    "Navigation/Item"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 V1 / Brand",
+   "spec": "Bricolage Grotesque SemiBold 15/20 ls 0",
+   "library": [
+    "Brand/Wordmark"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Display/Page desktop",
+   "spec": "Bricolage Grotesque SemiBold 44/52 ls 0",
+   "library": [
+    "Display/Page title"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Display/Page compact",
+   "spec": "Bricolage Grotesque SemiBold 36/40 ls 0",
+   "library": [
+    "Display/Page title compact",
+    "Metric/Standard"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Display/Page mobile",
+   "spec": "Bricolage Grotesque SemiBold 32/40 ls 0",
+   "library": [
+    "Display/Page title mobile"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Heading/Section",
+   "spec": "Bricolage Grotesque SemiBold 22/28 ls 0",
+   "library": [
+    "Heading/Section"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Heading/Subheading",
+   "spec": "Bricolage Grotesque Medium 18/24 ls 0",
+   "library": [
+    "Heading/Card"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Metric/Featured",
+   "spec": "Bricolage Grotesque Bold 60/64 ls 0",
+   "library": [
+    "Metric/Featured"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Metric/Standard",
+   "spec": "Bricolage Grotesque SemiBold 36/40 ls 0",
+   "library": [
+    "Display/Page title compact",
+    "Metric/Standard"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Metric/Insight",
+   "spec": "Bricolage Grotesque SemiBold 34/38 ls 0",
+   "library": [
+    "Metric/Insight"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Metric/Compact",
+   "spec": "Bricolage Grotesque SemiBold 28/36 ls 0",
+   "library": [
+    "Metric/Compact"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Body/Large",
+   "spec": "Inter Regular 16/24 ls 0",
+   "library": [
+    "Body/Large"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Body/Default",
+   "spec": "Inter Regular 14/22 ls 0",
+   "library": [
+    "Body/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Body/Small",
+   "spec": "Inter Regular 13/20 ls 0",
+   "library": [
+    "Body/Small"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Label/Default",
+   "spec": "Inter Medium 13/20 ls 0",
+   "library": [
+    "Label/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Label/Caption",
+   "spec": "Inter Regular 12/16 ls 0",
+   "library": [
+    "Caption/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Action/Button",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Navigation/Item",
+   "spec": "Inter Medium 14/20 ls 0",
+   "library": [
+    "Navigation/Item"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Navigation/Group",
+   "spec": "Inter Semi Bold 12/16 ls 0",
+   "library": [
+    "Navigation/Group"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Table/Cell",
+   "spec": "Inter Regular 14/22 ls 0",
+   "library": [
+    "Body/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Table/Number",
+   "spec": "Inter Semi Bold 14/20 ls 0",
+   "library": [
+    "Body/Strong",
+    "Action/Button",
+    "Number/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Support/Helper",
+   "spec": "Inter Regular 13/20 ls 0",
+   "library": [
+    "Body/Small"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Support/Status",
+   "spec": "Inter Medium 13/20 ls 0",
+   "library": [
+    "Label/Default"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Brand/Wordmark",
+   "spec": "Bricolage Grotesque SemiBold 15/20 ls 0",
+   "library": [
+    "Brand/Wordmark"
+   ],
+   "match": true
+  }
+ ],
+ "effectStyles": [
+  {
+   "source": "BS2 V1 / Elevation / Overlay",
+   "spec": "DROP_SHADOW:0,8,24,0,#17261F1F",
+   "library": [
+    "Elevation/Overlay legacy"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Elevation / Base",
+   "spec": "",
+   "library": [
+    "Elevation/Flat"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Elevation / Raised",
+   "spec": "DROP_SHADOW:0,3,10,0,#18261F12",
+   "library": [
+    "Elevation/Raised"
+   ],
+   "match": true
+  },
+  {
+   "source": "BS2 Foundations / Elevation / Overlay",
+   "spec": "DROP_SHADOW:0,8,24,0,#18261F1F",
+   "library": [
+    "Elevation/Overlay"
+   ],
+   "match": true
+  }
+ ]
+}

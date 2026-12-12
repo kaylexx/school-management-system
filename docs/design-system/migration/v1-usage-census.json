@@ -1,0 +1,1749 @@
+{
+ "generated": "2026-12-12",
+ "source": "Product file jyGwpHE6PT3YMphxNM8x0o, read-only. 11 approved baseline frames (BASELINES.md).",
+ "frames": [
+  [
+   "22:52",
+   "Principal Dashboard — Refined V2",
+   1440,
+   960
+  ],
+  [
+   "32:2",
+   "Principal Dashboard · 1280",
+   1280,
+   980
+  ],
+  [
+   "32:182",
+   "Principal Dashboard · 768",
+   768,
+   1290
+  ],
+  [
+   "32:311",
+   "Principal Dashboard · 390",
+   390,
+   1754
+  ],
+  [
+   "32:438",
+   "Principal Dashboard / Reporting states",
+   1120,
+   442
+  ],
+  [
+   "31:2",
+   "Teacher Attendance · 1440",
+   1440,
+   966
+  ],
+  [
+   "31:218",
+   "Teacher Attendance · 1280",
+   1280,
+   966
+  ],
+  [
+   "31:434",
+   "Teacher Attendance · 768",
+   768,
+   946
+  ],
+  [
+   "31:580",
+   "Teacher Attendance · 390",
+   390,
+   1690
+  ],
+  [
+   "31:747",
+   "Teacher Attendance / Interaction states",
+   1440,
+   1782
+  ],
+  [
+   "31:913",
+   "Teacher Attendance / Mobile navigation drawer",
+   390,
+   532
+  ]
+ ],
+ "textStyles": {
+  "Reference exploration / V2 / Wordmark": 1,
+  "Reference exploration / Caption": 7,
+  "Reference exploration / V2 / Navigation group": 3,
+  "Reference exploration / Strong": 6,
+  "Reference exploration / V2 / Page title": 1,
+  "Reference exploration / V2 / Supporting copy": 2,
+  "Reference exploration / V2 / Section title": 4,
+  "Reference exploration / Label": 12,
+  "Reference exploration / V2 / Featured metric": 1,
+  "Reference exploration / Small": 6,
+  "Reference exploration / V2 / Secondary metric": 2,
+  "Reference exploration / SmallStrong": 6,
+  "Reference exploration / V2 / Chart value": 5,
+  "Reference exploration / Body": 11,
+  "Reference exploration / V2 / Records value": 5,
+  "Reference exploration / V2 / Lowest day metric": 1,
+  "Reference exploration / Subheading": 1,
+  "BS2 V1 / Display": 5,
+  "BS2 V1 / Body": 54,
+  "BS2 V1 / Section": 27,
+  "BS2 V1 / Label": 69,
+  "BS2 V1 / Feature": 3,
+  "BS2 V1 / Small": 49,
+  "BS2 V1 / Strong": 55,
+  "BS2 V1 / Caption": 30,
+  "BS2 V1 / Metric": 23
+ },
+ "effectStyles": {},
+ "variables": {
+  "Reference exploration / Color :: canvas": 4,
+  "Reference exploration / V2 accents :: Navigation/Group surface": 2,
+  "Reference exploration / Color :: line": 36,
+  "Reference exploration / Color :: surface": 22,
+  "Reference exploration / Color :: action": 6,
+  "Reference exploration / Color :: ink": 74,
+  "Reference exploration / Color :: muted": 50,
+  "Reference exploration / Color :: quiet": 4,
+  "Reference exploration / Color :: highlight": 4,
+  "Reference exploration / Color :: nested": 12,
+  "Reference exploration / Color :: control": 2,
+  "Reference exploration / Color :: feature": 1,
+  "Reference exploration / V2 accents :: Feature/Gradient edge": 1,
+  "Reference exploration / Color :: featureMuted": 2,
+  "Reference exploration / Color :: onFeature": 4,
+  "Reference exploration / Color :: chart": 10,
+  "Reference exploration / Color :: warnBg": 10,
+  "Reference exploration / Color :: chartLow": 4,
+  "Reference exploration / Color :: warnInk": 12,
+  "Reference exploration / Color :: grid": 10,
+  "Reference exploration / V2 accents :: Chart/Track": 10,
+  "BS2 V1 / Primitives :: Spacing/0": 1023,
+  "BS2 V1 / Semantics :: canvas": 34,
+  "BS2 V1 / Primitives :: Spacing/16": 251,
+  "BS2 V1 / Semantics :: Navigation/Group surface": 6,
+  "BS2 V1 / Semantics :: line": 274,
+  "BS2 V1 / Primitives :: Spacing/24": 32,
+  "BS2 V1 / Semantics :: surface": 274,
+  "BS2 V1 / Primitives :: Spacing/4": 33,
+  "BS2 V1 / Semantics :: ink": 302,
+  "BS2 V1 / Semantics :: muted": 254,
+  "BS2 V1 / Primitives :: Spacing/8": 100,
+  "BS2 V1 / Primitives :: Radius/18": 140,
+  "BS2 V1 / Primitives :: Spacing/12": 184,
+  "BS2 V1 / Primitives :: Radius/14": 120,
+  "BS2 V1 / Semantics :: feature": 6,
+  "BS2 V1 / Semantics :: featureMuted": 6,
+  "BS2 V1 / Semantics :: onFeature": 12,
+  "BS2 V1 / Primitives :: Radius/12": 128,
+  "BS2 V1 / Semantics :: nested": 58,
+  "BS2 V1 / Primitives :: Radius/99": 76,
+  "BS2 V1 / Semantics :: highlight": 6,
+  "BS2 V1 / Semantics :: chart": 30,
+  "BS2 V1 / Semantics :: warnBg": 34,
+  "BS2 V1 / Semantics :: Chart/Track": 30,
+  "BS2 V1 / Semantics :: chartLow": 6,
+  "BS2 V1 / Semantics :: warnInk": 40,
+  "BS2 V1 / Primitives :: Radius/10": 100,
+  "BS2 V1 / Semantics :: action": 28,
+  "BS2 V1 / Semantics :: control": 98,
+  "BS2 V1 / Primitives :: Spacing/28": 2,
+  "BS2 V1 / Semantics :: success": 24,
+  "BS2 V1 / Semantics :: danger": 16,
+  "BS2 V1 / Primitives :: Radius/8": 316,
+  "BS2 V1 / Semantics :: successBg": 30,
+  "BS2 V1 / Semantics :: dangerBg": 16,
+  "BS2 V1 / Semantics :: infoBg": 8,
+  "BS2 V1 / Semantics :: disabledBg": 14
+ },
+ "unboundIconStrokes": {
+  "count": 166,
+  "note": "All unbound paints in the approved frames are icon vector strokes. Every colour equals a library token value; none is off-palette. Rebinding is a Phase 6 migration task (frames are frozen until then).",
+  "colours": {
+   "#FFFFFF": {
+    "count": 6,
+    "libraryToken": "Icon/Inverse"
+   },
+   "#175442": {
+    "count": 26,
+    "libraryToken": "Icon/Selected (= Attendance/Present ink, Feedback/Success ink)"
+   },
+   "#4C5E54": {
+    "count": 110,
+    "libraryToken": "Icon/Default"
+   },
+   "#704817": {
+    "count": 10,
+    "libraryToken": "Attendance/Late ink (= Feedback/Warning ink)"
+   },
+   "#9D2F3D": {
+    "count": 9,
+    "libraryToken": "Attendance/Absent ink (= Feedback/Danger ink)"
+   },
+   "#334E79": {
+    "count": 4,
+    "libraryToken": "Feedback/Info ink"
+   },
+   "#18261F": {
+    "count": 1,
+    "libraryToken": "Icon/Strong"
+   }
+  },
+  "strokeWeights": {
+   "1.0312": {
+    "count": 1,
+    "interpretation": [
+     "15 px at 1.65"
+    ]
+   },
+   "1.0625": {
+    "count": 77,
+    "interpretation": [
+     "15 px at 1.7"
+    ]
+   },
+   "1.1": {
+    "count": 3,
+    "interpretation": [
+     "16 px at 1.65"
+    ]
+   },
+   "1.1687": {
+    "count": 1,
+    "interpretation": [
+     "17 px at 1.65"
+    ]
+   },
+   "1.2375": {
+    "count": 11,
+    "interpretation": [
+     "18 px at 1.65"
+    ]
+   },
+   "1.275": {
+    "count": 64,
+    "interpretation": [
+     "18 px at 1.7",
+     "17 px at 1.8"
+    ]
+   },
+   "1.3062": {
+    "count": 1,
+    "interpretation": [
+     "19 px at 1.65"
+    ]
+   },
+   "1.4167": {
+    "count": 7,
+    "interpretation": [
+     "20 px at 1.7"
+    ]
+   },
+   "1.8": {
+    "count": 1,
+    "interpretation": [
+     "24 px at 1.8"
+    ]
+   }
+  },
+  "finding": "Two stroke families exist in approved work: Principal V2 at 1.65 per 24 px, Teacher attendance and Principal 1280/768/390/states at 1.70 per 24 px (drawer close 1.80). Icon render sizes include off-scale 15, 17 and 19 px. Library icons keep 1.65 (1.70 for Menu, Book, Alert, Close) per V1 components; normalisation is CR-07, sizes to the 16/18/20/24 scale is a Phase 6 migration note."
+ },
+ "nodes": [
+  {
+   "frame": "22:52",
+   "node": "22:57",
+   "type": "VECTOR",
+   "path": "school icon badge / Icon / school / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:65;29:790",
+   "type": "VECTOR",
+   "path": "Overview / Icon / home / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:66;16:47",
+   "type": "VECTOR",
+   "path": "Attendance / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:70;16:52",
+   "type": "VECTOR",
+   "path": "People / Icon / people / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:71;16:56",
+   "type": "VECTOR",
+   "path": "Schedule / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:72;16:60",
+   "type": "VECTOR",
+   "path": "Analytics / Icon / chart / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:75;16:64",
+   "type": "VECTOR",
+   "path": "Sign out / Icon / logout / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "22:81",
+   "type": "VECTOR",
+   "path": "school icon badge / Icon / school / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:83;29:821",
+   "type": "VECTOR",
+   "path": "Account / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.03125
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:89;29:834",
+   "type": "VECTOR",
+   "path": "Period / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.1687499284744263
+  },
+  {
+   "frame": "22:52",
+   "node": "22:95",
+   "type": "VECTOR",
+   "path": "Featured card heading / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.306249976158142
+  },
+  {
+   "frame": "22:52",
+   "node": "22:114",
+   "type": "VECTOR",
+   "path": "minus icon badge / Icon / minus / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "22:122",
+   "type": "VECTOR",
+   "path": "note icon badge / Icon / note / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "22:206",
+   "type": "VECTOR",
+   "path": "District reporting context / Icon / info / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.100000023841858
+  },
+  {
+   "frame": "22:52",
+   "node": "22:213",
+   "type": "VECTOR",
+   "path": "chart icon badge / Icon / chart / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2374999523162842
+  },
+  {
+   "frame": "22:52",
+   "node": "22:217",
+   "type": "VECTOR",
+   "path": "Lowest day label / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.100000023841858
+  },
+  {
+   "frame": "22:52",
+   "node": "I22:225;29:831",
+   "type": "VECTOR",
+   "path": "Action / Icon / arrow / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.100000023841858
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:41",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:50",
+   "type": "VECTOR",
+   "path": "Overview / Icon / home / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:54",
+   "type": "VECTOR",
+   "path": "Attendance / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:60",
+   "type": "VECTOR",
+   "path": "People / Icon / people / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:64",
+   "type": "VECTOR",
+   "path": "Schedule / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:68",
+   "type": "VECTOR",
+   "path": "Analytics / Icon / chart / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:3;29:74",
+   "type": "VECTOR",
+   "path": "Sign out / Icon / logout / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:43;29:129",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:43;29:140",
+   "type": "VECTOR",
+   "path": "Account / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:2",
+   "node": "I32:64;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:182",
+   "node": "I32:184;29:145",
+   "type": "VECTOR",
+   "path": "Open navigation / Icon / menu / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:182",
+   "node": "I32:199;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:311",
+   "node": "I32:313;29:145",
+   "type": "VECTOR",
+   "path": "Open navigation / Icon / menu / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:311",
+   "node": "I32:328;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "32:438",
+   "node": "I32:444;29:762",
+   "type": "VECTOR",
+   "path": "Loading attendance / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "32:438",
+   "node": "I32:453;29:757",
+   "type": "VECTOR",
+   "path": "No recorded attendance / Icon / info / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "32:438",
+   "node": "I32:460;29:769",
+   "type": "VECTOR",
+   "path": "Attendance unavailable / Icon / info / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "32:438",
+   "node": "I32:467;29:774",
+   "type": "VECTOR",
+   "path": "Attendance could not load / Icon / alert / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:80",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:89",
+   "type": "VECTOR",
+   "path": "Overview / Icon / home / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:93",
+   "type": "VECTOR",
+   "path": "Attendance / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:99",
+   "type": "VECTOR",
+   "path": "Grades / Icon / chart / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:103",
+   "type": "VECTOR",
+   "path": "Assignments / Icon / book / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:107",
+   "type": "VECTOR",
+   "path": "Roster / Icon / people / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:111",
+   "type": "VECTOR",
+   "path": "Schedule / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:3;29:117",
+   "type": "VECTOR",
+   "path": "Sign out / Icon / logout / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:47;29:129",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:47;29:140",
+   "type": "VECTOR",
+   "path": "Account / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:68;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:75;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:82;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:114;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:118;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:122;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:126;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:131;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:139;29:571",
+   "type": "VECTOR",
+   "path": "Present / Default / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:143;29:591",
+   "type": "VECTOR",
+   "path": "Late / Selected / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:147;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:151;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:156;29:558",
+   "type": "VECTOR",
+   "path": "Late / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:164;29:583",
+   "type": "VECTOR",
+   "path": "Present / Disabled / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:168;29:599",
+   "type": "VECTOR",
+   "path": "Late / Disabled / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:172;29:607",
+   "type": "VECTOR",
+   "path": "Absent / Selected / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:176;29:631",
+   "type": "VECTOR",
+   "path": "Unmarked / Disabled / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:181;29:562",
+   "type": "VECTOR",
+   "path": "Absent / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:189;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:193;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:197;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:201;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:2",
+   "node": "I31:206;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:80",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:89",
+   "type": "VECTOR",
+   "path": "Overview / Icon / home / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:93",
+   "type": "VECTOR",
+   "path": "Attendance / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:99",
+   "type": "VECTOR",
+   "path": "Grades / Icon / chart / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:103",
+   "type": "VECTOR",
+   "path": "Assignments / Icon / book / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:107",
+   "type": "VECTOR",
+   "path": "Roster / Icon / people / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:111",
+   "type": "VECTOR",
+   "path": "Schedule / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:219;29:117",
+   "type": "VECTOR",
+   "path": "Sign out / Icon / logout / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:263;29:129",
+   "type": "VECTOR",
+   "path": "School mark / Icon / school / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:263;29:140",
+   "type": "VECTOR",
+   "path": "Account / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:284;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:291;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:298;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:330;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:334;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:338;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:342;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:347;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:355;29:571",
+   "type": "VECTOR",
+   "path": "Present / Default / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:359;29:591",
+   "type": "VECTOR",
+   "path": "Late / Selected / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:363;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:367;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:372;29:558",
+   "type": "VECTOR",
+   "path": "Late / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:380;29:583",
+   "type": "VECTOR",
+   "path": "Present / Disabled / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:384;29:599",
+   "type": "VECTOR",
+   "path": "Late / Disabled / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:388;29:607",
+   "type": "VECTOR",
+   "path": "Absent / Selected / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:392;29:631",
+   "type": "VECTOR",
+   "path": "Unmarked / Disabled / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:397;29:562",
+   "type": "VECTOR",
+   "path": "Absent / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:405;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:409;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:413;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:417;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:218",
+   "node": "I31:422;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:436;29:145",
+   "type": "VECTOR",
+   "path": "Open navigation / Icon / menu / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:451;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:458;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:465;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:496;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:500;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:504;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:508;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:516;29:571",
+   "type": "VECTOR",
+   "path": "Present / Default / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:520;29:591",
+   "type": "VECTOR",
+   "path": "Late / Selected / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:524;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:528;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:536;29:583",
+   "type": "VECTOR",
+   "path": "Present / Disabled / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:540;29:599",
+   "type": "VECTOR",
+   "path": "Late / Disabled / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:544;29:607",
+   "type": "VECTOR",
+   "path": "Absent / Selected / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:548;29:631",
+   "type": "VECTOR",
+   "path": "Unmarked / Disabled / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:556;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:560;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:564;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:434",
+   "node": "I31:568;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:582;29:145",
+   "type": "VECTOR",
+   "path": "Open navigation / Icon / menu / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:597;29:439",
+   "type": "VECTOR",
+   "path": "Input value / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:604;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:611;29:398",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:639;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:645;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:649;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:654;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:658;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:665;29:558",
+   "type": "VECTOR",
+   "path": "Late / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:671;29:571",
+   "type": "VECTOR",
+   "path": "Present / Default / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:675;29:591",
+   "type": "VECTOR",
+   "path": "Late / Selected / Icon / clock / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:680;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:684;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:691;29:562",
+   "type": "VECTOR",
+   "path": "Absent / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:697;29:583",
+   "type": "VECTOR",
+   "path": "Present / Disabled / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:701;29:599",
+   "type": "VECTOR",
+   "path": "Late / Disabled / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:706;29:607",
+   "type": "VECTOR",
+   "path": "Absent / Selected / Icon / close / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:710;29:631",
+   "type": "VECTOR",
+   "path": "Unmarked / Disabled / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:717;29:554",
+   "type": "VECTOR",
+   "path": "Present / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:723;29:575",
+   "type": "VECTOR",
+   "path": "Present / Selected / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:727;29:587",
+   "type": "VECTOR",
+   "path": "Late / Default / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:732;29:603",
+   "type": "VECTOR",
+   "path": "Absent / Default / Icon / close / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:580",
+   "node": "I31:736;29:619",
+   "type": "VECTOR",
+   "path": "Unmarked / Default / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:754;29:700",
+   "type": "VECTOR",
+   "path": "Info feedback / Icon / info / Vector",
+   "color": "#334E79",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:759;29:412",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:766;29:419",
+   "type": "VECTOR",
+   "path": "Field control / Icon / chevron / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:782;29:700",
+   "type": "VECTOR",
+   "path": "Info feedback / Icon / info / Vector",
+   "color": "#334E79",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:788;29:566",
+   "type": "VECTOR",
+   "path": "Unmarked / Icon / minus / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.0625
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:802;29:712",
+   "type": "VECTOR",
+   "path": "Warning feedback / Icon / alert / Vector",
+   "color": "#704817",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:815;29:700",
+   "type": "VECTOR",
+   "path": "Info feedback / Icon / info / Vector",
+   "color": "#334E79",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:823;29:210",
+   "type": "VECTOR",
+   "path": "Save attendance / Icon / clock / Vector",
+   "color": "#FFFFFF",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:831;29:704",
+   "type": "VECTOR",
+   "path": "Success feedback / Icon / check / Vector",
+   "color": "#175442",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:844;29:708",
+   "type": "VECTOR",
+   "path": "Error feedback / Icon / alert / Vector",
+   "color": "#9D2F3D",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:858;29:757",
+   "type": "VECTOR",
+   "path": "Empty roster / Icon / info / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:872;29:762",
+   "type": "VECTOR",
+   "path": "Loading roster / Icon / clock / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:889;29:769",
+   "type": "VECTOR",
+   "path": "Unavailable roster / Icon / info / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.4166666269302368
+  },
+  {
+   "frame": "31:747",
+   "node": "I31:903;29:700",
+   "type": "VECTOR",
+   "path": "Info feedback / Icon / info / Vector",
+   "color": "#334E79",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;34:38",
+   "type": "VECTOR",
+   "path": "Drawer heading and close / Close navigation / Vector",
+   "color": "#18261F",
+   "opacity": 1,
+   "weight": 1.7999999523162842
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:155",
+   "type": "VECTOR",
+   "path": "Overview / Icon / home / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:159",
+   "type": "VECTOR",
+   "path": "Attendance / Icon / check / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:163",
+   "type": "VECTOR",
+   "path": "Grades / Icon / chart / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:167",
+   "type": "VECTOR",
+   "path": "Assignments / Icon / book / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:171",
+   "type": "VECTOR",
+   "path": "Roster / Icon / people / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  },
+  {
+   "frame": "31:913",
+   "node": "I31:915;29:175",
+   "type": "VECTOR",
+   "path": "Schedule / Icon / calendar / Vector",
+   "color": "#4C5E54",
+   "opacity": 1,
+   "weight": 1.2750000953674316
+  }
+ ]
+}
