@@ -1499,6 +1499,86 @@
      "values": {
       "Value": 174
      }
+    },
+    {
+     "name": "Size/Roster student column",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-roster-student-column)",
+     "scopes": [],
+     "description": "Primitive 210 px. Added in Phase 4 (D-033), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 210
+     }
+    },
+    {
+     "name": "Size/Roster mark column",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-roster-mark-column)",
+     "scopes": [],
+     "description": "Primitive 452 px. Added in Phase 4 (D-033), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 452
+     }
+    },
+    {
+     "name": "Size/Roster status column",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-roster-status-column)",
+     "scopes": [],
+     "description": "Primitive 128 px. Added in Phase 4 (D-033), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 128
+     }
+    },
+    {
+     "name": "Size/Roster student column small",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-roster-student-column-small)",
+     "scopes": [],
+     "description": "Primitive 140 px. Added in Phase 4 (D-033), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 140
+     }
+    },
+    {
+     "name": "Size/Roster mark column small",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-roster-mark-column-small)",
+     "scopes": [],
+     "description": "Primitive 378 px. Added in Phase 4 (D-033), measured from approved Teacher attendance.",
+     "values": {
+      "Value": 378
+     }
+    },
+    {
+     "name": "Size/Timetable period column",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-timetable-period-column)",
+     "scopes": [],
+     "description": "Primitive 112 px. Added in Phase 4 (D-033) for school-specific components.",
+     "values": {
+      "Value": 112
+     }
+    },
+    {
+     "name": "Size/Lesson min",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-lesson-min)",
+     "scopes": [],
+     "description": "Primitive 84 px. Added in Phase 4 (D-033) for school-specific components.",
+     "values": {
+      "Value": 84
+     }
+    },
+    {
+     "name": "Size/Score field",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-score-field)",
+     "scopes": [],
+     "description": "Primitive 112 px. Added in Phase 4 (D-033) for school-specific components.",
+     "values": {
+      "Value": 112
+     }
     }
    ]
   },
@@ -4937,7 +5017,7 @@
      "scopes": [
       "WIDTH_HEIGHT"
      ],
-     "description": "Approved (D-033). Preferred thickness of a horizontal chart bar.",
+     "description": "New, for owner review. Horizontal bar thickness.",
      "values": {
       "Value": {
        "alias": "Size/Chart row bar",
@@ -4997,7 +5077,7 @@
      "scopes": [
       "WIDTH_HEIGHT"
      ],
-     "description": "Approved (D-033). Preferred width of confirmation dialogs. Below this plus the gutters, fill the viewport minus the gutters.",
+     "description": "New, for owner review. Confirmation dialogs.",
      "values": {
       "Value": {
        "alias": "Size/Dialog/S",
@@ -5012,7 +5092,7 @@
      "scopes": [
       "WIDTH_HEIGHT"
      ],
-     "description": "Approved (D-033). Preferred width of dialogs with a short form or detail. Same rule on small screens.",
+     "description": "New, for owner review. Dialogs with a short form or detail.",
      "values": {
       "Value": {
        "alias": "Size/Dialog/M",
@@ -5027,7 +5107,7 @@
      "scopes": [
       "WIDTH_HEIGHT"
      ],
-     "description": "Approved (D-033). Preferred width of the detail and filter panel. Full width below 768 px.",
+     "description": "New, for owner review. Right-hand detail and filter panel.",
      "values": {
       "Value": {
        "alias": "Size/Side panel",
@@ -5042,7 +5122,7 @@
      "scopes": [
       "WIDTH_HEIGHT"
      ],
-     "description": "Approved (D-033). Preferred toast width. Fills the viewport minus the gutters on small screens.",
+     "description": "New, for owner review. Toast maximum width.",
      "values": {
       "Value": {
        "alias": "Size/Toast",
@@ -5169,6 +5249,156 @@
       "Value": {
        "alias": "Size/Save action min",
        "resolved": 174
+      }
+     }
+    },
+    {
+     "name": "Attendance mark/Icon gap",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-attendance-mark-icon-gap)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Space between icon and word in one attendance option. Approved Teacher attendance value.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/5",
+       "resolved": 5
+      }
+     }
+    },
+    {
+     "name": "Roster row/Mobile inset",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-mobile-inset)",
+     "scopes": [
+      "GAP"
+     ],
+     "description": "Inner padding of the roster card below 768 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Spacing/10",
+       "resolved": 10
+      }
+     }
+    },
+    {
+     "name": "Roster row/Student column",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-student-column)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Student name column from 1280 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Size/Roster student column",
+       "resolved": 210
+      }
+     }
+    },
+    {
+     "name": "Roster row/Mark column",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-mark-column)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Attendance mark column from 1280 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Size/Roster mark column",
+       "resolved": 452
+      }
+     }
+    },
+    {
+     "name": "Roster row/Status column",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-status-column)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Saved status column from 1280 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Size/Roster status column",
+       "resolved": 128
+      }
+     }
+    },
+    {
+     "name": "Roster row/Student column small",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-student-column-small)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Student name column at 768 to 1279 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Size/Roster student column small",
+       "resolved": 140
+      }
+     }
+    },
+    {
+     "name": "Roster row/Mark column small",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-roster-row-mark-column-small)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Attendance mark column at 768 to 1279 px. Approved value.",
+     "values": {
+      "Value": {
+       "alias": "Size/Roster mark column small",
+       "resolved": 378
+      }
+     }
+    },
+    {
+     "name": "Timetable/Period column",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-timetable-period-column)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Period name and time column in the week timetable. New in Phase 4.",
+     "values": {
+      "Value": {
+       "alias": "Size/Timetable period column",
+       "resolved": 112
+      }
+     }
+    },
+    {
+     "name": "Lesson/Min height",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-lesson-min-height)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Smallest lesson block, so every cell in a row lines up. New in Phase 4.",
+     "values": {
+      "Value": {
+       "alias": "Size/Lesson min",
+       "resolved": 84
+      }
+     }
+    },
+    {
+     "name": "Score field/Width",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-score-field-width)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Points entry field in a grade table. New in Phase 4.",
+     "values": {
+      "Value": {
+       "alias": "Size/Score field",
+       "resolved": 112
       }
      }
     }
@@ -5526,7 +5756,7 @@
    "description": "Featured metric card background: Surface/Feature (#153D31) to Surface/Feature edge (#1C6047), linear. Stops are bound to Semantic variables. Source: approved Principal V2 \"Featured attendance rate\" card. CSS: linear-gradient(118deg, var(--bs2-surface-feature), var(--bs2-surface-feature-edge))."
   }
  ],
- "version": "3.0.0",
+ "version": "4.0.0",
  "cssOnly": [
   {
    "css": "--bs2-numeric-tabular",

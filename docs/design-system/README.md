@@ -26,7 +26,7 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | 05 — Data Display | Metric card, table cells and rows, lists, charts (shells), key-value | 3 |
 | 06 — Feedback and Overlays | Alerts, toasts, modals, drawers, empty, loading, error, unavailable | 3 |
 | 07 — Complex Components | Data table, filter bar, form sections, save bar | 3 |
-| 08 — Education Components | Attendance roster and status control, student row, class summary | 4 |
+| 08 — Education Components | Attendance mark and roster, class picker, grades, timetable, people, family links, messages | 4 |
 | 09 — Patterns | Page header, list-detail, form flow, bulk draft actions, state handling | 5 |
 | 10 — Templates | Dashboard, roster, form and detail templates at every Layout mode | 5 |
 | 11 — Accessibility | Contrast tables, focus, targets, keyboard, reflow results | Ongoing |
@@ -46,10 +46,12 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PUBLISHING.md](PUBLISHING.md) | Steps for the owner to publish the library |
 | [PHASE_3_PROPOSAL.md](PHASE_3_PROPOSAL.md) | Phase 3 plan, as proposed |
 | [PHASE_3_REPORT.md](PHASE_3_REPORT.md) | Phase 3 results, differences and decisions needed |
-| [PHASE_4_PROPOSAL.md](PHASE_4_PROPOSAL.md) | Proposed next phase |
+| [PHASE_4_PROPOSAL.md](PHASE_4_PROPOSAL.md) | Phase 4 plan, as proposed |
+| [PHASE_4_REPORT.md](PHASE_4_REPORT.md) | Phase 4 results, CR-11 and decisions |
+| [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
 | [tokens/](tokens/) | Generated `bs2-tokens.css` and `bs2-tokens.json` for Codex |
 | [migration/](migration/) | Parity report, V1 usage census, V1 → library mapping |
-| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/) | Full-resolution (1×) exports of every board. Phase 3 also has the updated versions of earlier boards. |
+| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/) | Full-resolution (1×) exports of every board. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
 | [CHANGELOG.md](CHANGELOG.md) | Library releases and proposed changes (CR-xx) |
 | [../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md) | Approved architecture (D-A to D-F) with the ten refinements |
@@ -65,8 +67,8 @@ Each phase ends at an owner approval checkpoint.
 | 1 | Foundations and iconography | **Approved (D-031)** |
 | 2 | Core components and navigation | **Approved (D-032)** |
 | 3 | Data display, feedback, dialogs and form patterns | **Approved (D-033)** ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)) |
-| 4 | Education components | In progress, authorized in D-033 ([PHASE_4_PROPOSAL.md](PHASE_4_PROPOSAL.md)) |
-| 5 | Patterns and templates | — |
+| 4 | Education components | **Approved (D-034)** ([PHASE_4_REPORT.md](PHASE_4_REPORT.md)) |
+| 5 | Patterns and templates | In progress, authorized in D-034 |
 | 6 | Pilot migration (pixel parity), then refined pilots | — |
 | 7 | Product design from the library (Claude, D-028) | — |
 | 8 | Design-to-code mapping (Claude) and implementation (Codex) | — |

@@ -1,5 +1,5 @@
 /*
- * Baltimore Schools Design System: design tokens, version 3.0.0 (Phases 1 to 3)
+ * Baltimore Schools Design System: design tokens, version 4.0.0 (Phases 1 to 4)
  * Generated 2026-12-12 from Figma library ztCormP5f8byyaVkJV1GZ2. Do not edit by hand;
  * regenerate from the library export. Handoff artefact for Codex (T-E-30); not yet wired into the application.
  *
@@ -164,6 +164,14 @@
   --bs2-spacing-5: 5px;
   --bs2-size-chart-value-radius: 7px;
   --bs2-size-save-action-min: 174px;
+  --bs2-size-roster-student-column: 210px;
+  --bs2-size-roster-mark-column: 452px;
+  --bs2-size-roster-status-column: 128px;
+  --bs2-size-roster-student-column-small: 140px;
+  --bs2-size-roster-mark-column-small: 378px;
+  --bs2-size-timetable-period-column: 112px;
+  --bs2-size-lesson-min: 84px;
+  --bs2-size-score-field: 112px;
   /* ---- Semantic ---- */
   --bs2-surface-canvas: var(--bs2-color-neutral-50);
   --bs2-surface-raised: var(--bs2-color-neutral-0);
@@ -372,6 +380,16 @@
   --bs2-component-chart-column-inset-small: var(--bs2-spacing-7);
   --bs2-component-insight-panel-gap: var(--bs2-spacing-3);
   --bs2-component-save-bar-action-min-width: var(--bs2-size-save-action-min);
+  --bs2-component-attendance-mark-icon-gap: var(--bs2-spacing-5);
+  --bs2-component-roster-row-mobile-inset: var(--bs2-spacing-10);
+  --bs2-component-roster-row-student-column: var(--bs2-size-roster-student-column);
+  --bs2-component-roster-row-mark-column: var(--bs2-size-roster-mark-column);
+  --bs2-component-roster-row-status-column: var(--bs2-size-roster-status-column);
+  --bs2-component-roster-row-student-column-small: var(--bs2-size-roster-student-column-small);
+  --bs2-component-roster-row-mark-column-small: var(--bs2-size-roster-mark-column-small);
+  --bs2-component-timetable-period-column: var(--bs2-size-timetable-period-column);
+  --bs2-component-lesson-min-height: var(--bs2-size-lesson-min);
+  --bs2-component-score-field-width: var(--bs2-size-score-field);
   /* ---- Density: Comfortable (default) ---- */
   --bs2-density-control-height: var(--bs2-size-control-m);
   --bs2-density-control-large-height: var(--bs2-size-control-l);

@@ -1,6 +1,6 @@
 # Phase 4 Proposal: Education Components
 
-**Status:** Approved in D-033 and in progress. The rest of this page is the original proposal; D-033 sets the final scope.
+**Status:** Approved in D-033 and delivered. Results are in [PHASE_4_REPORT.md](PHASE_4_REPORT.md). The rest of this page is the original proposal; D-033 sets the final scope.
 **Owner:** Claude (D-028)
 **File:** Baltimore Schools — Design System, page 08
 

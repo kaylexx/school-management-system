@@ -1,10 +1,10 @@
 # Component API
 
-This is the design contract for the 69 library components. It tells Codex which element, states and tokens each component needs. **Nothing here is implemented in the application yet.** Core and navigation components are approved (D-032), and data display, feedback and form components too (D-033).
+This is the design contract for the 83 library components. It tells Codex which element, states and tokens each component needs. **Nothing here is implemented in the application yet.** Core and navigation components are approved (D-032), and data display, feedback and form components too (D-033). The 14 education components are approved too (D-034).
 
-- Figma library: [`ztCormP5f8byyaVkJV1GZ2`](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), pages 03 to 07
+- Figma library: [`ztCormP5f8byyaVkJV1GZ2`](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), pages 03 to 08
 - Tokens: [tokens/bs2-tokens.css](tokens/bs2-tokens.css) and [tokens/bs2-tokens.json](tokens/bs2-tokens.json)
-- Pictures of every state: [previews/phase-3/](previews/phase-3/) for the latest boards, [previews/phase-2/](previews/phase-2/) for the rest
+- Pictures of every state: [previews/phase-4/](previews/phase-4/), [previews/phase-3/](previews/phase-3/) and [previews/phase-2/](previews/phase-2/); use the latest folder that has the board
 
 The `<Name prop>` notation on the Figma boards is shorthand for parameters. It does not ask for a JavaScript framework; a PHP partial that takes the same parameters is fine. File names, class names and partial structure are Codex's choice.
 
@@ -264,6 +264,95 @@ Board [7.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=92-1455)
 | Retry | Offer "Retry save" only when nothing was saved, or when saving twice is confirmed safe (C-08) |
 | Leaving with changes | Ask with a Confirm dialog |
 | Sticky bar | Set `scroll-padding-bottom` to its height so it never covers the focused field |
+
+## Education components
+
+Approved in D-034. Build them with made-up data. Parts marked **concept** need an engineering decision first; the list is in [PHASE_4_REPORT.md](PHASE_4_REPORT.md#depends-on-codex).
+
+### Attendance mark
+Board [8.1](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=117-884)
+
+| | |
+|---|---|
+| Parameters | `student`, `mark` (present, late, absent, unmarked), `locked`, `layout` (row, grid). Mark option is its inner part and is not used alone. |
+| Element | `<fieldset>` with the student name as `<legend>`, and four `<input type="radio">` in the order Present, Late, Absent, Unmarked |
+| Keyboard | Tab enters a student, arrow keys change the mark, Tab goes to the next student |
+| States | Default, hover, focus, selected, locked |
+| Unmarked | Clears the draft. It is not a status and is never saved as one. There is no Excused (D-030). |
+| Locked | For marks made by Auto-absence. `disabled`, with the reason in text. Override waits for C-07 and CD-03. |
+| Layout | Row from 768 px; two by two below |
+| Tokens | `--bs2-attendance-*`, `--bs2-component-attendance-mark-icon-gap` |
+
+### Roster row and Roster header
+Boards [8.1](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=117-884) and [8.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=117-2035)
+
+| | |
+|---|---|
+| Parameters | `student`, `mark`, `source` (Manual, Auto-marked), `noSms`, `showStatus`, `state` (default, unsaved, not saved) |
+| Element | From 768 px a `<table>` with the student as `<th scope="row">`. Below 768 px a list of cards. |
+| Form | One form for the class. Send only marks that changed. |
+| Mark all present | Fills unmarked rows only (CR-08). Announce once: "3 students marked present". |
+| Reset | Returns to what was last saved. Ask first if something changed. |
+| Search | Hides rows on screen. Hidden rows keep their marks and are still saved. |
+| Not saved | Keep the choice, mark only the failed rows and link the error with `aria-describedby` |
+| After saving | Report saving and messages as two separate results |
+| Density | Compact from 1280 px for long rosters |
+| Tokens | `--bs2-component-roster-row-*` for the column widths and phone card padding |
+
+### Class picker
+Board [8.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=117-2035)
+
+A form with a date input and native selects, stacked below 768 px. Each field stays disabled until the one before it has an answer. Put loading text in a `role="status"` area and leave focus where it is. Date and class choice are a **concept** until C-05 and C-06 are settled.
+
+### Grade value and Score field
+Board [8.3](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=120-4987)
+
+| | |
+|---|---|
+| Grade value | `percentage`, `letter`, `state` (graded, pending, missing, unavailable). Percentage first, then the letter. Never show 0% or an empty cell for work without a score. "Missing" reads "Nothing recorded", because the application does not know whether work was handed in. |
+| Letter | Calculated by the application, not by the component. Scales are configurable per school (D-034), so never write the limits into a component. |
+| Score field | `points`, `outOf`, `error`, `state` (empty, filled, focus, changed, error, locked). `<input type="text" inputmode="decimal">` named "Score for (student), (assignment), out of (total)". |
+| Entry | Enter moves to the next student and does not save. Keep a wrong value so that it can be corrected. |
+| Saving | Per row today. Saving the whole class is a **concept** (G-3). |
+| Tokens | `--bs2-component-score-field-width`, `--bs2-numeric-tabular` |
+
+### Timetable row, Timetable header and Lesson block
+Board [8.4](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=124-6211)
+
+| | |
+|---|---|
+| Lesson block | `subject`, `detail`, `period`, `time`, `stateText`, `layout` (cell, row), `state` (scheduled, now, conflict, free) |
+| Element | From 768 px one `<table>`: days are column headers, periods are row headers, free cells say "No class". Below 768 px, day tabs with a list that opens on today. |
+| Detail | Teachers see class and room. Students and parents see teacher and room. |
+| Conflict | A word, an icon and colour. A teacher or room clash cannot be saved (D-034). A shared room must be chosen explicitly. Today the application only warns about rooms (S-3). Marking clashes in the grid is a **concept** (S-2). |
+| Weeks | No previous or next week: the timetable repeats |
+| Tokens | `--bs2-component-timetable-period-column`, `--bs2-component-lesson-min-height` |
+
+### Person summary
+Board [8.5](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=125-6956)
+
+`name`, `detail`, `photo`, `status`, `facts`, `actions`. A `<header>` with the name as `<h1>` and the facts as a `<dl>`. One component serves every role. The server decides which facts a reader may see. Show "Not recorded" for an empty fact.
+
+### Family link
+Board [8.5](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=125-6956)
+
+| | |
+|---|---|
+| Parameters | `name`, `relationship`, `date`, `state` (waiting, approved, not approved, cancelled), `actions` |
+| Element | `<li>`. Button names include both people: "Approve Sam Quinn for Avery Quinn". |
+| Privacy | Before approval, the parent sees no child information, including the name. A parent never sees why a request was declined. |
+| Ended links | Show "Link ended". The stored request still reads "approved", so check the link as well (R-2). |
+| Status | The approval service is tested in development, but no page uses it (B1-12). Names in the review list are a **concept** (R-1). |
+
+### Message item and Message entry
+Board [8.6](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=125-7864)
+
+| | |
+|---|---|
+| Message item | `from`, `time`, `topic`, `preview`, `status`, `sender` (person, school), `state` (read, unread, selected). `<li>` with one link. Unread adds the word "New". |
+| Message entry | `author`, `time`, `body`, `delivery`, `direction`. `<article>` in an `<ol>`, oldest first. |
+| Delivery words | Sent, Not sent, Simulated, No phone number. Never "Delivered" or "Read": the application does not know. |
+| Principal sending | **Concept.** The page reports success today but sends nothing (M-5). |
 
 ## Approved measurements that look unusual
 

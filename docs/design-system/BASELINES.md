@@ -103,6 +103,20 @@ Everything was exported and compared again after the approval edits.
 - Ten rebuilt areas: the same result as above (the chart moved from 77 to 80 px, 0.0711%, still `PASS`).
 - Teacher field row: 150 px, 0.1176%, in the same three icons and nowhere else.
 
+## Phase 4 check (2026-12-12)
+
+Approved frames, exported again after Phase 4: **11 of 11 `IDENTICAL`**.
+
+The first four students of the approved Teacher roster were rebuilt from library parts (board 8.7, node 128:8053). Same rule and limit; the 10 px corners are skipped.
+
+| Width | Result | Where |
+|---|---|---|
+| 1440 | `FAIL`, 0.6054 to 0.7780% | Option icons and the status label |
+| 768 | `FAIL`, 0.2438 to 0.3786% | Option icons only |
+| 390 | `FAIL`, 4.4209 to 4.5405% | Contents move 1 px because the padding is even. Height is the same. |
+
+Approved as CR-11 (D-034), as an exception for these causes only. A second check confirmed that nothing else changed: student names and record sources have 0 changed pixels, and every difference is inside the four options or the status label. The 0.1% limit stays for everything else.
+
 ### Intentional differences (approved)
 
 The baseline images are not edited to hide these. The tool still reports `FAIL` for them, and each must match this list exactly.
@@ -113,6 +127,7 @@ The baseline images are not edited to hide these. The tool still reports `FAIL` 
 | Missing attendance metric card | 287 px, 0.9213% | Icon tile only | CR-09, D-033 |
 | Saved alert | 47 px, 0.1135% | Check icon only | CR-10, D-033 |
 | Teacher field row | 150 px, 0.1176% | Calendar icon and two chevrons only | CR-07, D-032 |
+| Teacher roster rows | 1440: 421 to 541 px per row. 768: 103 to 160 px. 390: 2,663 to 2,735 px per card. | The four options and the status label only. Names and sources must stay identical. | CR-11, D-034 |
 | Sidebar margins and groups | Not compared with the live component | Whole sidebar; the Phase 2 copy on board 4.7 is still identical | D-032, D-033 |
 
 ### Unexpected regressions

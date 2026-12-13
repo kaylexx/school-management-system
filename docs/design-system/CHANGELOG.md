@@ -16,6 +16,7 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | CR-08 | Mark all present fills only unmarked rows | Legacy overwrites the draft | **Design approved (D-030, D-031)**. Not implemented until Codex confirms it. [Findings](ATTENDANCE_SCOPE_FINDINGS.md) |
 | CR-09 | Metric card: equal 15 px side padding. The icon tile moves 2 px left. | 15 px left, 13 px right | **Approved (D-033).** Intentional difference. [Evidence](PHASE_3_REPORT.md#cr-09-metric-card-side-padding) |
 | CR-10 | Saved alert: use the library check icon | Teacher V1 check icon, slightly different shape | **Approved (D-033).** Intentional difference. [Evidence](PHASE_3_REPORT.md#cr-10-saved-alert-icon) |
+| CR-11 | Teacher roster: library icons, Status chip, and 10 px on both sides of the phone card | Teacher V1 icons and label; 11 px left, 9 px right | **Approved (D-034).** Exception limited to the option icons, the status label and the 1 px padding. [Evidence](PHASE_4_REPORT.md#cr-11-teacher-roster-rebuilt-from-the-library) |
 
 ### Phase 1 additions, approved in D-031
 
@@ -25,6 +26,31 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-02 | `Elevation/Modal` | 0 16 48, #18261F 16% |
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
+
+## 4.0.0: Phase 4 School-Specific Components (2026-12-12, approved in D-034)
+
+**Added**
+
+- 14 components with 90 variants on page 08: attendance, grades, timetable, people and messages. The library now has 83 components and 446 variants. See [PHASE_4_REPORT.md](PHASE_4_REPORT.md).
+- 18 variables (394 in total): Primitives 8, Component 10. Most carry sizes measured in the approved Teacher screens. Three new sizes, approved in D-034: timetable period column 112, lesson minimum height 84, score field 112. The phone card padding of 10 is approved with CR-11.
+- Boards 8.1 to 8.7. Boards 12.0 and 99.0 are updated.
+- [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md).
+
+**Design decisions made under D-033**
+
+| Decision | Reason |
+|---|---|
+| One Person summary for student, teacher and parent | The layout is the same; only the facts differ |
+| No new component for counts, save bar, assignments, conflicts or the sending form | Existing parts cover them |
+| Rosters hide the Status column; the component can still show it | The control already shows the mark (D-024) |
+| "Nothing recorded" instead of "Missing" for grades | The application does not know whether work was handed in |
+| No previous or next week in the timetable | Lessons repeat every week, and those buttons do nothing today |
+| No child name on a parent's waiting request | It would confirm that the student exists |
+| Delivery words are Sent, Not sent, Simulated and No phone number | Nothing records whether a message arrived |
+
+**Unchanged**
+
+- All 376 earlier variables keep their values. Pixel regression: 11 of 11 `IDENTICAL`. The product file was read only.
 
 ## 3.0.0: Phase 3 Data Display, Feedback and Form Patterns (2026-12-12, approved in D-033)
 
