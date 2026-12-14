@@ -11,15 +11,17 @@ Every destination in the five portals, whether it works today, and where it belo
 | **Proposed** | Decided or suggested; nothing is built |
 | **Unavailable** | A file or menu entry exists but is blocked, on hold or obsolete |
 
+**Update (2026-12-14).** All 47 screens now have a design. The link and preview for each are in [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md). One entry was wrong and is corrected: the Administrator "Change password" file is an upload form, not a password page. The Principal Students and Teachers pages have since been closed by Codex until access checks are finished (B1-09); a read-only student list is open. The table below shows the state on 2026-12-12 otherwise.
+
 ## Summary
 
 | Portal | Functional | Defective | Proposed | Unavailable |
 |---|---|---|---|---|
-| Principal | 3 | 8 | 1 | 2 |
+| Principal | 1 | 8 | 1 | 4 |
 | Teacher | 5 | 6 | 0 | 0 |
 | Parent | 7 | 2 | 1 | 1 |
 | Student | 7 | 1 | 0 | 0 |
-| Administrator | 3 | 2 | 0 | 8 |
+| Administrator | 3 | 2 | 1 | 7 |
 
 ## Principal
 
@@ -33,8 +35,8 @@ Groups approved in D-032 and D-033.
 | School operations | Schedule | `principal/schedule.php` | **Defective** | Assigning students to a class does not work (UD-01). Conflict list says “coming soon” | Show |
 | School operations | Communications | `principal/communications.php` | **Defective** | Opened in a browser. Totals are always 0 (UD-06). Direct message and reports say “coming soon” | Show |
 | School operations | Reports | `principal/reports.php` | **Defective** | Opened in a browser. “View all reports” says “coming soon” | Show |
-| Management | Students | `principal/students.php` | **Functional** | Code read. Deleting is switched off on purpose. Export is not built | Show |
-| Management | Teachers | `principal/teachers.php` | **Functional** | Code read. Export is not built | Show |
+| Management | Students | `principal/students.php` | **Unavailable** | Closed until access checks are finished (B1-09). `student_directory.php` shows names and IDs only | Show. Open the read-only list for now |
+| Management | Teachers | `principal/teachers.php` | **Unavailable** | Closed until access checks are finished (B1-09) | Keep in the design. Hide in code until Codex reopens it |
 | Management | Parents | `principal/parents.php` | **Unavailable** | Blocked on purpose until parent links can be verified (B1-12) | Keep in the design. Hide in code until Codex reopens it |
 | Management | Administration | `principal/administration.php` | **Defective** | Opened in a browser. Account totals use the wrong roles (BL-05) and sample data can appear | Show |
 | Management | Parent link requests | No page | **Proposed** | Approval by the principal is decided (D-004); the screen is not built | Place it inside Parents, not in the sidebar |
@@ -109,7 +111,7 @@ The current menu links Dashboard, User and School. The setup pages are on hold (
 | Academic setup | Courses | `admin/course.php` | **Unavailable** | On hold, not linked today | Same |
 | Academic setup | Textbooks | `admin/textbook.php` | **Unavailable** | On hold. File upload and download are blocked | Same |
 | Not linked | Course of study | `admin/courseofstudy.php` | **Unavailable** | On hold, not linked today | Leave out of the menu |
-| Account menu | Change password | `admin/changepassword.php` | **Unavailable** | The page exists but nothing links to it | Link it from the account menu once Codex has tested it |
+| Account menu | Change password | No page | **Proposed** | `admin/changepassword.php` is an unrelated upload form, which nothing links to | New page, A-04. Add the link when it is built |
 | Account menu | Profile | No page | **Defective** | The current menu entry goes nowhere (BL-07) | Leave out until a page exists |
 | Account menu | Sign out | `admin/logout.php` | **Functional** | Tested in a browser | Show |
 

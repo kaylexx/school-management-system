@@ -15,6 +15,27 @@
 
 Evidence: [1440](previews/phase-5/qa/principal-pilot-1440.png), [390](previews/phase-5/qa/principal-pilot-390.png), [menu](previews/phase-5/qa/principal-pilot-drawer.png), [error state](previews/phase-5/qa/principal-pilot-error.png).
 
+## Recheck on 2026-12-14
+
+**Nothing has changed yet: all 20 items are still open.** The pilot's stylesheet and markup are the same files as on 2026-12-12 (stylesheet saved at 20:52). The page was measured again in Chromium at 1440, 1280, 768 and 390.
+
+| ID | Measured again | Status |
+|---|---|---|
+| P1-1 | **Bars are aligned to the grid lines; the labels are not.** At 1440 the 100% line is at 310.7 px and the centre of "100%" at 316.7, 6 px lower. 75% is about 4 px lower, 50% about 2 px. 0% is right. The cause is that the labels are spread between the top and bottom of the plot, instead of each being centred on its line. The pale track is still missing. | Open |
+| P1-2 | People and Schedule: same colour, opacity 1 and weight 400 as the links that work. Only the mouse pointer differs. | Open |
+| P1-3 | Menu button 44 × 42, account button 36 × 36, at 768 and 390 | Open |
+| P2-1 | Title 429.7 px wide, approved 411 | Open |
+| P2-2 | Gradient still used at 1280 and 768 | Open |
+| P2-3 | Title 32 px at 768 | Open |
+| P2-5 | Number cells 13 px, `font-variant-numeric: normal` | Open |
+| P2-6 | Navigation 400; strong text 700 | Open |
+| P2-7 | Outline only, no white ring | Open |
+| P2-8 | "Of 500 recorded marks" is 14 px and takes two lines at 1280 | Open |
+| P2-9 | Bars are `rgb(39, 111, 86)`, the fallback colour | Open |
+| P2-4, P3-1 to P3-8 | Not measured again one by one. The files are unchanged. | Open |
+
+**Please fix first:** P1-1 to P1-3. For P1-1, place each label at its own line, for example `bottom: calc(25% * n)` with `transform: translateY(50%)`, in the same box that draws the lines. Evidence: [1440, 2026-12-14](previews/phase-6/qa/principal-pilot-1440-recheck.png).
+
 ## Approved references
 
 | Width or state | Approved frame | Baseline image |
@@ -94,7 +115,7 @@ There is no approved frame at 320. That width was checked for reflow only.
 ## Accepted for the pilot
 
 - "Fictional data" in the top bar. Remove it on integration.
-- The current navigation groups. The new groups (D-032, D-033) arrive with the refined frames in Phase 6. Do not restyle the sidebar twice.
+- The current navigation groups. The new groups (D-032, D-033) are now designed in [P-01](PHASE_7_HANDOFF.md#principal). Use them when the pilot moves into the portal.
 
 ## Not checked
 

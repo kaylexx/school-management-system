@@ -292,3 +292,13 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Reviewed the Principal dashboard pilot: fonts, gradient and menu icon are fixed; 3 P1, 9 P2 and 8 P3 items are open ([report](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md)). No application code was changed.
 - Phase 6 is prepared ([readiness](../design-system/migration/PHASE_6_READINESS.md)). The product file now has the named version "Pre-migration baseline 2026-12-12". Library publishing is still an owner step.
 - Stopped at the Phase 5 review checkpoint ([report](../design-system/PHASE_5_REPORT.md)). These files are not committed.
+
+## 2026-12-14: Phase 6 migration, Phase 7 screens and Principal QA recheck [Claude]
+
+- Phase 5 is approved (D-035) and in local commit `b84fe00`; nothing was pushed.
+- Phase 6: copied the 11 approved screens to a migration page and connected them to the published library. Originals 11 of 11 `IDENTICAL`. Copies: 7 within 0.1%, 4 above it only through CR-07 and CR-11. No regressions ([report](../design-system/PHASE_6_REPORT.md)).
+- Phase 7: designed all 47 screens in 123 layouts, with states, dialogs and interaction notes ([handoff](../design-system/PHASE_7_HANDOFF.md)). 1280 and 768 frames for the new screens and clickable prototypes are not made.
+- Repeated the Principal pilot QA. The pilot files have not changed since 2026-12-12; 3 P1, 9 P2 and 8 P3 items are open.
+- Found seven code issues by reading (D7-1 to D7-7). Corrected a wrong note in library template 10.4 and the Administrator "Change password" entry in the navigation matrix.
+- No application code or database was changed. Keyboard, screen-reader and zoom behaviour is specified, not tested.
+- Stopped at the Phase 7 review checkpoint. Committed and pushed to `redesign-v2` with the owner's approval.

@@ -27,6 +27,21 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
+## 5.0.1: Phase 6 Migration and Phase 7 Screens (2026-12-14)
+
+**Added in the product file**
+
+- Copies of the 11 approved screens that use the library. The originals are unchanged (11 of 11 `IDENTICAL`). See [PHASE_6_REPORT.md](PHASE_6_REPORT.md).
+- 47 product screens in 123 layouts. See [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md).
+
+**Corrected in the library**
+
+- Template 10.4 said that saving attendance never sends a message. In the current code it does, so the note now says so. Text only: no component, token or published value changed, so the library does not need to be published again. The Phase 5 preview image is older than this correction.
+
+**Deprecated**
+
+- The BS2 V1 and "Reference exploration" variables, styles and components in the product file. Nothing was deleted.
+
 ## 5.0.0: Phase 5 Page Templates (2026-12-12, approved in D-035)
 
 **Added**

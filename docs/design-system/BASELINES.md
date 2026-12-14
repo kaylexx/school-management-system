@@ -121,6 +121,12 @@ Approved as CR-11 (D-034), as an exception for these causes only. A second check
 
 Approved frames, exported again after the Phase 5 templates were built: **11 of 11 `IDENTICAL`**. The named version in the product file was saved right after this check. Later edits on that day were made only in the library file.
 
+## Phase 6 check (2026-12-14)
+
+Approved frames, exported again after all 47 product screens were built: **11 of 11 `IDENTICAL`**.
+
+The library copies of the same screens: 7 `PASS`, 4 `FAIL` (Teacher 1440, 1280, 390 and menu). All four come from CR-07 and CR-11 and stay inside their allowed areas. Numbers and links are in the [Phase 6 report](PHASE_6_REPORT.md). The limit and the images are unchanged.
+
 ### Intentional differences (approved)
 
 The baseline images are not edited to hide these. The tool still reports `FAIL` for them, and each must match this list exactly.

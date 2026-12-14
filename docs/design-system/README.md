@@ -9,7 +9,7 @@ Under D-028 (2026-12-12), **Claude** is Lead Product Designer and Design System 
 | File | Key / link | Purpose | Edited by |
 |---|---|---|---|
 | Baltimore Schools — Design System | [`ztCormP5f8byyaVkJV1GZ2`](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2) | Production library: foundations, components, patterns, templates and documentation | Claude |
-| Baltimore Schools 2.0 — Product Design | [`jyGwpHE6PT3YMphxNM8x0o`](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o) | Product screens; approved pilots; frozen BS2 V1 collections (migration source) | Claude (read-only until Phase 6) |
+| Baltimore Schools 2.0 — Product Design | [`jyGwpHE6PT3YMphxNM8x0o`](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o) | Product screens for every portal; approved pilots; deprecated BS2 V1 collections | Claude |
 | Baltimore Schools — Explorations | [`slfX6SL63d5vlhXxdUfokS`](https://www.figma.com/design/slfX6SL63d5vlhXxdUfokS) | Unpublished experiments, kept out of production pickers | Claude (Codex's earlier pages preserved) |
 
 All three files are in the **Website** team, in the folder **Baltimore Schools Product Design** (confirmed by the owner on 2026-12-12). The library is published and turned on in the product file (confirmed on 2026-12-14).
@@ -49,11 +49,13 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_4_PROPOSAL.md](PHASE_4_PROPOSAL.md) | Phase 4 plan, as proposed |
 | [PHASE_4_REPORT.md](PHASE_4_REPORT.md) | Phase 4 results, CR-11 and decisions |
 | [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
+| [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Migration of the 11 approved screens: links, differences, deprecated parts |
+| [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md) | **Start here to build:** all 47 screens with links, status, needs and build order |
 | [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Design QA of Codex's Principal dashboard pilot |
 | [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
 | [tokens/](tokens/) | Generated `bs2-tokens.css` and `bs2-tokens.json` for Codex |
 | [migration/](migration/) | Phase 6 readiness, parity report, V1 usage census, V1 → library mapping |
-| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/) | Full-resolution (1×) exports of every board. Later folders have the updated versions of earlier boards. |
+| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/) | Full-resolution (1×) exports of every board. Phase 7 previews are reduced. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
 | [CHANGELOG.md](CHANGELOG.md) | Library releases and proposed changes (CR-xx) |
 | [../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md) | Approved architecture (D-A to D-F) with the ten refinements |
@@ -71,8 +73,8 @@ Each phase ends at an owner approval checkpoint.
 | 3 | Data display, feedback, dialogs and form patterns | **Approved (D-033)** ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)) |
 | 4 | Education components | **Approved (D-034)** ([PHASE_4_REPORT.md](PHASE_4_REPORT.md)) |
 | 5 | Patterns and templates | **Approved (D-035)** ([PHASE_5_REPORT.md](PHASE_5_REPORT.md)) |
-| 6 | Pilot migration (pixel parity), then refined pilots | In progress, authorized in D-035 ([readiness](migration/PHASE_6_READINESS.md)) |
-| 7 | Product design from the library (Claude, D-028) | — |
+| 6 | Pilot migration (pixel parity), then refined pilots | Complete, passed its checks ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
+| 7 | Product design from the library (Claude, D-028) | 47 of 47 screens designed; waiting for owner review ([PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md)) |
 | 8 | Design-to-code mapping (Claude) and implementation (Codex) | — |
 
 ## Governance
@@ -89,7 +91,7 @@ Each phase ends at an owner approval checkpoint.
 **Rules**
 
 - No deletions of variables, styles, components or exploration assets without a dependency check (D-F). Deprecate first, then remove after the check.
-- The product file's BS2 V1 and "Reference exploration" collections are **frozen** until Phase 6. The approved Principal V2 depends on both.
+- The product file's BS2 V1 and "Reference exploration" collections are **deprecated**: do not use them for new work. They stay, because the original approved frames depend on both.
 - The library is published only after the phase gate. Explorations are never published.
 
 ## Component requests
