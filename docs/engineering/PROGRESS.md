@@ -4,6 +4,83 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-12: B1-09 Admin and Principal guard integration [Codex]
+
+- Added early server-side guards to 22 Admin routes and five Principal pages, including three mixed action branches. Admin layout includes are web-denied directly. Public ingress was classified without reclassifying it as secure.
+- Synthetic CGI route suite 163/163. Anonymous Apache spot checks passed, changed PHP lint passed, authentication 23/23, gateway 30/30, synthetic dataset 41/41 applicable. No authenticated browser session was opened. [Inventory and limits](B1_09_GUARD_VERIFICATION.md)
+- The owner approved C-04 as the target policy. No district, school, resource or schema changes were made. [Separate implementation proposal](C04_RESOURCE_AUTHORIZATION_PROPOSAL.md)
+
+---
+
+## 2026-12-12: B1-08 shared authentication library [Codex]
+
+- Added `portal/lib/auth.php` and an isolated XAMPP CGI fixture suite in `tests/cli/auth_test.php`. The suite does not open application routes or connect to a database. Both files passed PHP lint. Authentication suite 23/23, notification suite 30/30, synthetic dataset checks 41/41 on Saturday. Two weekday-only checks did not run. All nine migrations are applied.
+- T-O-12 is complete per the task board. The dev database has 147 synthetic accounts and 10,012 attendance rows. The private fixture configuration and account list were verified by presence/status only during takeover review.
+- Separated the unauthenticated baseline prerequisite from the gated authenticated baseline. B1-09 and B1-10 remain gated. No existing portal or Figma files were modified.
+- C-04 remains proposed. [B1-08 implementation and C-04 assessment](B1_08_AUTHORIZATION_REVIEW.md)
+
+---
+
+## 2026-12-12: Design System V2, Phase 0 (setup, ownership, library file, baselines) [Claude]
+
+**Changed.** Design system and coordination docs only. No application code, database, environment configuration or safeguards were modified. Nothing was committed or pushed.
+
+- **Figma (Website team, drafts):**
+  - Created "Baltimore Schools — Design System" (`ztCormP5f8byyaVkJV1GZ2`) with 14 pages (00–12, 99), each with a scope and status header.
+  - Created "Baltimore Schools — Explorations" (`slfX6SL63d5vlhXxdUfokS`) with Codex, Claude and Archive pages.
+  - The product file `jyGwpHE6PT3YMphxNM8x0o` was read only and not modified.
+- **New `docs/design-system/`:** README (files, pages, governance, component requests, owner actions), PHASE_1_PLAN, CODEX_HANDOFF, BASELINES, ATTENDANCE_SCOPE_FINDINGS, CHANGELOG (CR-01…CR-08 proposed, none applied).
+- **New `tools/design/png_diff.mjs`:** dependency-free PNG pixel comparison (delta 8, 0.1%).
+- **Updated:**
+  - AGENTS.md (roles per D-022, Figma files, doc map, handoff protocol);
+  - CLAUDE.md (current phase, design boundaries);
+  - DECISIONS.md (appended D-021…D-027);
+  - TASKS.md (T-O-13, T-O-14, T-DS-00…08, a Codex coordination note; Codex rows not edited);
+  - my own proposal (revision 2: ten refinements, three files, revised migration) and a note in my UI_UX_AUDIT ("excused" was a proposal only).
+
+**Verified.**
+- Fresh exports of the 11 approved frames are byte-identical (sha256) to Codex's PNGs in `docs/design/design-system-v1/`, which are now the baselines.
+- `png_diff.mjs` was tested on identical files, a re-encoded file, a size mismatch and a 5,000-pixel mutation.
+- A usage census found that the approved frames bind 27 V1 semantic and 14 V1 primitive variables, **21 "Reference exploration" variables**, 18 exploration text styles, and 279 unbound strokes. The exploration collections are frozen until Phase 6.
+- D-E research: Excused does not exist anywhere in attendance. Mark all present, Reset, search and the SMS indicator exist in legacy but are missing from the pilot.
+
+**Assumptions / limits.**
+- The product file's real title cannot be read through the plugin API.
+- Renaming files, creating projects, publishing and saving named versions are owner actions (T-O-13).
+
+**Blocked.** Phase 1 waits for owner approval (T-O-14).
+
+---
+
+## 2026-12-11: Independent design and design system audit (owner-requested, separate from engineering batches) [Claude]
+
+**Changed.** Design only. No application code, database, environment configuration or safeguards were modified, and nothing was committed.
+- Added [CLAUDE_DESIGN_AUDIT.md](../design/CLAUDE_DESIGN_AUDIT.md).
+- Added [DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md).
+- Added 11 previews in `docs/design/claude-exploration/`.
+- These are new files only. No Codex document was edited.
+
+**Figma.** Created the isolated page *Design System — Claude Exploration* (`47:2`). It holds:
+- 4 collections prefixed "Claude POC /", with 145 variables;
+- 14 text styles and 5 effect styles;
+- 8 component sets with 71 variants;
+- 20 standalone components.
+
+**Verified after the build.** These are all unchanged:
+- Codex's 159 component nodes;
+- the V1 variable counts (132 / 105 / 19);
+- the 125 Codex text styles;
+- the sizes of the eight pilot frames.
+
+No POC component is instanced outside the POC page.
+
+**Waiting on owner:**
+- review of the audit and POC;
+- the ownership decision;
+- decisions D-A to D-F in the proposal (§16).
+
+The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1-09, then T-O-11, plus the outstanding T-O-01, T-O-04 and T-O-09.
+
 ## 2026-12-11: B1-07 dev database + design contracts [Claude]
 
 **Changed (working tree only; nothing committed; only `baltimoreschool_dev` was touched):**
@@ -101,3 +178,117 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 - Produced the seven audit documents in [docs/audit](../audit/) and [SECURITY_REMEDIATION_PLAN](SECURITY_REMEDIATION_PLAN.md).
 - Corrected the SQL-export table count (25, not 24).
+
+## 2026-12-12: Authenticated browser baseline [Codex]
+
+- Recorded owner approval of B1-09 and completed the gated Playwright baseline against the synthetic local environment. Results were 22 pass, 6 fail, 3 blocked and 2 skipped.
+- Published the [baseline report](AUTHENTICATED_BROWSER_BASELINE.md), sanitized screenshots, six remaining route classifications and the migration assessment for 31 legacy guards.
+- Recorded CDN-dependent rendering and navigation, invalid-credential feedback, and existing Admin/Principal defects. C-04 resource-level guarantees remain separate. B1-10 awaits owner authorization.
+
+## 2026-12-12: Design System Phase 1 Foundations delivered [Claude]
+
+- Built the foundations in the library file (`ztCormP5f8byyaVkJV1GZ2`): 254 variables in 5 collections (Primitives, Semantic, Density with Comfortable and Compact, Layout with Desktop XL / Desktop / Tablet / Mobile, Component), 22 text styles, 7 effect styles, 4 grid styles, 1 gradient style, 17 icon components and a documentation kit. Added 16 boards (1.0–1.10b, 2.0, 11.0, 12.0, 99.0) and rebound all 14 page headers to variables.
+- Validation: value parity of 279 V1 and approved-exploration values with 0 mismatches and 0 unmapped; design lint clean apart from documented exceptions; responsive overflow check passed at 1440, 1280, 768, 390 and 320 px; 46 contrast pairs with 0 fails; pixel regression 11 of 11 baselines `IDENTICAL`. The product file was only read.
+- Handoff for Codex: `docs/design-system/tokens/bs2-tokens.css` and `.json` (input to T-E-30), plus `migration/v1-to-library.md`. Proposed tokens P1-01 to P1-04 are marked and must not ship before approval. CR-08 is still an approved design, not an implemented contract.
+- Finding: the approved frames contain 166 unbound icon strokes with token-equal colours, in two stroke families (1.65 and 1.70). This was added to CR-07 for an owner decision.
+- Stopped at the Phase 1 review checkpoint. The Phase 2 plan is proposed in [PHASE_2_PLAN.md](../design-system/PHASE_2_PLAN.md).
+
+## 2026-12-12: B1-10 login hardening [Codex]
+
+- Implemented same-origin jQuery and generic accessible sign-in feedback, row-locked credential revalidation and conditional upgrades, and shared session rotation.
+- Verified 19/19 local browser checks, 12/12 login fixtures, 23/23 auth, 163/163 guards, 41/41 applicable dataset assertions and 30/30 notification checks.
+- Preserved unverified legacy MD5 access to avoid a new lockout. Verified status is required for newly supported modern hashes. Recorded the remaining activation, browser idle-expiry and abuse-prevention work in the [verification report](B1_10_LOGIN_VERIFICATION.md). B1-11 awaits owner approval.
+
+## 2026-12-12: B1-10 acceptance and B1-11 registration rules [Codex]
+
+- Recorded owner acceptance of B1-10 and retained temporary legacy verification compatibility. Added an [activation and migration proposal](ACCOUNT_ACTIVATION_PROPOSAL.md) with removal criteria.
+- Implemented public Parent/Student registration, modern password storage, new Student IDs and transactional pending Parent request intake. Hardened the public verification boundary and preserved simulated delivery. No schema change.
+- Published [B1-11 verification and the B1-12 proposal](B1_11_REGISTRATION_VERIFICATION.md). Added production-readiness tasks and separated B1-12 approval from registration intake. B1-12 remains blocked pending owner authorization.
+
+## 2026-12-12: B1-11 acceptance and B1-12 authority checkpoint [Codex]
+
+- Recorded B1-11 owner approval and confirmed that unmatched claims are not retained. Added generic school assistance to the Parent registration response.
+- Blocked B1-12 approval actions on authoritative school assignment and Student placement, plus an existing Parent profile disclosure and legacy link mutations. Published the [prerequisite proposal and lifecycle](B1_12_PARENT_LINK_CHECKPOINT.md). No schema changes or decisions enabled.
+- Passed 312 final regression and read-only projection checks. Reproduced the parallel dataset failure using one committed synthetic unverified account and confirmed the suite passes after cleanup. Final fixture suites ran sequentially.
+
+## 2026-12-12: Design System Phase 2 Core Components and Navigation delivered [Claude]
+
+- Recorded the Phase 1 approval (D-031). Built 33 components (224 variants, 121 properties) in the library file, with 15 boards and the CR-06 proposal. The library now has 324 variables; no approved value changed.
+- Validation: lint found 0 unbound paints and 0 unbound spacing values. The Principal sidebar and top bar rebuilt from components are pixel-identical to the approved frames. The Teacher field row differs by 0.1176% (limit 0.1%), only inside its three icons (CR-07). All 11 approved frames are still `IDENTICAL`. The product file was only read.
+- For Codex (T-E-30): the Phase 1 `bs2-tokens.css` had an invalid focus-ring shadow and a Compact density that did not reach component tokens. Use the regenerated file. The element, state and accessibility contract is in [COMPONENT_API.md](../design-system/COMPONENT_API.md). Nothing was implemented in the application.
+- Keyboard, focus movement and screen-reader behaviour are specified but need testing in code.
+- Stopped at the Phase 2 review checkpoint. Phase 3 is proposed in [PHASE_3_PROPOSAL.md](../design-system/PHASE_3_PROPOSAL.md).
+
+## 2026-12-12: B1-12 prerequisite containment [Codex]
+
+- Audited synthetic Principal and Student school fields, identified the provenance gap, and proposed exact DDL and reconciliation without applying a migration or inferring assignments.
+- Contained the Parent profile disclosure, legacy Principal Parent route and Student deletion cascade. The Parent self-profile remains available. Verified 16/16 local HTTP checks.
+- Added a shared fixture lock, verified process contention, and passed all 301 applicable regressions. Approval and rejection remain gated. See the [prerequisite report](B1_12_PREREQUISITES.md).
+
+## 2026-12-12: School authority migration approval checkpoint [Codex]
+
+- Recorded acceptance of legacy containment and interim fixture isolation. Prepared [migration 010 review](SCHOOL_AUTHORITY_MIGRATION_REVIEW.md) with constrained authority periods, evidence reconciliation, transfers, rollback and test gates.
+- Passed 124 sequential regression checks and one static parser check. Two weekday-only checks skipped. SQL remains outside the runner and unapplied. B1-12 decisions and B1-13 stay gated.
+
+## 2026-12-12: Migration 010 school authority [Codex]
+
+- Applied, rolled back and reapplied 010 in synthetic development. Verified restrictive FK rules, unique open periods, eight preserved existing-table checksums and refusal to roll back populated authority history. No backfill.
+- Added conflict, expiry, concurrent insert, transfer integrity and preservation fixtures. Published the [verification](MIGRATION_010_VERIFICATION.md) and [separate C-04 historical record and transfer proposal](C04_HISTORICAL_RECORD_ACCESS_PROPOSAL.md). Legacy containment stays active. Scoped certification, B1-12 decisions and B1-13 remain gated.
+
+## 2026-12-12: Design System Phase 3 Data Display, Feedback and Form Patterns delivered [Claude]
+
+- Recorded the Phase 2 approval (D-032). Added 36 components (123 variants), 52 variables and 19 icons, and applied the D-032 refinements to navigation, avatars, tabs and buttons. The library has 69 components and 376 variables; no earlier variable changed value.
+- Validation: all 11 approved frames are `IDENTICAL`. Seven of ten rebuilt areas pass the 0.1% limit. Two metric cards and the saved alert differ in one icon detail each and are raised as CR-09 and CR-10. The product file was only read.
+- For Codex (T-E-30): use the 3.0.0 token files. They keep the focus-ring and Compact density corrections. New contracts for tables, charts, feedback, dialogs and forms are in [COMPONENT_API.md](../design-system/COMPONENT_API.md). Nothing was implemented in the application.
+- Keyboard, focus and screen-reader behaviour is specified but needs testing in code.
+- Stopped at the Phase 3 review checkpoint. See the [report](../design-system/PHASE_3_REPORT.md) and the [Phase 4 proposal](../design-system/PHASE_4_PROPOSAL.md).
+
+## 2026-12-12: Batch 01B scoped vertical slice [Codex]
+
+- Applied 011–013 in synthetic development. Added explicit school grant consumption, Principal and Student certification, independently verified Parent-link decisions and a scoped current Student summary. Implemented two-school placement transfer and preserved the Parent relationship across transfer.
+- Added scoped Principal invitation and activation, reissue, and current-password protection. Legacy default Admin writer and historically unscoped Parent routes remain contained.
+- Published the [scoped implementation and AI-assisted execution roadmap](BATCH_01B_SCOPED_EXECUTION.md) with test evidence, unresolved release requirements and an isolated approved-token controls preview. No production deployment or real notifications.
+
+## 2026-12-12: Design System Phase 3 closeout and Phase 4 school-specific components delivered [Claude]
+
+- Recorded the Phase 3 approval (D-033), applied the approved Teacher navigation and published the [navigation matrix](../design-system/NAVIGATION_INVENTORY.md). Phase 3 design files are in local commit `9acd4e0`; nothing was pushed.
+- Added 14 components (90 variants) and 18 variables for attendance, grades, timetable, people and messages. The library has 83 components and 394 variables; no earlier variable changed value. Token files are 4.0.0.
+- Validation: all 11 approved frames are `IDENTICAL`. The rebuilt Teacher roster is above the 0.1% limit at all three widths (icons, status label, 1 px of padding) and is raised as CR-11. The product file was only read.
+- For Codex: new findings G-1 to G-4, S-1 to S-3, M-1 to M-5, R-1 and R-2 are in the [Phase 4 report](../design-system/PHASE_4_REPORT.md#depends-on-codex). The most important is M-5: the Principal message and absence-notification actions report success but send and store nothing (found by reading code).
+- What can be built now, and after each approval, is in the [design roadmap](../design-system/DESIGN_ROADMAP.md). Nothing was implemented in the application. Keyboard, screen-reader and zoom behaviour still needs testing in code.
+- Stopped at the Phase 4 review checkpoint. These files are not committed.
+
+## 2026-12-12: Batch 01B organization, recovery and frontend foundation [Codex]
+
+- Recorded owner acceptance of the scoped prior implementation and controls preview. Applied 014/015 in isolated development. Added audited organizational delegation and school-grant issuance/revocation.
+- Added verified Principal recovery, scoped session invalidation and a guarded Parent current-summary HTML view. Historical routes stay contained.
+- Built and verified a local responsive foundation against the approved Phase 1–3 handoff. Published [continuation, preview URLs and Principal pilot gates](BATCH_01B_CONTINUATION.md). Batch 01B remains open.
+
+## 2026-12-12: Batch 01B historical attendance and Dashboard pilot [Codex]
+
+- Applied migrations 016 and 017 in synthetic development. Added audited historical attendance release enforcement and independently attested recovery channels for existing staff.
+- Built the isolated Refined V2 Principal Dashboard with approved tokens and Figma icons. The pilot uses fixed fictional data.
+- See the [Batch checkpoint](BATCH_01B_CLOSEOUT_PILOT.md) for evidence, metric contracts and the remaining release gates.
+
+## 2026-12-12: Batch 01B session hardening and Principal refinement [Codex]
+
+- Migrated reachable legacy role guards and logout to shared session handling. Verified recovery invalidation on the former legacy Principal landing page. Contained the unscoped Principal Student and Teacher directories and removed their fixed-password account creation branches.
+- Corrected false Principal notification success states, added a scoped reporting boundary and tested the attendance metric calculation. The runtime endpoint withholds aggregates while UD-01/02 remain unresolved.
+- Refined the isolated Principal pilot with local approved fonts and exported icons. See the [acceptance checkpoint](BATCH_01B_FINAL_IMPLEMENTATION.md) for screenshots, tests and remaining gates.
+
+## 2026-12-12: Batch 01B credential and record authorization implementation [Codex]
+
+- Applied migrations 018–021 in synthetic development for staff credential authority, Administrator and Teacher read grants, reviewed attendance reporting and historical grade publication.
+- Added account-specific activation and assisted recovery, a verified Student directory, scoped grade reads and reviewed-period aggregates. The Principal pilot remains fictional and separate from portal integration.
+- Recorded [consolidated acceptance](BATCH_01B_CONSOLIDATED_CHECKPOINT.md) and separated actual notification delivery into T-E-38. Existing contained routes remain gated.
+
+## 2026-12-12: Design System Phase 5, page templates and Principal design QA [Claude]
+
+- Phase 4 is approved (D-034) and in local commit `fdf778a`; nothing was pushed.
+- Built 11 page templates (75 frames), 2 components (Page header, Page shell) and boards 9.1 and 9.2 in the library file. Added 2 variables (396 in total). Token files are 5.0.0; no earlier variable changed value.
+- Corrected the library's mobile top bar and phone page title to match the approved screens.
+- Validation: all 11 approved frames are `IDENTICAL`. Keyboard, screen-reader and zoom behaviour is specified, not tested.
+- Grading scales, shared rooms and messaging from D-034 are proposed requirements (board 9.2), not existing features.
+- Reviewed the Principal dashboard pilot: fonts, gradient and menu icon are fixed; 3 P1, 9 P2 and 8 P3 items are open ([report](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md)). No application code was changed.
+- Phase 6 is prepared ([readiness](../design-system/migration/PHASE_6_READINESS.md)). The product file now has the named version "Pre-migration baseline 2026-12-12". Library publishing is still an owner step.
+- Stopped at the Phase 5 review checkpoint ([report](../design-system/PHASE_5_REPORT.md)). These files are not committed.

@@ -6,13 +6,14 @@ $message = '';
 $messageType = '';
 
 try {
-    if (isset($_GET['token']) && !empty($_GET['token'])) {
-        $token = trim($_GET['token']);
+    $token = is_string($_GET['token'] ?? null) ? trim($_GET['token']) : '';
+    // The legacy email-only link must never accept the six-digit public OTP.
+    if ($token !== '' && !preg_match('/\A[0-9]{6}\z/', $token)) {
         
         // Find user with this token
         $sql = "SELECT userID, email, firstName, surName, verification_token, verification_expiry 
                 FROM usertable 
-                WHERE verification_token = :token AND categoryID = 4";
+                WHERE BINARY verification_token = :token AND categoryID = 4 AND email_verified = 0";
         
         $stmt = $dbh->prepare($sql);
         $stmt->bindParam(':token', $token, PDO::PARAM_STR);
@@ -25,7 +26,7 @@ try {
             $currentTime = new DateTime();
             $expiryTime = new DateTime($user['verification_expiry']);
             
-            if ($currentTime > $expiryTime) {
+            if ($user['verification_expiry'] === null || $currentTime > $expiryTime) {
                 $messageType = 'danger';
                 $message = "This verification link has expired. Please contact the school to resend the verification email.";
             } else {
@@ -34,14 +35,17 @@ try {
                              SET email_verified = 1, 
                                  verification_token = NULL, 
                                  verification_expiry = NULL 
-                             WHERE userID = :userID";
+                             WHERE userID = :userID AND email_verified = 0
+                               AND BINARY verification_token = :token AND verification_expiry >= NOW()";
                 
                 $stmt = $dbh->prepare($updateSQL);
                 $stmt->bindParam(':userID', $user['userID'], PDO::PARAM_INT);
+                $stmt->bindValue(':token', $token);
                 $stmt->execute();
-                
-                $messageType = 'success';
-                $message = "Congratulations {$user['firstName']}! Your email has been verified successfully. You can now login to access your parent portal.";
+                $messageType = $stmt->rowCount() === 1 ? 'success' : 'danger';
+                $message = $messageType === 'success'
+                    ? 'Your email has been verified successfully. You can now log in to the Parent Portal.'
+                    : 'Invalid verification link. Please contact the school for assistance.';
             }
         } else {
             $messageType = 'danger';
@@ -54,8 +58,8 @@ try {
     
 } catch (PDOException $e) {
     $messageType = 'danger';
-    $message = "Database error: " . $e->getMessage();
-    error_log("Email verification error: " . $e->getMessage());
+    $message = "Email verification is temporarily unavailable. Please try again later.";
+    error_log("[otp] Legacy verification service failure.");
 }
 ?>
 

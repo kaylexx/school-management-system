@@ -1,11 +1,6 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a student
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 5) {
-    header('Location: ../index.php');
-    exit();
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_STUDENT);
 
 $studentID = $_SESSION['userID'];
 $studentName = $_SESSION['firstName'] . ' ' . $_SESSION['surName'];

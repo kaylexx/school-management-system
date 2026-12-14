@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../lib/auth.php';
+require_role_json(ROLE_ADMIN);
+?>
+<?php
 
   error_reporting(0);
     
@@ -9,12 +13,9 @@
     }
 
     if ($action=='insert'){
-      $response=checkExist($email, $phone);
-      if ($response=="No"){
-        echo(insertuser());
-      }else{
-        echo("User Already Exist");
-      }
+      http_response_code(403);
+      echo 'Use the verified school invitation workflow to create staff accounts.';
+      exit;
     } elseif ($action=='update'){
  
     }elseif ($action=='loadGender'){
@@ -28,53 +29,6 @@
 		echo LoadSingleUser();
 	} else {	  
       echo("Invalid Operation");
-    }
-
-
-    function insertuser(){
-        include('../../essentials/config.php');
-        $msg="";
-        $title = ($_POST[trim('title')]); 
-        $surname =($_POST[trim('surname')]); 
-		$firstname =($_POST[trim('firstname')]); 
-		$middlename =($_POST[trim('middlename')]); 
-		$email =($_POST[trim('email')]); 
-		$phoneno =($_POST[trim('phoneno')]); 
-		$gender =($_POST[trim('gender')]); 
-		$categoryID=($_POST[trim('categoryID')]); 
-		$password=md5("password");
-		$logincount=0;
-		//$password=($_POST[trim('surname')]); 
-		$schoolID=($_POST[trim('schoolID')]);
-
-        try {
-            $query = "INSERT INTO usertable (title, surname, firstname, middlename,email, phone, gender, categoryID, logincount, password,schoolID)VALUES 
-			(:title,:surname, :firstname, :middlename, :email, :phone, :gender, :categoryID, :logincount, :password,:schoolID)" ;
-            $stmt = $dbh->prepare($query);
-			$stmt->bindParam(':title',$title,PDO::PARAM_STR);
-            $stmt->bindParam(':surname',$surname,PDO::PARAM_STR);
-            $stmt->bindParam(':firstname',$firstname,PDO::PARAM_STR);
-            $stmt->bindParam(':middlename',$middlename,PDO::PARAM_STR);
-			$stmt->bindParam(':email',$email,PDO::PARAM_STR);
-			$stmt->bindParam(':phone',$phoneno,PDO::PARAM_STR);
-			$stmt->bindParam(':gender',$gender,PDO::PARAM_STR);
-			$stmt->bindParam(':categoryID',$categoryID,PDO::PARAM_STR);
-			$stmt->bindParam(':logincount',$logincount,PDO::PARAM_STR);
-			$stmt->bindParam(':password',$password,PDO::PARAM_STR);
-			$stmt->bindParam(':schoolID',$schoolID,PDO::PARAM_STR);
-            $stmt->execute();
-            $lastInsertId = $dbh->lastInsertId();
-            if($lastInsertId)   {
-                $msg="New Record successfully created";
-            }
-            else {
-                $msg="Something went wrong. Please try again";		
-            }
-            return($msg);
-        }
-        catch (Exception $e){
-            return($e->getMessage()) ;
-        }
     }
 
 

@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_ADMIN);
+?>
 <?php include ('head.php'); ?>
   <!-- Navbar -->
 <?php include ('header.php'); ?>

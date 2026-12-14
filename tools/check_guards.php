@@ -65,8 +65,16 @@ function is_denied(string $relative, array $patterns): bool
 
 function classify(string $source): string
 {
-    if (preg_match('/\brequire_(role|login)\s*\(/', $source)) {
-        return 'SHARED';
+    $tokens = array_values(array_filter(token_get_all($source), static fn ($token) =>
+        !is_array($token) || !in_array($token[0], [T_COMMENT, T_DOC_COMMENT, T_WHITESPACE], true)
+    ));
+    foreach ($tokens as $i => $token) {
+        if (is_array($token) && $token[0] === T_STRING
+            && in_array(strtolower($token[1]), ['require_role', 'require_role_json', 'require_login'], true)
+            && ($tokens[$i + 1] ?? null) === '('
+            && !(is_array($tokens[$i - 1] ?? null) && $tokens[$i - 1][0] === T_FUNCTION)) {
+            return 'SHARED';
+        }
     }
     // Legacy inline guard: a categoryID comparison followed (soon) by a redirect or exit.
     if (preg_match('/\$_SESSION\s*\[\s*[\'"]categoryID[\'"]\s*\]\s*(!=|!==)\s*\d.{0,200}?(header\s*\(\s*[\'"]Location|exit|die)/si', $source)) {
@@ -96,6 +104,14 @@ foreach ($iterator as $file) {
         }
     }
     $status = is_denied($relative, $patterns) ? 'BLOCKED' : classify((string) file_get_contents($file->getPathname()));
+    if ($status === 'NONE' && in_array($relative, [
+        'portal/index.php', 'portal/login.php', 'portal/parent_register.php', 'portal/student_enroll.php',
+        'portal/register_handler.php', 'portal/resend_otp.php', 'portal/verify_email.php',
+        'portal/verify_otp.php', 'portal/verify_otp_handler.php', 'portal/teacher/handle_sms_replies.php',
+    ], true)) {
+        // Public ingress classification describes routing intent, not handler security.
+        $status = 'PUBLIC';
+    }
     $results[] = ['file' => $relative, 'status' => $status];
 }
 

@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_ADMIN);
+?>
 Using function, write a php code that will compute and print the area of a Trapezium
 Hint: Area = ½ (A + B) H
 <?php

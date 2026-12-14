@@ -1,5 +1,10 @@
 <?php
-session_start();
+require_once __DIR__ . '/../lib/auth.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    require_role_json(ROLE_PRINCIPAL);
+} else {
+    require_role(ROLE_PRINCIPAL);
+}
 
 // Database connection - using your existing config
 require_once('../../essentials/config.php');

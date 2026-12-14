@@ -1,10 +1,15 @@
 <?php
-session_start();
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_PRINCIPAL);
 
-// Check if user is logged in and is a principal
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 2) {
-    header('Location: ../index.php');
-    exit();
+// Student deletion cascades to relationship requests and active links.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['ajax'])
+    && ($_POST['action'] ?? '') === 'delete_student') {
+    http_response_code(403);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['success' => false, 'message' => 'Student deletion is currently unavailable.']);
+    exit;
 }
 
 $principalID = $_SESSION['userID'];
@@ -32,13 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     
     switch($action) {
         case 'add_student':
-            echo handleAddStudent($dbh, $_POST);
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Use the verified Student registration workflow.']);
             exit();
         case 'edit_student':
             echo handleEditStudent($dbh, $_POST);
-            exit();
-        case 'delete_student':
-            echo handleDeleteStudent($dbh, $_POST);
             exit();
         case 'get_student_details':
             echo getStudentDetails($dbh, $_POST['student_id']);
@@ -371,63 +374,6 @@ try {
 }
 
 // AJAX Handler Functions - UPDATED
-function handleAddStudent($dbh, $data) {
-    try {
-        $dbh->beginTransaction();
-        
-        // Validate required fields
-        $required = ['firstName', 'surName', 'email'];
-        foreach ($required as $field) {
-            if (empty($data[$field])) {
-                throw new Exception("Field {$field} is required");
-            }
-        }
-        
-        // Check if email already exists
-        $stmt = $dbh->prepare("SELECT userID FROM usertable WHERE email = ?");
-        $stmt->execute([$data['email']]);
-        if ($stmt->fetchColumn()) {
-            throw new Exception("Email already exists in the system");
-        }
-        
-        // Insert into usertable first
-        $sql = "INSERT INTO usertable (firstName, surName, email, phone, gender, categoryID, password) 
-                VALUES (?, ?, ?, ?, ?, 5, ?)";
-        $defaultPassword = password_hash('student123', PASSWORD_DEFAULT);
-        
-        $stmt = $dbh->prepare($sql);
-        $stmt->execute([
-            $data['firstName'],
-            $data['surName'],
-            $data['email'],
-            $data['phone'] ?? '',
-            $data['gender'] ?? '',
-            $defaultPassword
-        ]);
-        
-        $studentID = $dbh->lastInsertId();
-        
-        // Insert into student table (FIXED - removed parentID)
-        $sql = "INSERT INTO student (studentID, gradeID, classID, address, schoolyear) 
-                VALUES (?, ?, ?, ?, ?)";
-        
-        $stmt = $dbh->prepare($sql);
-        $stmt->execute([
-            $studentID,
-            $data['gradeID'] ?? null,
-            $data['classID'] ?? null,
-            $data['address'] ?? '',
-            $data['schoolyear'] ?? date('Y')
-        ]);
-        
-        $dbh->commit();
-        return json_encode(['success' => true, 'message' => 'Student added successfully! Default password: student123', 'student_id' => $studentID]);
-        
-    } catch (Exception $e) {
-        $dbh->rollBack();
-        return json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-}
 
 function handleEditStudent($dbh, $data) {
     try {
@@ -469,52 +415,6 @@ function handleEditStudent($dbh, $data) {
         
         $dbh->commit();
         return json_encode(['success' => true, 'message' => 'Student updated successfully']);
-        
-    } catch (Exception $e) {
-        $dbh->rollBack();
-        return json_encode(['success' => false, 'message' => $e->getMessage()]);
-    }
-}
-
-function handleDeleteStudent($dbh, $data) {
-    try {
-        $dbh->beginTransaction();
-        
-        if (empty($data['student_id'])) {
-            throw new Exception("Student ID is required");
-        }
-        
-        // Check if student has grades or attendance
-        $stmt = $dbh->prepare("SELECT COUNT(*) FROM student_grades WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        $hasGrades = $stmt->fetchColumn();
-        
-        $stmt = $dbh->prepare("SELECT COUNT(*) FROM attendance WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        $hasAttendance = $stmt->fetchColumn();
-        
-        if (($hasGrades > 0 || $hasAttendance > 0) && !isset($data['force_delete'])) {
-            return json_encode(['success' => false, 'message' => 'Student has academic records. Use force delete if necessary.', 'has_dependencies' => true]);
-        }
-        
-        // Delete related records
-        $stmt = $dbh->prepare("DELETE FROM student_grades WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        
-        $stmt = $dbh->prepare("DELETE FROM attendance WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        
-        $stmt = $dbh->prepare("DELETE FROM student_subjects WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        
-        $stmt = $dbh->prepare("DELETE FROM student WHERE studentID = ?");
-        $stmt->execute([$data['student_id']]);
-        
-        $stmt = $dbh->prepare("DELETE FROM usertable WHERE userID = ? AND categoryID = 5");
-        $stmt->execute([$data['student_id']]);
-        
-        $dbh->commit();
-        return json_encode(['success' => true, 'message' => 'Student deleted successfully']);
         
     } catch (Exception $e) {
         $dbh->rollBack();
@@ -1446,7 +1346,7 @@ $totalPages = ceil($totalStudents / $limit);
                                 
                                 <div class="alert alert-info">
                                     <i class="fas fa-info-circle me-2"></i>
-                                    <strong>Note:</strong> Student will be assigned default password: <code>student123</code>
+                                    Use the verified Student registration workflow.
                                     <br>They should change this upon first login.
                                 </div>
                             </div>

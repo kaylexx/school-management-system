@@ -326,7 +326,6 @@
         backdrop.classList.add('show');
         document.body.style.overflow = 'hidden';
 
-        console.log('OTP Modal opened for:', email, 'Role:', role); // Debug log
 
         // Focus first input
         otpInputs[0].focus();
@@ -488,7 +487,6 @@
         confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
         errorMessage.classList.remove('show');
 
-        console.log('Verifying OTP:', otp, 'for email:', currentEmail, 'role:', currentRole); // Debug log
 
         // Send OTP verification request WITH ROLE PARAMETER
         fetch('verify_otp_handler.php', {

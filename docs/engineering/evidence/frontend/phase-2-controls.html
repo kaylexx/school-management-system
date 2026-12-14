@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baltimore Schools control preview</title>
+<link rel="stylesheet" href="../../../design-system/tokens/bs2-tokens.css">
+<style>
+  body { margin: 0; background: var(--bs2-surface-canvas); color: var(--bs2-text-primary); font: var(--bs2-type-body-default); }
+  main { max-width: 34rem; margin: auto; padding: var(--bs2-space-stack-l); }
+  h1 { font: var(--bs2-type-heading-section); }
+  form { background: var(--bs2-surface-raised); padding: var(--bs2-space-stack-l); border-radius: var(--bs2-component-field-radius); }
+  label { display: block; font: var(--bs2-type-body-strong); }
+  input { box-sizing: border-box; width: 100%; min-height: var(--bs2-component-field-height);
+    margin-block: var(--bs2-space-stack-xs) var(--bs2-space-stack-s); padding: var(--bs2-space-inset-m);
+    background: var(--bs2-component-field-fill); color: inherit; border: 1px solid var(--bs2-component-field-outline);
+    border-radius: var(--bs2-component-field-radius); font: inherit; }
+  button { min-height: var(--bs2-component-button-height); padding-inline: var(--bs2-space-inset-m);
+    border: 1px solid transparent; border-radius: var(--bs2-component-button-radius);
+    background: var(--bs2-component-button-primary-fill); color: var(--bs2-component-button-primary-text);
+    font: var(--bs2-type-body-strong); }
+  button:hover { background: var(--bs2-component-button-primary-hover); }
+  button:active { background: var(--bs2-component-button-primary-pressed); }
+  :is(button, input):focus-visible { outline: 2px solid var(--bs2-focus-ring); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Form control preview</h1>
+  <p>This local preview uses the design handoff tokens. It sends no data.</p>
+  <form>
+    <label for="school">School name</label>
+    <input id="school" value="Fictional Harbor School" required>
+    <button type="submit">Preview submission</button>
+    <p role="status" id="feedback"></p>
+  </form>
+</main>
+<script>
+document.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    document.getElementById('feedback').textContent = 'Preview submitted locally.';
+});
+</script>
+</body>
+</html>

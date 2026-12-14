@@ -1,5 +1,19 @@
 <?php
-session_start();
+require_once __DIR__ . '/../lib/auth.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    require_role_json(ROLE_PRINCIPAL);
+    header('Content-Type: application/json; charset=utf-8');
+    $known = in_array($_POST['action'], ['send_bulk_message', 'send_absence_notifications'], true);
+    http_response_code($known ? 503 : 400);
+    echo json_encode([
+        'success' => false,
+        'status' => $known ? 'unavailable' : 'invalid_action',
+        'message' => $known ? 'Sending is unavailable. No notification was queued or sent.' : 'Unknown action.',
+    ]);
+    exit;
+} else {
+    require_role(ROLE_PRINCIPAL);
+}
 
 // Database connection - using your existing config
 require_once('../../essentials/config.php');
@@ -151,27 +165,6 @@ try {
     $communicationStats = ['total_parents_with_phone' => 0, 'messages_today' => 0, 'messages_this_week' => 0, 'failed_today' => 0];
 }
 
-// Handle AJAX requests for sending messages
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
-    header('Content-Type: application/json');
-    
-    if ($_POST['action'] === 'send_bulk_message') {
-        // This would integrate with your SMS service (Twilio, etc.)
-        $message = $_POST['message'];
-        $recipient_type = $_POST['recipient_type'];
-        
-        // Simulate sending - in production, integrate with SMS API
-        echo json_encode(['success' => true, 'message' => 'Bulk message queued for sending']);
-        exit;
-    }
-    
-    if ($_POST['action'] === 'send_absence_notifications') {
-        // Process pending absence notifications
-        // This would integrate with your SMS service
-        echo json_encode(['success' => true, 'message' => 'Absence notifications sent', 'count' => count($pendingNotifications)]);
-        exit;
-    }
-}
 ?>
 
 <!DOCTYPE html>
@@ -865,13 +858,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         })
         .then(response => response.json())
         .then(data => {
-            if(data.success) {
-                alert('Message sent successfully!');
-                bootstrap.Modal.getInstance(document.getElementById('sendMessageModal')).hide();
-                location.reload();
-            } else {
-                alert('Error sending message: ' + data.message);
-            }
+            alert(data.message || 'Sending is unavailable. No notification was queued or sent.');
         })
         .catch(error => {
             console.error('Error:', error);
@@ -891,12 +878,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             })
             .then(response => response.json())
             .then(data => {
-                if(data.success) {
-                    alert(`${data.count} absence notifications sent!`);
-                    location.reload();
-                } else {
-                    alert('Error sending notifications: ' + data.message);
-                }
+                alert(data.message || 'Sending is unavailable. No notification was queued or sent.');
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -908,8 +890,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // Send single notification
     function sendSingleNotification(attendanceId) {
         if(confirm('Send absence notification for this student?')) {
-            // Implementation for single notification
-            alert('Single notification sent!');
+            alert('Sending is unavailable. No notification was queued or sent.');
         }
     }
     

@@ -82,11 +82,13 @@ Design rules for this batch:
 | | |
 |---|---|
 | **Files** | **New** `database/` (layout in [LOCAL_ENVIRONMENT_PLAN §5](LOCAL_ENVIRONMENT_PLAN.md#5-development-database-baltimoreschool_dev)) |
-| **Change** | Structure-only base schema extracted from the export; migrations 001–006; deterministic synthetic seed; `migrate.php` with a hard check that the database name is `baltimoreschool_dev`. |
+| **Change** | Structure-only base schema extracted from the export; migrations 001–009; deterministic synthetic seed; `migrate.php` with a hard check that the database name is `baltimoreschool_dev`. |
 | **Acceptance** | `php database/migrate.php up` + `seed` build a working DB from scratch; `down` reverses each migration; a scan of the seed finds only `example.test` emails and `555-01xx` phones; **the original `baltimoreschool` database is not touched** (the dev account has no write privilege there). |
 | **Rollback** | `DROP DATABASE baltimoreschool_dev` (the dev account owns it); re-run to recreate. |
 
 ### B1-08 Shared authentication library
+
+**Implemented 2026-12-12 [Codex].** Use `require_role(...$roles)` on HTML routes and `require_role_json(...$roles)` on JSON branches. Password verification prepares a replacement hash without storage changes. B1-10 owns conditional persistence and the existing JSON `action` redirect contract. [Verified implementation and remaining gates](B1_08_AUTHORIZATION_REVIEW.md)
 | | |
 |---|---|
 | **Files** | **New** `portal/lib/auth.php` |
@@ -94,6 +96,8 @@ Design rules for this batch:
 | **Acceptance** | Unit checks run with the PHP CLI (no framework): MD5 → upgrade path, bcrypt path, wrong password, role mismatch → 403 JSON. |
 
 ### B1-09 Apply guards to the unguarded areas
+
+**Implemented 2026-12-12 [Codex].** The 27 scoped routes have shared guards. Mixed Principal routes select the response mode from the same POST action condition as dispatch. Direct Admin layout includes are web-denied. The earlier repository-wide zero-unclassified target is tracked separately from scoped acceptance. See [route inventory and verified results](B1_09_GUARD_VERIFICATION.md).
 | | |
 |---|---|
 | **Files** | **Edit** every admin entry file (`index.php`, the view pages and the `*data.php` endpoints, about 24 files: one line each, `require_role(ROLE_ADMIN)`); **edit** [principal/administration.php](../../portal/principal/administration.php), [analytics.php](../../portal/principal/analytics.php), [attendance.php](../../portal/principal/attendance.php), [communications.php](../../portal/principal/communications.php), [reports.php](../../portal/principal/reports.php) (`require_role(ROLE_PRINCIPAL)`); add a `// @public` marker to the intentionally public files |
@@ -103,32 +107,16 @@ Design rules for this batch:
 | **Rollback** | `git restore` the files (each change is a single line). |
 
 ### B1-10 Login hardening
-| | |
-|---|---|
-| **Files** | **Edit** [portal/login.php](../../portal/login.php) |
-| **Change** | Fetch the user by email, then `verify_password_and_upgrade()` (replaces the SQL comparison with MD5). `session_regenerate_id(true)` on success. Refuse accounts with `email_verified = 0` (`NULL`, meaning a legacy staff account, is treated as verified). Generic error message (no DB text). **Same JSON contract** (`action`, `response`), so the sign-in page is untouched. |
-| **Fixes** | SEC-08 progressively, SEC-09 (principal-created bcrypt accounts can now log in), SEC-10, SEC-02 (verification), SEC-18 (login part). |
-| **Acceptance** | The seeded MD5 account logs in once and its stored hash becomes `$2y$…`; bcrypt accounts log in; an unverified parent is refused; the session ID changes after login (Playwright cookie check); wrong credentials give the generic message. |
-| **Rollback** | `git restore portal/login.php`. Upgraded hashes stay valid under the old code? **No.** The old code only understands MD5, so rollback on the dev DB means re-seeding. This matters only for the dev DB, and the original DB is never involved. |
+
+Implemented locally under the approved expansion. See [verification](B1_10_LOGIN_VERIFICATION.md) for the sign-in contract, compatibility policy, acceptance and rollback. B1-10 is owner-approved at the isolated development checkpoint.
 
 ### B1-11 Registration: role allow-list and no record overwriting
-| | |
-|---|---|
-| **Files** | **Edit** [portal/register_handler.php](../../portal/register_handler.php) |
-| **Change** | Server-side allow-list `['parent', 'student']` (SEC-02). **Remove the "student ID reuse" branch**, so new students are always inserted (SEC-13). Passwords via `hash_password()`. Parent registration creates **pending link requests** (B1-12) instead of `studentparenttable` rows. Error messages never reveal whether a student ID exists or the student's name (SEC-07). |
-| **Expected behavior** | Parent and student registration still succeed with the same screens and messages, except the parent's success message adds that the school will confirm the child link. Privileged roles get a generic "Invalid registration role." |
-| **Acceptance** | `role=admin/principal/teacher` → rejected, no row created; a student registration always creates a new `userID`; parent registration creates N pending requests and **0** `studentparenttable` rows; the parent dashboard shows no child data until approval. |
-| **Rollback** | `git restore`; reseed the dev DB. |
 
-### B1-12 Verified parent-child relationships: principal approval (approved model)
-| | |
-|---|---|
-| **Files** | Migration `005_parent_link_requests.sql`; **edit** [portal/principal/parents.php](../../portal/principal/parents.php) (3 new actions in its existing AJAX switch, behind its existing CSRF check); **edit** `register_handler.php` (B1-11) |
-| **Data model** | `parent_link_requests(requestID PK, parentID, studentID_claimed, student_name_claimed, relationship, status ENUM('pending','approved','rejected'), requested_at, reviewed_by, reviewed_at, review_note)`. **`studentparenttable` keeps meaning "approved link"**, so the 16 files that read it (parent portal, SMS lookup, webhook, principal pages) need **no change**, and SMS only ever goes to approved guardians. |
-| **Actions** | `list_link_requests`, `approve_link_request` (inserts into `studentparenttable` in a transaction; duplicate-safe), `reject_link_request`. All require the principal role and CSRF. |
-| **UI** | A **minimal functional** "Pending link requests" list on the existing Parents page, built from the page's existing table, button and modal classes. No new styles. **Codex owns the final design** (task T-D-04). |
-| **Acceptance** | A pending request gives the parent zero access; approval gives access to exactly that child; rejection leaves no link; duplicate approval creates no duplicate row; a non-principal calling the actions gets 403. |
-| **Rollback** | `git restore` both PHP files; migration `down` (drops `parent_link_requests`). |
+Implemented in the isolated environment under the owner-approved registration rules. See [verification](B1_11_REGISTRATION_VERIFICATION.md) for the changed public contracts, pending request intake and B1-12 handoff. B1-12 approval actions remain gated.
+
+### B1-12 Verified parent-child relationships: principal approval
+
+The owner approved the target policy and confirmed that unmatched claims are not retained. Approval actions remain blocked by authoritative school assignment and Parent-record authorization prerequisites. See the [checkpoint and separate prerequisite proposal](B1_12_PARENT_LINK_CHECKPOINT.md). Pending intake from B1-11 and the pair constraints in existing migrations remain in use.
 
 ### B1-13 Password writes use the shared helper
 | | |
@@ -152,7 +140,7 @@ Design rules for this batch:
 | HTTP access matrix | Anonymous + 5 roles × changed routes → expected status | Scripted `curl` against `localhost` with seeded sessions | curl |
 | End-to-end (01B) | Login per role; MD5 upgrade; parent registration → pending → principal approval → parent sees the child; student registration; teacher marks absent → notification logged, attendance row present; auto-absence run; grade entry visible to that student and parent | **Playwright MCP** with the synthetic accounts | Playwright MCP |
 | Isolation | Zero outbound requests during all of the above | Gateway transport counter + notification log assertions | — |
-| Non-regression | The same e2e flows are recorded **before** 01B on the dev DB (after B1-07) and must pass after | Playwright MCP | — |
+| Non-regression | Use the recorded unauthenticated baseline before B1-08. Capture the authenticated baseline after verified B1-09 guards and owner approval for browser testing. | Playwright MCP | — |
 
 A test run is a pass only if all checks succeed **and** the PHP error log shows no new warnings for the exercised pages.
 

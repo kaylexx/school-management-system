@@ -1,11 +1,6 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a principal
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 2) {
-    header('Location: ../index.php');
-    exit();
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_PRINCIPAL);
 
 $principalID = $_SESSION['userID'];
 $principalName = $_SESSION['firstName'] . ' ' . $_SESSION['surName'];
@@ -31,52 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     $action = $_POST['action'] ?? '';
     
     if ($action === 'add_teacher') {
-        try {
-            $dbh->beginTransaction();
-            
-            // Validate required fields
-            $required = ['firstName', 'surName', 'email'];
-            foreach ($required as $field) {
-                if (empty($_POST[$field])) {
-                    throw new Exception("Field {$field} is required");
-                }
-            }
-            
-            // Check if email already exists
-            $stmt = $dbh->prepare("SELECT userID FROM usertable WHERE email = ?");
-            $stmt->execute([$_POST['email']]);
-            if ($stmt->fetchColumn()) {
-                throw new Exception("Email already exists in the system");
-            }
-            
-            // Insert new teacher
-            $sql = "INSERT INTO usertable (firstName, surName, email, phone, gender, title, dateOfBirth, address, categoryID, password) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 3, ?)";
-            $defaultPassword = password_hash('teacher123', PASSWORD_DEFAULT);
-            
-            $stmt = $dbh->prepare($sql);
-            $stmt->execute([
-                $_POST['firstName'],
-                $_POST['surName'],
-                $_POST['email'],
-                $_POST['phone'] ?? '',
-                $_POST['gender'] ?? '',
-                $_POST['title'] ?? '',
-                $_POST['dateOfBirth'] ?? null,
-                $_POST['address'] ?? '',
-                $defaultPassword
-            ]);
-            
-            $teacherID = $dbh->lastInsertId();
-            
-            $dbh->commit();
-            echo json_encode(['success' => true, 'message' => 'Teacher added successfully! Default password: teacher123', 'teacher_id' => $teacherID]);
-            
-        } catch (Exception $e) {
-            $dbh->rollBack();
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-        }
-        exit();
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Use authorized staff provisioning.']);
+        exit;
     }
     
     if ($action === 'get_teacher_schedule') {
@@ -1553,8 +1505,7 @@ function getInitials($firstName, $lastName) {
                         
                         <div class="alert alert-info">
                             <i class="fas fa-info-circle me-2"></i>
-                            <strong>Note:</strong> The new teacher will be assigned a default password: <code>teacher123</code>
-                            <br>They should change this password upon first login.
+                            Use authorized staff provisioning.
                         </div>
                     </form>
                 </div>

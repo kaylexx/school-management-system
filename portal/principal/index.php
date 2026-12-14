@@ -1,11 +1,6 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a principal
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 2) {
-    header('Location: ../index.php');
-    exit();
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_PRINCIPAL);
 
 $principalID = $_SESSION['userID'];
 $principalName = $_SESSION['firstName'] . ' ' . $_SESSION['surName'];

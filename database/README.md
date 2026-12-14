@@ -33,6 +33,18 @@ Each file `migrations/NNN_name.sql` has a `-- migrate:up` section and a `-- migr
 | 007 | `school_events` | Moves the table that `principal/schedule.php` created at runtime into a migration. |
 | 008 | `sms_notifications` | The table `principal/communications.php` reads. No code writes to it (UD-06). |
 | 009 | `integrity_constraints` | Adds 25 foreign keys, a unique email, link-pair uniqueness and lookup indexes. Only constraints every current write path already respects were added, so working flows are unchanged. |
+| 010 | `school_authority` | Adds Principal review assignment history, Student placement history and reconciliation cases. No backfill or grants. See [verification](../docs/engineering/MIGRATION_010_VERIFICATION.md). |
+| 011 | `scoped_school_relationships` | Explicit school grants and independently reviewed Parent relationship evidence. |
+| 012 | `staff_activation` | Scoped invitation history and single-use activation. |
+| 013 | `scoped_placement_transfer` | Dual-school transfer attestations and placement history references. |
+| 014 | organizational_authority | Explicit organization school scope, issuer delegation, grant provenance and active grant view. |
+| 015 | credential_recovery | Single-use recovery evidence, rate buckets and credential generation. |
+| 016 | attendance_record_provenance | Verified original-school evidence, family release and audited historical reads. |
+| 017 | staff_recovery_channels | Independently attested, revocable recovery channels for existing staff. |
+| 018 | staff_credential_authority | Account-specific activation and assisted recovery with attested identity, assignment and handoff evidence. |
+| 019 | verified_record_authority | Explicit Administrator and Teacher read scope, plus Student directory access audit. |
+| 020 | verified_attendance_reporting | Reviewed school-local reporting periods and expected attendance opportunities. No automatic backfill. |
+| 021 | verified_grade_provenance | Original-school grade evidence, publication and audited resource-specific reads. |
 
 **Verified:**
 - `up` from empty, `down 9` back to empty, and `up` again all succeed.
@@ -40,7 +52,7 @@ Each file `migrations/NNN_name.sql` has a `-- migrate:up` section and a `-- migr
 
 ## 2. Resulting structure
 
-There are 29 tables: 25 legacy tables, 3 new tables and `schema_migrations`. The relationships the code relies on are now enforced:
+There are 54 base tables and a derived school grant view. The relationships the code relies on are now enforced:
 
 ```mermaid
 erDiagram

@@ -658,7 +658,7 @@
 
                 <!-- Terms and Conditions -->
                 <div class="checkbox-wrapper">
-                    <input type="checkbox" id="agreeTerms" required>
+                    <input type="checkbox" id="agreeTerms" name="agreeTerms" value="1" required>
                     <label for="agreeTerms" class="checkbox-label">
                         I agree to the Terms and Conditions of this research project
                     </label>
@@ -752,14 +752,8 @@
 
                 // Split full name into firstName and surName for backend
                 const fullName = $('#firstName').val().trim();
-                const nameParts = fullName.split(' ');
-                if (nameParts.length > 1) {
-                    $('#firstName').val(nameParts[0]);
-                    $('#surName').val(nameParts.slice(1).join(' '));
-                } else {
-                    $('#firstName').val(fullName);
-                    $('#surName').val(fullName); // Use same value if no space
-                }
+                const [firstName, ...surnameParts] = fullName.split(/\s+/);
+                const surName = surnameParts.join(' ') || firstName;
 
                 // Validate passwords match
                 const password = $('#password').val();
@@ -772,8 +766,8 @@
 
                 // Format phone number with country code
                 const phone = $('#phone').val();
-                const formattedPhone = '+1' + phone.replace(/\D/g, '');
-                $('#phone').val(formattedPhone);
+                const digits = phone.replace(/\D/g, '');
+                const formattedPhone = digits.length === 11 && digits.startsWith('1') ? '+' + digits : '+1' + digits;
 
                 // Check terms agreement
                 if (!$('#agreeTerms').is(':checked')) {
@@ -784,11 +778,17 @@
                 // Disable submit button and show loading
                 $('#btnRegister').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Processing...');
 
+                const normalized = { firstName, surName, phone: formattedPhone };
+                const registrationData = $(this).serializeArray().map(field => ({
+                    name: field.name,
+                    value: normalized[field.name] ?? field.value
+                }));
+
                 // Submit form via AJAX
                 $.ajax({
                     type: 'POST',
                     url: 'register_handler.php',
-                    data: $(this).serialize(),
+                    data: registrationData,
                     dataType: 'json',
                     success: function(response) {
                         if (response.status === 'success') {
@@ -797,17 +797,16 @@
 
                             // Show OTP modal instead of redirecting - PASS 'parent' ROLE
                             setTimeout(function() {
-                                showOTPModal($('#email').val(), 'parent');
+                                showOTPModal(response.email, 'parent');
                             }, 1000);
                         } else {
                             showAlert(response.message, 'danger');
                             $('#btnRegister').prop('disabled', false).html('Continue');
                         }
                     },
-                    error: function(xhr, status, error) {
+                    error: function() {
                         showAlert('Registration failed. Please try again.', 'danger');
                         $('#btnRegister').prop('disabled', false).html('Continue');
-                        console.log(xhr.responseText);
                     }
                 });
             });

@@ -12,6 +12,11 @@
 # 2. No directory listings.
 Options -Indexes
 
+# Batch 01B: old PHPSESSID cookies cannot enter the credential-generation session namespace.
+<IfModule php_module>
+    php_value session.name BS2SESSION
+</IfModule>
+
 # 3. Never serve repository internals, configuration, data exports, docs or tooling.
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -25,13 +30,38 @@ Options -Indexes
 
     # Developer tools and disabled legacy file transfer (B1-05)
     RewriteRule ^portal/teacher/(test_sms|sms_functions)\.php$ - [F,L,NC]
-    RewriteRule ^portal/admin/(download|upload|uploaddata|functions)\.php$ - [F,L,NC]
+    RewriteRule ^portal/admin/(download|upload|uploaddata|functions)\.php(?:/|$) - [F,L,NC]
+
+    # Admin layout partials are included by PHP, never served directly.
+    RewriteRule ^portal/admin/(LeftMenu|buttom|footer|head|header)\.php(?:/|$) - [F,L,NC]
+    RewriteRule ^portal/components/otp_modal\.php(?:/|$) - [F,L,NC]
+
+    # These legacy directories and mutations lack an authoritative school boundary.
+    RewriteRule ^portal/principal/(parents|students|teachers)\.php(?:/|$) - [F,L,NC]
+
+    # Historical child records lack verified school provenance during Batch 01B.
+    RewriteRule ^portal/parent/index\.php$ portal/parent/profile.php [R=302,L,NC]
+    RewriteRule ^portal/parent/(index|attendance|grades|assignments|schedule|messages|documents|registration)\.php(?:/|$) - [F,L,NC]
 
     # Data exports, logs, backups, notes and machine files
     RewriteRule \.(sql|md|log|bak|orig|backup|ini|lock|json|env|sh|ya?ml|dist|phar)$ - [F,L,NC]
 
     # Unrelated personal documents committed under public/assets/img (SEC-28)
     RewriteRule ^public/assets/img/.+\.(pdf|zip)$ - [F,L,NC]
+</IfModule>
+
+# Keep the B1-12 route closed even when mod_rewrite is unavailable.
+<If "%{REQUEST_FILENAME} =~ m#(?i)[/\\\\]portal[/\\\\]principal[/\\\\]parents\.php(?:[/\\\\]|$)#">
+    Require all denied
+</If>
+
+<If "%{REQUEST_FILENAME} =~ m#(?i)[/\\\\]portal[/\\\\]parent[/\\\\](attendance|grades|assignments|schedule|messages|documents|registration)\.php(?:[/\\\\]|$)#">
+    Require all denied
+</If>
+<IfModule !mod_rewrite.c>
+    <If "%{REQUEST_FILENAME} =~ m#(?i)[/\\\\]portal[/\\\\]parent[/\\\\]index\.php(?:[/\\\\]|$)#">
+        Require all denied
+    </If>
 </IfModule>
 
 # Fail closed if mod_rewrite is ever unavailable: block the most sensitive file types.

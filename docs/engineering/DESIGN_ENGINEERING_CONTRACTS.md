@@ -103,6 +103,8 @@ There is one sign-in page for all roles. A person holds exactly one role, so a t
 | **Student** | View their own grades, attendance, assignments, courses and schedule. | Scoped by session `userID`. |
 
 ### 2.3 School-level data isolation
+
+**C-04 target approved (2026-12-12).** The owner approved explicit district assignments for Administrators, authorized school assignments for Principals, authorized class/subject/period/roster assignments for Teachers, verified child links for Parents, and own records or authorized resources for Students. The implementation remains separately gated. The current-state description below still applies. [Resource authorization proposal](C04_RESOURCE_AUTHORIZATION_PROPOSAL.md)
 **Not implemented.** [V] `schoolID` is stored on every user and copied into the session, but **no page filters by it**. A principal sees every school's students, and dashboard totals include all schools.
 - The synthetic dataset has a second school ("Northgate Demo School") so this can be tested.
 - Whether to add school scoping, and what the administrator's scope is, are **owner decisions**. They are not part of Batch 01B.

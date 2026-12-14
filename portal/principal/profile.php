@@ -1,10 +1,33 @@
 <?php
-session_start();
+require_once __DIR__ . '/../lib/auth.php';
+$changingPassword = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'change_password';
+$actor = $changingPassword ? require_role_json(ROLE_PRINCIPAL) : require_role(ROLE_PRINCIPAL);
 
-// Check if user is logged in and is a principal
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 2) {
-    header('Location: ../index.php');
-    exit();
+$_SESSION['principal_password_csrf'] ??= bin2hex(random_bytes(32));
+if ($changingPassword) {
+    require_once __DIR__ . '/../lib/staff_activation.php';
+    require_once __DIR__ . '/../lib/db.php';
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    try {
+        $csrf = $_POST['csrf'] ?? null;
+        $current = $_POST['current_password'] ?? null;
+        $replacement = $_POST['new_password'] ?? null;
+        if (!is_string($csrf) || !hash_equals($_SESSION['principal_password_csrf'], $csrf)
+            || !is_string($current) || $current === '' || !staff_password_valid($replacement)
+            || ($_POST['confirm_password'] ?? null) !== $replacement) {
+            throw new SchoolScopeDenied();
+        }
+        staff_change_password(db(), $actor['userID'], $current, $replacement);
+        echo json_encode(['success' => true, 'message' => 'Password changed successfully.']);
+    } catch (SchoolScopeDenied | SchoolStateConflict) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Password could not be changed. Check your credentials or contact your school.']);
+    } catch (Throwable) {
+        http_response_code(503);
+        echo json_encode(['success' => false, 'message' => 'Password change is temporarily unavailable.']);
+    }
+    exit;
 }
 
 // Database connection - using your existing config
@@ -150,7 +173,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         firstName = :firstName,
                         surName = :surName,
                         middleName = :middleName,
-                        email = :email,
                         phone = :phone,
                         title = :title
                     WHERE userID = :principalID";
@@ -158,31 +180,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $stmt->bindParam(':firstName', $_POST['firstName']);
             $stmt->bindParam(':surName', $_POST['surName']);
             $stmt->bindParam(':middleName', $_POST['middleName']);
-            $stmt->bindParam(':email', $_POST['email']);
             $stmt->bindParam(':phone', $_POST['phone']);
             $stmt->bindParam(':title', $_POST['title']);
             $stmt->bindParam(':principalID', $principalID);
             $stmt->execute();
             
             echo json_encode(['success' => true, 'message' => 'Profile updated successfully']);
-        } catch(PDOException $e) {
-            echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
-        }
-        exit;
-    }
-    
-    if ($_POST['action'] === 'change_password') {
-        // Change password (in production, verify current password first)
-        $newPassword = md5($_POST['new_password']); // In production, use proper password hashing
-        
-        try {
-            $sql = "UPDATE usertable SET password = :password WHERE userID = :principalID";
-            $stmt = $dbh->prepare($sql);
-            $stmt->bindParam(':password', $newPassword);
-            $stmt->bindParam(':principalID', $principalID);
-            $stmt->execute();
-            
-            echo json_encode(['success' => true, 'message' => 'Password changed successfully']);
         } catch(PDOException $e) {
             echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
         }
@@ -649,7 +652,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                     <h5 class="section-title">Contact Information</h5>
                                     <div class="mb-3">
                                         <label class="form-label">Email Address</label>
-                                        <input type="email" class="form-control" name="email" value="<?php echo htmlspecialchars($profileData['email'] ?? ''); ?>" required>
+                                        <input type="email" class="form-control" name="email" value="<?php echo htmlspecialchars($actor['login']); ?>" readonly>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Phone Number</label>
@@ -965,6 +968,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         
         formData.append('action', 'change_password');
+        formData.append('csrf', <?php echo json_encode($_SESSION['principal_password_csrf']); ?>);
         
         fetch('profile.php', {
             method: 'POST',

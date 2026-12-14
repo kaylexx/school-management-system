@@ -736,7 +736,8 @@
                 title: title,
                 phone: studentPhone,
                 email: studentEmail,
-                password: password
+                password: password,
+                agreeTerms: '1'
             };
 
             // AJAX Enrollment Request
@@ -766,7 +767,7 @@
                                            '• Parent registration\n' +
                                            '• Linking student to parent account\n' +
                                            '• Future account access\n\n' +
-                                           'Please verify your email with the OTP code we just sent.';
+                                           response.message;
                         }
 
                         alert(successMessage);

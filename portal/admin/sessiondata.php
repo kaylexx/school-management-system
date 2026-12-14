@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../lib/auth.php';
+require_role_json(ROLE_ADMIN);
+?>
+<?php
     error_reporting(0);
     
     $action=$_POST['action'];

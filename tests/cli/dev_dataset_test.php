@@ -12,6 +12,8 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+require_once __DIR__ . '/fixtures/dev_database_lock.php';
+
 require_once dirname(__DIR__, 2) . '/portal/lib/db.php';
 
 $pdo = db();
@@ -35,9 +37,10 @@ function one(string $sql, array $params = [])
 
 // --- Target and schema -------------------------------------------------------------------------
 check('connected to the development database', one('SELECT DATABASE()') === DEV_DATABASE_NAME);
-check('all 9 migrations applied', (int) one('SELECT COUNT(*) FROM schema_migrations') === 9);
-$tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
-check('29 tables (25 legacy + 3 new + schema_migrations)', $tables === 29, "found $tables");
+check('all 21 migrations applied', (int) one('SELECT COUNT(*) FROM schema_migrations') === 21
+    && (int) one("SELECT COUNT(*) FROM schema_migrations WHERE id = '021_verified_grade_provenance'") === 1);
+$tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
+check('54 base tables including attendance, credential, record and reporting authority', $tables === 54, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
 check('foreign keys in place', $fks >= 25, "$fks constraints");
 

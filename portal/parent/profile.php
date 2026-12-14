@@ -1,62 +1,16 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a parent
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 4) {
-    header('Location: ../index.php');
-    exit();
-}
-
-// Ensure all required session variables exist to prevent warnings
-$_SESSION['firstName'] = $_SESSION['firstName'] ?? '';
-$_SESSION['surName'] = $_SESSION['surName'] ?? '';
-$_SESSION['phone'] = $_SESSION['phone'] ?? '';
-$_SESSION['login'] = $_SESSION['login'] ?? '';
-
-// Additional safety check for categoryID
-$_SESSION['categoryID'] = $_SESSION['categoryID'] ?? 0;
-
-$parentName = ($_SESSION['firstName'] ?? '') . ' ' . ($_SESSION['surName'] ?? '');
-$parentID = $_SESSION['userID'] ?? 0;
-$parentPhone = $_SESSION['phone'] ?? ''; // Use null coalescing to avoid warning
-$parentEmail = $_SESSION['login'] ?? '';
-
-// Database connection
-try {
-    require_once('../../essentials/config.php');
-} catch (Exception $e) {
-    error_log("Error loading database config: " . $e->getMessage());
-    // Continue with default values if database connection fails
-}
-
-// Get student data
-$studentID = 25;
-$sql = "SELECT s.*, u.firstName, u.surName, c.className, g.gradeName 
-        FROM student s 
-        LEFT JOIN usertable u ON s.studentID = u.userID 
-        LEFT JOIN classtable c ON s.classID = c.classID
-        LEFT JOIN gradetable g ON s.gradeID = g.gradeID
-        WHERE s.studentID = :studentID";
-
-try {
-    $stmt = $dbh->prepare($sql);
-    $stmt->bindParam(':studentID', $studentID, PDO::PARAM_INT);
-    $stmt->execute();
-    $studentData = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    $studentName = $studentData ? $studentData['firstName'] . ' ' . $studentData['surName'] : 'John Johnson';
-} catch (Exception $e) {
-    // Log error and use default values
-    error_log("Error fetching student data: " . $e->getMessage());
-    $studentData = null;
-    $studentName = 'John Johnson';
-}
+require_once __DIR__ . '/../lib/auth.php';
+$parent = require_role(ROLE_PARENT);
+header('Cache-Control: no-store');
+$parentName = trim($parent['firstName'] . ' ' . $parent['surName']);
+$parentEmail = $parent['login'];
+$parentPhone = is_string($_SESSION['phone'] ?? null) ? $_SESSION['phone'] : '';
 
 // Sample profile data (in real application, this would come from database)
 $profileData = [
     'parent' => [
-        'firstName' => $_SESSION['firstName'] ?? '',
-        'lastName' => $_SESSION['surName'] ?? '',
+        'firstName' => $parent['firstName'],
+        'lastName' => $parent['surName'],
         'email' => $parentEmail,
         'phone' => $parentPhone,
         'alternatePhone' => '(443) 987-6543',
@@ -64,7 +18,6 @@ $profileData = [
         'city' => 'Baltimore',
         'state' => 'MD',
         'zipCode' => '21201',
-        'relationship' => 'Mother',
         'employer' => 'Johns Hopkins Hospital',
         'workPhone' => '(410) 955-5000'
     ],
@@ -530,12 +483,6 @@ $profileData = [
                                     <div class="label">Response Rate</div>
                                 </div>
                             </div>
-                            <div class="col-md-3 mb-3">
-                                <div class="stat-mini">
-                                    <div class="number">1</div>
-                                    <div class="label">Students</div>
-                                </div>
-                            </div>
                         </div>
                         <div class="profile-card">
                             <div class="card-header">
@@ -545,7 +492,6 @@ $profileData = [
                                 <div class="col-md-6">
                                     <p><strong>Email:</strong> <?php echo htmlspecialchars($parentEmail); ?></p>
                                     <p><strong>Phone:</strong> <?php echo htmlspecialchars($parentPhone); ?></p>
-                                    <p><strong>Student:</strong> <?php echo htmlspecialchars($studentName); ?></p>
                                 </div>
                                 <div class="col-md-6">
                                     <p><strong>Account Status:</strong> <span class="badge bg-success">Active</span></p>
@@ -589,17 +535,6 @@ $profileData = [
                                         <label class="form-label">Alternate Phone</label>
                                         <input type="tel" class="form-control" value="<?php echo htmlspecialchars($profileData['parent']['alternatePhone']); ?>">
                                     </div>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Relationship to Student</label>
-                                    <select class="form-select">
-                                        <option selected>Mother</option>
-                                        <option>Father</option>
-                                        <option>Guardian</option>
-                                        <option>Grandmother</option>
-                                        <option>Grandfather</option>
-                                        <option>Other</option>
-                                    </select>
                                 </div>
                             </form>
                         </div>

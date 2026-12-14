@@ -1,5 +1,5 @@
 <?php
-// Universal Resend OTP Handler - Works for All Roles
+// Public Parent and Student email verification.
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
@@ -8,46 +8,34 @@ require_once('../essentials/config.php');
 require_once(__DIR__ . '/lib/notify.php');
 
 header('Content-Type: application/json');
+header('Cache-Control: no-store');
 
 $response = array();
 
 try {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
-        $email = trim($_POST['email'] ?? '');
-        $role = trim($_POST['role'] ?? 'parent');
+        $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+        $role = $_POST['role'] ?? null;
 
-        // Map role to categoryID
-        $roleMap = [
-            'admin' => 1,
-            'principal' => 2,
-            'teacher' => 3,
+        $categoryID = match ($role) {
             'parent' => 4,
-            'student' => 5
-        ];
-        
-        $categoryID = $roleMap[$role] ?? 4;
-        
-        $roleNames = [
-            'admin' => 'Admin',
-            'principal' => 'Principal',
-            'teacher' => 'Teacher',
-            'parent' => 'Parent',
-            'student' => 'Student'
-        ];
-        $roleName = $roleNames[$role] ?? 'Parent';
+            'student' => 5,
+            default => throw new InvalidArgumentException('Invalid verification request.'),
+        };
+        $roleName = ucfirst($role);
 
         // Validation
         if (empty($email)) {
-            throw new Exception("Email is required.");
+            throw new InvalidArgumentException("Email is required.");
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Invalid email format.");
+            throw new InvalidArgumentException("Invalid email format.");
         }
 
         // Find user
-        $sql = "SELECT userID, email, firstName, surName, categoryID, email_verified 
+        $sql = "SELECT userID, email, firstName, surName, categoryID, email_verified, verification_token, verification_expiry
                 FROM usertable 
                 WHERE email = :email AND categoryID = :categoryID";
         
@@ -57,18 +45,20 @@ try {
         $stmt->execute();
         
         if ($stmt->rowCount() === 0) {
-            throw new Exception("No registration found for this email.");
+            throw new InvalidArgumentException("No registration found for this email.");
         }
 
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Check if already verified
-        if ($user['email_verified'] == 1) {
-            throw new Exception("This account is already verified. Please login.");
+        if ((int) $user['email_verified'] !== 0 || $user['verification_expiry'] === null
+            || !preg_match('/\A[0-9]{6}\z/', (string) $user['verification_token'])) {
+            throw new InvalidArgumentException('No registration found for this email.');
         }
 
         // Generate new OTP
-        $newOtp = sprintf("%06d", random_int(0, 999999));
+        do {
+            $newOtp = sprintf("%06d", random_int(0, 999999));
+        } while ($newOtp === $user['verification_token']);
         
         // Set new expiry (15 minutes)
         $newExpiry = date('Y-m-d H:i:s', strtotime('+15 minutes'));
@@ -77,13 +67,22 @@ try {
         $updateSQL = "UPDATE usertable 
                      SET verification_token = :otp, 
                          verification_expiry = :expiry 
-                     WHERE userID = :userID";
+                     WHERE userID = :userID AND email = :email AND email_verified = 0
+                     AND BINARY verification_token = :previous";
         
         $stmt = $dbh->prepare($updateSQL);
         $stmt->bindParam(':otp', $newOtp, PDO::PARAM_STR);
         $stmt->bindParam(':expiry', $newExpiry, PDO::PARAM_STR);
         $stmt->bindParam(':userID', $user['userID'], PDO::PARAM_INT);
+        $stmt->bindValue(':email', $user['email']);
+        $stmt->bindValue(':previous', $user['verification_token']);
         $stmt->execute();
+        if ($stmt->rowCount() !== 1) {
+            throw new InvalidArgumentException('No registration found for this email.');
+        }
+
+        $firstName = htmlspecialchars($user['firstName'], ENT_QUOTES, 'UTF-8');
+        $surName = htmlspecialchars($user['surName'], ENT_QUOTES, 'UTF-8');
 
         // Send email with new OTP
         $subject = "New Verification Code - Maryland Public School";
@@ -108,7 +107,7 @@ try {
                     <p style='margin: 10px 0 0 0; opacity: 0.9;'>New Verification Code - {$roleName}</p>
                 </div>
                 <div class='content'>
-                    <h2 style='color: #2d3748;'>Hello {$user['firstName']} {$user['surName']}!</h2>
+                    <h2 style='color: #2d3748;'>Hello {$firstName} {$surName}!</h2>
                     <p style='font-size: 16px;'>You requested a new verification code. Here it is:</p>
                     
                     <div class='otp-box'>
@@ -136,7 +135,7 @@ try {
 
         // Send email through the notification gateway (sender identity comes from config).
         // The verification code is never returned in the response or written to logs.
-        $mailResult = notify_mail($email, $subject, $message, ['template' => 'otp_resend', 'user_id' => (int) $user['userID']]);
+        $mailResult = notify_mail($user['email'], $subject, $message, ['template' => 'otp_resend', 'user_id' => (int) $user['userID']]);
         $emailSent = $mailResult['success'];
 
         // Success response
@@ -156,13 +155,15 @@ try {
         error_log("[otp] code re-issued for {$roleName} account (user ID {$user['userID']})");
 
     } else {
-        throw new Exception("Invalid request method.");
+        throw new InvalidArgumentException("Invalid request method.");
     }
 
-} catch (Exception $e) {
-    $response['status'] = 'error';
-    $response['message'] = $e->getMessage();
-    error_log("Resend OTP Error: " . $e->getMessage());
+} catch (InvalidArgumentException $e) {
+    $response = ['status' => 'error', 'message' => $e->getMessage()];
+} catch (Throwable $e) {
+    http_response_code(503);
+    $response = ['status' => 'error', 'message' => 'Email verification is temporarily unavailable. Please try again later.'];
+    error_log('[otp] Public verification service failure.');
 }
 
 echo json_encode($response);

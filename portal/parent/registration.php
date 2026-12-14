@@ -1,24 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    ini_set('session.cookie_httponly', 1);
-    ini_set('session.cookie_secure', 1); // if using HTTPS
-    ini_set('session.use_strict_mode', 1);
-    session_start();
-}
-
-try {
-    $sender = $_SESSION['login'] ?? null;
-    $firstName = isset($_SESSION['firstName']) ? ucfirst(strtolower($_SESSION['firstName'])) : '';
-    $surName = isset($_SESSION['surName']) ? ucfirst($_SESSION['surName']) : '';
-    $userName = trim($firstName . ' ' . $surName);
-    if (!$sender) {
-        header("Location: ../index.php");
-        exit;
-    }
-} catch (Exception $e) {
-    header("Location: ../index.php");
-    exit;
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_PARENT);
 ?>
 
 <?php include('head.php'); ?>

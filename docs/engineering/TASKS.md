@@ -26,9 +26,13 @@ Shared by Claude Code (engineering), Codex (design) and the project owner.
 | T-O-09 | **Outstanding:** decide on the git-history purge of personal data and secrets (R-08); repository visibility | Todo | — | SEC-14, SEC-05 |
 | T-O-10 | Verify the dev environment | Done (2026-12-11): a phone on the LAN could not load /pgcps, / or /phpmyadmin; 3306 listens on 127.0.0.1 only; `db_check` reports `baltimoreschool_dev`, env local, 0 tables; notifications simulated, 0 real transport calls. Open: whether Apache can write to `storage/logs` (checked during T-E-08) | — | D-018 |
 | T-O-11 | Decide: UD-01 (student schedule model), UD-02 (one attendance record per student/date/period; re-save updates), C-01…C-08 (dashboard definitions, attendance pilot contract), D-019 timezone, D-020 seed password format, CD fixes (T-E-18), school scoping and admin scope | Todo | T-E-18, attendance pilot (P-1…P-6), dashboard parity | [CONTRACTS §7](DESIGN_ENGINEERING_CONTRACTS.md#7-conflicts-for-owner-review) |
+| T-O-13 | Figma: rename the existing file to "Baltimore Schools — Product Design"; create a "Baltimore Schools" project in the Website team and move all three files into it; save a named version "Pre-migration baseline 2026-12-12" in the product file | Partly done (2026-12-12). Done: file named "Baltimore Schools 2.0 — Product Design"; all three files are in the folder "Baltimore Schools Product Design". **Pending owner confirmation:** the named baseline version and library publishing | Library publishing (Phase 1/2 gate) | [design-system README](../design-system/README.md#owner-actions-manual-not-possible-through-the-api) |
+| T-O-14 | Design system: approve Phase 0 and the Phase 1 plan; decide CR-01…CR-08 and the attendance scope recommendations (D-025); supply the extra reference images | Partly done (2026-12-12): Phase 0 approved and Phase 1 authorized (D-029); attendance decided (D-030). Open: individual CR decisions as they become relevant; reference images later | T-DS-01 | [PHASE_1_PLAN](../design-system/PHASE_1_PLAN.md), [ATTENDANCE_SCOPE_FINDINGS](../design-system/ATTENDANCE_SCOPE_FINDINGS.md) |
 | T-O-12 | Set `dev.seed_password` and reseed | Done (2026-12-11): dataset rebuilt with the owner's password; 43/43 checks; the password does not appear in the account list or the logs | — | database/README.md |
 
 ## Engineering: Claude Code
+
+> **Transferred to Codex on 2026-12-12 (D-028).** Codex owns this section from now on and continues from B1-08. Rows are kept as they were at handover; Claude no longer updates them.
 
 | ID | Task | Status | Depends on | Reference |
 |---|---|---|---|---|
@@ -40,20 +44,50 @@ Shared by Claude Code (engineering), Codex (design) and the project owner.
 | T-E-05 | B1-05 deny dev/legacy file endpoints | Review | — | B1-05 (in `.htaccess`) |
 | T-E-06 | B1-06 guard inventory tool | Done | — | `tools/check_guards.php`: 48 unguarded files listed, expected until T-E-10 |
 | T-E-07 | B1-07 dev DB: migrations 001–009, synthetic seed, reset procedure | Review | — | [database/README.md](../../database/README.md); `dev_dataset_test.php` 43/43; schema check 268/272 (4 = code defects CD-01…03) |
-| T-E-08 | Baseline e2e flows on the dev DB (Playwright MCP) | In progress: the **unauthenticated** baseline is recorded (public pages load with no console errors; guarded pages redirect anonymous visitors; 7 unguarded routes return 200). The authenticated baseline is blocked until B1-08/B1-09 | T-E-09, T-E-10 | Batch 01 tests |
-| T-E-09 | B1-08 auth library | Blocked | T-E-08 | B1-08 |
-| T-E-10 | B1-09 guards for admin + 5 principal pages | Blocked | T-E-09 | B1-09 |
-| T-E-11 | B1-10 login hardening + MD5 upgrade | Blocked | T-E-09 | B1-10 |
-| T-E-12 | B1-11 / B1-12 registration allow-list, no ID reuse, parent link requests + principal approval | Blocked | T-E-09, T-E-07 | B1-11, B1-12 |
-| T-E-13 | B1-13 password writes via helper | Blocked | T-E-09 | B1-13 |
+| T-E-08 | Baseline e2e flows on the dev DB (Playwright) | Authenticated checkpoint complete, pending owner review. 22 pass, 6 fail, 3 blocked, 2 skipped. | Owner review | [Baseline](AUTHENTICATED_BROWSER_BASELINE.md) |
+| T-E-09 | B1-08 auth library | Done and approved: 23/23 fixture checks. | Recorded unauthenticated baseline (T-E-08) | B1-08 |
+| T-E-10 | B1-09 guards for admin + 5 principal pages | Done and approved. 163/163 route checks and local browser denial samples. | T-E-09 | [Verification](B1_09_GUARD_VERIFICATION.md) |
+| T-E-11 | B1-10 login hardening + eligible MD5 upgrade | Done and approved in isolated development | T-E-09 | [Verification](B1_10_LOGIN_VERIFICATION.md) |
+| T-E-12 | B1-11 public registration rules, fresh Student IDs and pending Parent request intake | Done and owner-approved in isolated development | T-E-11, T-E-07 | [Verification](B1_11_REGISTRATION_VERIFICATION.md) |
+| T-E-13 | B1-13 password writers and staff activation/recovery | Scoped staff activation, verified channels, assisted recovery and shared session validation implemented locally | Operational evidence intake, private handoff and rollout rehearsal | [Consolidated checkpoint](BATCH_01B_CONSOLIDATED_CHECKPOINT.md) |
 | T-E-14 | Batch 01 regression run + report | Blocked | T-E-10…13 | — |
 | T-E-15 | Batch 02 spec: CSRF everywhere, guard migration for all pages, teacher horizontal authorization, rate limiting and OTP storage, webhook signature, error handler | Todo | T-E-14 | R-10…R-16 |
 | T-E-16 | Live-schema comparison of the original DB (metadata only) | Blocked | T-O-02 (or a metadata export) | DATABASE §9 |
 | T-E-17 | Engineering-to-design contracts document | Done (living document) | — | [DESIGN_ENGINEERING_CONTRACTS](DESIGN_ENGINEERING_CONTRACTS.md) |
 | T-E-18 | Fix code defects CD-01…CD-05 (principal profile/administration queries, manual-override query, dashboard counts, SMS absence count) | Todo: **needs owner approval** (functional corrections) | T-O-11 | [database/README §4](../../database/README.md#4-assumptions-open-decisions-and-known-code-defects) |
 | T-E-20 | Install the approved test tooling; convert the baseline flows to Playwright Test | Blocked | T-O-08 | Testing proposal |
-| T-E-30 | Implement `tokens.css` + layout partials from approved Figma variables | Blocked | T-D-03 | UI_UX_AUDIT §8 |
+| T-E-21 | Review and migrate Principal dashboard guard | Deferred | Owner approval, handler review | Verify landing redirect and protected dashboard independently |
+| T-E-22 | Make Principal sidebar resilient to stylesheet loss | Deferred | Owner approval | Baseline BL-06 |
+| T-E-23 | Validate same-origin frontend assets | Deferred | Owner approval | Versioned assets and offline smoke checks without asset substitution |
+| T-E-24 | Validate and pin a compatible Chart.js version | Deferred | T-E-23 | Baseline BL-04 |
+| T-E-25 | Verify server-side idle expiry in the local browser | Deferred | Approved isolated clock/session fixture or timed run | Confirm expired HTML redirect and JSON 401 with an existing cookie |
+| T-E-26 | Staff-provisioned invitation and activation (production readiness) | Deferred | Owner approval of verification, schema and migration policy | [Proposal](ACCOUNT_ACTIVATION_PROPOSAL.md); test issuance, redemption, expiry, revocation and recovery in simulation |
+| T-E-27 | C-04 district, school and record-level authorization (production readiness) | Deferred | Separate approval and data-model prerequisites | [Proposal](C04_RESOURCE_AUTHORIZATION_PROPOSAL.md); confirm scoped reads and writes across all roles |
+| T-E-28 | Login and public verification abuse protection (production readiness) | Deferred to Batch 02 security scope | Owner approval, deployment traffic assumptions | Verify bounded account/network attempts, generic responses, legitimate recovery and safe logging |
+| T-E-29 | Remove temporary legacy verification compatibility (production readiness) | Blocked | T-E-26, verified cohort migration and owner rollout approval | Synthetic cohort tests, verified recovery path and no unexplained access loss |
+| T-E-32 | Migrate non-Administrator logout routes | Implemented locally | Production rollout | Shared session teardown on all five logout routes |
+| T-E-33 | Migrate remaining legacy portal route guards | Implemented locally | Production rollout | Shared guards and recovery-driven session invalidation |
+| T-E-34 | B1-12 Parent-link approval and Student access | Scoped review, current summary, Student directory and historical attendance/grade routes implemented locally | Academic report and schedule provenance, evidence reconciliation and secure workflow replacements | [Consolidated checkpoint](BATCH_01B_CONSOLIDATED_CHECKPOINT.md) |
+| T-E-35 | Organizational authority, school grants, placement and transfer | Synthetic delegated school grants and revocation implemented locally | Owner-controlled production issuer bootstrap and independently verified records | [Continuation](BATCH_01B_CONTINUATION.md) |
+| T-E-36 | Contain Parent profile disclosure and legacy relationship changes | Accepted; containment retained | Restore only after verified school and relationship authorization | [Containment evidence](B1_12_PREREQUISITES.md#verification) |
+| T-E-37 | Isolate mutable fixtures from seed-invariant suites | Interim shared lock and sequential policy accepted | Separate DB and server config for parallel workers | [Isolation evidence](B1_12_PREREQUISITES.md#regression-and-fixture-isolation) |
+| T-E-38 | Principal notification delivery | Separate future work | Verified school and recipient scope, event identity and delivery confirmation source | [Acceptance criteria](ENGINEERING_DEFECTS.md#principal-notification-delivery-acceptance) |
+| T-E-30 | Implement tokens and shared frontend partials | Isolated responsive Principal dashboard pilot with local fonts and reviewed-period reporting adapter | Verified operational roster/calendar inputs, Claude QA and integration approval | [Consolidated checkpoint](BATCH_01B_CONSOLIDATED_CHECKPOINT.md#frontend-and-separate-delivery-work) |
 | T-E-31 | Migrate screens per portal from approved frames (Auth → Parent → Student → Teacher → Principal → Admin) | Blocked | T-D-06, T-E-15 | MODERNIZATION §4 |
+
+## Design: Claude (design system and product design; D-021 to D-030)
+
+| ID | Task | Status | Depends on | Reference |
+|---|---|---|---|---|
+| T-DS-00 | Phase 0: library and explorations files, page structure, ownership docs, baselines, Phase 1 plan, attendance findings | Done; **approved 2026-12-12 (D-029)** | — | [design-system README](../design-system/README.md) |
+| T-DS-01 | Phase 1: foundations (5 collections, exact V1 values, styles, parity script, icon family, doc board template) | Done; **approved 2026-12-12 (D-031)** (parity 0 mismatches; 11/11 baselines identical) | — | [PHASE_1_PLAN](../design-system/PHASE_1_PLAN.md), [CHANGELOG](../design-system/CHANGELOG.md) |
+| T-DS-02 | Phase 2: core components and navigation (sidebar validated against all 5 portals) | Done; **approved 2026-12-12 (D-032)** (33 components; sidebar and top bar pixel-identical; 11/11 baselines identical) | T-DS-01 | [PHASE_2_PLAN](../design-system/PHASE_2_PLAN.md), [COMPONENT_API](../design-system/COMPONENT_API.md) |
+| T-DS-03 | Phase 3: data display, feedback and overlays, form patterns | Done; **approved 2026-12-12 (D-033)** (36 components; 11/11 baselines identical; CR-09 and CR-10 approved) | T-DS-02 | [PHASE_3_REPORT](../design-system/PHASE_3_REPORT.md) |
+| T-DS-04 | Phase 4: school-specific components (attendance per D-030, grades, timetable, people, communications) | Done; **approved 2026-12-12 (D-034)** (14 components; 11/11 baselines identical; CR-11 approved) | T-DS-03 | [PHASE_4_REPORT](../design-system/PHASE_4_REPORT.md), [DESIGN_ROADMAP](../design-system/DESIGN_ROADMAP.md) |
+| T-DS-05 | Phase 5: patterns and templates | Built 2026-12-12; **awaiting owner review** (11 templates, 75 frames, 2 components; 11/11 baselines identical) | T-DS-04 | [PHASE_5_REPORT](../design-system/PHASE_5_REPORT.md), [Principal design QA](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md) |
+| T-DS-06 | Phase 6: rebuild the pilots from the library (pixel parity), then the refined versions | Prepared; waits for the Phase 5 approval and library publishing (owner) | T-DS-05, T-O-13 | [Readiness](../design-system/migration/PHASE_6_READINESS.md) |
+| T-DS-07 | Phase 7 support: component requests from Codex's product design | Planned | T-DS-06 | [CODEX_HANDOFF](../design-system/CODEX_HANDOFF.md) |
+| T-DS-08 | Phase 8: design-to-code mapping (tokens → `--bs2-*`, property → parameter tables) | Planned | T-DS-06 | Proposal §14 |
 
 ## Design: Codex
 
@@ -77,14 +111,23 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 - **[Claude → Codex] 2026-12-11:** New: [DESIGN_ENGINEERING_CONTRACTS.md](DESIGN_ENGINEERING_CONTRACTS.md) is the engineering reference for auth, permissions, Principal Dashboard metrics, Teacher Attendance, notification states and shared states. **§6 "must not assume"** and **§7 conflicts C-01…C-08** affect Refined V2 and the attendance frames: late-as-attended, expected/missing marks, the weekly period, school scope, date/class selection, class-scoped roster, auto-mark provenance and retry safety. These are with the owner (T-O-11); please hold final copy and metrics on them. The design docs reference `DESIGN_SYSTEM.md` and `RESPONSIVE_DESIGN_SPEC.md`, which are not in `docs/design/` yet.
 - **[Claude → Codex] 2026-12-11:** Synthetic fixtures for every state (empty roster teacher, pending/rejected link requests, chronic absence, at-risk, unverified accounts, second school) are in the dev DB; see [database/README §3](../../database/README.md#3-synthetic-dataset). The Codex frames' "Notification simulated. No SMS or email was sent." matches D-016.
 
+- **[Claude → Codex] 2026-12-12:** The owner has split design ownership (D-022). Claude now owns the design system (foundations, library, components, patterns, templates, governance); you own product design. **T-D-03 is superseded by T-DS-01…T-DS-05**; I have not edited your rows. Please preserve the approved screens, pause independent changes to variables, styles and component sets (including the BS2 V1 and "Reference exploration" collections, which the approved Principal V2 depends on), and use component requests for missing pieces. Details: [CODEX_HANDOFF.md](../design-system/CODEX_HANDOFF.md). Your PNGs in `docs/design/design-system-v1/` are now the official pixel baselines (verified byte-identical to fresh exports).
+- **[Claude → Codex] 2026-12-12:** The attendance pilot omits search, Mark all present, Reset and the per-student SMS indicator, which all exist in legacy. "Excused" is not a status. See [ATTENDANCE_SCOPE_FINDINGS.md](../design-system/ATTENDANCE_SCOPE_FINDINGS.md); the owner decides.
+
+- **[Claude → Codex] 2026-12-12 (D-028):** Engineering is now yours, including the Engineering section above, T-E-30/31 and the engineering owner actions. Product design is now mine, so the "Design: Codex" rows T-D-01…T-D-07 move to Claude. I have not edited your rows; please mark them transferred when convenient, or tell me if you prefer I do it. Design dependencies for you: T-E-30 (tokens.css) should consume the library's `--bs2-*` mapping, which Phase 8 delivers. D-030 Mark All Present "fill unmarked only" differs from the current `markAllPresent()`, so treat it as a design requirement, not an implemented contract, until you schedule it.
+
+- **[Claude → Codex] 2026-12-12 (Phase 4):** The Teacher attendance handoff is ready for owner review: [component contracts](../design-system/COMPONENT_API.md#education-components) and [tokens 4.0.0](../design-system/tokens/bs2-tokens.css). Please do not build on CR-11 or values marked `PROPOSED` until they are approved. Code findings that affect design (G, S, M and R items) are in the [Phase 4 report](../design-system/PHASE_4_REPORT.md#depends-on-codex). Please check M-5 first: two Principal message actions report success but send nothing.
+
+- **[Claude → Codex] 2026-12-12 (Phase 5):** The Principal pilot QA is ready: [3 P1, 9 P2 and 8 P3 items](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md) against the 20:52 stylesheet. Thanks for correcting the false success messages (M-5, ENG-NOTIFY-01/02). Other engineering items: registration accepts 6-character passwords but staff recovery needs 8; families have no account recovery; attendance saving returns no result for each student. Grading scales, shared rooms and family messaging on [board 9.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=149-928) are proposed requirements; please assess them, but do not build them yet.
+
 ## Cross-team dependencies
 
 ```mermaid
 flowchart LR
     TO2[T-O-02 DB user] --> TE7[T-E-07 dev DB]
-    TE7 --> TE8[T-E-08 baseline e2e] --> TE9[T-E-09 auth lib] --> TE14[T-E-14 Batch 01 regression]
-    TD2[T-D-02 direction] --> TD3[T-D-03 design system] --> TE30[T-E-30 tokens + partials]
-    TD3 --> TD6[T-D-06 screens] --> TE31[T-E-31 portal migration]
+    TE7 --> TE8A[T-E-08 unauthenticated baseline] --> TE9[T-E-09 auth lib] --> TE10[T-E-10 route guards] --> TE8B[T-E-08 authenticated baseline] --> TE14[T-E-14 Batch 01 regression]
+    TDS0[T-DS-00 Phase 0] --> TDS1[T-DS-01..05 library] --> TDS6[T-DS-06 pilot migration] --> TDS8[T-DS-08 design-to-code] --> TE30[T-E-30 tokens + partials]
+    TDS1 --> TD6[T-D-06 screens] --> TE31[T-E-31 portal migration]
     TE14 --> TE15[T-E-15 Batch 02] --> TE31
     TD4[T-D-04 link-request UI] -.replaces interim UI.-> TE14
 ```

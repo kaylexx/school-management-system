@@ -1,11 +1,6 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a parent
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 4) {
-    header('Location: ../index.php');
-    exit();
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_PARENT);
 
 $parentID = $_SESSION['userID'];
 $parentName = $_SESSION['firstName'] . ' ' . $_SESSION['surName'];

@@ -41,7 +41,7 @@ if ($role == 'parent') {
     <link rel="stylesheet" href="../css/signin.css">
 
     <!-- jQuery -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="plugins/jquery/jquery.min.js"></script>
 </head>
 <body>
     <!-- Main Sign-In Container -->
@@ -140,6 +140,8 @@ if ($role == 'parent') {
                         <div class="error-message" id="passwordError">Incorrect password try again</div>
                     </div>
 
+                    <div class="error-message show" id="signinError" role="alert" aria-atomic="true"></div>
+
                     <!-- Remember Me & Forgot Password -->
                     <div class="form-options">
                         <label class="checkbox-wrapper">
@@ -149,7 +151,7 @@ if ($role == 'parent') {
                             </div>
                             <span class="checkbox-label">Remember for 30 days</span>
                         </label>
-                        <a href="#" class="forgot-link">Forgot password?</a>
+                        <a href="staff_recover.php" class="forgot-link">Forgot password?</a>
                     </div>
 
                     <!-- Continue Button -->
@@ -217,9 +219,11 @@ if ($role == 'parent') {
             const username = $('#username').val().trim();
             const password = $('#password').val();
 
-            // Clear previous errors
+            const signinError = $('#signinError').text('');
+
+            // Clear previous field errors
             $('.form-input').removeClass('error');
-            $('.error-message').removeClass('show');
+            $('.input-group .error-message').removeClass('show');
             $('.input-group').removeClass('has-error');
 
             // Client-side validation
@@ -252,47 +256,25 @@ if ($role == 'parent') {
                     password: password
                 },
                 dataType: "json",
+                timeout: 15000,
                 success: function(data) {
-                    loginBtn.removeClass('loading').prop('disabled', false);
-
-                    if (data && data.action) {
-                        // Successful login - redirect
+                    if (data && data.action && data.response === 'Login Successful') {
                         window.location.href = data.action;
-                    } else if (data && data.response) {
-                        // Show generic error
-                        alert(data.response);
+                    } else {
+                        showSigninFailure('The service is temporarily unavailable. Please try again later.');
                     }
                 },
-                error: function(xhr, status, error) {
-                    loginBtn.removeClass('loading').prop('disabled', false);
-
-                    // Parse error response
-                    try {
-                        const response = JSON.parse(xhr.responseText);
-
-                        if (response.error) {
-                            // Show specific field errors
-                            if (response.field === 'email' || response.field === 'username') {
-                                showError('emailGroup', 'emailError', 'Incorrect email try again');
-                            } else if (response.field === 'password') {
-                                showError('passwordGroup', 'passwordError', 'Incorrect password try again');
-                            } else {
-                                alert(response.error);
-                            }
-                        } else {
-                            // Generic error
-                            showError('passwordGroup', 'passwordError', 'Incorrect password try again');
-                        }
-                    } catch (e) {
-                        // Fallback error handling
-                        if (xhr.status === 401 || xhr.status === 403) {
-                            showError('passwordGroup', 'passwordError', 'Incorrect password try again');
-                        } else {
-                            alert("Login failed. Please check your credentials and try again.");
-                        }
-                    }
+                error: function(xhr) {
+                    showSigninFailure(xhr.status === 401
+                        ? 'Unable to sign in with those credentials.'
+                        : 'The service is temporarily unavailable. Please try again later.');
                 }
             });
+
+            function showSigninFailure(message) {
+                loginBtn.removeClass('loading').prop('disabled', false);
+                signinError.text(message);
+            }
 
             return false;
         });

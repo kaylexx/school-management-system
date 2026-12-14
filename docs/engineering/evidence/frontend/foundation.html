@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Principal foundation preview</title><link rel="stylesheet" href="?asset=tokens">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bs2-surface-canvas);color:var(--bs2-text-primary);font:var(--bs2-type-body-default)}
+header{min-height:var(--bs2-component-top-bar-height,var(--bs2-size-header));display:flex;align-items:center;gap:var(--bs2-space-stack-m);padding:0 var(--bs2-space-inset-l);background:var(--bs2-surface-raised);border-bottom:1px solid var(--bs2-border-subtle);position:relative}
+header strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell{display:grid;grid-template-columns:minmax(0,1fr)}.sidebar{display:none}
+nav{display:grid;gap:var(--bs2-space-stack-2xs)}nav h2{font:var(--bs2-type-body-strong);margin:var(--bs2-space-stack-m) 0 var(--bs2-space-stack-2xs)}
+nav a{display:flex;align-items:center;min-height:var(--bs2-size-target-preferred);border-radius:var(--bs2-component-button-radius);padding-inline:var(--bs2-space-inset-m);color:inherit;text-decoration:none}
+nav a[aria-current]{background:var(--bs2-surface-selected)}nav a:hover{background:var(--bs2-surface-hover)}
+main{min-width:0;padding:var(--bs2-space-stack-l);max-width:78rem}h1{font:var(--bs2-type-display-page-title-mobile);margin:0 0 var(--bs2-space-stack-xs)}
+h2{font:var(--bs2-type-heading-section)}h3{font:var(--bs2-type-heading-card)}
+.cards{display:grid;gap:var(--bs2-space-stack-s);grid-template-columns:repeat(2,minmax(0,1fr));margin-block:var(--bs2-space-stack-l)}
+.card,.panel{background:var(--bs2-surface-raised);border-radius:var(--bs2-component-field-radius);padding:var(--bs2-space-inset-m);min-width:0}
+.card p{margin:0}.value{font:var(--bs2-type-metric-compact);padding-top:var(--bs2-space-stack-xs)}
+.controls{display:grid;gap:var(--bs2-space-stack-s);margin-top:var(--bs2-space-stack-l)}
+.control-row{display:flex;flex-wrap:wrap;gap:var(--bs2-space-stack-xs)}
+button{min-height:var(--bs2-component-button-height);padding-inline:var(--bs2-space-inset-m);border-radius:var(--bs2-component-button-radius);background:var(--bs2-component-button-primary-fill);color:var(--bs2-component-button-primary-text);border:1px solid transparent;font:inherit}
+button:hover{background:var(--bs2-component-button-primary-hover)}button.secondary{background:var(--bs2-component-button-secondary-fill);color:inherit;border-color:var(--bs2-component-button-secondary-outline)}
+button.secondary:hover{background:var(--bs2-component-button-secondary-hover)}
+button.icon{width:var(--bs2-size-target-preferred);padding:0;font-size:1.25rem}
+input{display:block;width:100%;max-width:24rem;min-height:var(--bs2-component-field-height);font:inherit;padding:var(--bs2-space-inset-m);border:1px solid var(--bs2-component-field-outline);border-radius:var(--bs2-component-field-radius);background:var(--bs2-component-field-fill);color:inherit}
+[aria-invalid=true]{border-color:var(--bs2-component-field-error-outline)}.error{color:var(--bs2-feedback-danger-ink)}
+.badge{display:inline-block;background:var(--bs2-surface-selected);padding:var(--bs2-space-inset-xs) var(--bs2-space-inset-s);border-radius:var(--bs2-component-button-radius)}
+:focus-visible{outline:2px solid var(--bs2-focus-ring);outline-offset:2px}
+dialog{margin:0;inline-size:min(20rem,90vw);max-block-size:100dvh;block-size:100dvh;max-inline-size:none;border:0;background:var(--bs2-surface-sidebar);color:inherit;padding:var(--bs2-space-inset-l)}
+dialog::backdrop{background:var(--bs2-surface-scrim)}.skip{position:absolute;left:0;transform:translateY(-150%);padding:8px;background:var(--bs2-surface-raised);z-index:2}.skip:focus{transform:none}
+@media(min-width:768px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){.shell{grid-template-columns:var(--bs2-component-sidebar-width,16rem) minmax(0,1fr)}
+.sidebar{display:block;background:var(--bs2-surface-sidebar);padding:var(--bs2-space-inset-l);height:100%;min-height:calc(100vh - 4rem)}
+#open-menu{display:none}main{padding:var(--bs2-space-stack-2xl)}h1{font:var(--bs2-type-display-page-title)}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><button class="secondary icon" id="open-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="drawer">☰</button>
+<strong>Fictional Harbor School</strong><span class="badge">Principal</span></header>
+<div class="shell"><aside class="sidebar" id="desktop"></aside>
+<main id="main" tabindex="-1"><h1>Dashboard foundation</h1><p>Isolated preview with synthetic data.</p>
+<section aria-label="Sample dashboard metrics" class="cards">
+<article class="card"><p>Enrolled students</p><p class="value">480</p></article>
+<article class="card"><p>Staff members</p><p class="value">42</p></article>
+<article class="card"><p>Attendance rate</p><p class="value">Unavailable</p></article>
+</section>
+<section class="panel" id="states"><h2>Feedback states</h2>
+<div class="control-row" aria-label="Choose a state">
+<button class="secondary" type="button" data-state="loading">Loading</button>
+<button class="secondary" type="button" data-state="empty">Empty</button>
+<button class="secondary" type="button" data-state="error">Error</button>
+</div>
+<div id="state-panel" aria-busy="false"><p id="state-message">No items to display.</p></div>
+<p class="sr-status" id="announcement" role="status"></p></section>
+<section class="controls panel" id="controls"><h2>Validation controls</h2>
+<form id="demo-form" novalidate>
+<label for="school">School name</label><input id="school" required aria-describedby="field-error">
+<p id="field-error" class="error"></p><button>Preview submission</button><p id="form-status" role="status"></p>
+</form><a href="?view=controls">Open the original controls preview</a></section>
+</main></div>
+<dialog id="drawer" aria-labelledby="drawer-title"><h2 id="drawer-title">Principal navigation</h2>
+<button class="secondary icon" id="close-menu" aria-label="Close navigation" autofocus>×</button><div id="mobile"></div></dialog>
+<template id="navigation"><nav aria-label="Principal navigation"><h2>Overview</h2>
+<a aria-current="page" href="#main">Dashboard</a><a href="#states">Analytics</a>
+<h2>School operations</h2><a href="#states">Attendance</a><a href="#states">Schedule</a><a href="#states">Communications</a><a href="#states">Reports</a>
+<h2>Management</h2><a href="#controls">Students</a><a href="#controls">Teachers</a><a href="#controls">Administration</a>
+</nav></template>
+<script>
+const drawer=document.getElementById('drawer'),opener=document.getElementById('open-menu');
+const nav=document.getElementById('navigation');
+document.getElementById('desktop').append(nav.content.cloneNode(true));
+document.getElementById('mobile').append(nav.content.cloneNode(true));
+opener.addEventListener('click',()=>{drawer.showModal();opener.setAttribute('aria-expanded','true');});
+document.getElementById('close-menu').addEventListener('click',()=>drawer.close());
+drawer.addEventListener('close',()=>{opener.setAttribute('aria-expanded','false');if(opener.getClientRects().length)opener.focus();});
+drawer.addEventListener('click',event=>{if(event.target.closest('a'))drawer.close();});
+const breakpoint=matchMedia('(min-width:1280px)');
+breakpoint.addEventListener('change',event=>{if(event.matches&&drawer.open){drawer.close();document.getElementById('main').focus();}});
+const messages={loading:'Loading school information.',empty:'No items to display.',error:'School information could not load. Try again.'};
+for(const button of document.querySelectorAll('[data-state]'))button.addEventListener('click',()=>{
+ const kind=button.dataset.state;
+ document.getElementById('state-panel').setAttribute('aria-busy',String(kind==='loading'));
+ document.getElementById('state-message').textContent=messages[kind];
+ document.getElementById('announcement').textContent=kind==='loading'?'Loading.':kind==='error'?'Unable to load.':'No results.';
+});
+const field=document.getElementById('school'),error=document.getElementById('field-error');
+document.getElementById('demo-form').addEventListener('submit',event=>{
+ event.preventDefault(); const valid=Boolean(field.value.trim());
+ field.setAttribute('aria-invalid',String(!valid));error.textContent=valid?'':'Enter a school name.';
+ document.getElementById('form-status').textContent=valid?'Preview submitted locally.':'';
+ if(!valid)field.focus();
+});
+</script></body></html>

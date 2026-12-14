@@ -1,11 +1,6 @@
 <?php
-session_start();
-
-// Check if user is logged in and is a teacher
-if (!isset($_SESSION['userID']) || $_SESSION['categoryID'] != 3) {
-    header('Location: ../index.php');
-    exit();
-}
+require_once __DIR__ . '/../lib/auth.php';
+require_role(ROLE_TEACHER);
 
 $teacherID = $_SESSION['userID'];
 $teacherName = $_SESSION['firstName'] . ' ' . $_SESSION['surName'];

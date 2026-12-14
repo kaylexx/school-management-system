@@ -208,6 +208,65 @@ function cmd_down(PDO $pdo, int $steps): void
         if (!isset($files[$id])) {
             fail("$id is applied but its file is missing; cannot roll it back.");
         }
+        if ($id === '010_school_authority') {
+            // Authority periods and reconciliation cases are audit history.
+            foreach (['principal_school_review_assignment', 'student_school_placement', 'school_authority_reconciliation'] as $table) {
+                if ($pdo->query("SELECT EXISTS(SELECT 1 FROM `$table`)")->fetchColumn()) {
+                    fail('Cannot roll back 010_school_authority while authority history exists.');
+                }
+            }
+        }
+        if ($id === '011_scoped_school_relationships') {
+            foreach (['parent_relationship_verification', 'school_administration_grant'] as $table) {
+                if ($pdo->query("SELECT EXISTS(SELECT 1 FROM `$table`)")->fetchColumn()) {
+                    fail('Cannot roll back 011_scoped_school_relationships while verification or grant history exists.');
+                }
+            }
+        }
+        if ($id === '012_staff_activation'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM staff_activation_invitation)')->fetchColumn()) {
+            fail('Cannot roll back 012_staff_activation while invitation history exists.');
+        }
+        if ($id === '013_scoped_placement_transfer'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM student_placement_transfer)')->fetchColumn()) {
+            fail('Cannot roll back 013_scoped_placement_transfer while transfer history exists.');
+        }
+        if ($id === '014_organizational_authority'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM authority_organization)')->fetchColumn()) {
+            fail('Cannot roll back 014_organizational_authority while organizational authority history exists.');
+        }
+        if ($id === '015_credential_recovery'
+            && ($pdo->query('SELECT EXISTS(SELECT 1 FROM credential_recovery)')->fetchColumn()
+                || $pdo->query('SELECT EXISTS(SELECT 1 FROM usertable WHERE auth_epoch>0)')->fetchColumn())) {
+            fail('Cannot roll back 015_credential_recovery while credential recovery or invalidation history exists.');
+        }
+        if ($id === '016_attendance_record_provenance'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM attendance_record_provenance)')->fetchColumn()) {
+            fail('Cannot roll back 016_attendance_record_provenance while record provenance exists.');
+        }
+        if ($id === '017_staff_recovery_channels'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_staff_recovery_channel)')->fetchColumn()) {
+            fail('Cannot roll back 017_staff_recovery_channels while channel attestations exist.');
+        }
+        if ($id === '018_staff_credential_authority'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM staff_credential_authority)')->fetchColumn()) {
+            fail('Cannot roll back 018_staff_credential_authority while credential authority history exists.');
+        }
+        if ($id === '019_verified_record_authority' && $pdo->query(
+            'SELECT EXISTS(SELECT 1 FROM administrator_record_read_authority)
+                OR EXISTS(SELECT 1 FROM teacher_attendance_read_authority)
+                OR EXISTS(SELECT 1 FROM student_directory_access)'
+        )->fetchColumn()) {
+            fail('Cannot roll back 019_verified_record_authority while grants or access history exist.');
+        }
+        if ($id === '020_verified_attendance_reporting'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_attendance_period)')->fetchColumn()) {
+            fail('Cannot roll back 020_verified_attendance_reporting while reviewed reporting inputs exist.');
+        }
+        if ($id === '021_verified_grade_provenance'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_grade_record)')->fetchColumn()) {
+            fail('Cannot roll back 021_verified_grade_provenance while verified grade history exists.');
+        }
         run_statements($pdo, $id, $files[$id]['down'], 'down');
         $pdo->prepare('DELETE FROM `schema_migrations` WHERE `id` = ?')->execute([$id]);
         out("  rolled back  $id");
@@ -216,6 +275,12 @@ function cmd_down(PDO $pdo, int $steps): void
 
 function cmd_fresh(PDO $pdo): void
 {
+    $views = $pdo->query(
+        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'VIEW'"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($views as $view) {
+        $pdo->exec('DROP VIEW `' . str_replace('`', '``', (string) $view) . '`');
+    }
     $tables = $pdo->query(
         "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'"
     )->fetchAll(PDO::FETCH_COLUMN);
