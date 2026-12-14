@@ -20,8 +20,8 @@ Every destination in the five portals, whether it works today, and where it belo
 | Principal | Attendance, Schedule and Reports are closed too, until their access checks are finished |
 | Teacher | Attendance, Auto-absence and Schedule are closed. New services for attendance and the timetable exist in development. |
 | Parent | Only the profile page is open |
-| Administrator | Sessions, Levels and Courses have new designs: School years, Grades and classes, Subjects (A-05 to A-07, waiting for approval). Departments, Program types and Textbooks move to Version 3.0. Course of study is not needed (N-3). |
-| Public website | Designed as W-01 to W-06, waiting for approval |
+| Administrator | Sessions, Levels and Courses have new designs: School years, Grades and classes, Subjects (A-05 to A-07, approved, not built). Departments, Program types and Textbooks move to Version 3.0. Course of study is not needed (N-3). |
+| Public website | Designed as W-01 to W-06, approved, not built |
 
 ## Summary
 

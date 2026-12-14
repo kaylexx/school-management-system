@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12. **Owner:** Claude (D-028). Requested in D-033.
 
-**Closed 2026-12-14.** All planned design work is done. What remains is the owner's review of the public website and A-05 to A-07, then design QA of what is built. For building, use the [final handoff](V2_FINAL_HANDOFF.md): its order replaces the tables below, which are kept as history. New ideas go to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+**Closed 2026-12-14 (D-037).** All phases are approved and the design is frozen. The next step is the owner's separate assignment of the implementation. For building, use the [final handoff](V2_FINAL_HANDOFF.md): its order replaces the tables below, which are kept as history. New ideas go to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
 
 ## Where things stand
 
@@ -13,7 +13,7 @@
 | 5 | 11 page templates and 2 page components | Approved (D-035, [report](PHASE_5_REPORT.md)) | 0 |
 | 6 | Approved screens rebuilt from the library | Approved (D-036, [report](PHASE_6_REPORT.md)) | 0 |
 | 7 | Product screens | Approved (D-036) | 0 |
-| 8 | Public website, Administrator setup, final handoff | Designed, waiting for review ([report](PHASE_8_REPORT.md)) | Review changes |
+| 8 | Public website, Administrator setup, final handoff | Approved (D-037, [report](PHASE_8_REPORT.md)) | 0 |
 
 A session is one focused working pass that ends in something to review. This is the same unit Codex uses. The numbers are estimates from the pace of Phases 1 to 5. They leave out waiting for decisions, and they grow if review changes are large.
 

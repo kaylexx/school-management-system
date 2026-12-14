@@ -328,3 +328,11 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Audited the product file: no broken component links, unlinked colors or missing fonts. The 11 approved originals are `IDENTICAL`. Corrected the T-02 notes to match the new save rules.
 - Wrote the [final handoff](../design-system/V2_FINAL_HANDOFF.md), [decision register](../design-system/DECISION_REGISTER.md), [Version 3.0 backlog](../design-system/V3_DESIGN_BACKLOG.md) and [Phase 8 report](../design-system/PHASE_8_REPORT.md).
 - No application code or database was changed. Screen readers, zoom and other browsers are not tested. Nothing was pushed.
+
+## 2026-12-14: Final design acceptance and Version 2.0 design freeze [Claude]
+
+- The owner approved the public website and the Administrator setup. All 56 screens are accepted, and Phase 8 and the Version 2.0 design assignment are closed (D-037). This is acceptance of the design, not of an implementation.
+- Added the [acceptance record](../design-system/V2_DESIGN_ACCEPTANCE.md), [implementation backlog](../design-system/IMPLEMENTATION_BACKLOG.md), [screen specifications](../design-system/SCREEN_SPECIFICATIONS.md) and [public website specification](../design-system/PUBLIC_WEBSITE_SPEC.md) with its token file. No page uses that file yet.
+- Renamed the open design decisions to DR-01 to DR-24, because R numbers belong to the security plan.
+- In Figma only the status text of the handoff index changed. No screen changed.
+- No application code or database was changed, and nothing was pushed or deployed. The implementation waits for the owner's assignment.

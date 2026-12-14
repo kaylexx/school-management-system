@@ -4,11 +4,12 @@
 
 ## Result
 
-The design work for Version 2.0 is complete. The owner approved the 47 product screens, Phase 6, Phase 7 and the published design system (D-036). **Two groups wait for the owner's review:** the public website (6 pages) and the Administrator setup (3 screens). After that review, Version 2.0 design closes and Claude continues with design QA and support for engineering.
+**Phase 8 is closed, and so is the Version 2.0 design assignment.** On 2026-12-14 the owner approved the 47 product screens (D-036), then the public website and the Administrator setup (D-037). All 56 screens are approved and frozen. This is acceptance of the design. It does not mean that the screens are built, tested in use or ready for production.
 
 | Deliverable | Where |
 |---|---|
 | Final engineering handoff with the implementation matrix | [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) |
+| Text, actions and states of all screens | [SCREEN_SPECIFICATIONS.md](SCREEN_SPECIFICATIONS.md) |
 | Open decisions | [DECISION_REGISTER.md](DECISION_REGISTER.md) |
 | Ideas for the next version | [V3_DESIGN_BACKLOG.md](V3_DESIGN_BACKLOG.md) |
 | Principal dashboard, final QA | [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) |
@@ -48,7 +49,7 @@ Left out: a video button (there is no video) and arrows between cards (all cards
 
 ### What is true today
 
-The homepage has no numbers, awards, partners, quotes or staff names, because none were supplied. The notes of W-01 list every statement and what must work before it is published. For example, "families see the same word" needs decision R-09.
+The homepage has no numbers, awards, partners, quotes or staff names, because none were supplied. The notes of W-01 list every statement and what must work before it is published. For example, "families see the same word" needs decision DR-09.
 
 ### To replace before production
 
@@ -70,7 +71,7 @@ The homepage has no numbers, awards, partners, quotes or staff names, because no
 | Textbooks | Version 3.0 | No screen uses them, and file uploads are closed |
 | Course of study | Stop using it | Belongs to a college system. Subjects covers what a school needs. |
 
-Each screen has its purpose, users, data, rules, limits, states and dependencies in Figma. All three need new or extended data storage, and R-10 and R-11 are open.
+Each screen has its purpose, users, data, rules, limits, states and dependencies in Figma. All three need new or extended data storage, and DR-10 and DR-11 are open.
 
 ## Design audit
 
@@ -84,7 +85,7 @@ Checked by script in all 56 sections of the portal, sign-in and public pages of 
 | Text smaller than 12 px | None |
 | Overlapping sections | None |
 | "Excused" as a status, or real email addresses | None |
-| Local components | Only the 10 proposed parts of the public website |
+| Local components | Only the 10 parts of the public website |
 | White text on photos | Lowest contrast measured 5.6:1, needed 4.5:1 |
 | The 11 approved original screens | All `IDENTICAL` to their baselines, checked again after the last change |
 | Notes against the new engineering rules | **Corrected:** the notes of T-02 described partly saved marks and a message to families |
@@ -97,12 +98,14 @@ The 47 approved screens did not change. Only the notes beside T-02 did.
 - Nothing here is built. Keyboard, screen readers, zoom and other browsers still need tests in code.
 - The supporting pages are drawn at 1440 and 390. Their layout at other widths is described.
 - The old Administrator screens do not show the new menu group yet.
-- The public website parts and five variables stay in the product file until they are approved.
+- The public website parts stay in the product file, not in the published library. Their build rules are in the [public website specification](PUBLIC_WEBSITE_SPEC.md).
 
-## What the owner decides next
+## After closing
 
-1. Approve the public website, or say what must change.
-2. Approve A-05 to A-07, or say what must change.
-3. Say who builds the interface (R-01).
+| Topic | Where |
+|---|---|
+| What was accepted | [V2_DESIGN_ACCEPTANCE.md](V2_DESIGN_ACCEPTANCE.md) |
+| Work left for building, tests and content | [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) |
+| Open decisions, starting with who builds (DR-01) | [DECISION_REGISTER.md](DECISION_REGISTER.md) |
 
-The visual review PDFs requested earlier are no longer needed.
+The implementation is on hold until the owner assigns it. The visual review PDFs requested earlier are no longer needed.

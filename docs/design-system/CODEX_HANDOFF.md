@@ -1,10 +1,13 @@
 > **Superseded by D-028 (2026-12-12).** All engineering now belongs to Codex, and Claude owns all design work: the design system, the product design file, explorations and design QA. The ownership table below is kept as a historical record of D-021 to D-026. The component request template is still in use. For the current split see [AGENTS.md](../../AGENTS.md) and [README.md](README.md#ownership).
 
-## Current handoff for Codex (2026-12-14)
+## Current handoff (2026-12-14)
+
+The design is accepted and frozen (D-037). Building is not assigned: wait for the owner.
 
 | Start here | What it gives you |
 |---|---|
 | [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | All screens, implementation matrix, build order and rules |
+| [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) | Corrections, tests, missing services, defects and content |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md) | What must be decided first |
 | [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md), [TEACHER_ATTENDANCE_DESIGN_QA.md](TEACHER_ATTENDANCE_DESIGN_QA.md) | Results for the two previews |
 | [COMPONENT_API.md](COMPONENT_API.md), [tokens/](tokens/) | Component contracts and CSS tokens |

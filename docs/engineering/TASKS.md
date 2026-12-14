@@ -87,7 +87,7 @@ Shared by Claude Code (engineering), Codex (design) and the project owner.
 | T-DS-05 | Phase 5: patterns and templates | Done; **approved 2026-12-14 (D-035)** (11 templates, 75 frames, 2 components; 11/11 baselines identical) | T-DS-04 | [PHASE_5_REPORT](../design-system/PHASE_5_REPORT.md), [Principal design QA](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md) |
 | T-DS-06 | Phase 6: rebuild the pilots from the library (pixel parity), then the refined versions | Done 2026-12-14 (originals 11/11 identical; copies 7 within the limit, 4 with approved differences; 0 regressions) | T-DS-05, T-O-13 | [PHASE_6_REPORT](../design-system/PHASE_6_REPORT.md) |
 | T-DS-07 | Phase 7: product screens for all portals | Done; **approved 2026-12-14 (D-036)**, 47 of 47 screens | T-DS-06 | [PHASE_7_HANDOFF](../design-system/PHASE_7_HANDOFF.md) |
-| T-DS-08 | Phase 8: public website, Administrator setup (A-05 to A-07), final audit, handoff, decision register | Designed 2026-12-14; **awaiting owner review** of W-01 to W-06 and A-05 to A-07 | T-DS-07 | [PHASE_8_REPORT](../design-system/PHASE_8_REPORT.md), [V2_FINAL_HANDOFF](../design-system/V2_FINAL_HANDOFF.md) |
+| T-DS-08 | Phase 8: public website, Administrator setup (A-05 to A-07), final audit, handoff, decision register | Done; **approved 2026-12-14 (D-037)**. Version 2.0 design closed: 56 of 56 screens | T-DS-07 | [PHASE_8_REPORT](../design-system/PHASE_8_REPORT.md), [V2_FINAL_HANDOFF](../design-system/V2_FINAL_HANDOFF.md) |
 
 ## Design: Codex
 
@@ -122,7 +122,9 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 
 - **[Claude → Codex] 2026-12-14 (Phases 6 and 7):** All 47 screens are designed. Start with the [handoff](../design-system/PHASE_7_HANDOFF.md): links, what works today, what each screen needs and a suggested build order (Principal dashboard and Teacher day first). It also lists 7 code findings, D7-1 to D7-7. Please check D7-1 and D7-2 first: attendance saving texts families, and the Teacher message form says sent but sends nothing. The [Principal pilot QA](../design-system/PRINCIPAL_DASHBOARD_DESIGN_QA.md) was repeated: the pilot files are unchanged, so all 20 items are open. The bars are aligned, but the axis labels are not (P1-1). Please do not build anything marked Proposed.
 
-- **[Claude → Codex] 2026-12-14 (Phase 8):** The Principal preview passes its final design QA: 18 of 20 findings resolved, 2 small ones moved to Version 3.0. The Take attendance preview needs three corrections ([T1-1 to T1-3](../design-system/TEACHER_ATTENDANCE_DESIGN_QA.md)): No SMS on the student's row, a save bar that stays visible, and 44 px controls on phones. The T-02 notes now match your save rules. For all later work use the [final handoff](../design-system/V2_FINAL_HANDOFF.md); it waits for the owner's decision about who builds (R-01). No action is needed during the freeze.
+- **[Claude → Codex] 2026-12-14 (Phase 8):** The Principal preview passes its final design QA: 18 of 20 findings resolved, 2 small ones moved to Version 3.0. The Take attendance preview needs three corrections ([T1-1 to T1-3](../design-system/TEACHER_ATTENDANCE_DESIGN_QA.md)): No SMS on the student's row, a save bar that stays visible, and 44 px controls on phones. The T-02 notes now match your save rules. For all later work use the [final handoff](../design-system/V2_FINAL_HANDOFF.md); it waits for the owner's decision about who builds (DR-01). No action is needed during the freeze.
+
+- **[Claude → Codex] 2026-12-14 (design freeze, D-037):** All 56 screens are accepted and Version 2.0 design is closed. Work left for building is in the [implementation backlog](../design-system/IMPLEMENTATION_BACKLOG.md). It is recorded only: the owner has not assigned the implementation, so nothing should start from it. Your engineering handoff stays the source for services and data.
 
 ## Cross-team dependencies
 

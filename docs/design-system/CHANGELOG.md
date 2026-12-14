@@ -27,6 +27,12 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
+## Version 2.0 design freeze (2026-12-14)
+
+- All 56 screens, the design system and the handoff are accepted (D-037).
+- `bs2-tokens.css` and `bs2-tokens.json` did not change. They stay at 5.0.0.
+- From now on, a visual change needs written permission from the owner. CR-01 to CR-04 move to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+
 ## Product file: Phase 8 (2026-12-14)
 
 The library did not change. It stays at 5.0.1 and does not need to be published again.
@@ -36,7 +42,7 @@ The library did not change. It stays at 5.0.1 and does not need to be published 
 - Public website: 6 pages, 10 local parts, 9 temporary photos.
 - Administrator setup: A-05 School years, A-06 Grades and classes, A-07 Subjects.
 - Handoff index on page 12.
-- **Proposed**, not approved: five variables in the collection "Public website (proposed)" and the text style Public/Hero 72/76. They are not in the token files.
+- Five variables in the collection "Public website (proposed)" and the text style Public/Hero 72/76. **Approved later the same day (D-037)** and exported to [bs2-public-tokens.css](tokens/bs2-public-tokens.css). The Figma names keep the word "proposed" because the file is frozen.
 
 **Corrected**
 

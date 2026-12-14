@@ -1,15 +1,15 @@
 # Version 2.0: Final Engineering Handoff
 
-**Date:** 2026-12-14. **From:** Claude (design). **For:** whoever builds the interface.
+**Date:** 2026-12-14. **From:** Claude (design). **For:** whoever builds the interface. **Design status:** accepted and frozen (D-037).
 
 This is the one document to start from. It replaces the status columns and build order in the [Phase 7 handoff](PHASE_7_HANDOFF.md).
 
 ## Where things stand
 
 - **All 56 screens are designed**, in 147 frames.
-- **47 are approved by the owner** (D-036): the five portals and sign-in. The 3 Administrator setup screens and 6 public pages wait for the owner's review.
+- **All of them are approved by the owner** (D-036, D-037). The design is frozen: see the [acceptance record](V2_DESIGN_ACCEPTANCE.md).
 - **None of the new screens is live.** Two exist as previews with made-up data: the Principal dashboard and Take attendance.
-- **Building the interface has not been assigned.** The engineering freeze of 2026-12-14 leaves open who builds it (R-01).
+- **Building has not been assigned.** The project owner will give a separate assignment (DR-01). Do not start before that.
 - Owner approval covers the look and behaviour of the designs. It does not say that a screen is built, tested or ready for production.
 
 ## Source of truth
@@ -17,11 +17,15 @@ This is the one document to start from. It replaces the status columns and build
 | Topic | Source |
 |---|---|
 | Index of every screen, with links | [Figma, page 12](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=147-2) |
-| How a screen looks and behaves | Its Figma section: frames, actions, states, dialogs, accessibility notes |
+| How a screen looks | Its Figma section |
+| How a screen behaves: actions, states, dialogs, wording | [SCREEN_SPECIFICATIONS.md](SCREEN_SPECIFICATIONS.md), the same text as beside each screen |
+| Public website: components, tokens, layout | [PUBLIC_WEBSITE_SPEC.md](PUBLIC_WEBSITE_SPEC.md), [bs2-public-tokens.css](tokens/bs2-public-tokens.css) |
+| Library with all components | [Baltimore Schools — Design System](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), published, 5.0.1 |
 | Components: element, states, parameters | [COMPONENT_API.md](COMPONENT_API.md) |
 | Colors, type, spacing | [bs2-tokens.css](tokens/bs2-tokens.css) (5.0.0), [json](tokens/bs2-tokens.json) |
 | Layout at 1280, 768 and 320 | [Page templates](PHASE_5_REPORT.md#templates) |
 | Approved pictures for comparison | [BASELINES.md](BASELINES.md) |
+| Work left: corrections, tests, services, defects, content | [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) |
 | Open policies | [DECISION_REGISTER.md](DECISION_REGISTER.md) |
 | Postponed ideas | [V3_DESIGN_BACKLOG.md](V3_DESIGN_BACKLOG.md) |
 | Data, permissions, endpoints | [Engineering handoff](../engineering/BATCH_01B_ENGINEERING_HANDOFF.md) (Codex) |
@@ -34,14 +38,14 @@ If a screen and the engineering handoff disagree about data or permissions, the 
 |---|---|
 | 1 Designed | The Figma section is complete |
 | 2 Owner approved | The project owner approved the design |
-| 3 Ready to build | **Yes**: the design, rules and service exist. **Part**: some of the screen has a tested service. **Layout**: only with made-up data for now. **Notice only**: build the "not available yet" page. **No**: a rule must be decided first. **After approval**: waits for column 2. |
+| 3 Ready to build | **Yes**: the design, rules and service exist. **Part**: some of the screen has a tested service. **Layout**: only with made-up data or draft text for now. **Notice only**: build the "not available yet" page. **No**: a rule must be decided first. |
 | 4 Built | The new design runs in the application. **Preview only** means an isolated page with made-up data. |
 | 5 Tested in development | What Codex tested with made-up records. It names the service, not the screen. Nothing was tested in production. |
-| 6 Waits for | What is missing. R numbers are in the [decision register](DECISION_REGISTER.md). |
+| 6 Waits for | What is missing. DR numbers are in the [decision register](DECISION_REGISTER.md). |
 | 7 Version 3.0 | The part that was moved to the next version |
 | Step | Place in the build order below |
 
-Ready to build: Yes 9, Part 16, Layout 16, Notice only 2, No 4, After approval 9.
+Ready to build: Yes 12, Part 16, Layout 22, Notice only 2, No 4.
 
 Column 5 is taken from the engineering handoff. Claude did not run those tests.
 
@@ -50,15 +54,15 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | Screen | 1 Designed | 2 Owner approved | 3 Ready to build | 4 Built | 5 Tested in development | 6 Waits for | 7 Version 3.0 | Step |
 |---|---|---|---|---|---|---|---|---|
 | [P-01 Dashboard](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=116-8197) | Yes | Yes | Part | Preview only | Reporting service | School totals need reviewed reporting periods | — | 4 |
-| [P-02 Analytics](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-30124) | Yes | Yes | Layout | No | No | R-02 grading scale; a source for grades | More charts | 7 |
+| [P-02 Analytics](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-30124) | Yes | Yes | Layout | No | No | DR-02 grading scale; a source for grades | More charts | 7 |
 | [P-03 Attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=116-11373) | Yes | Yes | Part | No | Reporting and correction services | Reviewed lessons; grade and class filters | — | 4 |
-| [P-04 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-3599) | Yes | Yes | Part | No | Timetable service (read only) | R-08 shared rooms; a source for class places | — | 4 |
-| [P-05 Communications](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-5052) | Yes | Yes | Layout | No | No | R-03 to R-05 messages | — | 8 |
-| [P-06 Reports](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-13190) | Yes | Yes | Part | No | Report publication service | R-06 report publication; a list of reports | Downloads | 7 |
+| [P-04 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-3599) | Yes | Yes | Part | No | Timetable service (read only) | DR-08 shared rooms; a source for class places | — | 4 |
+| [P-05 Communications](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-5052) | Yes | Yes | Layout | No | No | DR-03 to DR-05 messages | — | 8 |
+| [P-06 Reports](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-13190) | Yes | Yes | Part | No | Report publication service | DR-06 report publication; a list of reports | Downloads | 7 |
 | [P-07 Students](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-31560) | Yes | Yes | Part | No | Student list service | A service for the student record page | — | 4 |
 | [P-08 Teachers](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-11627) | Yes | Yes | Layout | No | No | A service for the teacher list | — | 4 |
 | [P-09 Parents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-13935) | Yes | Yes | Part | No | Approve, decline and end a link | A service for the parent list | — | 5 |
-| [P-10 Administration](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-15877) | Yes | Yes | Part | No | Staff account services | R-02, R-08 | — | 6 |
+| [P-10 Administration](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-15877) | Yes | Yes | Part | No | Staff account services | DR-02, DR-08 | — | 6 |
 | [P-11 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-22953) | Yes | Yes | Layout | No | No | A profile service | — | 4 |
 
 ### Teacher
@@ -66,13 +70,13 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | Screen | 1 Designed | 2 Owner approved | 3 Ready to build | 4 Built | 5 Tested in development | 6 Waits for | 7 Version 3.0 | Step |
 |---|---|---|---|---|---|---|---|---|
 | [T-01 Overview](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-17305) | Yes | Yes | Part | No | Timetable service | Counts for grades and assignments | — | 3 |
-| [T-02 Take attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-13104) | Yes | Yes | Yes | Preview only | Attendance service | Reviewed lessons and class lists for real use; R-05 for messages | — | 3 |
-| [T-03 Auto-absence](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-16797) | Yes | Yes | No | No | No | R-07 automatic absence; R-05 | — | 8 |
-| [T-04 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-18157) | Yes | Yes | Layout | No | No | R-02; saving a whole class | — | 7 |
+| [T-02 Take attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-13104) | Yes | Yes | Yes | Preview only | Attendance service | Reviewed lessons and class lists for real use; DR-05 for messages | — | 3 |
+| [T-03 Auto-absence](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-16797) | Yes | Yes | No | No | No | DR-07 automatic absence; DR-05 | — | 8 |
+| [T-04 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-18157) | Yes | Yes | Layout | No | No | DR-02; saving a whole class | — | 7 |
 | [T-05 Assignments](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-8566) | Yes | Yes | Layout | No | No | A service to create assignments | — | 7 |
 | [T-06 Roster](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-10675) | Yes | Yes | Layout | No | No | A service for the class list outside a lesson | — | 3 |
 | [T-07 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-8364) | Yes | Yes | Yes | No | Timetable service | Reviewed lessons for real use | — | 3 |
-| [T-08 Messages](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-9371) | Yes | Yes | No | No | No | R-03, R-04 | — | 8 |
+| [T-08 Messages](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-9371) | Yes | Yes | No | No | No | DR-03, DR-04 | — | 8 |
 | [T-09 Reports](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-10479) | Yes | Yes | Layout | No | No | A service for class reports | — | 7 |
 | [T-10 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-12073) | Yes | Yes | Layout | No | No | A profile service | — | 3 |
 
@@ -81,12 +85,12 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | Screen | 1 Designed | 2 Owner approved | 3 Ready to build | 4 Built | 5 Tested in development | 6 Waits for | 7 Version 3.0 | Step |
 |---|---|---|---|---|---|---|---|---|
 | [F-01 Overview](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-12988) | Yes | Yes | Part | No | Linked children service | A summary for each child | — | 5 |
-| [F-02 Attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-14844) | Yes | Yes | Part | No | Released records service | R-09 what families see of new lessons | — | 5 |
-| [F-03 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-16479) | Yes | Yes | Part | No | Released grades service | R-02, R-06 | — | 7 |
+| [F-02 Attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-14844) | Yes | Yes | Part | No | Released records service | DR-09 what families see of new lessons | — | 5 |
+| [F-03 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-16479) | Yes | Yes | Part | No | Released grades service | DR-02, DR-06 | — | 7 |
 | [F-04 Assignments](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-17944) | Yes | Yes | Layout | No | No | A service for families | — | 7 |
-| [F-05 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-2699) | Yes | Yes | No | No | No | R-09 family timetable | — | 5 |
+| [F-05 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-2699) | Yes | Yes | No | No | No | DR-09 family timetable | — | 5 |
 | [F-06 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-4019) | Yes | Yes | Notice only | No | No | — | Documents | 5 |
-| [F-07 Messages](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-4996) | Yes | Yes | Notice only | No | No | R-03, R-04 for the message page | — | 5 |
+| [F-07 Messages](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-4996) | Yes | Yes | Notice only | No | No | DR-03, DR-04 for the message page | — | 5 |
 | [F-08 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-6173) | Yes | Yes | Yes | No | Old profile page | — | — | 5 |
 
 ### Student
@@ -94,10 +98,10 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | Screen | 1 Designed | 2 Owner approved | 3 Ready to build | 4 Built | 5 Tested in development | 6 Waits for | 7 Version 3.0 | Step |
 |---|---|---|---|---|---|---|---|---|
 | [S-01 Overview](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-22584) | Yes | Yes | Layout | No | No | A summary service | — | 5 |
-| [S-02 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-23605) | Yes | Yes | Part | No | Released grades service | R-02, R-06 | — | 7 |
-| [S-03 Attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-25065) | Yes | Yes | Part | No | Released records service | R-09 | — | 5 |
+| [S-02 Grades](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-23605) | Yes | Yes | Part | No | Released grades service | DR-02, DR-06 | — | 7 |
+| [S-03 Attendance](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-25065) | Yes | Yes | Part | No | Released records service | DR-09 | — | 5 |
 | [S-04 Assignments](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-26638) | Yes | Yes | Layout | No | No | A service for students | — | 7 |
-| [S-05 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-27685) | Yes | Yes | No | No | No | R-09 student timetable | — | 5 |
+| [S-05 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-27685) | Yes | Yes | No | No | No | DR-09 student timetable | — | 5 |
 | [S-06 Courses](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-28605) | Yes | Yes | Layout | No | No | A service for courses | — | 5 |
 | [S-07 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-30587) | Yes | Yes | Layout | No | No | A profile service | — | 5 |
 
@@ -107,11 +111,11 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 |---|---|---|---|---|---|---|---|---|
 | [A-01 Dashboard](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-7710) | Yes | Yes | Layout | No | No | Correct totals | — | 6 |
 | [A-02 Users](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-8643) | Yes | Yes | Part | No | Staff account services | A user list with filters; turn off an account | — | 6 |
-| [A-03 Schools](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-11062) | Yes | Yes | Part | No | School grants service | R-02 for the grading scale part | — | 6 |
+| [A-03 Schools](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-11062) | Yes | Yes | Part | No | School grants service | DR-02 for the grading scale part | — | 6 |
 | [A-04 Change password](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-13247) | Yes | Yes | Layout | No | No | New page and service | — | 6 |
-| [A-05 School years](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-2623) | Yes | **Not yet** | After approval | No | No | R-11; new storage for years, terms and days | — | 6 |
-| [A-06 Grades and classes](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-5047) | Yes | **Not yet** | After approval | No | No | Class needs a school, grade and year | — | 6 |
-| [A-07 Subjects](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-6952) | Yes | **Not yet** | After approval | No | No | R-10; subject needs a school and status | — | 6 |
+| [A-05 School years](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-2623) | Yes | Yes | Layout | No | No | DR-11; new storage for years, terms and days | — | 6 |
+| [A-06 Grades and classes](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-5047) | Yes | Yes | Layout | No | No | Class needs a school, grade and year | — | 6 |
+| [A-07 Subjects](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-6952) | Yes | Yes | Layout | No | No | DR-10; subject needs a school and status | — | 6 |
 
 ### Sign in and registration
 
@@ -119,7 +123,7 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 |---|---|---|---|---|---|---|---|---|
 | [U-01 Sign in](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-13900) | Yes | Yes | Yes | No | Sign-in service | — | — | 2 |
 | [U-02 Create a parent account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-14238) | Yes | Yes | Yes | No | Registration service | Terms and privacy text before production | — | 2 |
-| [U-03 Create a student account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-14605) | Yes | Yes | Part | No | Registration service | R-12 health information | — | 2 |
+| [U-03 Create a student account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-14605) | Yes | Yes | Part | No | Registration service | DR-12 health information | — | 2 |
 | [U-04 Email confirmed](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-14980) | Yes | Yes | Yes | No | Registration service | — | — | 2 |
 | [U-05 Check your email](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-15227) | Yes | Yes | Yes | No | Registration service | Waiting time before a new code | — | 2 |
 | [U-06 Activate staff account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-15482) | Yes | Yes | Yes | No | Staff activation service | — | — | 2 |
@@ -129,12 +133,12 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 
 | Screen | 1 Designed | 2 Owner approved | 3 Ready to build | 4 Built | 5 Tested in development | 6 Waits for | 7 Version 3.0 | Step |
 |---|---|---|---|---|---|---|---|---|
-| [W-01 Homepage](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-973) | Yes | **Not yet** | After approval | No | No | Own photos; contact details | News, languages | 2 |
-| [W-02 Help and contact](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2781) | Yes | **Not yet** | After approval | No | No | Contact details | Contact form | 2 |
-| [W-03 Privacy notice](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3243) | Yes | **Not yet** | After approval | No | No | Legal text | — | 2 |
-| [W-04 Terms of use](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3549) | Yes | **Not yet** | After approval | No | No | Legal text | — | 2 |
-| [W-05 Accessibility](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3853) | Yes | **Not yet** | After approval | No | No | Test results | — | 2 |
-| [W-06 Page not found](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-4139) | Yes | **Not yet** | After approval | No | No | — | — | 2 |
+| [W-01 Homepage](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-973) | Yes | Yes | Yes | No | No | Own photos; contact details | News, languages | 2 |
+| [W-02 Help and contact](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2781) | Yes | Yes | Yes | No | No | Contact details | Contact form | 2 |
+| [W-03 Privacy notice](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3243) | Yes | Yes | Layout | No | No | Legal text | — | 2 |
+| [W-04 Terms of use](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3549) | Yes | Yes | Layout | No | No | Legal text | — | 2 |
+| [W-05 Accessibility](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-3853) | Yes | Yes | Layout | No | No | Test results | — | 2 |
+| [W-06 Page not found](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-4139) | Yes | Yes | Yes | No | No | — | — | 2 |
 
 ## Build order
 
@@ -144,10 +148,10 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | 2 | Sign-in and accounts, then the public website | The services exist and were tested. No school records are needed. | Privacy notice, terms, contact details, own photos |
 | 3 | Teacher day: T-02, T-07, T-01, T-06, T-10 | T-02 and T-07 have tested services | Reviewed lessons and class lists |
 | 4 | Principal: P-01, P-03, P-07, P-04, P-08, P-11 | Uses the attendance of step 3 | Reviewed reporting periods |
-| 5 | Families: P-09, F-01, F-08, F-02, the notices F-06 and F-07, then the student pages | The school must approve family links first | R-09 |
-| 6 | Administrator: A-01 to A-07, then P-10 | Real lessons need school years, classes and subjects | R-02, R-08, R-10, R-11 |
-| 7 | Grades and reports: T-05, T-04, P-02, P-06, F-03, F-04, S-02, S-04, T-09 | Needs the grading scale | R-02, R-06 |
-| 8 | Messages and automatic absence: P-05, T-08, T-03 | Needs the most decisions | R-03 to R-05, R-07 |
+| 5 | Families: P-09, F-01, F-08, F-02, the notices F-06 and F-07, then the student pages | The school must approve family links first | DR-09 |
+| 6 | Administrator: A-01 to A-07, then P-10 | Real lessons need school years, classes and subjects | DR-02, DR-08, DR-10, DR-11 |
+| 7 | Grades and reports: T-05, T-04, P-02, P-06, F-03, F-04, S-02, S-04, T-09 | Needs the grading scale | DR-02, DR-06 |
+| 8 | Messages and automatic absence: P-05, T-08, T-03 | Needs the most decisions | DR-03 to DR-05, DR-07 |
 
 **Priority:** steps 1 to 5 are the core of the first release. Step 6 is needed before a real school year can be entered by people. Steps 7 and 8 can follow in a later release of Version 2.0.
 
@@ -265,9 +269,9 @@ The menu of A-01 to A-04 was approved before A-05 to A-07 existed, so it has no 
 | [10.9 Settings and account](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=146-18306) | P-10, P-11, T-10, F-08, S-07, A-04 | Form section, fields, switch |
 | [10.10 Authentication](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=147-16483) | U-01 to U-07 | Fields, code field, alert |
 | [10.11 Page states](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=146-20533) | F-06, F-07 and every screen | State panel |
-| [Public website](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=141-894) | W-01 to W-06 | Ten proposed components, see below |
+| [Public website](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=141-894) | W-01 to W-06 | Ten components of its own, see below |
 
-**Public website parts** are kept in the product file, not in the library, until the owner approves them: header, mobile menu, footer, section label, button on dark, solid card, feature card, role card, account route and question. They use five proposed variables (`--bs2-public-*`: section padding, content margin, hero height, card gap, column gap) and one proposed text style, Public/Hero 72/76. After approval Claude adds them to the token files.
+The public website has ten components of its own: header, mobile menu, footer, section label, button on dark, solid card, feature card, role card, account route and question. Their build rules, the five variables and the hero text style are in the [public website specification](PUBLIC_WEBSITE_SPEC.md). They are kept in the product file, not in the published library (V3-32).
 
 ## Responsive rules
 
@@ -312,7 +316,7 @@ Only the two approved dashboards, the templates and the homepage are drawn at 12
 - Ask before an action that cannot be undone. The button names the action, for example "Archive subject".
 - **Take attendance:** one save for the whole class. Either all marks are saved or none. Students may stay without a mark in a draft. Saving sends no message. After the final save only the principal can correct a mark.
 
-Field rules for A-05 to A-07 are in the **Specification** table of each screen.
+Field rules for A-05 to A-07 are in the **Specification** table of each screen in the [screen specifications](SCREEN_SPECIFICATIONS.md#a-05-school-years).
 
 ## States
 
@@ -326,13 +330,13 @@ Field rules for A-05 to A-07 are in the **Specification** table of each screen.
 | Someone else saved first | Say who can help, load the new version, and keep the person's marks visible |
 | Saved | Only after the server confirms. Say what was saved. |
 
-The exact wording is in the States part of each screen.
+The exact wording for each screen is in the [screen specifications](SCREEN_SPECIFICATIONS.md).
 
 ## Accessibility acceptance criteria
 
 The goal is WCAG 2.2 level AA. Contrast and sizes were checked in the design. Everything else needs working code. A screen is accepted when:
 
-1. Everything works with the keyboard, in reading order, and the focus ring (white 2 px, blue 4 px) is never hidden, also not behind the save bar.
+1. Everything works with the keyboard, in reading order, and the focus ring (white 2 px, blue 4 px; a white 3 px outline on dark green) is never hidden, also not behind the save bar.
 2. There is one h1, headings do not skip levels, and header, navigation, main and footer are landmarks. A skip link is first.
 3. Text has at least 4.5:1 contrast, and large text, controls and icons 3:1. This includes text on photos.
 4. Touch targets are at least 44 × 44 px below 1280.
@@ -358,6 +362,14 @@ The goal is WCAG 2.2 level AA. Contrast and sizes were checked in the design. Ev
 | — | School years, terms, classes and subjects as data (A-05 to A-07) |
 | The old site home page | The public website (W-01 to W-06) |
 
+## Known defects
+
+The previews need five corrections, and the old pages have recorded faults. Both lists are in the [implementation backlog](IMPLEMENTATION_BACKLOG.md), with the tests and services that are still missing.
+
+## Not in Version 2.0
+
+Leave these out, also where an old page has them: student messages, online password recovery for families, documents for families, a contact form, downloads of reports, uploads, departments, program types, textbooks, course of study, choosing dashboard cards, dark mode, and labels that rank or judge students or teachers. The full list is in the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+
 ## Known limitations
 
 - Nothing was tested with a screen reader, 200% zoom, forced colors or a browser other than Chromium.
@@ -365,8 +377,8 @@ The goal is WCAG 2.2 level AA. Contrast and sizes were checked in the design. Ev
 - 1280 and 768 are not drawn for most portal screens.
 - The 9 photos on the website are made by AI and are temporary.
 - Legal text, contact details and office hours are drafts or examples.
-- T-03 still shows that families receive a message. Saving attendance no longer sends one. The final text depends on R-05 and R-07.
+- T-03 still shows that families receive a message. Saving attendance no longer sends one. The final text depends on DR-05 and DR-07.
 
 ## Asking for a change
 
-Report a design fault with the screen ID, the width and a screenshot. A real fault is corrected in Version 2.0. A wish goes to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+The design is frozen. Report a fault with the screen ID, the width and a screenshot. The project owner decides whether an approved screen changes. A wish goes to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).

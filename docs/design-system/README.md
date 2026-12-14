@@ -1,5 +1,7 @@
 # Baltimore Schools 2.0: Design System
 
+> **Version 2.0 design is accepted, closed and frozen (2026-12-14, D-037).** See the [acceptance record](V2_DESIGN_ACCEPTANCE.md). Building is not assigned yet. Approved screens change only with the owner's written permission.
+
 ## Ownership
 
 Under D-028 (2026-12-12), **Claude** is Lead Product Designer and Design System Architect. Claude owns this folder, `docs/design/`, all three Figma files, design specifications, design assets and design QA. **Codex** owns all engineering: application source code, implementation, database, authentication and authorisation, engineering tests and engineering documentation. The handoff runs design → owner approval → Codex implementation → Claude design QA (see [AGENTS.md](../../AGENTS.md)). History: D-009 → D-022 → D-028.
@@ -51,6 +53,10 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
 | [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Migration of the 11 approved screens: links, differences, deprecated parts |
 | [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | **Start here to build:** all 56 screens, implementation matrix, build order, rules for forms, states and accessibility |
+| [SCREEN_SPECIFICATIONS.md](SCREEN_SPECIFICATIONS.md) | Actions, states, dialogs and accessibility notes of every screen |
+| [PUBLIC_WEBSITE_SPEC.md](PUBLIC_WEBSITE_SPEC.md) | Components, tokens and layout of the public website |
+| [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) | Work left for building: corrections, tests, services, defects, content |
+| [V2_DESIGN_ACCEPTANCE.md](V2_DESIGN_ACCEPTANCE.md) | What the owner accepted, and what that does not mean |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md) | Open policies, with options and a recommendation |
 | [V3_DESIGN_BACKLOG.md](V3_DESIGN_BACKLOG.md) | Ideas moved to Version 3.0 |
 | [PHASE_8_REPORT.md](PHASE_8_REPORT.md) | Public website, Administrator setup, audit and closure |
@@ -58,7 +64,7 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Final design QA of the Principal dashboard preview |
 | [TEACHER_ATTENDANCE_DESIGN_QA.md](TEACHER_ATTENDANCE_DESIGN_QA.md) | Design QA of the Take attendance preview |
 | [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
-| [tokens/](tokens/) | Generated `bs2-tokens.css` and `bs2-tokens.json` for Codex |
+| [tokens/](tokens/) | `bs2-tokens.css` and `bs2-tokens.json` for the library, `bs2-public-tokens.css` for the public website |
 | [migration/](migration/) | Phase 6 readiness, parity report, V1 usage census, V1 → library mapping |
 | [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/), [previews/phase-8/](previews/phase-8/) | Full-resolution (1×) exports of every board. Phase 7 and 8 previews are reduced. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
@@ -80,7 +86,7 @@ Each phase ends at an owner approval checkpoint. Approval covers the design. Wha
 | 5 | Patterns and templates | **Approved (D-035)** ([PHASE_5_REPORT.md](PHASE_5_REPORT.md)) |
 | 6 | Pilot migration (pixel parity), then refined pilots | **Approved (D-036)** ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
 | 7 | Product design from the library (Claude, D-028) | **Approved (D-036)**, all 47 screens |
-| 8 | Public website, Administrator setup, final audit and handoff | Designed. The public website and A-05 to A-07 wait for owner review ([PHASE_8_REPORT.md](PHASE_8_REPORT.md)) |
+| 8 | Public website, Administrator setup, final audit and handoff | **Approved and closed (D-037)** ([PHASE_8_REPORT.md](PHASE_8_REPORT.md)) |
 
 ## Governance
 

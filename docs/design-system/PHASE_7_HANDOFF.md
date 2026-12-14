@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **From:** Claude. **For:** Codex, with the decisions for the owner at the end.
 
-> **Approved by the owner on 2026-12-14 (D-036).** To build, use the [final handoff](V2_FINAL_HANDOFF.md). The columns "Today" and "Needs from Codex", the build order and the findings below describe the code as it was before Codex closed several old pages the same day.
+> **Approved by the owner on 2026-12-14 (D-036).** To build, use the [final handoff](V2_FINAL_HANDOFF.md). The whole design is frozen (D-037). The columns "Today" and "Needs from Codex", the build order and the findings below describe the code as it was before Codex closed several old pages the same day.
 
 All 47 screens in the [inventory](NAVIGATION_INVENTORY.md) are designed in the [product file](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o). Nothing here is built yet, and the prototype page is empty: interactions are described in the notes, not clickable.
 
