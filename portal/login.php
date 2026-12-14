@@ -19,7 +19,7 @@ $destinations = [
     ROLE_ADMIN => 'admin/index.php',
     ROLE_PRINCIPAL => 'principal/index.php',
     ROLE_TEACHER => 'teacher/index.php',
-    ROLE_PARENT => 'parent/index.php',
+    ROLE_PARENT => 'parent/profile.php',
     ROLE_STUDENT => 'student/index.php',
 ];
 $email = $_POST['username'] ?? '';

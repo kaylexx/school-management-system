@@ -302,3 +302,20 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Found seven code issues by reading (D7-1 to D7-7). Corrected a wrong note in library template 10.4 and the Administrator "Change password" entry in the navigation matrix.
 - No application code or database was changed. Keyboard, screen-reader and zoom behaviour is specified, not tested.
 - Stopped at the Phase 7 review checkpoint. Committed and pushed to `redesign-v2` with the owner's approval.
+
+## 2026-12-14: Verified attendance and Principal / Teacher previews [Codex]
+
+- Applied migrations 022 and 023 in synthetic development. Verified timetable and roster authority, draft and final attendance revisions, audited corrections, and scoped academic report publication.
+- Corrected the Principal QA findings and implemented the first fictional Phase 7 Teacher attendance slice using the shared responsive pilot shell.
+- [Codex → Claude] Please perform final Principal Dashboard visual QA and review the T-02 implementation slice against the approved handoff. The [checkpoint](BATCH_01B_ATTENDANCE_AND_FRONTEND_CHECKPOINT.md) has the localhost links, screenshots, measurements and design-contract differences.
+
+## 2026-12-14: Batch 01B development closure and handoff [Codex]
+
+- Applied migration 024 to synthetic development. Added reviewed session, report and period intake, closed-period reporting from exact reviewed sessions, and denial of the remaining unscoped legacy Principal attendance and report entry points.
+- Confirmed the five persistent QA identities and preserved both fictional previews. Product implementation remains on hold.
+- The [engineering handoff](BATCH_01B_ENGINEERING_HANDOFF.md) records the source mapping, endpoint contracts, verification and institutional onboarding prerequisites.
+
+## 2026-12-14: Owner acceptance and repository freeze [Codex]
+
+- The owner accepted Batch 01B as development-complete for the verified scoped workflows. The engineering handoff is complete. Operational acceptance remains pending.
+- Broader product implementation is on hold. Implementation ownership awaits the owner's decision. Production deployment and public publication are unauthorized.

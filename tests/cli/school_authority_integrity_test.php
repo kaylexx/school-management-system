@@ -55,11 +55,10 @@ try {
     }
     $pdo = db();
     $tables = ['principal_school_review_assignment', 'student_school_placement', 'school_authority_reconciliation'];
-    foreach ($tables as $table) {
-        if ((int) $pdo->query("SELECT COUNT(*) FROM $table")->fetchColumn() !== 0) {
-            throw new RuntimeException('This fixture requires empty authority tables.');
-        }
-    }
+    $counts = static fn (): array => array_map(
+        static fn ($table) => (int) $pdo->query("SELECT COUNT(*) FROM $table")->fetchColumn(), $tables
+    );
+    $authorityBefore = $counts();
     $preservation = 'CHECKSUM TABLE attendance, student_grades, assignments, studentparenttable, parent_link_requests EXTENDED';
     $before = $pdo->query($preservation)->fetchAll(PDO::FETCH_KEY_PAIR);
     $school = $pdo->query('SELECT schoolID FROM schooltable ORDER BY schoolID LIMIT 2')->fetchAll(PDO::FETCH_COLUMN);
@@ -82,7 +81,7 @@ try {
     $studentRow = [$student, $s2, $start, $start, $principal, $scope, 'enrollment_record', 'fixture-enrollment-evidence', 'initial', null];
 
     authority_check((int) $pdo->query("SELECT COUNT(*) FROM usertable WHERE categoryID=5 AND schoolID=1")->fetchColumn() > 0
-        && (int) $pdo->query('SELECT COUNT(*) FROM student_school_placement')->fetchColumn() === 0,
+        && (int) authority_sql($pdo, 'SELECT COUNT(*) FROM student_school_placement WHERE student_id IN (?,?)', [$student,$other])->fetchColumn() === 0,
         'legacy School 1 values yielded no placement backfill');
 
     $pdo->beginTransaction();
@@ -156,8 +155,7 @@ try {
     $pdo->rollBack();
     authority_check($pdo->query($preservation)->fetchAll(PDO::FETCH_KEY_PAIR) === $before,
         'historical academic records and relationship checksums preserved');
-    authority_check(array_sum(array_map(fn ($table) => (int) $pdo->query("SELECT COUNT(*) FROM $table")->fetchColumn(), $tables)) === 0,
-        'rolled-back fixtures leave all authority tables empty');
+    authority_check($counts() === $authorityBefore,'rolled-back fixtures preserve the preexisting authority row counts');
 } catch (Throwable $error) {
     $blocked++;
     echo 'BLOCKED School authority suite stopped (' . get_class($error) . ').' . PHP_EOL;

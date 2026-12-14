@@ -2,6 +2,8 @@
 
 **2026-12-12 | Codex | Owner review | Planning only**
 
+**Current status · 2026-12-14.** The owner accepted Batch 01B as development-complete for the verified scoped workflows. [Engineering handoff](BATCH_01B_ENGINEERING_HANDOFF.md) is complete. Operational acceptance remains pending, broader product implementation is frozen, implementation ownership awaits the owner, and production deployment is unauthorized. The December 12 assessment below is retained as historical context.
+
 Baltimore Schools 2.0 has a verified synthetic development environment and stronger sign-in and registration. It still lacks the rules that determine which staff member or guardian may access a particular Student's records. Migration 010 stores school authority history. The application cannot yet issue or enforce those grants. The redesign is progressing in Figma and has not been integrated into the application.
 
 The assessment reconciles the original technical, feature, information architecture, database, security and UI audits against the current route inventory, implementation plan, engineering contracts, decision log, task board and checkpoint reports. This is a repository and evidence review. No new behavioral browser run, real-data review or production validation was performed. D-028 controls ownership where older task-board headings disagree. Codex owns engineering. Claude owns design and design handoff. [Original audit](../audit/PROJECT_AUDIT.md) · [Remediation](SECURITY_REMEDIATION_PLAN.md) · [Task board](TASKS.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md)

@@ -267,6 +267,18 @@ function cmd_down(PDO $pdo, int $steps): void
             && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_grade_record)')->fetchColumn()) {
             fail('Cannot roll back 021_verified_grade_provenance while verified grade history exists.');
         }
+        if ($id === '022_verified_attendance_sessions'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_class_session)')->fetchColumn()) {
+            fail('Cannot roll back 022_verified_attendance_sessions while verified session history exists.');
+        }
+        if ($id === '023_verified_academic_reports'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_academic_report)')->fetchColumn()) {
+            fail('Cannot roll back 023_verified_academic_reports while verified report history exists.');
+        }
+        if ($id === '024_reviewed_period_sessions'
+            && $pdo->query('SELECT EXISTS(SELECT 1 FROM verified_attendance_period_session)')->fetchColumn()) {
+            fail('Cannot roll back 024_reviewed_period_sessions while reviewed period membership exists.');
+        }
         run_statements($pdo, $id, $files[$id]['down'], 'down');
         $pdo->prepare('DELETE FROM `schema_migrations` WHERE `id` = ?')->execute([$id]);
         out("  rolled back  $id");

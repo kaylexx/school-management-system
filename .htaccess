@@ -38,9 +38,12 @@ Options -Indexes
 
     # These legacy directories and mutations lack an authoritative school boundary.
     RewriteRule ^portal/principal/(parents|students|teachers)\.php(?:/|$) - [F,L,NC]
+    # Legacy timetable edits and attendance writers lack verified assignment and roster checks.
+    RewriteRule ^portal/principal/(schedule|attendance|reports)\.php(?:/|$) - [F,L,NC]
+    RewriteRule ^portal/teacher/(attendance|auto_absence|schedule)\.php(?:/|$) - [F,L,NC]
 
     # Historical child records lack verified school provenance during Batch 01B.
-    RewriteRule ^portal/parent/index\.php$ portal/parent/profile.php [R=302,L,NC]
+    RewriteRule ^portal/parent/index\.php$ portal/parent/profile.php [END,NC]
     RewriteRule ^portal/parent/(index|attendance|grades|assignments|schedule|messages|documents|registration)\.php(?:/|$) - [F,L,NC]
 
     # Data exports, logs, backups, notes and machine files

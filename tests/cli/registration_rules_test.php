@@ -194,8 +194,8 @@ try {
     registration_check($adminAnon === 401 && fixture_account($pdo, $address('anonymous')) === null, 'anonymous Administrator provisioning denied');
     foreach (['teachers', 'parents', 'students'] as $route) {
         [$principalAnon] = registration_request($anonymous, "principal/$route.php", ['ajax' => '1', 'action' => 'add', 'email' => $address("anonymous-$route")]);
-        $expectedDenial = $route === 'parents' ? 403 : 302;
-        registration_check($principalAnon === $expectedDenial && fixture_account($pdo, $address("anonymous-$route")) === null, "anonymous Principal $route provisioning route denied");
+        registration_check($principalAnon === 403 && fixture_account($pdo, $address("anonymous-$route")) === null,
+            "anonymous Principal $route provisioning route denied");
     }
 
     $notifications = [];

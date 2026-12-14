@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../lib/school_authority.php';
-require_once __DIR__ . '/../lib/attendance_reporting.php';
+require_once __DIR__ . '/../lib/attendance_session.php';
 require_once __DIR__ . '/../lib/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -27,7 +27,7 @@ try {
         if (!$assignment || $school !== (int)$assignment['school_id']) {
             throw new SchoolScopeDenied();
         }
-        return verified_attendance_report($db,$school,$period);
+        return reviewed_session_period_report($db,$school,$period,$viewer['userID']);
     });
     http_response_code($result['state'] === 'unavailable' ? 503 : 200);
     echo json_encode($result);

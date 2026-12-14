@@ -37,10 +37,10 @@ function one(string $sql, array $params = [])
 
 // --- Target and schema -------------------------------------------------------------------------
 check('connected to the development database', one('SELECT DATABASE()') === DEV_DATABASE_NAME);
-check('all 21 migrations applied', (int) one('SELECT COUNT(*) FROM schema_migrations') === 21
-    && (int) one("SELECT COUNT(*) FROM schema_migrations WHERE id = '021_verified_grade_provenance'") === 1);
+check('all 24 migrations applied', (int) one('SELECT COUNT(*) FROM schema_migrations') === 24
+    && (int) one("SELECT COUNT(*) FROM schema_migrations WHERE id = '024_reviewed_period_sessions'") === 1);
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
-check('54 base tables including attendance, credential, record and reporting authority', $tables === 54, "found $tables");
+check('62 base tables including reviewed reporting period membership', $tables === 62, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
 check('foreign keys in place', $fks >= 25, "$fks constraints");
 
@@ -58,7 +58,7 @@ foreach ([1 => 'administrator', 2 => 'principal', 3 => 'teacher', 4 => 'parent',
     $n = (int) one('SELECT COUNT(*) FROM usertable WHERE categoryID = ?', [$cat]);
     check("role present: $role", $n > 0, "$n accounts");
 }
-check('two schools', (int) one('SELECT COUNT(*) FROM schooltable') === 2);
+check('two seed schools', (int) one("SELECT COUNT(*) FROM schooltable WHERE website <> 'https://qa-campus.example.test' OR website IS NULL") === 2);
 check('enough students for pagination (> 50)', (int) one('SELECT COUNT(*) FROM usertable WHERE categoryID = 5') > 50);
 check('unverified accounts exist', (int) one('SELECT COUNT(*) FROM usertable WHERE email_verified = 0') === 2);
 check('students without an approved parent exist', (int) one(
@@ -107,13 +107,17 @@ check('no attendance on weekends', (int) one('SELECT COUNT(*) FROM attendance WH
 check('no future attendance', (int) one('SELECT COUNT(*) FROM attendance WHERE date > CURDATE()') === 0);
 check('attendance covers the last 30 days', (int) one('SELECT COUNT(DISTINCT date) FROM attendance WHERE date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)') >= 20);
 $isWeekday = !in_array((int) date('N'), [6, 7], true);
-if ($isWeekday) {
+$seedManifest = app_root().'/storage/dev/seed_accounts.md';
+$seedTime = is_file($seedManifest) ? filemtime($seedManifest) : false;
+if ($isWeekday && $seedTime !== false && date('Y-m-d',$seedTime) === date('Y-m-d')) {
     check("today's attendance is partial (periods 1st-2nd only)", (int) one(
         "SELECT COUNT(*) FROM attendance WHERE date = CURDATE() AND period NOT IN ('1st','2nd')"
     ) === 0 && (int) one('SELECT COUNT(*) FROM attendance WHERE date = CURDATE()') > 0);
     check("teacher1 has not marked today (open workflow)", (int) one(
         'SELECT COUNT(*) FROM attendance WHERE date = CURDATE() AND teacherID = ?', [$t1]
     ) === 0);
+} else {
+    echo "SKIP  two same-day attendance assertions require a seed generated today on a weekday.".PHP_EOL;
 }
 $statuses = $pdo->query('SELECT status, COUNT(*) FROM attendance GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
 check('all three attendance statuses occur', count($statuses) === 3, json_encode($statuses));

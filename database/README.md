@@ -45,6 +45,9 @@ Each file `migrations/NNN_name.sql` has a `-- migrate:up` section and a `-- migr
 | 019 | verified_record_authority | Explicit Administrator and Teacher read scope, plus Student directory access audit. |
 | 020 | verified_attendance_reporting | Reviewed school-local reporting periods and expected attendance opportunities. No automatic backfill. |
 | 021 | verified_grade_provenance | Original-school grade evidence, publication and audited resource-specific reads. |
+| 022 | verified_attendance_sessions | Reviewed school-local timetable slots and roster evidence, with append-only mark revisions. |
+| 023 | verified_academic_reports | Reviewed report versions linked to grade publication evidence, with scoped publication and audited access. |
+| 024 | reviewed_period_sessions | Explicit membership of independently reviewed sessions in a closed reporting period. |
 
 **Verified:**
 - `up` from empty, `down 9` back to empty, and `up` again all succeed.
@@ -52,7 +55,7 @@ Each file `migrations/NNN_name.sql` has a `-- migrate:up` section and a `-- migr
 
 ## 2. Resulting structure
 
-There are 54 base tables and a derived school grant view. The relationships the code relies on are now enforced:
+There are 62 base tables and a derived school grant view. The relationships the code relies on are now enforced:
 
 ```mermaid
 erDiagram
@@ -110,6 +113,12 @@ The data comes from `seeds/seed_dev.php`. A fixed random seed makes it reproduci
 - Addresses and dates of birth are invented.
 - All seed accounts share the password `dev.seed_password` from the git-ignored `config/app.local.php`. It is never written to the repository or to logs.
 - The account list (roles, emails and notes, **no passwords**) is written to `storage/dev/seed_accounts.md`. That file is git-ignored and blocked over the web.
+
+### Persistent local QA accounts
+
+With Apache and MariaDB running locally, run `C:\xampp\php\php.exe tools/provision_qa_accounts.php`. The command uses the shared fixture lock and requires the synthetic database and simulated notifications. It adds a separate Fictional QA Campus and five fixed `qa-*@example.test` identities. It uses the approved activation and OTP checks, and adds independently reviewed synthetic placement, relationship, roster, and reporting evidence. Rerunning preserves the credentials and prints the directory school, attendance record, and reporting period IDs.
+
+Retrieve the passwords locally from `storage/dev/qa-accounts.json`. That file is Git-ignored and Apache denies access to it. The QA Administrator and Teacher land on the restricted Staff account page. Their verified workflows use the scoped directory and attendance endpoints individually. The Principal, Parent, and Student use their respective approved landing pages. These accounts are separate from the seed accounts and temporary regression fixtures. If the synthetic database is deliberately recreated, rerun the provisioner with the retained QA credential file.
 
 **Password format:** seed accounts use the legacy MD5 format, because the current sign-in (`portal/login.php`) only accepts MD5. B1-10 will re-hash each account to bcrypt on its first successful sign-in.
 

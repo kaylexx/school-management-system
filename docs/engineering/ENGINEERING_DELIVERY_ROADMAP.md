@@ -2,6 +2,12 @@
 
 **2026-12-12 | Proposed for owner review**
 
+## Current status · 2026-12-14
+
+The owner accepted Batch 01B as development-complete for the verified scoped workflows. [Engineering handoff](BATCH_01B_ENGINEERING_HANDOFF.md) is complete. Operational acceptance is pending institutional evidence and release decisions. Broader product implementation is on hold, implementation ownership awaits the project owner's decision, and production deployment is unauthorized.
+
+The milestones and estimates below describe the historical proposal. They do not activate work, set a schedule, or supersede the freeze.
+
 Keep the PHP/MariaDB application and migrate it in usable, tested slices. Finish the scoped authority and Parent workflow first. Prepare shared frontend foundations alongside backend work once Claude delivers an approved versioned handoff. No milestone is authorized by this document.
 
 ## Milestones

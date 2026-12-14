@@ -17,7 +17,7 @@ function staff_authorization(PDO $db, int $id): array
     return $row;
 }
 
-function staff_issue_authorized_code(PDO $db, int $officer, int $id): array
+function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null): array
 {
     $token = bin2hex(random_bytes(32));
     $candidate = school_query($db, 'SELECT witness_id,target_id FROM staff_credential_authority
@@ -73,6 +73,9 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id): array
     $delivery = notify_mail($authorization['email'], 'Baltimore Schools account activation',
         '<p>Use this one-time activation code within 15 minutes.</p><p><strong>'.$token.'</strong></p>',
         ['template'=>'staff_activation']);
+    if (!empty($delivery['success'])) {
+        local_simulated_activation_handoff($handoff,$authorization['email'],$token);
+    }
     return ['state'=>empty($delivery['success']) ? 'unavailable' : (notify_is_simulated() ? 'simulated' : 'accepted')];
 }
 

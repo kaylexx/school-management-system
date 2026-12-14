@@ -23,7 +23,19 @@ function staff_change_password(PDO $db, int $id, string $current, string $replac
     }
 }
 
-function staff_invite_principal(PDO $db, int $issuer, int $school, string $email, string $first, string $last): void
+function local_simulated_activation_handoff(?callable $handoff, string $email, string $token): void
+{
+    if ($handoff === null) {
+        return;
+    }
+    if (PHP_SAPI !== 'cli' || app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME
+        || !notify_is_simulated() || !str_ends_with($email, '@example.test')) {
+        throw new LogicException('Local synthetic activation handoff required.');
+    }
+    $handoff($token);
+}
+
+function staff_invite_principal(PDO $db, int $issuer, int $school, string $email, string $first, string $last, ?callable $handoff = null): void
 {
     $token = bin2hex(random_bytes(32));
     $digest = hash('sha256', $token);
@@ -72,6 +84,7 @@ function staff_invite_principal(PDO $db, int $issuer, int $school, string $email
     if (empty($delivery['success'])) {
         throw new RuntimeException('Invitation delivery unavailable');
     }
+    local_simulated_activation_handoff($handoff,$recipient,$token);
 }
 
 function school_current_period_for_activation(PDO $db, int $target, int $school): bool

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/pilot-shell.php';
 
 $rows = [
     ['Monday', 'Mon', 7, 97, 100],
@@ -15,17 +16,16 @@ $icons = [
     'school' => 'School', 'workspace' => 'School1', 'absent' => 'Minus',
     'missing' => 'Note', 'arrow' => 'Arrow', 'chevron' => 'Chevron',
     'info' => 'Info', 'clock' => 'Clock', 'menu' => 'Menu',
+    'error' => 'AlertTriangle', 'loading' => 'LoadingClock',
 ];
 $icon = static fn (string $key): string => '<img class="pilot-icon" alt="" src="?principal-icon='.$icons[$key].'">';
 $navigation = static function () use ($icon): void { ?>
 <nav aria-label="Principal navigation">
   <p>Workspace</p>
   <a href="#main" aria-current="page"><?= $icon('home') ?>Overview</a>
-  <a href="#daily-records"><?= $icon('attendance') ?>Attendance</a>
+  <a href="?view=principal#daily-records"><?= $icon('attendance') ?>Attendance</a>
   <p>School management</p>
-  <button type="button" disabled><?= $icon('people') ?>People</button>
-  <button type="button" disabled><?= $icon('date') ?>Schedule</button>
-  <a href="#daily-attendance"><?= $icon('trend') ?>Analytics</a>
+  <a href="?view=principal#daily-attendance"><?= $icon('trend') ?>Analytics</a>
 </nav>
 <a class="signout" href="development_preview.php"><?= $icon('signout') ?>Sign out</a>
 <?php };
@@ -50,22 +50,7 @@ $lowest = min(array_map(static fn ($row) => $rate($row[3], $row[4]), $rows));
 <link rel="stylesheet" href="?asset=tokens"><link rel="stylesheet" href="?asset=principal-css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="shell">
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-icon"><?= $icon('school') ?></span><div><strong>Baltimore Schools</strong><small>Principal portal</small></div></div>
-    <?php $navigation(); ?>
-  </aside>
-  <header class="topbar">
-    <button class="outline icon-button menu" id="menu" aria-label="Open navigation" aria-controls="drawer" aria-expanded="false"><?= $icon('menu') ?></button>
-    <span class="school-icon"><?= $icon('workspace') ?></span>
-    <div class="school"><strong>North Harbor Middle School</strong><small><span class="desktop-only">School workspace</span><span class="compact-only">Principal portal</span> &middot; Fictional data</small></div>
-    <details class="account">
-      <summary aria-label="Morgan Reed, Principal"><span class="avatar">MR</span><span class="account-text"><strong>Morgan Reed</strong><small>Principal</small></span><span class="account-arrow"><?= $icon('chevron') ?></span></summary>
-      <div class="account-panel">Morgan Reed<br><small>Principal · Fictional account</small></div>
-    </details>
-  </header>
-  <main id="main" tabindex="-1">
+<?php pilot_shell_open('Principal','Morgan Reed','MR',$icon,$navigation); ?>
     <div class="title-row">
       <div><h1>Principal Dashboard</h1><p>Weekly attendance and recording coverage for North Harbor Middle School.</p></div>
       <div class="period"><span>Reporting period</span><div class="outline"><?= $icon('period') ?> <time datetime="2026-12-07">7–11 December 2026</time></div></div>
@@ -73,7 +58,9 @@ $lowest = min(array_map(static fn ($row) => $rate($row[3], $row[4]), $rows));
     <section aria-label="Attendance data" aria-busy="<?= $state === 'loading' ? 'true' : 'false' ?>">
     <?php if ($state !== 'ready'): ?>
       <section class="panel state-panel" role="<?= $state === 'error' ? 'alert' : 'status' ?>">
-      <?= $icon($state === 'loading' ? 'clock' : 'info') ?>
+      <span class="state-symbol state-<?= $state ?>">
+        <?= $icon(match ($state) {'error'=>'error','loading'=>'loading',default=>'info'}) ?>
+      </span>
       <h2><?= $states[$state][0] ?></h2><p><?= $states[$state][1] ?></p>
       <?php if ($state === 'loading'): ?><div class="skeleton" aria-hidden="true"></div><div class="skeleton short" aria-hidden="true"></div><?php endif; ?>
       <?php if ($state === 'error'): ?><a class="outline" href="?view=principal">Retry</a><?php endif; ?>
@@ -97,10 +84,10 @@ $lowest = min(array_map(static fn ($row) => $rate($row[3], $row[4]), $rows));
           <div class="section-head"><h2>Daily attendance</h2><span class="legend">Lowest day</span></div>
           <p>Present or late as a share of recorded marks</p>
           <div class="chart" aria-hidden="true">
-            <div class="ticks"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+            <div class="ticks"><?php foreach ([100,75,50,25,0] as $tick): ?><span style="--tick:<?= $tick ?>%"><?= $tick ?>%</span><?php endforeach; ?></div>
             <div class="plot">
             <?php foreach ($rows as [, $short, ,$n,$d]): $pct=$rate($n,$d); ?>
-              <div class="column <?= $pct===$lowest?'lowest':'' ?>" style="--rate:<?= $pct ?>"><div class="bar"><b><?= $pct ?>%</b></div><span><?= $short ?></span></div>
+              <div class="column <?= $pct===$lowest?'lowest':'' ?>" style="--rate:<?= $pct ?>"><div class="bar-track"><div class="bar"><b><?= $pct ?>%</b></div></div><span><?= $short ?></span></div>
             <?php endforeach; ?>
             </div>
           </div>
@@ -126,17 +113,6 @@ $lowest = min(array_map(static fn ($row) => $rate($row[3], $row[4]), $rows));
       </div>
     <?php endif; ?>
     </section>
-  </main>
-</div>
-<dialog id="drawer" aria-label="Principal navigation"><button class="outline icon-button" id="close" aria-label="Close navigation" autofocus>×</button><?php $navigation(); ?></dialog>
-<script>
-const menu=document.getElementById('menu');
-const drawer=document.getElementById('drawer');
-menu.addEventListener('click',()=>{drawer.showModal();menu.setAttribute('aria-expanded','true');});
-document.getElementById('close').addEventListener('click',()=>drawer.close());
-drawer.addEventListener('close',()=>{menu.setAttribute('aria-expanded','false');if(menu.getClientRects().length)menu.focus();});
-drawer.addEventListener('click',event=>{if(event.target.closest('a'))drawer.close();});
-matchMedia('(min-width:1280px)').addEventListener('change',event=>{if(event.matches&&drawer.open){drawer.close();document.querySelector('main').focus();}});
-</script>
+  <?php pilot_shell_close('Principal',$icon,$navigation); ?>
 </body>
 </html>

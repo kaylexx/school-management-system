@@ -18,7 +18,7 @@ if (($_GET['asset'] ?? null) === 'tokens') {
 $base=__DIR__.'/../docs/engineering/evidence/frontend/';
 $font = match ($_GET['asset'] ?? null) {
     'inter-4.1' => 'Inter-4.1.woff2',
-    'bricolage-5.2.5' => 'Bricolage-5.2.5.woff2',
+    'bricolage-5.2.5' => 'Bricolage-5.2.5-full.woff2',
     default => null,
 };
 if ($font !== null) {
@@ -30,7 +30,8 @@ if ($font !== null) {
 if (isset($_GET['principal-icon'])) {
     $icon = $_GET['principal-icon'];
     $allowed = ['Arrow','Calendar','Calendar1','Chart','Chart1','Check','Check1','Chevron',
-        'Clock','Home','Info','Logout','Menu','Minus','Note','People','School','School1'];
+        'Clock','Home','Info','Logout','Menu','Minus','Note','People','School','School1',
+        'Close','AlertTriangle','LoadingClock'];
     if (!in_array($icon, $allowed, true) || !is_file($base.'principal-assets/'.$icon.'.svg')) {
         http_response_code(404);
         exit;
@@ -43,6 +44,15 @@ if (isset($_GET['principal-icon'])) {
 if (($_GET['asset'] ?? null) === 'principal-css') {
     header('Content-Type: text/css; charset=utf-8');
     readfile($base.'principal-dashboard.css');
+    exit;
+}
+if (($_GET['asset'] ?? null) === 'teacher-css') {
+    header('Content-Type: text/css; charset=utf-8');
+    readfile($base.'teacher-attendance.css');
+    exit;
+}
+if (($_GET['view'] ?? null) === 'teacher-attendance') {
+    require $base.'teacher-attendance.php';
     exit;
 }
 if (($_GET['view'] ?? null) === 'principal') {

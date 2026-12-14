@@ -1,0 +1,147 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/record_authority.php';
+require_once __DIR__.'/attendance_reporting.php';
+
+function verified_attendance_session(PDO $db, int $sessionId, int $actor, int $role): array
+{
+    $session = school_query($db, "SELECT v.*,s.school_id FROM verified_class_session v
+        JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id
+        JOIN usertable viewer ON viewer.userID=? AND viewer.categoryID=? AND viewer.email_verified=1
+        WHERE v.session_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+        AND s.confirmed_at<=v.reviewed_at FOR UPDATE", [$actor,$role,$sessionId])->fetch(PDO::FETCH_ASSOC);
+    if (!$session || ($role === ROLE_TEACHER && (int)$session['teacher_id'] !== $actor)) {
+        throw new SchoolScopeDenied();
+    }
+    if ($role !== ROLE_TEACHER) {
+        verified_record_scope($db,$actor,$role,(int)$session['school_id']);
+    }
+    if (!in_array($session['timezone'],DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC),true)) {
+        throw new SchoolStateConflict();
+    }
+    $start = new DateTimeImmutable($session['starts_at'],new DateTimeZone('UTC'));
+    $end = new DateTimeImmutable($session['ends_at'],new DateTimeZone('UTC'));
+    $zone = new DateTimeZone($session['timezone']);
+    if ($start->setTimezone($zone)->format('Y-m-d') !== $session['school_day']
+        || $end->setTimezone($zone)->format('Y-m-d') !== $session['school_day']) {
+        throw new SchoolStateConflict();
+    }
+    $roster = school_query($db, "SELECT r.student_id,u.firstName AS first_name,u.surName AS last_name,
+           (p.school_id=? AND p.student_id=r.student_id AND p.effective_from<=?
+            AND (p.effective_to IS NULL OR p.effective_to>?) AND (p.expires_at IS NULL OR p.expires_at>?)
+            AND NOT EXISTS(SELECT 1 FROM school_authority_reconciliation c
+              WHERE c.open_subject_id=r.student_id AND c.authority_kind='student_placement')) AS verified
+        FROM verified_class_roster r JOIN student_school_placement p ON p.period_id=r.placement_period_id
+        JOIN usertable u ON u.userID=r.student_id AND u.categoryID=5
+        WHERE r.session_id=? ORDER BY u.surName,u.firstName,r.student_id",
+        [$session['school_id'],$session['starts_at'],$session['starts_at'],$session['starts_at'],$sessionId])->fetchAll(PDO::FETCH_ASSOC);
+    $expected = (int)school_query($db,'SELECT COUNT(*) FROM verified_class_roster WHERE session_id=?',[$sessionId])->fetchColumn();
+    if (count($roster) !== $expected || in_array(0,array_map('intval',array_column($roster,'verified')),true)) {
+        throw new SchoolStateConflict();
+    }
+    $head = school_query($db,'SELECT revision_id,revision_no,change_kind FROM attendance_session_revision
+        WHERE session_id=? ORDER BY revision_no DESC LIMIT 1',[$sessionId])->fetch(PDO::FETCH_ASSOC) ?: null;
+    $marks = $head ? school_query($db,'SELECT student_id,mark FROM attendance_session_mark WHERE revision_id=?',
+        [$head['revision_id']])->fetchAll(PDO::FETCH_KEY_PAIR) : [];
+    $people = array_map(static fn(array $row): array => [
+        'student_id'=>(int)$row['student_id'],'first_name'=>$row['first_name'],'last_name'=>$row['last_name'],
+        'mark'=>$marks[$row['student_id']]??null,
+    ],$roster);
+    $now = new DateTimeImmutable('now',new DateTimeZone('UTC'));
+    $state = $head === null ? 'unmarked' : ($head['change_kind']==='draft' ? 'draft' : 'finalized');
+    $reporting = attendance_report($state==='finalized' && $end<=$now
+        ? array_map(static fn(array $row): array => [
+            'key'=>$row['student_id'],'school_day'=>$session['school_day'],'finalized_mark'=>$row['mark'],
+        ],$people) : null);
+    return [
+        'session_id'=>$sessionId,'label'=>$session['lesson_label'],'period'=>$session['period_label'],
+        'school_day'=>$session['school_day'],'timezone'=>$session['timezone'],
+        'started'=>$start<=$now,'elapsed'=>$end<=$now,'state'=>$state,
+        'revision'=>(int)($head['revision_no']??0),'roster'=>$people,'reporting'=>$reporting,
+    ];
+}
+
+function reviewed_session_period_report(PDO $db, int $school, ?int $periodId, int $principal): array
+{
+    $base = verified_attendance_report($db,$school,$periodId);
+    if ($periodId===null || $base['state']==='unavailable') {
+        return $base;
+    }
+    $members = school_query($db,'SELECT link.session_id,
+            (s.current_school_id=p.school_id AND BINARY v.calendar_ref=BINARY p.academic_calendar_ref
+                AND v.reviewed_at<=p.reviewed_at) AS matches_review
+        FROM verified_attendance_period_session link
+        JOIN verified_attendance_period p ON p.period_id=link.period_id
+        JOIN verified_class_session v ON v.session_id=link.session_id
+        JOIN organization_school_scope s ON s.scope_id=v.scope_id
+        WHERE link.period_id=? ORDER BY link.session_id',[$periodId])->fetchAll(PDO::FETCH_ASSOC);
+    if ($members===[]) {
+        return $base;
+    }
+    if ($base['state']!=='empty') {
+        return attendance_report(null);
+    }
+    $period = $base['period'];
+    $opportunities = [];
+    foreach ($members as $member) {
+        if ((int)$member['matches_review']!==1) {
+            return attendance_report(null);
+        }
+        $id = $member['session_id'];
+        try {
+            $session = verified_attendance_session($db,(int)$id,$principal,ROLE_PRINCIPAL);
+        } catch (SchoolScopeDenied | SchoolStateConflict) {
+            return attendance_report(null);
+        }
+        if (!$session['elapsed'] || $session['timezone']!==$period['timezone']
+            || $session['school_day']<$period['start'] || $session['school_day']>$period['end']) {
+            return attendance_report(null);
+        }
+        foreach ($session['roster'] as $student) {
+            $opportunities[] = [
+                'key'=>$id.':'.$student['student_id'],'school_day'=>$session['school_day'],
+                'finalized_mark'=>$session['state']==='finalized'?$student['mark']:null,
+            ];
+        }
+    }
+    return attendance_report($opportunities)+['period'=>$period];
+}
+
+function write_attendance_revision(PDO $db, array $session, int $actor, int $role, string $kind, int $expected, array $marks, ?string $reason): int
+{
+    if (($kind === 'correction' && $role !== ROLE_PRINCIPAL)
+        || (in_array($kind,['draft','finalized'],true) && $role !== ROLE_TEACHER)) {
+        throw new SchoolScopeDenied();
+    }
+    if (!$session['started'] || $session['revision'] !== $expected || $session['roster'] === []
+        || ($session['state']==='finalized') !== ($kind==='correction')) {
+        throw new SchoolStateConflict();
+    }
+    if (!in_array($kind,['draft','finalized','correction'],true)
+        || ($kind === 'correction' && ($reason === null || !preg_match('/\A[A-Za-z0-9._:-]{1,96}\z/',$reason)))) {
+        throw new InvalidArgumentException('Invalid attendance transition.');
+    }
+    $roster = array_column($session['roster'],'mark','student_id');
+    if (array_diff_key($marks,$roster) !== [] || array_diff_key($roster,$marks) !== []) {
+        throw new InvalidArgumentException('A complete roster snapshot is required.');
+    }
+    foreach ($marks as $mark) {
+        if (!in_array($mark,[null,'present','absent','late'],true)) {
+            throw new InvalidArgumentException('Invalid attendance mark.');
+        }
+    }
+    if ($kind==='correction' && !array_filter($marks,static fn($mark,$id): bool => $mark!==$roster[$id],ARRAY_FILTER_USE_BOTH)) {
+        throw new InvalidArgumentException('A correction must change a mark.');
+    }
+    $next = $expected+1;
+    school_query($db,'INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,reason_ref,changed_at)
+        VALUES (?,?,?,?,?,UTC_TIMESTAMP(6))',[$session['session_id'],$next,$actor,$kind,$kind==='correction'?$reason:null]);
+    $revision = (int)$db->lastInsertId();
+    foreach ($marks as $student=>$mark) {
+        if ($mark !== null) {
+            school_query($db,'INSERT INTO attendance_session_mark(session_id,revision_id,student_id,mark) VALUES (?,?,?,?)',
+                [$session['session_id'],$revision,$student,$mark]);
+        }
+    }
+    return $next;
+}
