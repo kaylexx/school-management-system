@@ -1,6 +1,6 @@
 # Decision Register: Version 2.0
 
-**Date:** 2026-12-14. **Decided by:** the project owner (D-038 to D-042). **For:** the owner, the school administration, Claude and Codex.
+**Date:** 2026-12-14. **Decided by:** the project owner (D-038 to D-044). **For:** the owner, the school administration, Claude and Codex.
 
 **All 24 questions, and the rule for documents that was added as DR-25, have an approved product rule.** An approved rule says how the product must work. It does not say that the institution has supplied its facts, that the rule is built, or that it is ready for production. The columns keep these apart.
 
@@ -83,16 +83,16 @@ The rule is approved, and the facts are missing. None of these counts as done.
 
 ## Read before building
 
-These are interpretations by Claude. The owner can correct them at any time.
+Details that the rules left open. **Points 1, 6 and 8 were confirmed by the owner one by one (D-044).** The other points are part of the screens and specifications that the owner approved (D-043); the owner can still correct them.
 
-1. **DR-25:** an administrator releases district documents alone, without a second person, and cannot open documents of a school. District documents never go to one single student.
+1. **DR-25 (confirmed, D-044):** an authorized administrator releases district documents without a second approver. Publication and withdrawal are audited: person, document, version, time, and the reason for a withdrawal. An administrator cannot open documents of a school. District documents never go to one single student.
 2. **DR-25:** teachers address only their own classes and the students in them. Documents for a grade or the whole school come from the principal. Teachers cannot withdraw a released document.
 3. **DR-05:** the 30 minutes start again after a correction, so a corrected mark is never sent too early.
 4. **DR-09:** “released” attendance is proposed to happen automatically with the final save of a lesson. The release is still stored, so that it can be taken back.
 5. **DR-06:** each subject teacher sends the own part for a class, with a comment of at most 500 characters. The principal publishes one or more classes. The report is a page that can be printed, not a file.
-6. **DR-06:** when a grade changes after publishing, families cannot open the report until the principal has checked it and published a new version. This is how the tested service works today.
+6. **DR-06 (confirmed, D-044):** when a source grade changes, the published report is not available to families until an authorized principal has checked it and published it again. Earlier versions stay in the internal audit history. The tested service already withholds the report today.
 7. **DR-10:** one main teacher for a class and subject at the same time.
-8. **DR-16:** the code for help with sign-in is made only by the principal (own school) or an administrator (granted schools), because the product has no separate role for office staff. It is shown once.
+8. **DR-16 (confirmed, D-044):** only an authorized principal (own school) or administrator (granted schools) makes the code for help with sign-in, after the identity was verified. The code works once, expires and is shown once. Who made it, for whom and how identity was checked is audited, never the code itself.
 9. **DR-18:** one open request for each mark. The teacher can take it back.
 10. **DR-20:** announcements for students need an end date, at most 30 days later, and never go to one single student.
 11. **DR-03:** a reviewer gives a reason for each look. Access ends when the page is left.

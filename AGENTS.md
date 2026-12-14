@@ -8,7 +8,7 @@ Shared operating guide for every AI agent working in this repository (Codex, Cla
 - **Stack:** plain PHP 8.2 (XAMPP) + MariaDB 10.4, Bootstrap 5.1 portals, an AdminLTE 3 legacy admin, jQuery and vanilla JS. No framework, no build step (D-001).
 - **Local URL:** `http://localhost/pgcps/` · **Branch:** `redesign-v2`
 - **Start here:** the current checkpoint in [TASKS.md](docs/engineering/TASKS.md#current-checkpoint), then the [roadmap](docs/engineering/ENGINEERING_DELIVERY_ROADMAP.md), the [engineering handoff](docs/engineering/BATCH_01B_ENGINEERING_HANDOFF.md) and the [design handoff](docs/design-system/V2_FINAL_HANDOFF.md). Background: [PROJECT_AUDIT.md](docs/audit/PROJECT_AUDIT.md).
-- **State (2026-12-14):** 56 screens accepted and frozen (D-037), product rules decided (D-039, D-041), 4 new screens and 18 updates waiting for the owner’s review (D-042), implementation planned for 60 screens. **Building is on hold until the [readiness checklist](docs/engineering/READINESS_CHECKLIST.md) is met. No batch is authorized.**
+- **State (2026-12-14):** all 60 screens accepted and permanently frozen (D-043), product rules decided (D-039, D-041, D-044), implementation planned. Next: independent review by Codex. **Building is on hold until the [readiness checklist](docs/engineering/READINESS_CHECKLIST.md) is met. No batch is authorized.**
 
 ## Roles and ownership (D-038; history: D-009 → D-022 → D-028 → D-038)
 

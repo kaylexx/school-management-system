@@ -23,7 +23,7 @@ Every destination in the five portals, whether it works today, and where it belo
 | Administrator | Sessions, Levels and Courses have new designs: School years, Grades and classes, Subjects (A-05 to A-07, approved, not built). Departments, Program types and Textbooks move to Version 3.0. Course of study is not needed (N-3). |
 | Public website | Designed as W-01 to W-06, approved, not built |
 
-**Additions (2026-12-14, waiting for the owner’s review).** One new menu entry, **Documents**. It is shown only when its page is built (V2-12).
+**Additions (2026-12-14, approved in D-043).** One new menu entry, **Documents**. It is shown only when its page is built (V2-12).
 
 | Portal | Group | Place | Page | Screen |
 |---|---|---|---|---|

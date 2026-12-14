@@ -1,6 +1,6 @@
 # Screen Specifications: Version 2.0
 
-**Date:** 2026-12-14. Exported from the notes beside each screen in Figma, so that building does not depend on reading them there. **Status:** the 56 original screens are approved and frozen (D-037). The [4 new screens](#additions-of-2026-12-14-new-screens) and [18 updates](#additions-of-2026-12-14-updates-of-approved-screens) at the end wait for the owner’s approval (D-042).
+**Date:** 2026-12-14. Exported from the notes beside each screen in Figma, so that building does not depend on reading them there. **Status:** all 60 screens are approved and frozen (D-043). The [4 new screens](#additions-of-2026-12-14-new-screens) and the [18 updates](#additions-of-2026-12-14-updates-of-approved-screens) are at the end.
 
 Read this with the [final handoff](V2_FINAL_HANDOFF.md), which has the rules for all screens, the build order and the status of each screen.
 
@@ -8,7 +8,7 @@ Read this with the [final handoff](V2_FINAL_HANDOFF.md), which has the rules for
 
 ## Where newer rules replace a note
 
-Where an approved note and a rule differ, the rule is right. Most of these points are now drawn as an update. Until the owner approves an update, build the approved screen without that part.
+Where an approved note and a rule differ, the rule is right. These points are drawn in approved updates (D-043). Build the screen with its update.
 
 | Screen | Note | Use instead | Drawn in |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Each bar has its label, count and share as text. The diagnostics strip and the e
 
 ### P-03 Attendance
 
-> **Update designed, waits for the owner’s approval:** [P-03 Attendance, corrections](#p-03-attendance-corrections-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-03 Attendance, corrections](#p-03-attendance-corrections-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=116-11373) · principal/attendance.php and principal/attendance_reporting.php
 
@@ -112,7 +112,7 @@ Rates always come with the two numbers behind them. Not recorded is a word and a
 
 ### P-04 Schedule
 
-> **Update designed, waits for the owner’s approval:** [P-04 Schedule, shared room for a period](#p-04-schedule-shared-room-for-a-period-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-04 Schedule, shared room for a period](#p-04-schedule-shared-room-for-a-period-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-3599) · principal/schedule.php
 
@@ -146,7 +146,7 @@ The week is a real table with row and column headers. On phones the same lessons
 
 ### P-05 Communications
 
-> **Update designed, waits for the owner’s approval:** [P-05 Communications, students and reviewers](#p-05-communications-students-and-reviewers-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-05 Communications, students and reviewers](#p-05-communications-students-and-reviewers-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-5052) · principal/communications.php
 
@@ -180,7 +180,7 @@ After sending, focus moves to the result. The counter is announced at 140 and 16
 
 ### P-06 Reports
 
-> **Update designed, waits for the owner’s approval:** [P-06 Reports, publish academic reports](#p-06-reports-publish-academic-reports-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-06 Reports, publish academic reports](#p-06-reports-publish-academic-reports-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-13190) · principal/reports.php
 
@@ -209,7 +209,7 @@ After Show report, focus moves to the report title. The table has a caption with
 
 ### P-07 Students
 
-> **Update designed, waits for the owner’s approval:** [P-07 Students, student record](#p-07-students-student-record-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-07 Students, student record](#p-07-students-student-record-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-31560) · principal/students.php (closed) and student_directory.php (names and IDs only)
 
@@ -246,7 +246,7 @@ The student name is the row header and the link. Each View link includes the nam
 
 ### P-08 Teachers
 
-> **Update designed, waits for the owner’s approval:** [P-08 Teachers, subjects and classes](#p-08-teachers-subjects-and-classes-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-08 Teachers, subjects and classes](#p-08-teachers-subjects-and-classes-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-11627) · principal/teachers.php (closed) · staff accounts are open
 
@@ -280,7 +280,7 @@ Account status is always a word. The destructive button is last in the reading o
 
 ### P-09 Parents
 
-> **Update designed, waits for the owner’s approval:** [P-09 Parents, family record](#p-09-parents-family-record-update).
+> **Approved update (D-043), valid for the parts it lists:** [P-09 Parents, family record](#p-09-parents-family-record-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-13935) · principal/parents.php (closed until family links can be checked, B1-12)
 
@@ -404,7 +404,7 @@ The warning is the first thing after the page title. Now and Free are words, not
 
 ### T-02 Take attendance
 
-> **Update designed, waits for the owner’s approval:** [T-02 Take attendance, saved lesson](#t-02-take-attendance-saved-lesson-update).
+> **Approved update (D-043), valid for the parts it lists:** [T-02 Take attendance, saved lesson](#t-02-take-attendance-saved-lesson-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-13104) · teacher/attendance.php · visual baseline: approved Teacher Attendance
 
@@ -445,7 +445,7 @@ Each student is a radio group named after the student. The save bar never covers
 
 ### T-03 Auto-absence
 
-> **Update designed, waits for the owner’s approval:** [T-03 Auto-absence](#t-03-auto-absence-update).
+> **Approved update (D-043), valid for the parts it lists:** [T-03 Auto-absence](#t-03-auto-absence-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-16797) · teacher/auto_absence.php
 
@@ -636,7 +636,7 @@ Unread uses weight and the word New. On phones, focus moves to the conversation 
 
 ### T-09 Reports
 
-> **Update designed, waits for the owner’s approval:** [T-09 Reports, academic reports](#t-09-reports-academic-reports-update).
+> **Approved update (D-043), valid for the parts it lists:** [T-09 Reports, academic reports](#t-09-reports-academic-reports-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-10479) · teacher/reports.php
 
@@ -697,7 +697,7 @@ Every field has a visible label and the right autocomplete value. Pasting a pass
 
 ### S-01 Overview
 
-> **Update designed, waits for the owner’s approval:** [S-01 Overview, announcements](#s-01-overview-announcements-update).
+> **Approved update (D-043), valid for the parts it lists:** [S-01 Overview, announcements](#s-01-overview-announcements-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-22584) · student/index.php
 
@@ -1019,7 +1019,7 @@ One real table with day and period headers. On phones the same lessons are a lis
 
 ### F-06 Documents
 
-> **Update designed, waits for the owner’s approval:** [F-06 Documents](#f-06-documents-update).
+> **Approved update (D-043), valid for the parts it lists:** [F-06 Documents](#f-06-documents-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-4019) · parent/documents.php (sample documents only today)
 
@@ -1131,7 +1131,7 @@ Each count says what it counts. A count that cannot be read says Not available, 
 
 ### A-02 Users
 
-> **Update designed, waits for the owner’s approval:** [A-02 Users, parent or student account](#a-02-users-parent-or-student-account-update).
+> **Approved update (D-043), valid for the parts it lists:** [A-02 Users, parent or student account](#a-02-users-parent-or-student-account-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-8643) · admin/user.php · staff_account.php
 
@@ -1168,7 +1168,7 @@ Open includes the name for screen readers. Account status is a word with an icon
 
 ### A-03 Schools
 
-> **Update designed, waits for the owner’s approval:** [A-03 Schools, contact and grading scale](#a-03-schools-contact-and-grading-scale-update).
+> **Approved update (D-043), valid for the parts it lists:** [A-03 Schools, contact and grading scale](#a-03-schools-contact-and-grading-scale-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-11062) · admin/school.php
 
@@ -1227,7 +1227,7 @@ Pasting is allowed. autocomplete: current-password and new-password. The result 
 
 ### A-05 School years
 
-> **Update designed, waits for the owner’s approval:** [A-05 School years, exceptions](#a-05-school-years-exceptions-update).
+> **Approved update (D-043), valid for the parts it lists:** [A-05 School years, exceptions](#a-05-school-years-exceptions-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-2623) · Replaces admin/session.php
 
@@ -1322,7 +1322,7 @@ The actions include the class name for screen readers, for example “Open class
 
 ### A-07 Subjects
 
-> **Update designed, waits for the owner’s approval:** [A-07 Subjects, panel without teacher](#a-07-subjects-panel-without-teacher-update).
+> **Approved update (D-043), valid for the parts it lists:** [A-07 Subjects, panel without teacher](#a-07-subjects-panel-without-teacher-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-6952) · Replaces admin/course.php
 
@@ -1519,7 +1519,7 @@ One error text for too old, used and cancelled, so it does not reveal which.
 
 ### U-07 Staff account recovery
 
-> **Update designed, waits for the owner’s approval:** [U-07 Reset your password](#u-07-reset-your-password-update).
+> **Approved update (D-043), valid for the parts it lists:** [U-07 Reset your password](#u-07-reset-your-password-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-15703) · portal/staff_recover.php
 
@@ -1624,7 +1624,7 @@ One h1. Each section has an h2. Add a “Skip to main content” link as the fir
 
 ### W-02 Help and contact
 
-> **Update designed, waits for the owner’s approval:** [W-02 Help and contact](#w-02-help-and-contact-update).
+> **Approved update (D-043), valid for the parts it lists:** [W-02 Help and contact](#w-02-help-and-contact-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2781) · New page
 
@@ -1738,7 +1738,7 @@ The page title and the h1 say that the page was not found.
 
 ## Additions of 2026-12-14: new screens
 
-**Status: designed, not yet approved by the owner (D-042).** They are on [page 13 of the product file](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=156-106). Who may do what with documents is in the [access model](DECISION_REGISTER.md#documents-who-may-do-what). In the column "Status", "New" means that a service must be built, and "Exists" means that Codex tested it in development.
+**Status: approved by the owner and frozen (D-043).** They are on [page 13 of the product file](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=156-106). Who may do what with documents is in the [access model](DECISION_REGISTER.md#documents-who-may-do-what). In the column "Status", "New" means that a service must be built, and "Exists" means that Codex tested it in development.
 
 Dialogs for phones have the same content in another order of buttons; both are listed when they differ.
 
@@ -1952,7 +1952,7 @@ The two tabs are links with their own addresses. Rules that cannot be changed ar
 
 ## Additions of 2026-12-14: updates of approved screens
 
-**Status: designed, not yet approved by the owner (D-042).** The approved frames are not changed. Each section starts with the table "What changed from the approved screen". Everything that is not in that table stays as approved.
+**Status: approved by the owner and frozen (D-043).** The approved frames are not changed. Each section starts with the table "What changed from the approved screen". Everything that is not in that table stays as approved.
 
 ### P-03 Attendance, corrections (update)
 

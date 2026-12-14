@@ -4,9 +4,9 @@ Claude Code **builds Version 2.0** and owns its design on Baltimore Schools 2.0 
 
 ## Current phase
 
-- **Building is on hold (D-042). No batch is authorized. Do not change application code or apply migrations before the owner authorizes a batch by its ID.** What must happen first is in the [readiness checklist](docs/engineering/READINESS_CHECKLIST.md). The recommended first batch is V2-01.
+- **Building is on hold (D-042, D-043). No batch is authorized. Do not change application code or apply migrations before the owner authorizes a batch by its ID.** What must happen first is in the [readiness checklist](docs/engineering/READINESS_CHECKLIST.md). The recommended first batch is V2-01.
 - Order, content and acceptance: [roadmap](docs/engineering/ENGINEERING_DELIVERY_ROADMAP.md). State and checkpoint: [TASKS.md](docs/engineering/TASKS.md#implementation-version-20). Rules of the product: [decision register](docs/design-system/DECISION_REGISTER.md).
-- **The 56 original Version 2.0 screens are accepted and frozen** (D-037), see the [acceptance record](docs/design-system/V2_DESIGN_ACCEPTANCE.md). **4 new screens and 18 updates wait for the owner’s review** (D-042), see the [additions](docs/design-system/V2_ADDITIONS.md). Do not change approved screens, components or token values without explicit permission. No Version 3.0 work; ideas go to its [backlog](docs/design-system/V3_DESIGN_BACKLOG.md).
+- **All 60 Version 2.0 screens (213 frames) are accepted and permanently frozen** (D-043), see the [acceptance record](docs/design-system/V2_DESIGN_ACCEPTANCE.md). Do not add or change screens, components or token values. If building needs a deviation, document it and ask the owner first. No Version 3.0 work; ideas go to its [backlog](docs/design-system/V3_DESIGN_BACKLOG.md).
 - An approved product rule does not complete a fact that the institution must supply. Never mark it as done.
 - Claude never marks its own work as independently reviewed.
 - After each session: write the checkpoint and append to [PROGRESS.md](docs/engineering/PROGRESS.md), marked `[Claude]`.

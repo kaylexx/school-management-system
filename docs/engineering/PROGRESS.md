@@ -357,3 +357,11 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Reviewed the older uncommitted changes in AGENTS.md and CLAUDE.md. They match D-022, D-028 and D-038. The engineering conventions had been removed from CLAUDE.md when Codex owned the engineering; they are restored in AGENTS.md, because both agents may build now.
 - Correction of a note in P-06: when a grade changes after publishing, the report is hidden until it is published again. This is what Codex’s service does (`portal/academic_report.php`).
 - No application code, database or configuration was changed. No engineering tests were run. Nothing was pushed.
+
+## 2026-12-14: Final design acceptance and permanent freeze [Claude]
+
+- The owner approved all 60 screens in 213 frames, including the 4 new screens, the 18 updates and all ten outstanding items (D-043). The Version 2.0 design assignment is complete.
+- The owner confirmed three policy choices: district documents without a second approver, recovery codes by principals and administrators, and withheld reports after a grade change (D-044).
+- Saved the final Figma version `2433006820938802442`. In Figma only status texts of the handoff index changed. Counted again: 56 screens with 147 frames, and 22 sections with 66 frames on page 13.
+- Finalized the [review package](CODEX_REVIEW_PACKAGE.md) and the [readiness checklist](READINESS_CHECKLIST.md). Open before building: independent review by Codex, its findings, the final readiness check, and the owner’s authorization.
+- No application code, database or configuration was changed. Nothing was pushed or deployed.

@@ -57,7 +57,7 @@ Codex's [engineering handoff](../engineering/BATCH_01B_ENGINEERING_HANDOFF.md) i
 | IB-32 | Real sending, delivery results and history of messages (T-E-38, M-1 to M-5) | P-05, T-08, F-07 | V2-15 |
 | IB-33 | One password rule of 8 to 72 characters on every page | U-02, U-03 | V2-02 |
 
-Added with the decisions of 2026-12-14 (D-039 to D-042). The screens of these services are designed and wait for approval, see the [additions](V2_ADDITIONS.md):
+Added with the decisions of 2026-12-14 (D-039 to D-042). The screens of these services are designed and approved (D-043), see the [additions](V2_ADDITIONS.md):
 
 | ID | Missing | Screens | Decision | Batch |
 |---|---|---|---|---|

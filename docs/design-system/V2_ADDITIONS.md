@@ -1,8 +1,8 @@
 # Version 2.0: Design Additions
 
-**Date:** 2026-12-14. **Authorized by:** the project owner (D-041, D-042). **Status: designed, waiting for the owner’s review.** Nothing here is approved, and nothing is built.
+**Date:** 2026-12-14. **Authorized by:** the project owner (D-041, D-042). **Status: approved by the owner and frozen (D-043).** Nothing is built.
 
-The 56 screens that were accepted on 2026-12-14 (D-037) are unchanged and stay frozen. All additions are on one separate page in Figma: [page 13, Version 2.0 Additions](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=156-106). All ten open DN items and the new Student Documents screen are covered.
+The 56 screens that were accepted on 2026-12-14 (D-037) are unchanged. All additions are on one separate page in Figma: [page 13, Version 2.0 Additions](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=156-106). All ten open DN items and the new Student Documents screen are covered.
 
 ## Counts
 
@@ -11,7 +11,7 @@ The 56 screens that were accepted on 2026-12-14 (D-037) are unchanged and stay f
 | Accepted on 2026-12-14, unchanged | 56 | 147 |
 | New screens | 4 | 20 |
 | Updates of accepted screens | 0 (18 existing screens) | 46 |
-| **Version 2.0 after approval** | **60** | **213** |
+| **Version 2.0, final** | **60** | **213** |
 
 A screen is one page of the application with its states and dialogs. A frame is one drawing of it at one width. Of the 18 updated screens, 16 have frames, and two (P-04 and A-07) need only a dialog.
 
@@ -30,17 +30,17 @@ Every new screen and every updated page is drawn at 1440 and 390. For the widths
 
 | Item | What was asked | Where it is now | Result |
 |---|---|---|---|
-| DN-01 | Online recovery for all roles | U-07 (update), W-02 (update). U-01 looks the same; its link opens the shared page. | Designed |
-| DN-02 | Dialog “Help with sign-in” | P-09 (update, with dialogs), P-07 and A-02 (updates) | Designed |
-| DN-03 | Staff side of documents | P-12, T-11 and A-08 (new) | Designed. Larger than the first idea of a tab in the student record, because of the approved roles in D-041. |
-| DN-04 | Family side of documents | F-06 (update, with a details page) | Designed |
-| DN-10 | Request and correction of a mark | T-02 and P-03 (updates) | Designed |
-| DN-11 | Preparing, reviewing and publishing academic reports | T-09 and P-06 (updates), report page in S-08 | Designed |
-| DN-12 | Teacher assignments by the principal | P-08 and A-07 (updates) | Designed |
-| DN-13 | Reviewer opens a conversation | P-05 (update) | Designed |
-| DN-14 | Fields and texts | P-04, A-03, A-05, T-02, T-03 (updates) | Designed |
-| DN-15 | Announcements for students | P-05 and S-01 (updates) | Designed |
-| New | Student Documents with menu entry and states | S-08 (new) | Designed |
+| DN-01 | Online recovery for all roles | U-07 (update), W-02 (update). U-01 looks the same; its link opens the shared page. | Approved |
+| DN-02 | Dialog “Help with sign-in” | P-09 (update, with dialogs), P-07 and A-02 (updates) | Approved |
+| DN-03 | Staff side of documents | P-12, T-11 and A-08 (new) | Approved. Larger than the first idea of a tab in the student record, because of the approved roles in D-041. |
+| DN-04 | Family side of documents | F-06 (update, with a details page) | Approved |
+| DN-10 | Request and correction of a mark | T-02 and P-03 (updates) | Approved |
+| DN-11 | Preparing, reviewing and publishing academic reports | T-09 and P-06 (updates), report page in S-08 | Approved |
+| DN-12 | Teacher assignments by the principal | P-08 and A-07 (updates) | Approved |
+| DN-13 | Reviewer opens a conversation | P-05 (update) | Approved |
+| DN-14 | Fields and texts | P-04, A-03, A-05, T-02, T-03 (updates) | Approved |
+| DN-15 | Announcements for students | P-05 and S-01 (updates) | Approved |
+| New | Student Documents with menu entry and states | S-08 (new) | Approved |
 
 DN-05 to DN-09 were never used. No item is open.
 
@@ -149,8 +149,8 @@ In the previews, each numbered picture shows a page at 1440 and 390 side by side
 | Visual review | Every section on desktop and phone, with dialogs and states |
 | Keyboard, screen readers, zoom, real data | **Not tested.** They need working code. |
 
-Named versions in Figma: “Version 2.0 design accepted and frozen 2026-12-14” (accepted state), “Before Version 2.0 additions” (same state, directly before this work), and “Version 2.0 additions, waiting for owner review”.
+Named versions in Figma: “Version 2.0 design accepted and frozen 2026-12-14” (accepted state), “Before Version 2.0 additions” (same state, directly before this work), “Version 2.0 additions, waiting for owner review” (before the approval), and the **final baseline** “Version 2.0 FINAL design baseline…”, ID `2433006820938802442`.
 
-## Points to confirm in the review
+## Points confirmed
 
-The rules leave some details open. These are Claude’s choices, listed in the [decision register](DECISION_REGISTER.md#read-before-building). Please correct any that is wrong.
+The owner approved all additions (D-043) and confirmed three policy choices: district documents without a second approver, recovery codes by principals and administrators, and withheld reports after a grade change (D-044). They are in the [decision register](DECISION_REGISTER.md#read-before-building).

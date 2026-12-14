@@ -129,7 +129,7 @@ The library copies of the same screens: 7 `PASS`, 4 `FAIL` (Teacher 1440, 1280, 
 
 ## Version 2.0 additions check (2026-12-14)
 
-Approved frames, exported again after the 4 new screens and 18 updates were built: **11 of 11 `IDENTICAL`**. The limit and the images are unchanged. The additions have no baseline images yet: they get them after approval, from Figma.
+Approved frames, exported again after the 4 new screens and 18 updates were built: **11 of 11 `IDENTICAL`**. The limit and the images are unchanged. The additions have no baseline images yet: the approved frames (D-043) are exported from the final Figma version when their screen is built.
 
 ### Intentional differences (approved)
 

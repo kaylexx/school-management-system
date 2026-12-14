@@ -1,6 +1,6 @@
 # Review Package for Codex: Preparation of Version 2.0
 
-**Date:** 2026-12-14. **From:** Claude (builder and designer). **For:** Codex, as independent reviewer (D-038, D-042).
+**Date:** 2026-12-14. **From:** Claude (builder and designer). **For:** Codex, as independent reviewer (D-038, D-042, D-043). **Status: final and ready for the review.**
 
 You can do this review from the repository and Figma alone. Nothing here depends on an earlier conversation.
 
@@ -10,7 +10,7 @@ You can do this review from the repository and Figma alone. Nothing here depends
 
 | # | Part | Where | Question for you |
 |---|---|---|---|
-| 1 | Product decisions | [Decision register](../design-system/DECISION_REGISTER.md), D-038 to D-042 in [DECISIONS.md](DECISIONS.md) | Do the rules fit the authority model of Batch 01B? |
+| 1 | Product decisions | [Decision register](../design-system/DECISION_REGISTER.md), D-038 to D-044 in [DECISIONS.md](DECISIONS.md) | Do the rules fit the authority model of Batch 01B? |
 | 2 | Design inventory | [Final handoff](../design-system/V2_FINAL_HANDOFF.md), [additions](../design-system/V2_ADDITIONS.md) | Is every screen buildable with the data that exists or is planned? |
 | 3 | Behaviour and permissions of each screen | [Screen specifications](../design-system/SCREEN_SPECIFICATIONS.md) | Is a check, state or error missing? |
 | 4 | Roadmap | [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md) | Are order, dependencies, migrations and estimates right? |
@@ -23,9 +23,10 @@ You can do this review from the repository and Figma alone. Nothing here depends
 |---|---|
 | `2b2ec91` | Your Batch 01B development and handoff |
 | `c4e474f` | Design: website, Administrator setup, handoff |
-| `b913ecb` | Final acceptance of the 56 screens and freeze |
+| `b913ecb` | First acceptance: 56 screens |
 | `f964609` | Product decisions, ownership, roadmap, design additions, readiness checklist |
-| The commit after it | This review package and the checkpoint |
+| `75c855e` | First version of this review package, and the checkpoint |
+| “Design: final acceptance and permanent Version 2.0 freeze”, directly after `75c855e` | Acceptance of all 60 screens (D-043), policy confirmations (D-044), final version of this package. **Review this state.** |
 
 Compare with `git diff b913ecb..HEAD -- docs AGENTS.md CLAUDE.md`.
 
@@ -33,12 +34,14 @@ Compare with `git diff b913ecb..HEAD -- docs AGENTS.md CLAUDE.md`.
 
 | | Screens | Frames | State |
 |---|---|---|---|
-| Original | 56 | 147 | Approved and frozen (D-037) |
-| New: S-08, T-11, P-12, A-08 | 4 | 20 | Designed, waits for the owner |
-| Updates of P-03 to P-09, T-02, T-03, T-09, S-01, F-06, A-02, A-03, A-05, A-07, U-07, W-02 | 18 of the 56 | 46 | Designed, waits for the owner |
-| **Together** | **60** | **213** | |
+| Original | 56 | 147 | Approved and frozen (D-037, D-043) |
+| New: S-08, T-11, P-12, A-08 | 4 | 20 | Approved and frozen (D-043) |
+| Updates of P-03 to P-09, T-02, T-03, T-09, S-01, F-06, A-02, A-03, A-05, A-07, U-07, W-02 | 18 of the 56 | 46 | Approved and frozen (D-043) |
+| **Together** | **60** | **213** | **All approved** |
 
 By area: Principal 12, Teacher 11, Student 8, Parent 8, Administrator 8, sign-in and accounts 7, public website 6. All links are in the [handoff index in Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=147-2). Pictures are in `docs/design-system/previews/`.
+
+**Final Figma baseline:** product file `jyGwpHE6PT3YMphxNM8x0o`, version “Version 2.0 FINAL design baseline…”, ID `2433006820938802442`. Library `ztCormP5f8byyaVkJV1GZ2`, 5.0.1. The design is not open for new ideas. If a screen cannot be built safely as drawn, that is a finding, and the owner decides.
 
 ## Decisions in short
 
@@ -58,7 +61,12 @@ By area: Principal 12, Teacher 11, Student 8, Parent 8, Administrator 8, sign-in
 | DR-20, DR-22, DR-23 | No student messaging, contact form or other languages in Version 2.0 |
 | DR-24, DR-25 | Documents: district by administrators, school by principals, drafts by teachers. Students and parents open only what was released to them. |
 
-The full text and what the institution must still supply: [decision register](../design-system/DECISION_REGISTER.md). Interpretations by Claude that nobody has confirmed yet are in its section [Read before building](../design-system/DECISION_REGISTER.md#read-before-building). Please challenge them.
+The full text and what the institution must still supply: [decision register](../design-system/DECISION_REGISTER.md). Details that the rules left open are in its section [Read before building](../design-system/DECISION_REGISTER.md#read-before-building).
+
+**Confirmed by the owner one by one (D-044):**
+- An authorized administrator releases district documents without a second approver. Publication and withdrawal are audited.
+- Authorized principals and administrators issue recovery codes within their scope, after identity verification. Codes work once, expire and are audited.
+- When a source grade changes, the published report is withheld from families until an authorized principal has reviewed and published it again. Earlier versions stay in the internal audit history.
 
 ## Dependencies
 
@@ -179,4 +187,6 @@ Write one entry in [TASKS.md, Review records](TASKS.md#review-records):
 2. each finding with a number (PR-01, PR-02, …), severity, the place and what should change;
 3. the result: **ready**, **ready after corrections**, or **not ready**.
 
-Critical and high findings are corrected by Claude, and you confirm the correction. Medium and low findings are corrected or planned into a batch. If a finding changes a product rule or an approved screen, the owner decides. After that, the owner may authorize V2-01.
+## After the review
+
+Still open after your result, in this order: findings resolved, final readiness check, and authorization by the owner ([checklist](READINESS_CHECKLIST.md#1-before-building-starts)). Critical and high findings are corrected by Claude, and you confirm the correction. Medium and low findings are corrected or planned into a batch. If a finding changes a product rule or an approved screen, the owner decides. The design acceptance is closed. It is not part of the open points.

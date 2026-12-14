@@ -1,8 +1,8 @@
 # Version 2.0: Implementation Roadmap
 
-**Date:** 2026-12-14. **Decisions:** D-038 (who builds), D-039 (product rules), D-040 (scope), D-041 (documents), D-042 (design additions). **For:** the project owner, Claude and Codex.
+**Date:** 2026-12-14. **Decisions:** D-038 (who builds), D-039 (product rules), D-040 (scope), D-041 (documents), D-042 (design additions), D-043 (final design acceptance), D-044 (policy confirmations). **For:** the project owner, Claude and Codex.
 
-**Status: plan only. Nothing here has started, and product implementation is on hold.** First come the owner’s review of the added designs, the independent review by Codex and the correction of its findings: see the [readiness checklist](READINESS_CHECKLIST.md). Then each batch starts after the owner authorizes it. This is the one roadmap for Version 2.0. The proposal of 12 December is at the end as history.
+**Status: plan only. Nothing here has started, and product implementation is on hold.** All 60 screens are approved and frozen (D-043). First come the independent review by Codex, the correction of its findings and the final readiness check: see the [readiness checklist](READINESS_CHECKLIST.md). Then each batch starts after the owner authorizes it. This is the one roadmap for Version 2.0. The proposal of 12 December is at the end as history.
 
 ## Roles
 
@@ -116,7 +116,7 @@ V2-06 does not depend on the teacher and principal batches, so it can move earli
 
 | Work | Sessions |
 |---|---|
-| Design for the approved additions and gaps | Finished, waits for the owner’s review |
+| Design for the approved additions and gaps | Finished and approved (D-043) |
 | Building, V2-01 to V2-17 | 46–66 |
 | Independent review, V2-01 to V2-17 | 18–23 |
 | Production preparation, V2-18 | 4–6 |
@@ -146,7 +146,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 
 **Handoff.** A full [checkpoint](TASKS.md#current-checkpoint), an entry in PROGRESS.md, and a commit with only the files of the batch when the owner allows commits.
 
-**Limits.** Made-up data only. `baltimoreschool_dev` only. Simulated messages only. No installation, push or deployment without permission. Approved screens do not change; a gap in the design gets a [DN number](../design-system/V2_FINAL_HANDOFF.md#design-additions).
+**Limits.** Made-up data only. `baltimoreschool_dev` only. Simulated messages only. No installation, push or deployment without permission. Approved screens do not change; a gap in the design gets a [DN number](../design-system/V2_FINAL_HANDOFF.md#design-additions), and a necessary deviation needs the owner’s approval before it is built.
 
 ## Batch details
 
@@ -238,7 +238,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 10 | Tests | Standard set. New: second school refused for every list, record and action; request for an old revision; request decided twice; teacher of another class. |
 | 11 | Independent review | Standard review with extra security time, because this batch opens student records. |
 | 12 | Handoff and completion | `principal/index.php` and `profile.php` replaced. `students.php`, `teachers.php` and `attendance.php` stay closed. |
-| 13 | Dependencies and blockers | Owner approval of the additions to P-03 and T-02. **Real use:** reviewed reporting periods (DR-19). |
+| 13 | Dependencies and blockers | **Real use:** reviewed reporting periods (DR-19). |
 
 ### V2-06 Schools and academic setup
 
@@ -256,7 +256,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 10 | Tests | Standard set. New: overlap, closing a year, second current year, school exception without approval, old grade after a new scale. |
 | 11 | Independent review | Standard review. Focus: migrations, kept history, and that a new class or subject gives nobody access. |
 | 12 | Handoff and completion | `admin/school.php`, `session.php`, `level.php` and `course.php` replaced and closed. The fixed year in the code is removed. |
-| 13 | Dependencies and blockers | Owner approval of the additions to A-03, A-05 and A-07. **Institution:** official scale (DR-02) and calendar (DR-11). Development uses a scale marked as an example. |
+| 13 | Dependencies and blockers | **Institution:** official scale (DR-02) and calendar (DR-11). Development uses a scale marked as an example. |
 
 ### V2-07 Users and school administration
 
@@ -292,7 +292,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 10 | Tests | Standard set. New: each kind of clash, changed calendar, ended assignment, too many students for a shared room, two people editing. |
 | 11 | Independent review | Standard review, and a check of the data model before coding: this batch decides how lessons are created from now on. |
 | 12 | Handoff and completion | Old `principal/schedule.php` and `teacher/schedule.php` stay closed. UD-01 is closed in the records. |
-| 13 | Dependencies and blockers | Owner approval of the additions to P-04 and P-08. **Real use:** confirmed classes and assignments (DR-19). |
+| 13 | Dependencies and blockers | **Real use:** confirmed classes and assignments (DR-19). |
 
 ### V2-09 Family links and Parent portal
 
@@ -341,12 +341,12 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 5 | Backend work | Eligibility for parents and students with a confirmed email. The same one-use code of 15 minutes. Help by the school: check identity, record the reference, hand over a one-time code in private. Staff rules do not become weaker. |
 | 6 | Database | `credential_recovery` fits as it is. New: authorization for family recovery with account, school, helper, reference, use and end. `staff_credential_authority` accepts staff only and stays so. |
 | 7 | Authorization | Public request with the same answer for everyone. Help only by the principal of the school of that student or of the linked child, or by an administrator with a grant for that school, and never for the own account. Recovery gives no new access to records. |
-| 8 | Functional acceptance | A code works once and ends after 15 minutes. A new code ends the old one. All open sessions end. A person without a confirmed email is sent to the school office. |
+| 8 | Functional acceptance | A code works once and ends after 15 minutes. A new code ends the old one. All open sessions end. A person without a confirmed email is sent to the school office. Issuing, use, replacement and expiry of a code are audited, never the code itself (D-044). |
 | 9 | Responsive and accessibility | Standard set. Same rules as U-07. |
 | 10 | Tests | Standard set. New: unknown email, account turned off, code used, too old or replaced, too many tries, helper of another school, staff code for a family account. |
 | 11 | Independent review | Standard review with a security review. Nothing is released before both are finished. |
 | 12 | Handoff and completion | Help page and sign-in name the new way. Both ways write to the event log. |
-| 13 | Dependencies and blockers | Owner approval of the additions. The list of accepted ways to check identity is a setting with an example value. **Institution:** how the office checks identity (DR-16). **Production:** real email. |
+| 13 | Dependencies and blockers | The list of accepted ways to check identity is a setting with an example value. **Institution:** how the office checks identity (DR-16). **Production:** real email. |
 
 ### V2-12 Documents
 
@@ -358,13 +358,13 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 4 | Frontend work | List, details and states for families and students from the same partials. Teacher list with the panel “Add document” and the returned document. Principal: review list, all documents, review page. Administrator: district documents and rules. Menu entry “Documents” in five portals. |
 | 5 | Backend work | One document service for all roles: draft, send, take back, return, release, withdraw, new version. One access check, used by every list and every file request. File upload with a check of type by content and of size. Files are kept outside the public folders under random names and are sent only through PHP, with the right type, without shared caching. Rules of the district as settings. |
 | 6 | Database | New: document, version with file data, audience, visibility (students, parents, or both), review decision with reason, release, withdrawal, access log, district rules. Audiences point to existing students, classes, grades and schools. No old table is changed. |
-| 7 | Authorization | See the [access model](../design-system/DECISION_REGISTER.md#documents-who-may-do-what). Checked on every request, for lists and for files: role, school, relationship, audience, visibility, release state. A document for parents only is never listed for a student, not even its title. An administrator cannot open school documents. A teacher cannot release. |
+| 7 | Authorization | See the [access model](../design-system/DECISION_REGISTER.md#documents-who-may-do-what). Checked on every request, for lists and for files: role, school, relationship, audience, visibility, release state. A document for parents only is never listed for a student, not even its title. An administrator cannot open school documents. A teacher cannot release. An administrator releases district documents without a second approver (D-044); publication and withdrawal are audited. |
 | 8 | Functional acceptance | A released document is visible at once to the right people, and withdrawing stops access at once. A guessed address gives the same answer as a missing document. A new version hides the old one. After a class change the documents of the old class are gone. Nobody sees a document without a chosen audience and visibility. |
 | 9 | Responsive and accessibility | Standard set. Links name the document. “Who can see it” is a radio group with nothing chosen. The file panel works with the keyboard and tells the name of the chosen file. |
 | 10 | Tests | Standard set. New: a table test of every role against every audience and visibility; other child, other class, other grade, other school; ended link; student moved; not released, withdrawn, old version; guessed ID; direct address of the file; wrong type with a right ending; too large; decided twice; teacher without the class. |
 | 11 | Independent review | Standard review with a security review of upload, storage and download. Nothing is released before both are finished. |
 | 12 | Handoff and completion | Old `parent/documents.php` is replaced and closed. Rules for backup, deletion and retention are written down, with “not set” as the state until the institution decides. |
-| 13 | Dependencies and blockers | Owner approval of S-08, T-11, P-12, A-08 and the update of F-06. Types, size and who may prepare them are settings with example values. **Production:** file storage, virus check, retention (DR-17), official list of types. |
+| 13 | Dependencies and blockers | Types, size and who may prepare them are settings with example values. **Production:** file storage, virus check, retention (DR-17), official list of types. |
 
 ### V2-13 Assignments and grades
 
@@ -395,12 +395,12 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 5 | Backend work | Submission for one class and subject, with comments and versions. Return with a reason. A report puts together the subjects of a student. Publishing many in one transaction. Taking a report back. School figures for grades (IB-26). **Keep the existing rule:** when a source grade changes, the report is hidden until the principal has checked it and published a new version. |
 | 6 | Database | New: submission for a class and subject with comments, status, person and version; report parts; withdrawal. Versions and publication of one report exist. |
 | 7 | Authorization | Teacher: assigned class and subject. Principal: own school. Students: the own published report. Parents: published reports of a confirmed child. Figures for small groups never reveal one student. |
-| 8 | Functional acceptance | Publishing is all or nothing for the chosen classes, and the result gives the number. A published version never changes; a correction makes a new version. Missing parts give a warning before publishing. |
+| 8 | Functional acceptance | Publishing is all or nothing for the chosen classes, and the result gives the number. A published version never changes; a correction makes a new version, and earlier versions stay in the internal audit history (D-044). Missing parts give a warning before publishing. |
 | 9 | Responsive and accessibility | Standard set. Each chart has a table with the same numbers. |
 | 10 | Tests | Standard set. New: one report of a group fails, published twice, changed while being reviewed, grade changed after publishing, report of another school, unpublished report opened by a parent. |
 | 11 | Independent review | Standard review. Focus: publication rules and correct figures. |
 | 12 | Handoff and completion | `principal/analytics.php`, `teacher/reports.php` and `student/grades.php` replaced and closed. |
-| 13 | Dependencies and blockers | Owner approval of the additions to T-09 and P-06. **Institution:** report content and dates (DR-19). |
+| 13 | Dependencies and blockers | **Institution:** report content and dates (DR-19). |
 
 ### V2-15 Notifications, messages and absence suggestions
 
@@ -418,7 +418,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | 10 | Tests | Standard set. New: mark corrected in time, choice switched off, link ended, worker started twice, false delivery answer, reviewer without a reason, message under legal hold. |
 | 11 | Independent review | Standard review with extra time for privacy and for duplicate messages. Real sending is not part of it. |
 | 12 | Handoff and completion | `principal/communications.php`, `teacher/messages.php`, `auto_absence.php` and the old reply handler replaced and closed. |
-| 13 | Dependencies and blockers | Owner approval of the additions to P-05, T-02, T-03 and S-01. Reviewers are a setting: until somebody is named, nobody has this access. **Institution:** retention period and reviewers (DR-03, DR-04). **Production:** a timer on the server, a message provider, T-O-01. |
+| 13 | Dependencies and blockers | Reviewers are a setting: until somebody is named, nobody has this access. **Institution:** retention period and reviewers (DR-03, DR-04). **Production:** a timer on the server, a message provider, T-O-01. |
 
 ### V2-16 Operational data integration
 
@@ -495,7 +495,6 @@ The product rules are decided. The facts below are not supplied yet. **No missin
 
 | Needed | From | Blocks |
 |---|---|---|
-| Review and approval of the added designs (4 screens, 18 updates) | Owner | V2-12 completely; single parts of V2-05 to V2-09, V2-11, V2-14 and V2-15 |
 | Result of the independent review, and correction of its findings | Codex, then Claude | All building (owner’s condition, D-042) |
 | Permission to start V2-01 | Owner | All building |
 | Official grading scale (DR-02) and calendar (DR-11) | Institution | Real grades and lessons |

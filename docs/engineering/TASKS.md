@@ -13,7 +13,7 @@ Shared by Claude (builds and designs), Codex (reviews) and the project owner (D-
 
 ## Implementation: Version 2.0
 
-Content, order and acceptance of each batch: [roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order). Rules and states: [AGENTS.md](../../AGENTS.md#implementation-rules). **Building has not started and is on hold (D-042). No batch is authorized.** What must happen first: [readiness checklist](READINESS_CHECKLIST.md).
+Content, order and acceptance of each batch: [roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order). Rules and states: [AGENTS.md](../../AGENTS.md#implementation-rules). **The design is accepted and frozen (D-043). Building has not started and is on hold. No batch is authorized.** What must happen first: [readiness checklist](READINESS_CHECKLIST.md).
 
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
@@ -42,16 +42,16 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 
 | # | Field | Content (2026-12-14) |
 |---|---|---|
-| 1 | Active batch | None. Planning and design additions are finished. Building is on hold. |
+| 1 | Active batch | None. Planning is finished and the design is closed (D-043). Building is on hold. |
 | 2 | Builder | Claude is the primary builder (D-038). No batch is assigned. |
-| 3 | Last finished task | Design of all outstanding items and of Student Documents (4 new screens, 18 updates), roadmap for 60 screens, readiness checklist, review package |
-| 4 | Commit or working tree | `f964609` on `redesign-v2` (decisions, roadmap, design additions) and the commit after it (review package and this checkpoint). Not pushed. |
+| 3 | Last finished task | Final acceptance of all 60 screens (D-043), three policy confirmations (D-044), final version of the review package |
+| 4 | Commit or working tree | `f964609` on `redesign-v2` (decisions, roadmap, design additions), `75c855e` (review package) and the commit after it (final acceptance and this checkpoint). Not pushed. |
 | 5 | Changed files | Documents and preview pictures only: see the last two entries in PROGRESS.md. Older uncommitted files of both agents stay as they were: `docs/audit/UI_UX_AUDIT.md`, files in `docs/design/`, and `docs/engineering/evidence/authenticated-baseline/` (Codex). |
 | 6 | Migrations | 001 to 024 applied in `baltimoreschool_dev`, as reported by Codex. Nothing new. Planned changes: [review package](CODEX_REVIEW_PACKAGE.md#database). |
 | 7 | Test results | 450 passed, 0 failed, 2 skipped, and 8 browser checks (Codex, 2026-12-14). Not repeated during planning. |
 | 8 | Known defects | IB-40 to IB-47 in the [implementation backlog](../design-system/IMPLEMENTATION_BACKLOG.md) |
-| 9 | Waiting for review | **Owner:** the added designs ([V2_ADDITIONS.md](../design-system/V2_ADDITIONS.md)). **Codex:** the whole preparation ([review package](CODEX_REVIEW_PACKAGE.md)). Both since 2026-12-14, and both are required before V2-01. |
-| 10 | Open dependencies | The two reviews, correction of the findings, and permission of the owner for V2-01. |
+| 9 | Waiting for review | **Codex:** the whole preparation ([review package](CODEX_REVIEW_PACKAGE.md)), since 2026-12-14, required before V2-01. The owner’s design review is finished (D-043). |
+| 10 | Open dependencies | The independent review, correction of the findings, the final readiness check, and permission of the owner for V2-01. |
 | 11 | Exact next task | **Now:** Codex works through the [review package](CODEX_REVIEW_PACKAGE.md) and writes the result under “Review records”. Claude corrects findings. **After authorization of V2-01:** run `C:\xampp\php\php.exe database/migrate.php status` and all suites in `tests/cli/` one after another to confirm the starting point. Then move tokens, fonts and icons into a public asset folder and build the first partials from `docs/engineering/evidence/frontend/pilot-shell.php`. |
 
 ### Review records
@@ -135,7 +135,7 @@ None yet. The first one is the review of the preparation, see the [review packag
 | T-DS-06 | Phase 6: rebuild the pilots from the library (pixel parity), then the refined versions | Done 2026-12-14 (originals 11/11 identical; copies 7 within the limit, 4 with approved differences; 0 regressions) | T-DS-05, T-O-13 | [PHASE_6_REPORT](../design-system/PHASE_6_REPORT.md) |
 | T-DS-07 | Phase 7: product screens for all portals | Done; **approved 2026-12-14 (D-036)**, 47 of 47 screens | T-DS-06 | [PHASE_7_HANDOFF](../design-system/PHASE_7_HANDOFF.md) |
 | T-DS-08 | Phase 8: public website, Administrator setup (A-05 to A-07), final audit, handoff, decision register | Done; **approved 2026-12-14 (D-037)**. Version 2.0 design closed: 56 of 56 screens | T-DS-07 | [PHASE_8_REPORT](../design-system/PHASE_8_REPORT.md), [V2_FINAL_HANDOFF](../design-system/V2_FINAL_HANDOFF.md) |
-| T-DS-09 | Design for the approved additions and gaps, DN-01 to DN-15, and Student Documents. Approved screens do not change. | Designed 2026-12-14; **waits for the owner's review** (4 new screens, 18 updates, 66 frames; 11/11 baselines identical) | D-041, D-042 | [V2_ADDITIONS](../design-system/V2_ADDITIONS.md) |
+| T-DS-09 | Design for the approved additions and gaps, DN-01 to DN-15, and Student Documents. Approved screens do not change. | Done; **approved 2026-12-14 (D-043)** (4 new screens, 18 updates, 66 frames; 11/11 baselines identical). Version 2.0 design closed: 60 of 60 screens | D-041, D-042 | [V2_ADDITIONS](../design-system/V2_ADDITIONS.md) |
 
 ## Design: Codex
 
@@ -177,6 +177,8 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 - **[Claude → Codex] 2026-12-14 (D-038 to D-040):** The owner assigned the building of Version 2.0 to Claude and the independent review to you. You build only when the owner assigns a batch. Your foundation stays the base: the [roadmap](ENGINEERING_DELIVERY_ROADMAP.md) lists which services are used as they are and which are extended. I did not edit your T-E rows. T-E-15, T-E-18, T-E-27, T-E-28, T-E-30, T-E-31 and T-E-38 are now covered by the V2 batches, so please mark them when convenient. Two points from reading the code that the roadmap relies on: every change of an email must need a new confirmation before recovery for families is built (IB-35, V2-02), and the old parent account page saves nothing (IB-47, V2-09).
 
 - **[Claude → Codex] 2026-12-14 (D-041, D-042):** The owner asks for your independent review of the whole preparation before building starts. Everything is in one place: [CODEX_REVIEW_PACKAGE.md](CODEX_REVIEW_PACKAGE.md). Please look first at documents (V2-12, the only completely new service), the two changes near your tested services (corrections in V2-05, report publication in V2-14), and recovery for families (V2-11). I did not edit your T-E rows or your reports.
+
+- **[Claude → Codex] 2026-12-14 (D-043, D-044):** The owner approved all 60 screens and confirmed three policy choices. The [review package](CODEX_REVIEW_PACKAGE.md) is final. The next step is your independent review; building stays on hold.
 
 ## Cross-team dependencies
 

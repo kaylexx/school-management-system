@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **Kept by:** Claude. **For:** the project owner, Claude and Codex. This is the one list that says what must be true before building, before real use and before production. Other documents link here.
 
-**Today: not ready to build.** Group 1 has 4 open points. They need the owner and Codex, not the institution.
+**Today: not ready to build.** Group 1 has 4 open points: the independent review by Codex, its findings, the final readiness check and the owner’s authorization. None of them needs the institution.
 
 | Mark | Meaning |
 |---|---|
@@ -16,19 +16,20 @@ Only the person in the column “Who” can close a point. An approved rule neve
 
 | # | Requirement | State | Who | Source |
 |---|---|---|---|---|
-| 1.1 | Approved product requirements | **Done** | Owner | D-038 to D-042, [decision register](../design-system/DECISION_REGISTER.md) |
-| 1.2 | Approved designs: 56 original screens | **Done** | Owner | D-037, [acceptance record](../design-system/V2_DESIGN_ACCEPTANCE.md) |
-| 1.3 | Approved designs: 4 new screens and 18 updates | **Waiting** for the owner’s review | Owner | [Additions](../design-system/V2_ADDITIONS.md) |
-| 1.4 | Interaction specifications for all 60 screens | **Done** for the 56 original screens. Those of the additions are approved together with 1.3. | Owner | [Screen specifications](../design-system/SCREEN_SPECIFICATIONS.md) |
+| 1.1 | Approved product requirements | **Done** | Owner | D-038 to D-044, [decision register](../design-system/DECISION_REGISTER.md) |
+| 1.2 | Approved designs: all 60 screens in 213 frames, including 4 new screens and 18 updates | **Done** (2026-12-14) | Owner | D-043, [acceptance record](../design-system/V2_DESIGN_ACCEPTANCE.md) |
+| 1.3 | Design phases closed, and final baseline saved in Figma | **Done** (2026-12-14) | Owner, Claude | D-043, version `2433006820938802442` |
+| 1.4 | Interaction specifications for all 60 screens | **Done** (2026-12-14) | Owner | D-043, [screen specifications](../design-system/SCREEN_SPECIFICATIONS.md) |
 | 1.5 | Resolved policy directions | **Done** | Owner | DR-01 to DR-25 |
 | 1.6 | Implementation roadmap | **Done** as a plan. Codex may ask for changes in 1.9. | Claude | [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md) |
 | 1.7 | Engineering dependency mapping | **Done** as a plan | Claude | [Dependency table](CODEX_REVIEW_PACKAGE.md#dependencies) |
 | 1.8 | Cross-agent ownership and handover protocol | **Done** | Owner | D-038, [AGENTS.md](../../AGENTS.md#checkpoint-and-handover) |
 | 1.9 | Independent engineering review of the preparation | **Open** | Codex | [Review package](CODEX_REVIEW_PACKAGE.md) |
 | 1.10 | Review findings resolved | **Open**, starts after 1.9 | Claude, then Codex confirms | TASKS.md, [Review records](TASKS.md#review-records) |
-| 1.11 | Explicit permission for a batch by its ID | **Open** | Owner | DECISIONS.md |
+| 1.11 | Final check that the project is ready to build: points 1.1 to 1.10 are closed, and the starting point of the first batch is confirmed | **Open**, starts after 1.10 | Codex and Claude, owner confirms | This list |
+| 1.12 | Explicit permission for a batch by its ID | **Open** | Owner | DECISIONS.md |
 
-**V2-01 itself uses only approved screens** (U-01, W-06, T-07), tested services and no migration. It does not depend on 1.3 technically. The owner set 1.3, 1.9 and 1.10 as conditions for all building.
+Points 1.9 to 1.12 are conditions of the owner for all building, also for V2-01 (D-042, D-043).
 
 ## 2. Before real use in a school (operational acceptance)
 
@@ -73,4 +74,4 @@ Only the person in the column “Who” can close a point. An approved rule neve
 | Retention (3.2) | A setting with the state “not set”. Nothing is deleted automatically while it is not set. | Do not invent a period. |
 | Identity check (2.7), reviewers (2.8), document types (2.6) | Settings with an empty or example state. The safe state is “nobody” or “not possible”. | An empty list must never mean “everybody”. |
 
-What blocks development today is inside the project: points 1.3, 1.9, 1.10 and 1.11.
+What blocks development today is inside the project: points 1.9 to 1.12.

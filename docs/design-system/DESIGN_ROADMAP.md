@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12. **Owner:** Claude (D-028). Requested in D-033.
 
-**Closed 2026-12-14 (D-037).** All phases are approved and the design is frozen. Later the same day the owner authorized the missing parts for Version 2.0 (D-042). They are designed and wait for review: [additions](V2_ADDITIONS.md). Claude builds and Codex reviews (D-038), in the batches of the [implementation roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md). Building has not started. For building, use the [final handoff](V2_FINAL_HANDOFF.md): its order replaces the tables below, which are kept as history. New ideas go to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+**Closed 2026-12-14 (D-037).** All phases are approved and the design is frozen. Later the same day the owner authorized the missing parts for Version 2.0 (D-042). They are approved, and the Version 2.0 design is permanently frozen (D-043): [additions](V2_ADDITIONS.md). Claude builds and Codex reviews (D-038), in the batches of the [implementation roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md). Building has not started. For building, use the [final handoff](V2_FINAL_HANDOFF.md): its order replaces the tables below, which are kept as history. New ideas go to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
 
 ## Where things stand
 

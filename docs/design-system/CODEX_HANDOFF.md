@@ -4,7 +4,7 @@
 
 **Start with the [review package](../engineering/CODEX_REVIEW_PACKAGE.md).** The owner asks you to review the whole preparation before any building starts (D-042).
 
-The 56 original screens are accepted and frozen (D-037). 4 new screens and 18 updates wait for the owner’s review ([additions](V2_ADDITIONS.md)). Claude builds and you review (D-038). You build only when the owner assigns a batch; then continue from the [checkpoint](../engineering/TASKS.md#current-checkpoint).
+All 60 screens are accepted and permanently frozen (D-043, [record](V2_DESIGN_ACCEPTANCE.md)). Claude builds and you review (D-038). You build only when the owner assigns a batch; then continue from the [checkpoint](../engineering/TASKS.md#current-checkpoint).
 
 | Start here | What it gives you |
 |---|---|

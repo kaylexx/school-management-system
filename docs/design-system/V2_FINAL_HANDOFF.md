@@ -1,14 +1,13 @@
 # Version 2.0: Final Engineering Handoff
 
-**Date:** 2026-12-14. **From:** Claude (design). **For:** Claude, who builds, and Codex, who reviews (D-038). **Design status:** accepted and frozen (D-037).
+**Date:** 2026-12-14. **From:** Claude (design). **For:** Claude, who builds, and Codex, who reviews (D-038). **Design status:** all 60 screens accepted and frozen (D-043).
 
 This is the one document to start from. It replaces the status columns and build order in the [Phase 7 handoff](PHASE_7_HANDOFF.md).
 
 ## Where things stand
 
-- **60 screens are designed, in 213 frames.**
-- **56 of them (147 frames) are approved by the owner and frozen** (D-036, D-037): see the [acceptance record](V2_DESIGN_ACCEPTANCE.md).
-- **4 new screens and updates of 18 approved screens (66 frames) wait for the owner’s review** (D-042): see the [additions](V2_ADDITIONS.md). Do not build them before they are approved.
+- **All 60 screens (213 frames) are designed, approved by the owner and permanently frozen** (D-043): see the [acceptance record](V2_DESIGN_ACCEPTANCE.md).
+- **18 screens have an approved update** on page 13 in Figma. Build the screen with its update: the update is valid for the parts it lists, the first frame for everything else. See the [list of changes](V2_ADDITIONS.md#changes-to-accepted-screens).
 - **None of the new screens is live.** Two exist as previews with made-up data: the Principal dashboard and Take attendance.
 - **Claude builds, and Codex reviews independently (D-038). Building has not started and is on hold** until the points of the [readiness checklist](../engineering/READINESS_CHECKLIST.md) are met. After that, each batch of the [roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md) needs the owner's permission.
 - **The product rules are decided (D-039).** Two functions were added to Version 2.0: online recovery for families and documents (D-040, D-041). Facts from the institution are still missing: see the [decision register](DECISION_REGISTER.md).
@@ -46,11 +45,11 @@ If a screen and the engineering handoff disagree about data or permissions, the 
 | 3 Ready to build | **Yes**: the design, rules and service exist. **Part**: some of the screen has a tested service. **Layout**: the service is missing and is built in the batch, or the final text is missing. |
 | 4 Built | The new design runs in the application. **Preview only** means an isolated page with made-up data. |
 | 5 Tested in development | What Codex tested with made-up records. It names the service, not the screen. Nothing was tested in production. |
-| 6 Waits for | What is missing. DR numbers are in the [decision register](DECISION_REGISTER.md), “Update” means a designed addition that waits for approval, see [below](#design-additions). |
+| 6 Waits for | What is missing. DR numbers are in the [decision register](DECISION_REGISTER.md), “Update” means that this part is drawn in the approved update of the screen, see [below](#design-additions). |
 | 7 Version 3.0 | The part that comes in the next version |
 | Batch | Place in the [roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) |
 
-Ready to build: Yes 11, Part 16, Layout 33. **No screen waits for a product rule any more.** The 4 new screens and the parts marked “update” wait for the approval of their design. F-08 was corrected from Yes to Layout on 2026-12-14: the old page saves nothing.
+Ready to build: Yes 11, Part 16, Layout 33. **No screen waits for a product rule any more.** No screen waits for its design. F-08 was corrected from Yes to Layout on 2026-12-14: the old page saves nothing.
 
 Column 5 is taken from the engineering handoff. Claude did not run those tests.
 
@@ -69,7 +68,7 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | [P-09 Parents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-13935) | Yes | Yes | Part | No | Approve, decline and end a link | A service for the parent list and the family record (update) | — | V2-09 |
 | [P-10 Administration](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-15877) | Yes | Yes | Part | No | Staff account services | Rooms; grading scale to show (DR-02) | — | V2-07 |
 | [P-11 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-22953) | Yes | Yes | Layout | No | No | A profile service | — | V2-05 |
-| [P-12 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-12706) | Yes | **Waits for review** | Layout | No | No | Document service; teacher assignments for review (DR-25) | — | V2-12 |
+| [P-12 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-12706) | Yes | Yes | Layout | No | No | Document service; teacher assignments for review (DR-25) | — | V2-12 |
 
 ### Teacher
 
@@ -85,7 +84,7 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | [T-08 Messages](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-9371) | Yes | Yes | Layout | No | No | Conversations, retention (DR-03, DR-04) | — | V2-15 |
 | [T-09 Reports](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-10479) | Yes | Yes | Layout | No | No | Class reports; preparing and sending (DR-06, update) | — | V2-14 |
 | [T-10 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-12073) | Yes | Yes | Layout | No | No | A profile service | — | V2-04 |
-| [T-11 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-10291) | Yes | **Waits for review** | Layout | No | No | Document service; assignments of V2-08 (DR-25) | — | V2-12 |
+| [T-11 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-10291) | Yes | Yes | Layout | No | No | Document service; assignments of V2-08 (DR-25) | — | V2-12 |
 
 ### Parent
 
@@ -111,7 +110,7 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | [S-05 Schedule](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-27685) | Yes | Yes | Layout | No | No | Published timetable (DR-09) | — | V2-10 |
 | [S-06 Courses](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-28605) | Yes | Yes | Layout | No | No | A service for courses | — | V2-10 |
 | [S-07 Your account](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-30587) | Yes | Yes | Layout | No | No | A profile service | — | V2-10 |
-| [S-08 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-5990) | Yes | **Waits for review** | Layout | No | No | Document service; report page with V2-14 (DR-24, DR-25) | — | V2-12 |
+| [S-08 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-5990) | Yes | Yes | Layout | No | No | Document service; report page with V2-14 (DR-24, DR-25) | — | V2-12 |
 
 ### Administrator
 
@@ -124,7 +123,7 @@ Column 5 is taken from the engineering handoff. Claude did not run those tests.
 | [A-05 School years](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-2623) | Yes | Yes | Layout | No | No | New storage for years, terms and days (DR-11, update) | — | V2-06 |
 | [A-06 Grades and classes](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-5047) | Yes | Yes | Layout | No | No | Class needs a school, grade and year | — | V2-06 |
 | [A-07 Subjects](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-6952) | Yes | Yes | Layout | No | No | School and status for a subject (DR-10, update) | — | V2-06 |
-| [A-08 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-16039) | Yes | **Waits for review** | Layout | No | No | Document service and rules (DR-25) | — | V2-12 |
+| [A-08 Documents](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-16039) | Yes | Yes | Layout | No | No | Document service and rules (DR-25) | — | V2-12 |
 
 ### Sign in and registration
 
@@ -388,13 +387,12 @@ Leave these out, also where an old page has them: student messages, a contact fo
 
 ## Design additions
 
-**No design is missing for Version 2.0.** All items that were listed here as DN-01 to DN-04 and DN-10 to DN-15, and the new Student Documents screen, are designed (D-042). They **wait for the owner’s review** and are not approved yet.
+**No design is missing for Version 2.0.** All items that were listed here as DN-01 to DN-04 and DN-10 to DN-15, and the new Student Documents screen, are designed and **approved by the owner** (D-043).
 
 - Full list, every change of an approved screen, links and previews: [V2_ADDITIONS.md](V2_ADDITIONS.md).
 - Behaviour, validation, states, dialogs and permissions: [specifications of the additions](SCREEN_SPECIFICATIONS.md#additions-of-2026-12-14-new-screens).
-- If an update is not approved in time, the approved screen is built without that part, and the part stays open.
 - A gap that is found while building gets the next free number, DN-16, in this section. The owner decides about it.
 
 ## Asking for a change
 
-The 56 approved screens are frozen. Report a fault with the screen ID, the width and a screenshot. The project owner decides whether an approved screen changes. A wish goes to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).
+All 60 screens are permanently frozen (D-043). Report a fault with the screen ID, the width and a screenshot. If building needs a deviation from the design, document it first: what differs, why, and a picture. The project owner decides before it is built. A wish goes to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md).

@@ -51,6 +51,7 @@ Nothing here is part of Version 2.0, and nothing here is approved or started. Wo
 | V3-32 | Move the public website parts into the library, and remove "(proposed)" from their names | After they are built once |
 | V3-33 | Remove the old BS2 V1 and exploration variables | Only after a check that nothing uses them |
 | V3-34 | Draw the portal screens at 1280 and 768, and make clickable prototypes | Only if building shows that the templates are not enough |
+| V3-35 | Show the menu entry Documents as a standard entry in the library’s sidebar sets | In Version 2.0 it is an override of a hidden entry. No visible difference. |
 
 ## Small differences in the previews
 

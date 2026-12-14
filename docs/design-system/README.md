@@ -1,6 +1,6 @@
 # Baltimore Schools 2.0: Design System
 
-> **The 56 original screens of Version 2.0 are accepted and frozen (2026-12-14, D-037).** See the [acceptance record](V2_DESIGN_ACCEPTANCE.md). 4 new screens and 18 updates are designed and wait for the owner’s review (D-042): see the [additions](V2_ADDITIONS.md). Claude builds and Codex reviews (D-038); building has not started. Approved screens change only with the owner's written permission.
+> **All 60 screens of Version 2.0 are accepted and permanently frozen (2026-12-14, D-043).** See the [acceptance record](V2_DESIGN_ACCEPTANCE.md). Claude builds and Codex reviews (D-038); building has not started. Approved screens change only with the owner's written permission.
 
 ## Ownership
 
@@ -53,7 +53,7 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
 | [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Migration of the 11 approved screens: links, differences, deprecated parts |
 | [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | **Start here to build:** all 60 screens, implementation matrix, rules for forms, states and accessibility |
-| [V2_ADDITIONS.md](V2_ADDITIONS.md) | New screens, every change of an approved screen, links and previews. Waits for the owner’s review |
+| [V2_ADDITIONS.md](V2_ADDITIONS.md) | New screens, every change of an approved screen, links and previews. Approved (D-043) |
 | [Readiness checklist](../engineering/READINESS_CHECKLIST.md) | What must be true before building, before real use and before production |
 | [Review package](../engineering/CODEX_REVIEW_PACKAGE.md) | Everything Codex needs for the independent review |
 | [Roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md) | Batches V2-01 to V2-18: order, content, tests, review |
@@ -91,7 +91,7 @@ Each phase ends at an owner approval checkpoint. Approval covers the design. Wha
 | 6 | Pilot migration (pixel parity), then refined pilots | **Approved (D-036)** ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
 | 7 | Product design from the library (Claude, D-028) | **Approved (D-036)**, all 47 screens |
 | 8 | Public website, Administrator setup, final audit and handoff | **Approved and closed (D-037)** ([PHASE_8_REPORT.md](PHASE_8_REPORT.md)) |
-| 9 | Additions for Version 2.0: documents, recovery for families and the gaps of D-039 | **Waits for the owner’s review (D-042)** ([V2_ADDITIONS.md](V2_ADDITIONS.md)) |
+| 9 | Additions for Version 2.0: documents, recovery for families and the gaps of D-039 | **Approved and closed (D-043)** ([V2_ADDITIONS.md](V2_ADDITIONS.md)) |
 
 ## Governance
 
