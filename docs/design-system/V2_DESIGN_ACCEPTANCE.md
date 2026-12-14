@@ -31,7 +31,7 @@ Links to each screen and frame are in the [final handoff](V2_FINAL_HANDOFF.md#sc
 | Is it built? | **No.** Two screens, P-01 and T-02, exist as previews with made-up data. |
 | Is it tested in use? | **No.** Codex tested some services in development with made-up records. |
 | Is it ready for production? | **No.** See the [implementation backlog](IMPLEMENTATION_BACKLOG.md). |
-| Are the open policies decided? | **No.** See the [decision register](DECISION_REGISTER.md). |
+| Are the product rules decided? | **Yes, since D-039.** The facts from the institution are still missing. See the [decision register](DECISION_REGISTER.md). |
 
 ## Phases
 
@@ -43,4 +43,12 @@ All closed: 0 Setup (D-029), 1 Foundations (D-031), 2 Core components (D-032), 3
 - A fault found while building is reported with the screen ID. The owner decides whether the design changes.
 - New ideas go to the [Version 3.0 backlog](V3_DESIGN_BACKLOG.md). Work on Version 3.0 has not started.
 - The picture baselines in [BASELINES.md](BASELINES.md) stay as they are.
-- Nobody has been given the implementation. The owner will assign it separately.
+- Claude builds and Codex reviews (D-038). Building starts only after the owner authorizes a batch of the [roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md).
+
+## Additions after acceptance
+
+**Not part of this acceptance. Waiting for the owner’s review.**
+
+The owner added online recovery for families (DR-21) and documents (DR-24, DR-25) to Version 2.0 and authorized the missing designs (D-040 to D-042). They are finished: 4 new screens and updates of 18 accepted screens, 66 frames together. With them Version 2.0 has 60 screens in 213 frames.
+
+The 56 accepted screens were not edited. Every difference is listed in [V2_ADDITIONS.md](V2_ADDITIONS.md#changes-to-accepted-screens). When the owner approves, the date and any exceptions are recorded here.

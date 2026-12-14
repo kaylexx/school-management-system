@@ -1,6 +1,6 @@
 # Screen Specifications: Version 2.0
 
-**Date:** 2026-12-14. Exported from the notes beside each screen in Figma, so that building does not depend on reading them there. **Status:** approved and frozen (D-037).
+**Date:** 2026-12-14. Exported from the notes beside each screen in Figma, so that building does not depend on reading them there. **Status:** the 56 original screens are approved and frozen (D-037). The [4 new screens](#additions-of-2026-12-14-new-screens) and [18 updates](#additions-of-2026-12-14-updates-of-approved-screens) at the end wait for the owner’s approval (D-042).
 
 Read this with the [final handoff](V2_FINAL_HANDOFF.md), which has the rules for all screens, the build order and the status of each screen.
 
@@ -8,15 +8,23 @@ Read this with the [final handoff](V2_FINAL_HANDOFF.md), which has the rules for
 
 ## Where newer rules replace a note
 
-| Screen | Note | Use instead |
-|---|---|---|
-| P-03 | "The teacher corrects it in Take attendance" | After the final save only a verified principal can correct a mark, with a reason. Whether teachers can ask for a correction is open (DR-18). |
-| T-03 | Automatic absence and a message to families | Closed. Build nothing before DR-05 and DR-07 are decided. |
-| P-02, P-10, T-04, S-02, F-03 | Grading scale, G-1 | DR-02 |
-| A-01 | Reference data stays out of the menu | School years, Grades and classes, and Subjects are approved as A-05 to A-07. They appear in the menu when they are built. |
-| P-04, P-10 | Shared rooms | DR-08 |
-| A-07 | Only the administrator chooses the teacher | Open: DR-10 |
-| P-05, T-08, F-07 | Message history and who reads messages | DR-03 and DR-04 |
+Where an approved note and a rule differ, the rule is right. Most of these points are now drawn as an update. Until the owner approves an update, build the approved screen without that part.
+
+| Screen | Note | Use instead | Drawn in |
+|---|---|---|---|
+| P-03, T-02 | "The teacher corrects it in Take attendance" | After the final save only a verified principal corrects, with a reason. A teacher can ask for it (DR-18). | Updates P-03, T-02 |
+| T-02, T-03 | "No message was sent", and automatic absence | Only a suggestion until the teacher confirms (DR-07). Families are told 30 minutes after the final save (DR-05), from batch V2-15. | Updates T-02, T-03 |
+| P-02, P-10, T-04, S-02, F-03 | Grading scale, G-1 | One district scale for each school year, with approved exceptions (DR-02). Until the official scale is supplied, show the percentage only. | Update A-03 |
+| A-01 to A-04 | Reference data stays out of the menu | School years, Grades and classes, Subjects and Documents appear in the menu when they are built. | Updates A-02, A-03 |
+| P-04, P-10 | Shared rooms | Only the principal, with reason, period and check of places (DR-08) | Update P-04 |
+| A-07 | The administrator chooses the teacher | The principal of the school assigns teachers (DR-10) | Updates A-07, P-08 |
+| A-05 | One calendar | Exceptions for a school after approval (DR-11) | Update A-05 |
+| P-06, T-09 | Reports show figures only | Teachers prepare academic reports, and the principal publishes them (DR-06) | Updates T-09, P-06 |
+| P-05, T-08, F-07 | Message history and who reads messages | The people in the conversation, and named reviewers with a recorded reason (DR-03). Retention is a setting (DR-04). | Update P-05 |
+| U-01, U-07, W-01 to W-06 | Parents and students call the school office | Online recovery and help by the school (DR-16, DR-21). The office stays the second way. | Updates U-07, W-02, P-09, P-07, A-02 |
+| F-06 | Documents: proposed, notice only | Part of Version 2.0 (DR-24, DR-25) | Update F-06 |
+| S-01 | No messages | Students can read announcements (DR-20). They cannot write. | Update S-01 |
+| F-08, S-07 | Choices and password change "exist" | They do not. The old parent page saves nothing, and there is no password change for students. | Not needed: the approved screens are right, the services are missing |
 
 In dialogs and states, the parts are in reading order: title, text, fields with example values, then buttons. All names and values are made up.
 
@@ -76,6 +84,8 @@ Each bar has its label, count and share as text. The diagnostics strip and the e
 
 ### P-03 Attendance
 
+> **Update designed, waits for the owner’s approval:** [P-03 Attendance, corrections](#p-03-attendance-corrections-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=116-11373) · principal/attendance.php and principal/attendance_reporting.php
 
 Read only. Teachers mark attendance; the principal reviews it and finds lessons that were not recorded.
@@ -101,6 +111,8 @@ Read only. Teachers mark attendance; the principal reviews it and finds lessons 
 Rates always come with the two numbers behind them. Not recorded is a word and an icon, not only a colour.
 
 ### P-04 Schedule
+
+> **Update designed, waits for the owner’s approval:** [P-04 Schedule, shared room for a period](#p-04-schedule-shared-room-for-a-period-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-3599) · principal/schedule.php
 
@@ -134,6 +146,8 @@ The week is a real table with row and column headers. On phones the same lessons
 
 ### P-05 Communications
 
+> **Update designed, waits for the owner’s approval:** [P-05 Communications, students and reviewers](#p-05-communications-students-and-reviewers-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-5052) · principal/communications.php
 
 Messages from the school to families. Nothing is sent before the review step, and the page never reports a success that the server did not confirm.
@@ -166,6 +180,8 @@ After sending, focus moves to the result. The counter is announced at 140 and 16
 
 ### P-06 Reports
 
+> **Update designed, waits for the owner’s approval:** [P-06 Reports, publish academic reports](#p-06-reports-publish-academic-reports-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=118-13190) · principal/reports.php
 
 Choose a report, set the period, read it on the page. Downloads and scheduled emails stay hidden until they really work.
@@ -192,6 +208,8 @@ Choose a report, set the period, read it on the page. Downloads and scheduled em
 After Show report, focus moves to the report title. The table has a caption with the period.
 
 ### P-07 Students
+
+> **Update designed, waits for the owner’s approval:** [P-07 Students, student record](#p-07-students-student-record-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-31560) · principal/students.php (closed) and student_directory.php (names and IDs only)
 
@@ -228,6 +246,8 @@ The student name is the row header and the link. Each View link includes the nam
 
 ### P-08 Teachers
 
+> **Update designed, waits for the owner’s approval:** [P-08 Teachers, subjects and classes](#p-08-teachers-subjects-and-classes-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-11627) · principal/teachers.php (closed) · staff accounts are open
 
 Who teaches what, and how many students. Accounts are created by invitation; the school never sets a teacher’s password.
@@ -259,6 +279,8 @@ Who teaches what, and how many students. Accounts are created by invitation; the
 Account status is always a word. The destructive button is last in the reading order, never first in focus.
 
 ### P-09 Parents
+
+> **Update designed, waits for the owner’s approval:** [P-09 Parents, family record](#p-09-parents-family-record-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=119-13935) · principal/parents.php (closed until family links can be checked, B1-12)
 
@@ -382,6 +404,8 @@ The warning is the first thing after the page title. Now and Free are words, not
 
 ### T-02 Take attendance
 
+> **Update designed, waits for the owner’s approval:** [T-02 Take attendance, saved lesson](#t-02-take-attendance-saved-lesson-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-13104) · teacher/attendance.php · visual baseline: approved Teacher Attendance
 
 Mark a whole class quickly and save once. All 28 students are shown on desktop. The phone frame shows the first 6; the other 22 follow in the same card.
@@ -420,6 +444,8 @@ Mark a whole class quickly and save once. All 28 students are shown on desktop. 
 Each student is a radio group named after the student. The save bar never covers the focused row. Counts are announced after marking stops, not on every change.
 
 ### T-03 Auto-absence
+
+> **Update designed, waits for the owner’s approval:** [T-03 Auto-absence](#t-03-auto-absence-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-16797) · teacher/auto_absence.php
 
@@ -610,6 +636,8 @@ Unread uses weight and the word New. On phones, focus moves to the conversation 
 
 ### T-09 Reports
 
+> **Update designed, waits for the owner’s approval:** [T-09 Reports, academic reports](#t-09-reports-academic-reports-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=120-10479) · teacher/reports.php
 
 The same page pattern as Principal Reports, for this teacher’s classes only. Behaviour reports, PDF and Excel are left out until they exist.
@@ -668,6 +696,8 @@ Every field has a visible label and the right autocomplete value. Pasting a pass
 ## Student
 
 ### S-01 Overview
+
+> **Update designed, waits for the owner’s approval:** [S-01 Overview, announcements](#s-01-overview-announcements-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=122-22584) · student/index.php
 
@@ -989,6 +1019,8 @@ One real table with day and period headers. On phones the same lessons are a lis
 
 ### F-06 Documents
 
+> **Update designed, waits for the owner’s approval:** [F-06 Documents](#f-06-documents-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-4019) · parent/documents.php (sample documents only today)
 
 First pair: what families see until real documents exist. Second pair: the proposed page.
@@ -1099,6 +1131,8 @@ Each count says what it counts. A count that cannot be read says Not available, 
 
 ### A-02 Users
 
+> **Update designed, waits for the owner’s approval:** [A-02 Users, parent or student account](#a-02-users-parent-or-student-account-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-8643) · admin/user.php · staff_account.php
 
 One list for all accounts. Staff choose their own password from an invitation. Deleting becomes Turn off, so records stay.
@@ -1133,6 +1167,8 @@ One list for all accounts. Staff choose their own password from an invitation. D
 Open includes the name for screen readers. Account status is a word with an icon.
 
 ### A-03 Schools
+
+> **Update designed, waits for the owner’s approval:** [A-03 Schools, contact and grading scale](#a-03-schools-contact-and-grading-scale-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-11062) · admin/school.php
 
@@ -1190,6 +1226,8 @@ The one account page an administrator needs now. Opened from the account menu. T
 Pasting is allowed. autocomplete: current-password and new-password. The result is announced and focus moves to it.
 
 ### A-05 School years
+
+> **Update designed, waits for the owner’s approval:** [A-05 School years, exceptions](#a-05-school-years-exceptions-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-2623) · Replaces admin/session.php
 
@@ -1283,6 +1321,8 @@ The grades and classes of each school. All four portals already read classes, bu
 The actions include the class name for screen readers, for example “Open class 7B”. Zero students is also written as “No students yet”.
 
 ### A-07 Subjects
+
+> **Update designed, waits for the owner’s approval:** [A-07 Subjects, panel without teacher](#a-07-subjects-panel-without-teacher-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=140-6952) · Replaces admin/course.php
 
@@ -1479,6 +1519,8 @@ One error text for too old, used and cancelled, so it does not reveal which.
 
 ### U-07 Staff account recovery
 
+> **Update designed, waits for the owner’s approval:** [U-07 Reset your password](#u-07-reset-your-password-update).
+
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=123-15703) · portal/staff_recover.php
 
 Two steps, one task on each page. Today both forms are on one page.
@@ -1581,6 +1623,8 @@ One h1. Each section has an h2. Add a “Skip to main content” link as the fir
 | campus | School building | Yes, with a real school |
 
 ### W-02 Help and contact
+
+> **Update designed, waits for the owner’s approval:** [W-02 Help and contact](#w-02-help-and-contact-update).
 
 [Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2781) · New page
 
@@ -1691,3 +1735,1027 @@ For a wrong address on the public website. Inside the portals, the library state
 **Accessibility**
 
 The page title and the h1 say that the page was not found.
+
+## Additions of 2026-12-14: new screens
+
+**Status: designed, not yet approved by the owner (D-042).** They are on [page 13 of the product file](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=156-106). Who may do what with documents is in the [access model](DECISION_REGISTER.md#documents-who-may-do-what). In the column "Status", "New" means that a service must be built, and "Exists" means that Codex tested it in development.
+
+Dialogs for phones have the same content in another order of buttons; both are listed when they differ.
+
+### S-08 Documents (new)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-5990) · New page: student/documents.php. Menu: Learning, below Courses
+
+Frames: [Documents · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-5991) · [Documents · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-6936) · [Document details · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-7094) · [Document details · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-7426) · [Academic report · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-7570) · [Academic report · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-8351)
+
+Documents that the school has released to this student. Read and download only. A document that only parents may see is never listed here, not even its title.
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | The signed-in student, for released documents only. |
+| When a document is listed | It is released, not withdrawn, visible for students, and the audience includes this student: by name, class, grade or whole school (own school), or it is a district document for that school. |
+| Never listed | Documents for parents only, for other students, drafts, documents in review, withdrawn and internal documents. The page does not say that they exist. |
+| Class change | Class and grade are checked whenever the page is opened. After a class change, documents of the old class are no longer listed. |
+| Data needed | Title, type, sender, release date, file type, size, short text. No staff notes and no audience list. |
+| File access | Never a public address. The file goes through a checked request, with the right type and file name, and is not kept in shared caches. Opening is recorded without the content. |
+| Not yours, or does not exist | One answer for both: “This document is no longer available”. It does not reveal which. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Open Documents | Lists released documents, newest first. Each row has title, type, sender and date. | New service (DR-24, DR-25) |
+| Filter by type or search | Types: academic report, school calendar, examination schedule, learning material, school information. On phones, Filters opens the same choice. | New |
+| Open a document | Opens the details page. The server checks access again. | New |
+| Open or Download the file | Open shows the file in a new tab. Download saves it. Both check access on every request. | New |
+| Open an academic report | Opens the report page, not a file. It exists after the principal has published the report. Print uses the browser. | Release of one report exists. Page: new |
+| Upload or share a document | Not offered. | By design |
+
+**States**
+
+- **Loading documents**: Fetching the documents released to you.
+- **No documents yet**: Documents appear here when the school releases them to you.
+- **No document matches**: Check the spelling or clear the filter. · Clear filters
+- **Documents not available**: Try again in a few minutes. · Try again
+- **This document is no longer available**: The school may have taken it back. Ask the school office if you need it. · Go to overview
+- **The file did not open**: Nothing is wrong with your account. Try again, or ask the school office.
+- **You are signed out**: Sign in again to open the document. · Sign in
+
+**Accessibility**
+
+The document name is the link and the row header. Open and Download include the document name for screen readers. Type and size are text. On phones the whole row is one link, at least 44 pixels high.
+
+### T-11 Documents (new)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-10291) · New page: teacher/documents.php. Menu: My classes, below Schedule
+
+Frames: [Documents · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-10292) · [Documents · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-11241) · [Returned document · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-11395) · [Returned document · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-11882)
+
+Teachers prepare documents for their own classes and send them to the principal. Nothing is visible to students or parents before the principal releases it.
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | Teachers, for the classes they teach now. They see only documents that they prepared. |
+| Validation | Title 3 to 120 characters. Type, file, audience and visibility are required. File types and size follow the rules on A-08. |
+| Types | Only the types that the district rules allow teachers to prepare. |
+| Not allowed | Releasing, seeing documents of other teachers, choosing classes of other teachers. |
+| When the teacher leaves the class | The document stays with the school. The teacher can no longer open it or send it. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Add document | Panel with title, type, file, who it is for, and who can see it. Save draft or Send for review. | New service |
+| For | Only own classes, or single students in them. Not a grade or the whole school. | Teacher and class assignment: V2-08 |
+| Who can see it | Nothing is chosen in advance. Sending is not possible without a choice. | New (DR-25) |
+| Send for review | Goes to the principal of the school. The teacher can read it, but not change it. | New |
+| Take back | Only while it waits for review. It becomes a draft again. | New |
+| Returned | Shows the reason. Change it and send it again. This makes a new version. | New |
+| Released | Read only. To change or withdraw it, ask the principal. | By design |
+
+**States**
+
+- **Loading your documents**: Fetching drafts and sent documents.
+- **No documents yet**: Add the first document for one of your classes.
+- **No document matches**: Check the title or clear the filters. · Clear filters
+- **Documents not available**: Nothing was changed. Try again in a few minutes. · Try again
+- **Sent to Morgan Reed for review**: Students and parents cannot see it yet.
+- **Check 2 fields**: File, and Who can see it.
+- **This file is too large**: Choose a file of 10 MB or less.
+- **This type of file is not allowed**: Save the document as a PDF and try again.
+- **The file could not be checked**: It was not saved. Try again, or use another file.
+- **You cannot open this document**: It may not exist, or it belongs to a class that you do not teach. · Go to overview
+
+**Dialogs and panels**
+
+- **Add document**: Title · Forces and motion: worksheet · People see this title. · Type · Learning material · File · Choose another file · forces-worksheet.pdf · 180 KB · PDF, up to 10 MB · For · One class · Class · Class 7B · 28 students · Who can see it · Students and parents · Only parents · Only students · Short text (optional) · What is this document about? · Save draft · Send for review
+- **Take this document back?**: Morgan Reed can no longer review it. It becomes a draft. · Leave it · Take back
+
+**Accessibility**
+
+Who can see it is a radio group with its own label. The name of the chosen file is announced. Errors are in a summary at the top and beside each field. Status is always a word.
+
+### P-12 Documents (new)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-12706) · New page: principal/documents.php. Menu: School operations, below Reports
+
+Frames: [Documents to review · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-12707) · [Documents to review · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-13328) · [School documents · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-13531) · [School documents · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-14444) · [Review document · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-14660) · [Review document · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-15098)
+
+The principal manages, reviews and releases all documents of the own school. District documents are read only here.
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | The principal with verified authority for this school. Other schools are never listed. |
+| Audiences | Chosen students, families of chosen students, one or more classes, one or more grades, or the whole school. |
+| Who can see it | Students and parents, only parents, or only students. Required, never chosen in advance. Families of chosen students always means only parents. |
+| Status | Draft, Waiting for review, Released, Withdrawn. Returned goes back to the teacher. A withdrawn document is released again only as a new version. |
+| Two people decide at once | The second one gets “Already decided” and sees the current status. |
+| History | Who did what and when, with the reason, for all versions. It cannot be changed. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Review a document | Opens the document with the audience, the file and the history. | New service |
+| Release | Asks once. Then the people listed can see the document. | New. Same pattern as the release of a verified report |
+| Return to teacher | Needs a reason. The teacher sees it. | New |
+| Add document | Same panel as for teachers, with more audiences: chosen students, families of chosen students, classes, grades, whole school. Save draft or Release. | New |
+| Withdraw | Stops access at once. Needs a reason. The record stays. | New |
+| Replace the file | Makes a new version. The old one is kept for the record. Only the new one is visible. | New |
+| From the district | Released district documents for this school. Read only. | New (A-08) |
+| Academic reports | Not here. They are published on Reports (P-06) and then appear for families by themselves. | DR-06 |
+
+**States**
+
+- **Loading documents**: Fetching documents of your school.
+- **Nothing to review**: Documents from teachers appear here.
+- **No documents yet**: Add the first document of your school.
+- **No document matches**: Check the title or clear the filters. · Clear filters
+- **Documents not available**: Nothing was changed. Try again in a few minutes. · Try again
+- **Lab safety rules is released**: 29 students and 26 parents can open it now.
+- **Already decided**: This document was returned at 2:05 PM. The page is up to date now.
+- **The document was not released**: Nobody can see it. Try again in a few minutes.
+- **This file is too large**: Choose a file of 10 MB or less.
+- **This type of file is not allowed**: Save the document as a PDF and try again.
+- **The file could not be checked**: It was not saved. Try again, or use another file.
+- **You cannot open this document**: It may not exist, or it belongs to another school. · Go to dashboard
+
+**Dialogs and panels**
+
+- **Add document**: Title · Trip form, science museum · People see this title. · Type · Form · File · Choose another file · trip-form.pdf · 120 KB · PDF, up to 10 MB · For · Classes · Classes · Class 7B · Who can see it · Students and parents · Only parents · Only students · Short text (optional) · Print it, sign it and return it to the school office. · Save draft · Release
+- **Release this document?**: Lab safety rules · For · Class 8C · Who can see it · 29 students and 26 parents · They can open it at once · You can withdraw it later. Copies that people have downloaded stay with them. · Cancel · Release
+- **Return to Alex Rivera?**: Lab safety rules · Reason · What should change? · Alex Rivera sees this text. · Cancel · Return document
+- **Withdraw this document?**: Trip form, science museum · 25 parents lose access at once · Copies that people have downloaded stay with them. · Reason · For the school record only · Keep document · Withdraw
+- **Release this document?**: Lab safety rules · For · Class 8C · Who can see it · 29 students, 26 parents · They can open it at once · You can withdraw it later. Copies that people have downloaded stay with them. · Release · Cancel
+
+**Accessibility**
+
+The number of people is text. The dialog starts at its title, so Release is never in focus first. After a decision, focus moves to the result message. The reason has a visible label.
+
+### A-08 Documents (new)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-16039) · New page: admin/documents.php. Menu: Workspace, below Schools
+
+Frames: [District documents · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-16040) · [District documents · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-16942) · [Rules · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-17109) · [Rules · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-17903)
+
+Administrators manage the documents of the district and the rules for documents. School documents belong to the principal and are not listed here.
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | Administrators only. |
+| Audience of a district document | All schools or chosen schools, and all grades or chosen grades. Never a single student: that is a school document. |
+| Who can see it | Students and parents, only parents, or only students. Required. |
+| Limits of the administrator | Cannot release, change or read documents of a school. |
+| Change of a rule | Recorded with the old and the new value. Released documents stay as they are. |
+| Facts that are still missing | Types, size and period are settings with example values. Missing values do not stop development. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Add document | Panel with title, type, file, schools, grades, and who can see it. Save draft or Release. | New service |
+| Release | Asks once. Families see the document, and the principals of the schools can read it. | New |
+| Withdraw | Stops access at once. Needs a reason. | New |
+| Change the rules | Types, who may prepare them, file types and size. They count for new documents only. | New |
+| Open a school document | Not offered. The page does not show school documents or who reads them. | By design |
+
+**States**
+
+- **Loading documents**: Fetching district documents.
+- **No district documents yet**: Add the first document for your schools.
+- **No document matches**: Check the title or clear the filters. · Clear filters
+- **Documents not available**: Nothing was changed. Try again in a few minutes. · Try again
+- **Rules saved**: They count for new documents from now on.
+- **Rules not saved**: Choose at least one type of file.
+- **This file is too large**: Choose a file of 10 MB or less.
+- **This type of file is not allowed**: Save the document as a PDF and try again.
+- **The file could not be checked**: It was not saved. Try again, or use another file.
+- **You cannot open this page**: Only administrators can open it. · Go to dashboard
+
+**Dialogs and panels**
+
+- **Add district document**: Title · Summer program · Type · School information · File · Choose another file · summer-program.pdf · 310 KB · PDF, up to 10 MB · Schools · North Harbor Middle School · Grades · Grade 8 · Who can see it · Students and parents · Only parents · Only students · Short text (optional) · What is this document about? · Save draft · Release
+- **Release to all schools?**: District calendar 2026–27 · Schools · 3 · Who can see it · Students and parents · They can open it at once · You can withdraw it later. Copies that people have downloaded stay with them. · Cancel · Release
+- **Withdraw this document?**: Bus routes, winter · Parents of 2 schools lose access at once · Copies that people have downloaded stay with them. · Reason · For the district record only · Keep document · Withdraw
+
+**Accessibility**
+
+The two tabs are links with their own addresses. Rules that cannot be changed are text, not disabled switches.
+
+## Additions of 2026-12-14: updates of approved screens
+
+**Status: designed, not yet approved by the owner (D-042).** The approved frames are not changed. Each section starts with the table "What changed from the approved screen". Everything that is not in that table stays as approved.
+
+### P-03 Attendance, corrections (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-42719) · principal/attendance.php
+
+Frames: [Attendance · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-42720) · [Attendance · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-43279) · [Lesson · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-43624) · [Lesson · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-44642)
+
+The report page gets one new card with requests from teachers. A lesson opens on its own page, where the principal can correct a saved mark with a reason.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Purpose of the page | Read only. “The teacher corrects it in Take attendance.” | The principal corrects saved marks | DR-18 |
+| Card “Correction requests” | Not there | New, first card on the right | DR-18 |
+| Page of one lesson | Described, not drawn | New page with marks, requests and history | DR-18 |
+| Menu | No Documents | Entry “Documents” in School operations | DR-25 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can correct | The principal with verified authority for this school. Teachers and administrators cannot. |
+| When | Only marks of a lesson with a final save. An unmarked student in an unfinished lesson is the teacher’s task. |
+| Values | Present, Absent or Late. Not the saved mark. |
+| Reason | Required, 5 to 300 characters. |
+| Request already decided | The second decision is refused, and the page shows the result. |
+| History | Old and new mark, person, time, reason, and the request if there was one. It cannot be changed or deleted. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Review a request | Opens the dialog with the reason of the teacher. | Request service: new. Correction service: exists (verified attendance) |
+| Correct the mark | Saves the new mark and the reason. The teacher is told on T-02. | Exists, without the request |
+| Keep the mark | Needs a short reason. The teacher sees it. | New |
+| Correct without a request | Same dialog, opened with Correct. | Exists |
+
+**States**
+
+- **No requests waiting**: Requests from teachers appear here.
+- **Pax Underhill is now Present**: The old mark is kept in the history.
+- **Already decided**: This request was answered at 11:40 AM. The page is up to date now.
+- **The mark was not corrected**: Nothing was changed. Try again in a few minutes.
+- **You cannot open this lesson**: You can only see the schools you are responsible for. · Go to dashboard
+
+**Dialogs and panels**
+
+- **Correct this mark?**: Pax Underhill · Class 7B, Period 2, 11 December · Saved mark · Late · Asked by · Alex Rivera, 11:05 AM · “Pax was here on time. I marked the wrong row.” · New mark · Present · Absent · Late · Your reason · Alex Rivera confirmed the mistake. · Kept in the history. · Keep Late · Correct mark
+- **Keep the saved mark?**: Gideon Marsh · Absent · Reason · Alex Rivera sees this text. · Back · Keep Absent
+- **Correct this mark?**: Pax Underhill · Period 2 · Saved mark · Late · New mark · Present · Absent · Late · Your reason · Why is the mark wrong? · Correct mark · Keep Late
+
+**Accessibility**
+
+The buttons include the name of the student. The saved mark is read before the new one. After the decision, focus moves to the result message.
+
+### P-04 Schedule, shared room for a period (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-18901) · principal/schedule.php
+
+Frames: dialogs only, see the section
+
+Only the dialog changes. An exception now has a first and a last day, and it checks the places.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Dialog “Allow a shared room?” | Reason only | Reason, first day, last day, and the number of places | DR-08 |
+| Banner “Proposed” | In the dialog | Left out | DR-08 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can allow it | The principal with verified authority for this school. |
+| Period | First and last day are required and inside the school year. After the last day the clash is shown again. |
+| Places | Students of both classes are counted against the places of the room. More students than places: refused. |
+| History | Person, time, reason and period are kept. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Allow shared use | Saves the exception. Both lessons keep the room for this period. | New, V2-08 |
+| End it earlier | Same dialog, with End now. | New |
+
+**States**
+
+- **Lab 2 has too few places**: 55 students, 30 places. Choose another room.
+- **Check the dates**: The last day is before the first day.
+- **Shared use allowed**: Library, Wednesdays in Period 5, until 29 January 2027.
+
+**Dialogs and panels**
+
+- **Allow a shared room?**: Library · Wednesday, Period 5 · Classes · Class 8A and Class 8C · Students and places · 57 of 60 · First day · 12/16/2026 · MM/DD/YYYY · Last day · 01/29/2027 · MM/DD/YYYY · Reason · For example: joint reading project · Your name, the time and the reason are kept. · Choose another room · Allow shared use
+- **Allow a shared room?**: Library · Wednesday, Period 5 · Students and places · 57 of 60 · First day · 12/16/2026 · MM/DD/YYYY · Last day · 01/29/2027 · MM/DD/YYYY · Reason · For example: joint reading project · Allow shared use · Choose another room
+
+**Accessibility**
+
+Dates can be typed. The format is in the help of the field.
+
+### P-05 Communications, students and reviewers (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-19188) · principal/communications.php
+
+Frames: [Communications · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-19627) · [Communications · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-20006) · [Conversation, read only · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-20214) · [Conversation, read only · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-20533)
+
+Announcements can go to students, who only read them. Named reviewers can read a conversation with a recorded reason.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| “To” | Families only | Also students of one class, one grade or the whole school. Announcements only | DR-20 |
+| Text under the form title | Number of families with a phone number | For students: how many see it, and that they cannot answer | DR-20 |
+| Card “Review a conversation” | Not there | Only for named reviewers | DR-03 |
+| Page “Conversation, read only” | Not designed | New | DR-03 |
+| Card “Message rules” | “Proposed. Needs an approved policy” | Says the approved rule. “Kept for” stays “Not set yet” | DR-04 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Announcement to students | Shown in the portal only. No text message, no email and no answer. Never to one single student. |
+| Show until | Asked in the review step. Required, at most 30 days. Then the announcement disappears from S-01. |
+| Who reviews | People named by the institution. Being a principal is not enough. Until somebody is named, nobody sees the card. |
+| Reason | Required before the conversation opens: a kind of reason and a text. |
+| Access | Ends when the reviewer leaves the page, or after a set time. A new look needs a new reason. |
+| What is recorded | Person, conversation, reason and time. Not the content. |
+| Private messages to students | Not offered. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Send to students | Review step, then visible on S-01. | New, V2-15 |
+| Open a conversation | Dialog with search and reason, then the read-only page. | New, V2-15 |
+| Answer or delete as a reviewer | Not offered. | By design |
+
+**States**
+
+- **28 students can read it now**: It is on their Overview until 18 December.
+- **You cannot open this conversation**: You are not a named reviewer for this school.
+- **No conversation matches**: Check the names and the dates. · Clear filters
+
+**Dialogs and panels**
+
+- **Open a conversation**: Your name, the reason and the time are recorded · Person in the conversation · Sam Quinn · Conversation · Alex Rivera · about Avery Quinn · Kind of reason · Request of a parent · Reason · Sam Quinn asked the school to check this conversation. · Cancel · Open conversation
+- **Review announcement**: Students of Class 7B · Students · 28 · Show until · 12/18/2026 · MM/DD/YYYY. At most 30 days · Class 7B visits the harbor museum on Friday 18 December. Please return the signed form by Wednesday. · Only in the student portal · No text message is sent. Students cannot answer. · Keep editing · Show to 28 students
+
+**Accessibility**
+
+The notice “You read this as a reviewer” comes first on the page. Messages are a list with sender and time as text.
+
+### P-06 Reports, publish academic reports (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-47470) · principal/reports.php
+
+Frames: [Reports · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-48013) · [Reports · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-48458) · [Publish reports · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-48769) · [Publish reports · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-49162) · [Review one report · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-49436) · [Review one report · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-50176)
+
+One new card on Reports, a page to publish one or many, and the page to read one report first. Families see nothing before it is published.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “Academic reports” | Not there. Reports show figures only | New, first card | DR-06 |
+| Publish reports | Not designed | New page: one or more classes | DR-06 |
+| Review one report | Not designed | New page: the same view as families get | DR-06 |
+| Menu | No Documents | Entry “Documents” in School operations | DR-25 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can publish | The principal with verified authority for this school. |
+| What is published | A fixed copy of results, comments and attendance. If a grade changes later, families cannot open the report until the principal has checked it and published again. |
+| Missing parts | A class with a missing subject can be published only after a warning that names the subject. The report then says “No result”. |
+| Publish many | All chosen reports or none. The result says how many were published. |
+| Correct a published report | Return a subject, then publish again. This makes version 2. Families see the newest version with its number. |
+| Take a report back | Needs a reason. Families lose access at once. All versions stay in the record. |
+| Where families see it | Documents (S-08, F-06), as a page of the portal. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Review and publish | Opens the classes of the current report. | New, V2-14 |
+| Review one report | Shows what the family will read, one student after the other for the chosen classes. | Single reviewed report: exists |
+| Publish one or many | Asks first, with the number of reports. | One: exists. Many: new |
+| Return a subject | Needs a reason. The teacher can change and send it again. | New |
+| Terms and dates | Come from School years (A-05). They are not typed here. | Official dates: DR-19 |
+
+**States**
+
+- **Loading reports**: Counting the parts that teachers have sent.
+- **No report in progress**: Reports appear here when the term is set up.
+- **55 reports published**: Class 7A and Class 8A. Students and approved parents can read them now.
+- **A report changed while you were reading**: Noor Haddad sent a new version. Review Class 7A again.
+- **No report was published**: One report could not be checked. Nothing is visible to families. Try again.
+- **You cannot open these reports**: You can only see the schools you are responsible for. · Go to dashboard
+
+**Dialogs and panels**
+
+- **Publish 55 reports?**: Class 7A and Class 8A · mid-year report · Students · 55 · Parents with an approved link · 51 · They can read them at once · Print copies and downloads stay with them if you take a report back. · Cancel · Publish 55 reports
+- **Return a subject?**: Class 7A · mid-year report · Subject · Mathematics · Noor Haddad · Reason · What should change? · Noor Haddad sees this text. · Cancel · Return subject
+
+**Accessibility**
+
+Each class is a checkbox with its state in the description. The button repeats the number. After publishing, focus moves to the result.
+
+### P-07 Students, student record (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-37095) · principal/students.php
+
+Frames: [Student record · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-37096) · [Student record · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-37479)
+
+One new card on the record: Account, with Help with sign-in. Documents of the school are on their own page (P-12), not in the record.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “Account” | Not there | New, below “Class” | DR-16 |
+| Menu | No Documents | Entry “Documents” in School operations | DR-25 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Help with sign-in | Same dialog as on P-09, with the name of the student. | New, V2-11 |
+
+**States**
+
+- **You cannot help with this account**: It belongs to another school, or you do not have this right. Ask the district office.
+- **This account is turned off**: A code does not turn it on again. Ask the person who manages accounts.
+- **Too many codes today**: Wait until tomorrow, or ask the district office.
+
+**Accessibility**
+
+Same as the approved screen. The new card comes last in the reading order.
+
+### P-08 Teachers, subjects and classes (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-21009) · principal/teachers.php
+
+Frames: [Teacher record · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-21937) · [Teacher record · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-22342)
+
+The principal assigns teachers to subjects and classes of the own school. The approved record gets one button and one panel.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “Classes” | Read only | Button “Change subjects and classes” | DR-10 |
+| Panel | Not designed | New: subject, classes, from which day | DR-10 |
+| Menu | No Documents | Entry “Documents” in School operations | DR-25 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can assign | The principal with verified authority for this school. Not the administrator and not the teacher. |
+| What it gives | Access to attendance, grades, roster and documents of these classes, for this subject. |
+| From and until | Each assignment has a first day. Ending it keeps all records. Access ends on the last day. |
+| Validation | The teacher is active and belongs to the school. The subject is in use. One main teacher for a class and subject at the same time. |
+| Lessons | Not changed here. The panel says how many lessons still need a teacher. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Change subjects and classes | Panel. Saving asks again when access ends for a class. | New, V2-08. Existing: assignment for each reviewed lesson |
+| End an assignment | Clear the checkbox. The next dialog asks for the last day. | New |
+
+**States**
+
+- **Assignments saved**: Alex Rivera teaches Science in 5 classes from 14 December.
+- **Class 8D already has a Science teacher**: Priya Anand, since 1 September 2026. End that assignment first.
+- **Assignments not saved**: Nothing was changed. Try again in a few minutes.
+
+**Dialogs and panels**
+
+- **Subjects and classes**: Teacher · Alex Rivera · Subject · Science · Classes · Class 7A · Class 7B · Class 8A · Class 8C · Class 8D · New · From · 12/14/2026 · The teacher gets access · Attendance, grades, roster and documents of these classes, for Science. · Cancel · Save
+- **End Science in Class 7A?**: Alex Rivera loses access after the last day · Last day · 12/18/2026 · MM/DD/YYYY · 4 lessons a week need another teacher · Saved marks and grades stay. · Keep assignment · End assignment
+
+**Accessibility**
+
+Classes are a checkbox group with a label. “New” is text in the description.
+
+### P-09 Parents, family record (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19699) · principal/parents.php
+
+Frames: [Family record · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19700) · [Family record · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-20037)
+
+The list had Open, but the record behind it was not drawn. It shows the linked children and the help with sign-in. This dialog is used on P-07 and A-02 too.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Record of a family | Not drawn. The list has Open | New page: children, decisions, account | DR-16 |
+| Help with sign-in | Not designed for families | New button and dialog | DR-16 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can help | The principal for families and students of the own school, and the administrator. Nobody can use it for the own account. |
+| Identity | Checked before the code is made. The list of accepted ways comes from the school. It is a setting. |
+| Reference | Required, 3 to 80 characters. No ID numbers and no health information. |
+| The code | Shown once, never again and never in a message. It works once and for a short time. A new code ends the old one. |
+| What is recorded | Who helped, for whom, how identity was checked, the reference and the time. Never the code. |
+| After the code is used | The person chooses the password. All open sessions of this account end. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Open a family | From the list Families. | Needs the family list service: V2-09 |
+| Help with sign-in | Check identity, add a reference, make a code, hand it over in private. | Code service exists for staff. Families: V2-11 |
+| Remove link | Asks first, needs a reason. Access ends at once. | Service exists |
+
+**States**
+
+- **The code was used**: Sam Quinn chose a new password on 11 December at 2:20 PM. Other devices were signed out.
+- **You cannot help with this account**: It belongs to another school, or you do not have this right. Ask the district office.
+- **This account is turned off**: A code does not turn it on again. Ask the person who manages accounts.
+- **Too many codes today**: Wait until tomorrow, or ask the district office.
+- **No code was made**: Try again in a few minutes. Nothing was changed.
+- **Loading the family**: Fetching children and account.
+- **You cannot open this family**: It may not exist, or no child of this family is at your school. · Go to dashboard
+
+**Dialogs and panels**
+
+- **Help with sign-in**: Sam Quinn · Parent of Avery Quinn · How did you check who this is? · In person, with photo ID · Reference · For example: visit 11 December · Do not write ID numbers here. · You make a code, not a password · Sam Quinn chooses the new password. Old codes stop working. · Cancel · Make a code
+- **Give this code in private**: For Sam Quinn only · Code · EXAMPLE-CODE · Works once, for a short time. You cannot see it again. · Do not send this code by text or email · Write it down or say it in person. Sam Quinn enters it under “Reset your password”. · I gave the code
+- **Help with sign-in**: Sam Quinn · Parent of Avery Quinn · How did you check who this is? · In person, with photo ID · Reference · For example: visit 11 December · You make a code, not a password · Old codes stop working. · Make a code · Cancel
+
+**Accessibility**
+
+The code is a read-only field with a label, so it can be read letter by letter. The dialog closes only with the button, so the code is not lost by mistake. Focus goes back to Help with sign-in.
+
+### T-02 Take attendance, saved lesson (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-37846) · teacher/attendance.php
+
+Frames: [Saved lesson · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-37847) · [Saved lesson · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-40935)
+
+The page after the final save. The approved marking page does not change. Marks are locked, and the teacher can ask the principal for a correction.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| After the final save | Only a message: “Ask the principal to correct a mark.” | Saved lesson with locked marks and Ask for a correction | DR-18 |
+| Message after saving | “No message was sent.” | “Families are told after 30 minutes, if the mark is still the same.” Only when batch V2-15 is released | DR-05 |
+| Menu | No Documents | Entry “Documents” in My classes | DR-25 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can ask | The teacher who may take attendance for this lesson. |
+| When | Only after the final save. Before it, the teacher changes the mark directly. |
+| What is sent | Student, lesson, saved mark, wanted mark, reason. The wanted mark is Present, Absent or Late. |
+| One open request for a mark | A second request for the same mark is refused until the first one is decided. |
+| What it changes | Nothing. Only the principal changes the mark. |
+| Message to families | The 30 minutes start again after a correction. A corrected mark is never sent too early. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Ask for a correction | Dialog with student, right mark and reason. One student for each request. | New: request table and service, V2-05 |
+| See the answer | The request shows Waiting, Corrected or Not changed, with the reason. | New |
+| Take back a request | Only while it waits. | New |
+
+**States**
+
+- **Your request was sent to Morgan Reed**: The saved mark stays until it is corrected.
+- **Pax Underhill is now Present**: Corrected by Morgan Reed at 11:40 AM.
+- **The mark was not changed**: Gideon Marsh. Reason from Morgan Reed: “The office list says the student arrived at 10:20.”
+- **A request for this mark is already waiting**: Wait for the answer, or take the first request back.
+- **Your request was not sent**: Try again in a few minutes. Your text is still here.
+
+**Dialogs and panels**
+
+- **Ask for a correction**: Class 7B · Period 2, 11 December 2026 · Student · Pax Underhill · saved as Late · Right mark · Present · Absent · Late · Reason · Pax was here on time. I marked the wrong row. · Morgan Reed reads this. Do not write health details. · Cancel · Send request
+- **Ask for a correction**: Class 7B · Period 2 · Student · Pax Underhill · saved as Late · Right mark · Present · Absent · Late · Reason · What happened? · Send request · Cancel
+
+**Accessibility**
+
+The marks are locked and cannot be reached with Tab. A screen reader hears the name and the saved mark as one text. The dialog says the saved mark in words. Right mark is a radio group with a label.
+
+### T-03 Auto-absence (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-42061) · teacher/auto_absence.php
+
+Frames: [Auto-absence · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-42062) · [Auto-absence · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-42438)
+
+Text only. The page suggests absences. The teacher confirms, and families are told later.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Families | “Get a text message” | “Told after 30 minutes”, with the rule below it | DR-05 |
+| Correcting an automatic mark | “Does not work yet” | Change it before the final save, or ask for a correction | DR-07, DR-18 |
+| Dialog “Mark 3 students absent?” | “2 families get a text message.” | “Families are told after 30 minutes, if the mark is still Absent.” | DR-05 |
+| Saved message | “Text to 2 families: simulated, not sent.” | Left out | DR-05 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Mark students absent | The teacher confirms the names. Nothing is saved before that. | Old function closed. New attendance service follows the rule |
+
+**States**
+
+- **3 students marked absent**: Class 7B, Period 2. Save attendance to finish the lesson.
+
+**Dialogs and panels**
+
+- **Mark 3 students absent?**: Lior Maddox, Remy Duquesne and Vesper Holloway. Families are told 30 minutes after the final save, if the mark is still Absent. · Cancel · Mark absent
+
+**Accessibility**
+
+No change.
+
+### T-09 Reports, academic reports (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-45310) · teacher/reports.php
+
+Frames: [Reports · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-45311) · [Reports · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-45760) · [Prepare reports · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-46072) · [Prepare reports · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-47004)
+
+One new card on Reports, and a page to prepare the results and comments of one class. Each teacher sends the part of the own subject. The principal publishes.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “Academic reports” | Not there. Reports show figures only | New, first card | DR-06 |
+| Page “Prepare reports” | Not designed | New page for one class and subject | DR-06 |
+| Menu | No Documents | Entry “Documents” in My classes | DR-25 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | The teacher who is assigned to this class and subject. |
+| Result | Comes from the saved grades of the term. It cannot be typed here. |
+| Comment | At most 500 characters. A missing comment gives a warning, but does not stop sending. |
+| Send | Sends the whole class once. With students who are not ready, the dialog names them, and they are sent as “No result”. |
+| After sending | Read only. The principal can return it with a reason. |
+| Versions | Each sending is a version. Earlier versions are kept. |
+| Letters | Only with the approved scale of the school year. Otherwise percentages. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Open a class | Lists all students with result, comment and status. | New, V2-14 |
+| Open a student | Panel with the graded work and the comment. | New |
+| Send to principal | Asks first. Then the part is read only. | New: submission |
+| Returned | The card says Returned, with the reason. | New |
+
+**States**
+
+- **Loading reports**: Fetching results of this term.
+- **No report to prepare**: Reports appear here when the term is set up.
+- **Sent to Morgan Reed**: You can read it, but not change it.
+- **Morgan Reed returned this report**: “Please add a comment for Casey Rowan.”
+- **Report not sent**: Your comments are saved. Try again in a few minutes.
+- **You cannot open this report**: You can prepare reports only for your own classes. · Go to overview
+
+**Dialogs and panels**
+
+- **Casey Rowan**: Result · 71% · Graded work · 6 pieces · Comment · What went well, and what is the next step? · Parents and the student read this text. 500 characters at most. · Cancel · Save comment
+- **Send to Morgan Reed?**: Class 7B · Science · mid-year report · Students · 28 · Not ready · 2 · Two students are not ready · Casey Rowan has no comment. Ellis Fenwick is sent without a result. · Keep working · Send report
+
+**Accessibility**
+
+The status is a word. The panel title is the name of the student. After saving, focus goes to the next student in the list.
+
+### S-01 Overview, announcements (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-18335) · student/index.php
+
+Frames: [Overview · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-18736) · [Overview · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-19059)
+
+One new card with announcements from the school. Read only.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “From the school” | Not there | New, last card. At most 3 announcements, newest first | DR-20 |
+| Menu | No Documents | Entry “Documents” in Learning | DR-25 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Read an announcement | The whole text is in the card. Longer texts open in a panel. | New, V2-15 |
+| Answer | Not offered. | DR-20 |
+
+**States**
+
+- **No announcements**: The card is left out when there is nothing to read.
+
+**Dialogs and panels**
+
+- **Museum visit on Friday**: From · Morgan Reed · Date · 11 December 2026 · Class 7B visits the harbor museum on Friday 18 December. Please return the signed form by Wednesday.
+
+**Accessibility**
+
+A heading and a list. Nothing moves or opens by itself.
+
+### F-06 Documents (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-8939) · parent/documents.php
+
+Frames: [Documents · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-9315) · [Documents · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-9527) · [Document details · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-9592) · [Document details · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-9959)
+
+The approved second pair is now the real page, without the banner “Proposed page”. The details page is new and has the same layout as for students.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Banner “Proposed page” | Shown on the second pair | Left out | DR-24 |
+| First pair (notice) | “Documents are not available yet” | Used only until batch V2-12 is released | DR-24 |
+| Row of an academic report | A PDF with Download | Opens the report page. No file is made | DR-06 |
+| Document details | Not designed | New page: facts, Open, Download | DR-25 |
+| Withdrawn document | Not designed | “This document is no longer available” | DR-25 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Choose a child | With more than one child, the list follows the chosen child. Only children with an approved link are offered. | Family link service exists |
+| Open a document | Details page, then Open or Download. Every request is checked again. | New service |
+| Open an academic report | The report page of S-08, with the child’s name. | Release of one report exists |
+| When the family link ends | The documents about this child disappear at once. | Link service exists |
+| Upload a document | Not offered. | Version 3.0 backlog: V3-08 |
+
+**States**
+
+- **Loading documents**: Fetching the documents released to you.
+- **No documents yet**: Documents appear here when the school releases them to you.
+- **Documents not available**: Try again in a few minutes. · Try again
+- **This document is no longer available**: The school may have taken it back. Ask the school office if you need it. · Go to overview
+- **The file did not open**: Nothing is wrong with your account. Try again, or ask the school office.
+- **You are signed out**: Sign in again to open the document. · Sign in
+- **No child linked yet**: You can see documents after the school approves your request.
+
+**Accessibility**
+
+The child’s name is in the page description, so it is read with the title. Links include the name of the document.
+
+### A-02 Users, parent or student account (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-22474) · admin/user.php
+
+Frames: [Parent account · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-22475) · [Parent account · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-22836)
+
+The approved record shows an invited teacher. This is the record of a parent or student: same layout, with Help with sign-in.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Record of a parent or student | Not drawn | Same layout as the staff record, without Invitation | DR-16 |
+| Help with sign-in | “Others ask the school office” | Dialog of P-09 | DR-16 |
+| Menu | School years, Grades and classes, Subjects and Documents not in the menu | In the menu when they are built | DR-25 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Help with sign-in | Same dialog as on P-09. | New, V2-11 |
+| Children of a parent | Not shown here. The school decides about links (P-09). | Permission limit |
+| Turn off account | Asks first. Open sessions end. | V2-07 |
+
+**States**
+
+- **You cannot help with this account**: It belongs to another school, or you do not have this right. Ask the district office.
+- **This account is turned off**: A code does not turn it on again. Ask the person who manages accounts.
+- **Too many codes today**: Wait until tomorrow, or ask the district office.
+
+**Accessibility**
+
+Same as the approved record.
+
+### A-03 Schools, contact and grading scale (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-17136) · admin/school.php
+
+Frames: [Grading scale · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-17837) · [Grading scale · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=161-18240)
+
+One scale for the district and each school year, with approved exceptions for a school. The school panel gets the contact details that the public website needs.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Banner “Proposed page” | Shown | Left out | DR-02 |
+| Scale belongs to | One school | The district, for one school year | DR-02 |
+| Card “Approval”, “In use now” | Example scale | “Percentages only” until a scale is approved | DR-02 |
+| Card “Exceptions for a school” | Not there | New, with a panel | DR-02 |
+| Panel of a school | Name, principal, address, phone, fax, web address | Also email, office hours, and the day the details were confirmed | DR-14 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Versions | Each school year has its own scale. Closed years keep theirs. |
+| Draft and approval | A draft is never used. Approval needs the name of the approval document and a first day. |
+| Without an approved scale | All portals show percentages only. |
+| Exception | One school, one school year, its own letters, and a reason. Needs its own approval. |
+| Contact details | Not shown on the public website until somebody has confirmed them. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Add an exception | Panel, then the same page for this school. | New, V2-06 |
+| Confirm contact details | Choose the day and save. The website then shows them. | New, V2-06 and V2-03 |
+
+**States**
+
+- **The scale is not approved yet**: Portals show percentages only.
+- **Letters overlap**: A- starts at 90, but B ends at 91.
+- **Contact details are not confirmed**: The public website does not show them.
+
+**Dialogs and panels**
+
+- **Edit school**: School name · North Harbor Middle School · Principal (optional) · Morgan Reed · Address · 14 Harbor Example Road · Phone number · 555-0100 · Fax number (optional) · 555-0109 · Email address · office@example.test · Office hours · Monday to Friday, 7:30 AM to 4:00 PM · Web address (optional) · https://school.example.test · Details confirmed on · MM/DD/YYYY · Leave empty until the school has confirmed them. · Cancel · Save school
+- **Add an exception**: School · Old Mill High School · School year · 2026–27 · Approval document · Name or number · Reason · Why does this school need its own scale? · Cancel · Add exception
+
+**Accessibility**
+
+The status Draft is a word. The date field accepts typing.
+
+### A-05 School years, exceptions (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-52862) · Replaces admin/session.php
+
+Frames: [School year · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-52863) · [School year · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-53172)
+
+One calendar for the district, with approved exceptions for a school. One new card and one panel.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Card “Exceptions for a school” | Not there | New, below “Terms” | DR-11 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can add it | Administrator only. |
+| What can differ | Days without lessons, or a school day on a day that is free for the others. Not the school year itself. |
+| Approval | Needs the name of the approval document and a reason. |
+| Saved attendance | A day with saved attendance cannot become a day without lessons. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Add an exception | Panel with school, dates, kind and reason. | New, V2-06 |
+| Change of old years | Closed years are read only. | DR-11 |
+
+**States**
+
+- **Exception added**: Cedar Point Elementary is closed on 12 March 2027.
+- **Exception not saved**: Attendance is already saved for this day.
+
+**Dialogs and panels**
+
+- **Add an exception**: School · Cedar Point Elementary · What is different? · No lessons · A school day · First day · 03/12/2027 · Last day · 03/12/2027 · Approval document · Name or number · Reason · Building work · Cancel · Add exception
+
+**Accessibility**
+
+Same as the approved screen.
+
+### A-07 Subjects, panel without teacher (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=160-51401) · Replaces admin/course.php
+
+Frames: dialogs only, see the section
+
+Only the panel changes. The list stays as approved: the column Teacher is read only, and the principal assigns teachers on P-08.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Panel “Add subject” | Field “Teacher (optional)” and the note “The teacher gets access” | Both left out | DR-10 |
+| Column Teacher | Set by the administrator | Read only, from P-08 | DR-10 |
+| Status “Needs a teacher” | Same | Same. The principal solves it | DR-10 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Add subject | Name, code, grade and credits. No teacher. | New, V2-06 |
+| Assign a teacher | Not here. See P-08. | DR-10 |
+
+**States**
+
+- **Geography was added**: The principal can now assign a teacher.
+
+**Dialogs and panels**
+
+- **Add subject**: School · North Harbor Middle School · Subject name · Geography · Code · GEO-7 · Grade · Grade 7 · Credits · 0.5 · The principal assigns the teacher · The subject is listed as “Needs a teacher” until then. · Cancel · Add subject
+
+**Accessibility**
+
+No change.
+
+### U-07 Reset your password (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-18844) · portal/staff_recover.php becomes one page for all roles
+
+Frames: [Recovery, step 1 · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-18845) · [Recovery, step 1 · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-18900) · [Recovery, step 2 · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-18952) · [Recovery, step 2 · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19019)
+
+One page for staff, parents and students. The answer is always the same, so nobody can find out who has an account.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Text under the title | “For school staff. We send a code to the email address the school has confirmed.” | “We send a code to the confirmed email address of your account.” | DR-21 |
+| Line for families | “Parents and students: call the school office on 555-0100.” | Help for people without a confirmed address | DR-21 |
+| Text of step 2 | “If the address belongs to a staff account, a code is on its way.” | “If we can help you online, a code is on its way.” | DR-21 |
+| Field label | “Recovery code” | “Code”, because the school can also give it | DR-16 |
+| U-01, “Forgot password?” | Staff: recovery. Families: phone number | Opens this page for everybody. U-01 looks the same | DR-21 |
+
+**Specification**
+
+| Topic | Rule |
+|---|---|
+| Who can use it | Every active account with a confirmed email address: administrators, principals, teachers, parents and students. |
+| Always the same answer | Unknown address, unconfirmed address, account turned off, or too many tries: step 2 looks the same for all. Only the email or the missing email differs. |
+| “We cannot help you online” | Shown as general help on step 2 for everybody. It is never an answer about one address, because that would show who has an account. |
+| The code | Works once and for a short time. A new code ends the old one. A code from the school works in the same field. |
+| After the new password | All open sessions of the account end. The person signs in again. |
+| Family links | Recovery does not change any link to a child. |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Send a code | Always opens step 2. | Staff service exists. Families: IB-30, V2-11 |
+| I already have a code | Opens step 2 without sending. | Exists for staff |
+| Set password | Checks the code, saves the password, then opens Sign in with a message. | Staff service exists |
+| Send a new code | The button waits 60 seconds. | Limits exist |
+| Help from the school | The principal or the administrator makes a code after checking identity. See P-09. | New, V2-11 |
+
+**States**
+
+- **Password changed**: Sign in with your new password.
+- **This code does not work**: It may be wrong, used or too old. Ask for a new one.
+- **Too many tries**: Wait a few minutes before you ask for another code.
+- **Check 2 fields**: New password, and New password again.
+- **We cannot send codes right now**: Try again later, or call the school office on 555-0100.
+
+**Accessibility**
+
+Step 1 and step 2 have their own page titles. autocomplete: username, one-time-code, new-password. The waiting time is announced once.
+
+### W-02 Help and contact (update)
+
+[Figma](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19271) · New page
+
+Frames: [Help · 1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19272) · [Help · 390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=159-19458)
+
+Text only. Parents and students can reset their password online. The school office stays the second way.
+
+**What changed from the approved screen**
+
+| Part | Approved | Now | Rule |
+|---|---|---|---|
+| Parents and guardians | Call the school office | Reset online first, then the office | DR-21 |
+| Students | Ask your teacher or the school office | Reset online first, then the office | DR-21 |
+| Button in “I cannot sign in” | “Reset staff password” | “Reset password”, on all three cards | DR-21 |
+| Link in the footer | “Reset staff password” | “Reset password”, on all public pages (W-01 to W-06) | DR-21 |
+
+**What people can do**
+
+| Action | What happens | Status |
+|---|---|---|
+| Reset password | Opens U-07 for everybody. | Proposed, V2-11. Until then the approved text stays |
+
+**States**
+
+- **Until batch V2-11 is released**: Use the approved text. The page must not promise a service that does not work yet.
+
+**Accessibility**
+
+No change. The button stays inside the group “I cannot sign in”.

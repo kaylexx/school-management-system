@@ -1,10 +1,10 @@
 # Baltimore Schools 2.0: Design System
 
-> **Version 2.0 design is accepted, closed and frozen (2026-12-14, D-037).** See the [acceptance record](V2_DESIGN_ACCEPTANCE.md). Building is not assigned yet. Approved screens change only with the owner's written permission.
+> **The 56 original screens of Version 2.0 are accepted and frozen (2026-12-14, D-037).** See the [acceptance record](V2_DESIGN_ACCEPTANCE.md). 4 new screens and 18 updates are designed and wait for the owner’s review (D-042): see the [additions](V2_ADDITIONS.md). Claude builds and Codex reviews (D-038); building has not started. Approved screens change only with the owner's written permission.
 
 ## Ownership
 
-Under D-028 (2026-12-12), **Claude** is Lead Product Designer and Design System Architect. Claude owns this folder, `docs/design/`, all three Figma files, design specifications, design assets and design QA. **Codex** owns all engineering: application source code, implementation, database, authentication and authorisation, engineering tests and engineering documentation. The handoff runs design → owner approval → Codex implementation → Claude design QA (see [AGENTS.md](../../AGENTS.md)). History: D-009 → D-022 → D-028.
+Claude is Lead Product Designer and Design System Architect. Claude owns this folder, `docs/design/`, all three Figma files, design specifications, design assets and design QA. Since D-038 (2026-12-14) Claude also builds Version 2.0, and **Codex** reviews code, security, permissions and tests independently. Codex builds when the owner assigns it. The steps from design to a finished screen are in [AGENTS.md](../../AGENTS.md). History: D-009 → D-022 → D-028 → D-038.
 
 ## Figma files
 
@@ -52,12 +52,16 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_4_REPORT.md](PHASE_4_REPORT.md) | Phase 4 results, CR-11 and decisions |
 | [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
 | [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Migration of the 11 approved screens: links, differences, deprecated parts |
-| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | **Start here to build:** all 56 screens, implementation matrix, build order, rules for forms, states and accessibility |
+| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | **Start here to build:** all 60 screens, implementation matrix, rules for forms, states and accessibility |
+| [V2_ADDITIONS.md](V2_ADDITIONS.md) | New screens, every change of an approved screen, links and previews. Waits for the owner’s review |
+| [Readiness checklist](../engineering/READINESS_CHECKLIST.md) | What must be true before building, before real use and before production |
+| [Review package](../engineering/CODEX_REVIEW_PACKAGE.md) | Everything Codex needs for the independent review |
+| [Roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md) | Batches V2-01 to V2-18: order, content, tests, review |
 | [SCREEN_SPECIFICATIONS.md](SCREEN_SPECIFICATIONS.md) | Actions, states, dialogs and accessibility notes of every screen |
 | [PUBLIC_WEBSITE_SPEC.md](PUBLIC_WEBSITE_SPEC.md) | Components, tokens and layout of the public website |
 | [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) | Work left for building: corrections, tests, services, defects, content |
 | [V2_DESIGN_ACCEPTANCE.md](V2_DESIGN_ACCEPTANCE.md) | What the owner accepted, and what that does not mean |
-| [DECISION_REGISTER.md](DECISION_REGISTER.md) | Open policies, with options and a recommendation |
+| [DECISION_REGISTER.md](DECISION_REGISTER.md) | The approved product rules, the access model for documents, and what the institution must still supply |
 | [V3_DESIGN_BACKLOG.md](V3_DESIGN_BACKLOG.md) | Ideas moved to Version 3.0 |
 | [PHASE_8_REPORT.md](PHASE_8_REPORT.md) | Public website, Administrator setup, audit and closure |
 | [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md) | The first handoff of the 47 screens, with code findings. Status columns are replaced by the final handoff. |
@@ -66,7 +70,7 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
 | [tokens/](tokens/) | `bs2-tokens.css` and `bs2-tokens.json` for the library, `bs2-public-tokens.css` for the public website |
 | [migration/](migration/) | Phase 6 readiness, parity report, V1 usage census, V1 → library mapping |
-| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/), [previews/phase-8/](previews/phase-8/) | Full-resolution (1×) exports of every board. Phase 7 and 8 previews are reduced. Later folders have the updated versions of earlier boards. |
+| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/), [previews/phase-8/](previews/phase-8/), [previews/phase-9/](previews/phase-9/) | Full-resolution (1×) exports of every board. Phase 7 to 9 previews are reduced. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
 | [CHANGELOG.md](CHANGELOG.md) | Library releases and proposed changes (CR-xx) |
 | [../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md) | Approved architecture (D-A to D-F) with the ten refinements |
@@ -87,6 +91,7 @@ Each phase ends at an owner approval checkpoint. Approval covers the design. Wha
 | 6 | Pilot migration (pixel parity), then refined pilots | **Approved (D-036)** ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
 | 7 | Product design from the library (Claude, D-028) | **Approved (D-036)**, all 47 screens |
 | 8 | Public website, Administrator setup, final audit and handoff | **Approved and closed (D-037)** ([PHASE_8_REPORT.md](PHASE_8_REPORT.md)) |
+| 9 | Additions for Version 2.0: documents, recovery for families and the gaps of D-039 | **Waits for the owner’s review (D-042)** ([V2_ADDITIONS.md](V2_ADDITIONS.md)) |
 
 ## Governance
 

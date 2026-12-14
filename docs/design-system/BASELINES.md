@@ -127,6 +127,10 @@ Approved frames, exported again after all 47 product screens were built: **11 of
 
 The library copies of the same screens: 7 `PASS`, 4 `FAIL` (Teacher 1440, 1280, 390 and menu). All four come from CR-07 and CR-11 and stay inside their allowed areas. Numbers and links are in the [Phase 6 report](PHASE_6_REPORT.md). The limit and the images are unchanged.
 
+## Version 2.0 additions check (2026-12-14)
+
+Approved frames, exported again after the 4 new screens and 18 updates were built: **11 of 11 `IDENTICAL`**. The limit and the images are unchanged. The additions have no baseline images yet: they get them after approval, from Figma.
+
 ### Intentional differences (approved)
 
 The baseline images are not edited to hide these. The tool still reports `FAIL` for them, and each must match this list exactly.

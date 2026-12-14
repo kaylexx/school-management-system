@@ -336,3 +336,24 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Renamed the open design decisions to DR-01 to DR-24, because R numbers belong to the security plan.
 - In Figma only the status text of the handoff index changed. No screen changed.
 - No application code or database was changed, and nothing was pushed or deployed. The implementation waits for the owner's assignment.
+
+## 2026-12-14: Product decisions and implementation plan [Claude]
+
+- The owner decided DR-01 to DR-24. Recorded as D-038 (Claude builds, Codex reviews), D-039 (product rules) and D-040 (scope: recovery and documents for families are now in Version 2.0).
+- Read Codex's engineering handoff, the migrations and the shared services. Wrote the [roadmap](ENGINEERING_DELIVERY_ROADMAP.md) with 18 batches, and the handover rules in [AGENTS.md](../../AGENTS.md#checkpoint-and-handover). The current checkpoint is in [TASKS.md](TASKS.md#current-checkpoint).
+- Updated: AGENTS.md, CLAUDE.md, TASKS.md, DECISIONS.md, ENGINEERING_STATUS.md, the roadmap, and in `docs/design-system/` the decision register, final handoff, implementation backlog, Version 3.0 backlog, screen specifications, acceptance record, README and CODEX_HANDOFF.
+- Listed the smallest missing design (DN-01 to DN-15). Nothing was designed, and no Figma file was changed.
+- Correction: F-08 was marked ready to build. The old parent account page shows sample data and saves nothing, so a service is needed (IB-47).
+- No application code, database or configuration was changed. No tests were run; the results in the plan are Codex's. Nothing was committed or pushed. Waiting for permission to start V2-01.
+
+## 2026-12-14: Design additions and closure before implementation [Claude]
+
+- The owner decided who manages, releases and opens documents (D-041, DR-25), added Student Documents to Version 2.0, and authorized the design of all outstanding items (D-042).
+- Designed on a separate page in Figma: 4 new screens (S-08, T-11, P-12, A-08; 20 frames) and updates of 18 approved screens (46 frames). Version 2.0 now has 60 screens in 213 frames. The 56 approved screens were only copied. **The additions wait for the owner’s review.**
+- Checks: 11 of 11 approved baselines are `IDENTICAL`. Page 13 has no color outside the variables, no other font and no real contact details. Keyboard, screen readers and zoom are not tested, because nothing is built.
+- Every DN item is accounted for, and every change of an approved screen is listed in [V2_ADDITIONS.md](../design-system/V2_ADDITIONS.md).
+- Updated the [roadmap](ENGINEERING_DELIVERY_ROADMAP.md): 60 screens, each in one batch; V2-12 covers five roles; together 68 to 95 sessions (before: 66 to 93).
+- New: [readiness checklist](READINESS_CHECKLIST.md) and [review package for Codex](CODEX_REVIEW_PACKAGE.md).
+- Reviewed the older uncommitted changes in AGENTS.md and CLAUDE.md. They match D-022, D-028 and D-038. The engineering conventions had been removed from CLAUDE.md when Codex owned the engineering; they are restored in AGENTS.md, because both agents may build now.
+- Correction of a note in P-06: when a grade changes after publishing, the report is hidden until it is published again. This is what Codex’s service does (`portal/academic_report.php`).
+- No application code, database or configuration was changed. No engineering tests were run. Nothing was pushed.

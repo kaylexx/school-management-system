@@ -1,18 +1,21 @@
-> **Superseded by D-028 (2026-12-12).** All engineering now belongs to Codex, and Claude owns all design work: the design system, the product design file, explorations and design QA. The ownership table below is kept as a historical record of D-021 to D-026. The component request template is still in use. For the current split see [AGENTS.md](../../AGENTS.md) and [README.md](README.md#ownership).
+> **Superseded by D-028 (2026-12-12).** D-028 gave all engineering to Codex and all design to Claude. **Since D-038 (2026-12-14) Claude builds Version 2.0 and Codex reviews it independently.** The ownership table below is kept as a historical record of D-021 to D-026. The component request template is still in use. For the current split see [AGENTS.md](../../AGENTS.md) and [README.md](README.md#ownership).
 
 ## Current handoff (2026-12-14)
 
-The design is accepted and frozen (D-037). Building is not assigned: wait for the owner.
+**Start with the [review package](../engineering/CODEX_REVIEW_PACKAGE.md).** The owner asks you to review the whole preparation before any building starts (D-042).
+
+The 56 original screens are accepted and frozen (D-037). 4 new screens and 18 updates wait for the owner’s review ([additions](V2_ADDITIONS.md)). Claude builds and you review (D-038). You build only when the owner assigns a batch; then continue from the [checkpoint](../engineering/TASKS.md#current-checkpoint).
 
 | Start here | What it gives you |
 |---|---|
-| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | All screens, implementation matrix, build order and rules |
+| [Roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md) | Batches, acceptance, tests and what to review |
+| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | All 60 screens, implementation matrix and rules |
 | [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md) | Corrections, tests, missing services, defects and content |
-| [DECISION_REGISTER.md](DECISION_REGISTER.md) | What must be decided first |
+| [DECISION_REGISTER.md](DECISION_REGISTER.md) | The approved product rules |
 | [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md), [TEACHER_ATTENDANCE_DESIGN_QA.md](TEACHER_ATTENDANCE_DESIGN_QA.md) | Results for the two previews |
 | [COMPONENT_API.md](COMPONENT_API.md), [tokens/](tokens/) | Component contracts and CSS tokens |
 
-Do not build anything marked Proposed before it is approved. The open policies are in the decision register.
+Build only what an authorized batch contains. "Proposed" in older notes means not built; the rules are now decided.
 
 # Handoff to Codex: Design System Ownership Change
 

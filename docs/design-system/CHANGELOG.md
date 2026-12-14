@@ -27,6 +27,14 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
+## Product file: additions for Version 2.0 (2026-12-14)
+
+**Waits for the owner’s review (D-042).** The library did not change. It stays at 5.0.1 and does not need to be published again. No token changed.
+
+- Added on page 13: Documents for students, teachers, principals and administrators (S-08, T-11, P-12, A-08), and updates of 18 approved screens. Full list: [V2_ADDITIONS.md](V2_ADDITIONS.md).
+- The approved frames were not edited. The handoff index on page 12 has two new tables for the additions.
+- The menu entry Documents uses hidden entries of the library’s sidebar as an override. If the owner approves the additions, the sidebar sets of the library can show it as a standard entry in its next release. Until then nothing depends on it.
+
 ## Version 2.0 design freeze (2026-12-14)
 
 - All 56 screens, the design system and the handoff are accepted (D-037).

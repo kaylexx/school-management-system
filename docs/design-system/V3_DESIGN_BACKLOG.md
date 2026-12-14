@@ -4,19 +4,19 @@
 
 Nothing here is part of Version 2.0, and nothing here is approved or started. Work that Version 2.0 still needs is in the [implementation backlog](IMPLEMENTATION_BACKLOG.md), not here. The list keeps good ideas out of the current build.
 
+**Moved into Version 2.0 by the owner on 2026-12-14:** V3-02 online password recovery for families (DR-21, D-040), V3-03 documents for families (DR-24, D-040), V3-05 asking for a correction of a final mark (DR-18, D-039), and V3-09 a document page for students (DR-25, D-041). These numbers are not used again.
+
 **Start Version 3.0 from evidence:** what people use, where they stop, what they ask the school office, accessibility tests and interviews with staff and families. An idea without that evidence stays in this list.
 
 ## Functions
 
 | ID | Idea | Needs first |
 |---|---|---|
-| V3-01 | Student messages | Safeguarding rules (DR-20) |
-| V3-02 | Online password recovery for families | Identity rule (DR-21) |
-| V3-03 | Documents for families | File security, DR-24 |
+| V3-01 | Messages to or from single students | Safeguarding rules. Version 2.0 has announcements only (DR-20). |
 | V3-04 | Downloads of reports and lists | Rules for files that leave the system |
-| V3-05 | A teacher asks for a correction of a final mark | DR-18 and proof that it happens often |
 | V3-06 | Textbooks, departments and program types for administrators | A screen that uses the data. Today nothing does. |
 | V3-07 | Enter many classes or subjects from a file | Number of schools that use the system |
+| V3-08 | Families and students send documents to the school | Virus check, storage and a person who handles them |
 
 ## Portals
 
@@ -36,8 +36,8 @@ Nothing here is part of Version 2.0, and nothing here is approved or started. Wo
 | ID | Idea | Note |
 |---|---|---|
 | V3-20 | News and dates | Needs an editor and a person who keeps it current |
-| V3-21 | More languages | DR-23. Check layouts with longer words. |
-| V3-22 | Contact form | DR-22 |
+| V3-21 | More languages | Version 2.0 is English only (DR-23). Check layouts with longer words. |
+| V3-22 | Contact form | Moved here by DR-22. Needs an owner, spam protection and a rule for storing messages. |
 | V3-23 | A page for each school | Needs real content |
 | V3-24 | A short film or a tour with real screens | After the portals are live |
 | V3-25 | Quotes from families or staff | Only real ones, with permission |

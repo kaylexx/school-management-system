@@ -23,6 +23,18 @@ Every destination in the five portals, whether it works today, and where it belo
 | Administrator | Sessions, Levels and Courses have new designs: School years, Grades and classes, Subjects (A-05 to A-07, approved, not built). Departments, Program types and Textbooks move to Version 3.0. Course of study is not needed (N-3). |
 | Public website | Designed as W-01 to W-06, approved, not built |
 
+**Additions (2026-12-14, waiting for the owner’s review).** One new menu entry, **Documents**. It is shown only when its page is built (V2-12).
+
+| Portal | Group | Place | Page | Screen |
+|---|---|---|---|---|
+| Principal | School operations | After Reports | `principal/documents.php` | P-12 |
+| Teacher | My classes | After Schedule | `teacher/documents.php` | T-11 |
+| Student | Learning | After Courses | `student/documents.php` | S-08 |
+| Parent | School | Unchanged | `parent/documents.php` | F-06 |
+| Administrator | Workspace | After Schools | `admin/documents.php` | A-08 |
+
+Pages that are opened from another page and have no menu entry: lesson (P-03), family record (P-09), publishing and reviewing reports (P-06), preparing reports (T-09), read-only conversation (P-05), rules for documents (A-08).
+
 ## Summary
 
 | Portal | Functional | Defective | Proposed | Unavailable |

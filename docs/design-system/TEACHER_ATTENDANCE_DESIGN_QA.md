@@ -8,7 +8,7 @@
 
 ## Correct before release
 
-These are IB-01 to IB-03 in the [implementation backlog](IMPLEMENTATION_BACKLOG.md). Nobody has been asked to correct them yet.
+These are IB-01 to IB-03 in the [implementation backlog](IMPLEMENTATION_BACKLOG.md). They are part of batch V2-04 in the [roadmap](../engineering/ENGINEERING_DELIVERY_ROADMAP.md).
 
 | ID | Finding | Correction |
 |---|---|---|
@@ -30,7 +30,7 @@ T2-1 and T2-2 use the wrong parts, so they are corrected when the screen is buil
 
 Codex built a save that stores the whole class or nothing, and sends no message. The notes of T-02 now say the same. The message about partly saved marks is removed, and "Change it here" became "Ask the principal to correct a mark". The approved frames did not change.
 
-T-03 still describes messages to families. It stays as it is until DR-05 and DR-07 in the [decision register](DECISION_REGISTER.md) are decided.
+T-03 still describes messages to families. DR-05 and DR-07 are now decided (D-039). The [screen specifications](SCREEN_SPECIFICATIONS.md#where-newer-rules-replace-a-note) say what applies instead. The frames did not change.
 
 ## Not checked
 
