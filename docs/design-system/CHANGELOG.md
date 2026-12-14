@@ -27,6 +27,21 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
+## Product file: Phase 8 (2026-12-14)
+
+The library did not change. It stays at 5.0.1 and does not need to be published again.
+
+**Added in the product file**
+
+- Public website: 6 pages, 10 local parts, 9 temporary photos.
+- Administrator setup: A-05 School years, A-06 Grades and classes, A-07 Subjects.
+- Handoff index on page 12.
+- **Proposed**, not approved: five variables in the collection "Public website (proposed)" and the text style Public/Hero 72/76. They are not in the token files.
+
+**Corrected**
+
+- Notes of T-02: one save for the whole class, no message to families, corrections by the principal. Reason: the attendance rules built by Codex. The approved frames did not change.
+
 ## 5.0.1: Phase 6 Migration and Phase 7 Screens (2026-12-14)
 
 **Added in the product file**

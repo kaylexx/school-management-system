@@ -319,3 +319,12 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 
 - The owner accepted Batch 01B as development-complete for the verified scoped workflows. The engineering handoff is complete. Operational acceptance remains pending.
 - Broader product implementation is on hold. Implementation ownership awaits the owner's decision. Production deployment and public publication are unauthorized.
+
+## 2026-12-14: Phase 8, public website, Administrator setup and design closure [Claude]
+
+- The owner approved the 47 product screens, Phase 6, Phase 7 and the design system for Version 2.0 (D-036). This covers the designs, not implementation or production.
+- Designed the public website (W-01 to W-06) and three Administrator setup screens (A-05 to A-07). Both wait for owner review. Four other setup pages are deferred or no longer needed.
+- Final QA of the Principal preview: 18 findings resolved, 2 small ones deferred, none open. The Take attendance preview needs three corrections.
+- Audited the product file: no broken component links, unlinked colors or missing fonts. The 11 approved originals are `IDENTICAL`. Corrected the T-02 notes to match the new save rules.
+- Wrote the [final handoff](../design-system/V2_FINAL_HANDOFF.md), [decision register](../design-system/DECISION_REGISTER.md), [Version 3.0 backlog](../design-system/V3_DESIGN_BACKLOG.md) and [Phase 8 report](../design-system/PHASE_8_REPORT.md).
+- No application code or database was changed. Screen readers, zoom and other browsers are not tested. Nothing was pushed.

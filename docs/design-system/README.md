@@ -50,12 +50,17 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_4_REPORT.md](PHASE_4_REPORT.md) | Phase 4 results, CR-11 and decisions |
 | [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
 | [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Migration of the 11 approved screens: links, differences, deprecated parts |
-| [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md) | **Start here to build:** all 47 screens with links, status, needs and build order |
-| [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Design QA of Codex's Principal dashboard pilot |
+| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | **Start here to build:** all 56 screens, implementation matrix, build order, rules for forms, states and accessibility |
+| [DECISION_REGISTER.md](DECISION_REGISTER.md) | Open policies, with options and a recommendation |
+| [V3_DESIGN_BACKLOG.md](V3_DESIGN_BACKLOG.md) | Ideas moved to Version 3.0 |
+| [PHASE_8_REPORT.md](PHASE_8_REPORT.md) | Public website, Administrator setup, audit and closure |
+| [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md) | The first handoff of the 47 screens, with code findings. Status columns are replaced by the final handoff. |
+| [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Final design QA of the Principal dashboard preview |
+| [TEACHER_ATTENDANCE_DESIGN_QA.md](TEACHER_ATTENDANCE_DESIGN_QA.md) | Design QA of the Take attendance preview |
 | [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
 | [tokens/](tokens/) | Generated `bs2-tokens.css` and `bs2-tokens.json` for Codex |
 | [migration/](migration/) | Phase 6 readiness, parity report, V1 usage census, V1 → library mapping |
-| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/) | Full-resolution (1×) exports of every board. Phase 7 previews are reduced. Later folders have the updated versions of earlier boards. |
+| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/), [previews/phase-6/](previews/phase-6/), [previews/phase-7/](previews/phase-7/), [previews/phase-8/](previews/phase-8/) | Full-resolution (1×) exports of every board. Phase 7 and 8 previews are reduced. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
 | [CHANGELOG.md](CHANGELOG.md) | Library releases and proposed changes (CR-xx) |
 | [../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md) | Approved architecture (D-A to D-F) with the ten refinements |
@@ -63,7 +68,7 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 
 ## Phases and approval gates
 
-Each phase ends at an owner approval checkpoint.
+Each phase ends at an owner approval checkpoint. Approval covers the design. What is built and tested is in the [implementation matrix](V2_FINAL_HANDOFF.md#implementation-matrix).
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -73,9 +78,9 @@ Each phase ends at an owner approval checkpoint.
 | 3 | Data display, feedback, dialogs and form patterns | **Approved (D-033)** ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)) |
 | 4 | Education components | **Approved (D-034)** ([PHASE_4_REPORT.md](PHASE_4_REPORT.md)) |
 | 5 | Patterns and templates | **Approved (D-035)** ([PHASE_5_REPORT.md](PHASE_5_REPORT.md)) |
-| 6 | Pilot migration (pixel parity), then refined pilots | Complete, passed its checks ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
-| 7 | Product design from the library (Claude, D-028) | 47 of 47 screens designed; waiting for owner review ([PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md)) |
-| 8 | Design-to-code mapping (Claude) and implementation (Codex) | — |
+| 6 | Pilot migration (pixel parity), then refined pilots | **Approved (D-036)** ([PHASE_6_REPORT.md](PHASE_6_REPORT.md)) |
+| 7 | Product design from the library (Claude, D-028) | **Approved (D-036)**, all 47 screens |
+| 8 | Public website, Administrator setup, final audit and handoff | Designed. The public website and A-05 to A-07 wait for owner review ([PHASE_8_REPORT.md](PHASE_8_REPORT.md)) |
 
 ## Governance
 

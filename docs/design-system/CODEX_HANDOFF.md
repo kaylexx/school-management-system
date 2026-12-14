@@ -4,12 +4,12 @@
 
 | Start here | What it gives you |
 |---|---|
-| [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md) | All 47 screens: Figma links, previews, what works today, what each needs, build order and 7 code findings |
-| [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Pilot QA, rechecked today: 3 P1, 9 P2 and 8 P3 items are open |
+| [V2_FINAL_HANDOFF.md](V2_FINAL_HANDOFF.md) | All screens, implementation matrix, build order and rules |
+| [DECISION_REGISTER.md](DECISION_REGISTER.md) | What must be decided first |
+| [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md), [TEACHER_ATTENDANCE_DESIGN_QA.md](TEACHER_ATTENDANCE_DESIGN_QA.md) | Results for the two previews |
 | [COMPONENT_API.md](COMPONENT_API.md), [tokens/](tokens/) | Component contracts and CSS tokens |
-| [PHASE_6_REPORT.md](PHASE_6_REPORT.md) | Approved screens at 1280 and 768 |
 
-Do not build anything marked Proposed before it is approved. The policies that still need confirmation are listed in the Phase 7 handoff.
+Do not build anything marked Proposed before it is approved. The open policies are in the decision register.
 
 # Handoff to Codex: Design System Ownership Change
 

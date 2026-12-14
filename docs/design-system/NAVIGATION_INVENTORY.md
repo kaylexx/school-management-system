@@ -13,6 +13,16 @@ Every destination in the five portals, whether it works today, and where it belo
 
 **Update (2026-12-14).** All 47 screens now have a design. The link and preview for each are in [PHASE_7_HANDOFF.md](PHASE_7_HANDOFF.md). One entry was wrong and is corrected: the Administrator "Change password" file is an upload form, not a password page. The Principal Students and Teachers pages have since been closed by Codex until access checks are finished (B1-09); a read-only student list is open. The table below shows the state on 2026-12-12 otherwise.
 
+**Final update (2026-12-14).** The table below is the state of 2026-12-12 and is kept as history. What is open, closed, built or tested now is in the [final handoff](V2_FINAL_HANDOFF.md). Changes since then:
+
+| Portal | Change |
+|---|---|
+| Principal | Attendance, Schedule and Reports are closed too, until their access checks are finished |
+| Teacher | Attendance, Auto-absence and Schedule are closed. New services for attendance and the timetable exist in development. |
+| Parent | Only the profile page is open |
+| Administrator | Sessions, Levels and Courses have new designs: School years, Grades and classes, Subjects (A-05 to A-07, waiting for approval). Departments, Program types and Textbooks move to Version 3.0. Course of study is not needed (N-3). |
+| Public website | Designed as W-01 to W-06, waiting for approval |
+
 ## Summary
 
 | Portal | Functional | Defective | Proposed | Unavailable |
