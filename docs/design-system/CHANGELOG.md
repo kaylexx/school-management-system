@@ -27,6 +27,29 @@ The newest entries come first. Proposed changes stay under "Proposed" until the 
 | P1-03 | `Elevation/Floating` | 0 −4 16, #18261F 8% |
 | P1-04 | `Layout/Card/Min width` | 240 (Desktop XL, Desktop, Tablet), 160 (Mobile). Subject to realistic-content tests in Phase 3. |
 
+## 5.0.0: Phase 5 Page Templates (2026-12-12, approved in D-035)
+
+**Added**
+
+- Page header and Page shell on page 09. The library now has 85 components.
+- Eleven templates on page 10, in 75 frames. See [PHASE_5_REPORT.md](PHASE_5_REPORT.md).
+- Boards 9.1 (page anatomy and behaviour) and 9.2 (proposed requirements for grading scales, rooms and messaging, D-034).
+- 2 variables (396 in total): `Size/Top bar small` and `Component/Top bar/Height small`, both 64. No earlier variable changed value.
+- [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) and [migration/PHASE_6_READINESS.md](migration/PHASE_6_READINESS.md).
+
+**Corrected to match the approved screens**
+
+| Component | Was | Now | Approved source |
+|---|---|---|---|
+| Top bar, Mobile | 72 px high; tertiary menu button; 13 px scope text; account chip with border | 64 px; outlined menu button; 12 px scope text; account without border | 32:182, 32:311, 31:434, 31:580 |
+| Page header, Mobile | Title 32/40 during Phase 5 | 36/40 | 32:311, 31:580 |
+
+The approved screens did not change. Only library boards and Phase 5 templates use these parts.
+
+**Changed wording:** boards 8.3, 8.4, 8.6, 8.7, 12.0 and 99.0 now show the D-034 decisions.
+
+**Checks:** 11 of 11 approved frames `IDENTICAL`.
+
 ## 4.0.0: Phase 4 School-Specific Components (2026-12-12, approved in D-034)
 
 **Added**

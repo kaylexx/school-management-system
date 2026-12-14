@@ -1,5 +1,5 @@
 /*
- * Baltimore Schools Design System: design tokens, version 4.0.0 (Phases 1 to 4)
+ * Baltimore Schools Design System: design tokens, version 5.0.0 (Phases 1 to 5)
  * Generated 2026-12-12 from Figma library ztCormP5f8byyaVkJV1GZ2. Do not edit by hand;
  * regenerate from the library export. Handoff artefact for Codex (T-E-30); not yet wired into the application.
  *
@@ -172,6 +172,7 @@
   --bs2-size-timetable-period-column: 112px;
   --bs2-size-lesson-min: 84px;
   --bs2-size-score-field: 112px;
+  --bs2-size-top-bar-small: 64px;
   /* ---- Semantic ---- */
   --bs2-surface-canvas: var(--bs2-color-neutral-50);
   --bs2-surface-raised: var(--bs2-color-neutral-0);
@@ -390,6 +391,7 @@
   --bs2-component-timetable-period-column: var(--bs2-size-timetable-period-column);
   --bs2-component-lesson-min-height: var(--bs2-size-lesson-min);
   --bs2-component-score-field-width: var(--bs2-size-score-field);
+  --bs2-component-top-bar-height-small: var(--bs2-size-top-bar-small);
   /* ---- Density: Comfortable (default) ---- */
   --bs2-density-control-height: var(--bs2-size-control-m);
   --bs2-density-control-large-height: var(--bs2-size-control-l);

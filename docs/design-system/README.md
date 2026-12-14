@@ -12,7 +12,7 @@ Under D-028 (2026-12-12), **Claude** is Lead Product Designer and Design System 
 | Baltimore Schools 2.0 — Product Design | [`jyGwpHE6PT3YMphxNM8x0o`](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o) | Product screens; approved pilots; frozen BS2 V1 collections (migration source) | Claude (read-only until Phase 6) |
 | Baltimore Schools — Explorations | [`slfX6SL63d5vlhXxdUfokS`](https://www.figma.com/design/slfX6SL63d5vlhXxdUfokS) | Unpublished experiments, kept out of production pickers | Claude (Codex's earlier pages preserved) |
 
-All three files are in the **Website** team, in the folder **Baltimore Schools Product Design** (confirmed by the owner on 2026-12-12). The library is not published yet.
+All three files are in the **Website** team, in the folder **Baltimore Schools Product Design** (confirmed by the owner on 2026-12-12). The library is published and turned on in the product file (confirmed on 2026-12-14).
 
 ## Library pages
 
@@ -27,8 +27,8 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | 06 — Feedback and Overlays | Alerts, toasts, modals, drawers, empty, loading, error, unavailable | 3 |
 | 07 — Complex Components | Data table, filter bar, form sections, save bar | 3 |
 | 08 — Education Components | Attendance mark and roster, class picker, grades, timetable, people, family links, messages | 4 |
-| 09 — Patterns | Page header, list-detail, form flow, bulk draft actions, state handling | 5 |
-| 10 — Templates | Dashboard, roster, form and detail templates at every Layout mode | 5 |
+| 09 — Patterns | Page header, page shell, page behaviour, proposed requirements | 5 |
+| 10 — Templates | Eleven page templates in 75 frames | 5 |
 | 11 — Accessibility | Contrast tables, focus, targets, keyboard, reflow results | Ongoing |
 | 12 — Developer Handoff | Token to CSS mapping (Phase 1), property to parameter tables and SVG list (Phase 8) | 1, 8 |
 | 99 — Changelog and Deprecations | Mirror of [CHANGELOG.md](CHANGELOG.md) | Ongoing |
@@ -48,10 +48,12 @@ All three files are in the **Website** team, in the folder **Baltimore Schools P
 | [PHASE_3_REPORT.md](PHASE_3_REPORT.md) | Phase 3 results, differences and decisions needed |
 | [PHASE_4_PROPOSAL.md](PHASE_4_PROPOSAL.md) | Phase 4 plan, as proposed |
 | [PHASE_4_REPORT.md](PHASE_4_REPORT.md) | Phase 4 results, CR-11 and decisions |
+| [PHASE_5_REPORT.md](PHASE_5_REPORT.md) | Phase 5 templates, findings and proposed requirements |
+| [PRINCIPAL_DASHBOARD_DESIGN_QA.md](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | Design QA of Codex's Principal dashboard pilot |
 | [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) | Remaining phases, effort, screens, and what Codex can build when |
 | [tokens/](tokens/) | Generated `bs2-tokens.css` and `bs2-tokens.json` for Codex |
-| [migration/](migration/) | Parity report, V1 usage census, V1 → library mapping |
-| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/) | Full-resolution (1×) exports of every board. Later folders have the updated versions of earlier boards. |
+| [migration/](migration/) | Phase 6 readiness, parity report, V1 usage census, V1 → library mapping |
+| [previews/phase-1/](previews/phase-1/), [previews/phase-2/](previews/phase-2/), [previews/phase-3/](previews/phase-3/), [previews/phase-4/](previews/phase-4/), [previews/phase-5/](previews/phase-5/) | Full-resolution (1×) exports of every board. Later folders have the updated versions of earlier boards. |
 | [ATTENDANCE_SCOPE_FINDINGS.md](ATTENDANCE_SCOPE_FINDINGS.md) | D-E findings and recommendation |
 | [CHANGELOG.md](CHANGELOG.md) | Library releases and proposed changes (CR-xx) |
 | [../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md](../design/DESIGN_SYSTEM_ARCHITECTURE_PROPOSAL.md) | Approved architecture (D-A to D-F) with the ten refinements |
@@ -68,8 +70,8 @@ Each phase ends at an owner approval checkpoint.
 | 2 | Core components and navigation | **Approved (D-032)** |
 | 3 | Data display, feedback, dialogs and form patterns | **Approved (D-033)** ([PHASE_3_REPORT.md](PHASE_3_REPORT.md)) |
 | 4 | Education components | **Approved (D-034)** ([PHASE_4_REPORT.md](PHASE_4_REPORT.md)) |
-| 5 | Patterns and templates | In progress, authorized in D-034 |
-| 6 | Pilot migration (pixel parity), then refined pilots | — |
+| 5 | Patterns and templates | **Approved (D-035)** ([PHASE_5_REPORT.md](PHASE_5_REPORT.md)) |
+| 6 | Pilot migration (pixel parity), then refined pilots | In progress, authorized in D-035 ([readiness](migration/PHASE_6_READINESS.md)) |
 | 7 | Product design from the library (Claude, D-028) | — |
 | 8 | Design-to-code mapping (Claude) and implementation (Codex) | — |
 
@@ -104,6 +106,6 @@ Codex (or the owner) requests missing components here. Use the template in [CODE
 |---|---|---|
 | 1 | Name the product file | **Done** (2026-12-12): "Baltimore Schools 2.0 — Product Design" |
 | 2 | Put all three files in one team folder | **Done** (2026-12-12): "Baltimore Schools Product Design" |
-| 3 | In the product file, save a named version: "Pre-migration baseline 2026-12-12" | **Pending** owner confirmation |
-| 4 | Publish the library and turn it on in the product file ([steps](PUBLISHING.md)) | **Pending** owner confirmation |
+| 3 | In the product file, save a named version: "Pre-migration baseline 2026-12-12" | **Done** by Claude (2026-12-12) |
+| 4 | Publish the library and turn it on in the product file ([steps](PUBLISHING.md)) | **Done** (confirmed through the API on 2026-12-14) |
 | 5 | Provide the additional reference images listed in [PHASE_1_PLAN.md §12](PHASE_1_PLAN.md#12-additional-reference-images-requested-from-the-owner) | Optional |

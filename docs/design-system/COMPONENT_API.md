@@ -1,8 +1,8 @@
 # Component API
 
-This is the design contract for the 83 library components. It tells Codex which element, states and tokens each component needs. **Nothing here is implemented in the application yet.** Core and navigation components are approved (D-032), and data display, feedback and form components too (D-033). The 14 education components are approved too (D-034).
+This is the design contract for the 85 library components. It tells Codex which element, states and tokens each component needs. **Nothing here is implemented in the application yet.** Core and navigation components are approved (D-032), and data display, feedback and form components too (D-033). The 14 education components are approved too (D-034). The 2 page components are approved too (D-035).
 
-- Figma library: [`ztCormP5f8byyaVkJV1GZ2`](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), pages 03 to 08
+- Figma library: [`ztCormP5f8byyaVkJV1GZ2`](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), pages 03 to 10
 - Tokens: [tokens/bs2-tokens.css](tokens/bs2-tokens.css) and [tokens/bs2-tokens.json](tokens/bs2-tokens.json)
 - Pictures of every state: [previews/phase-4/](previews/phase-4/), [previews/phase-3/](previews/phase-3/) and [previews/phase-2/](previews/phase-2/); use the latest folder that has the board
 
@@ -140,7 +140,7 @@ Board [4.3](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=56-962)
 ### Top bar
 Board [4.4](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=56-1580)
 
-Parameters: `schoolName`, `scope`, `account`. Element: `<header>`. The Desktop layout applies from 1280 px. The Mobile layout applies below it and adds a menu button (`aria-label="Open navigation"`, `aria-expanded`, `aria-controls`). Long school names end with an ellipsis. Tokens: `--bs2-component-top-bar-height`, `-context-gap`.
+Parameters: `schoolName`, `scope`, `account`. Element: `<header>`. The Desktop layout applies from 1280 px. The Mobile layout applies below it and adds a menu button (`aria-label="Open navigation"`, `aria-expanded`, `aria-controls`). It is 64 px high, with an outlined menu button and a 44 × 44 px account target. Long school names end with an ellipsis. Tokens: `--bs2-component-top-bar-height`, `-height-small`, `-context-gap`.
 
 ### Mobile navigation drawer
 Board [4.5](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=56-1737)
@@ -353,6 +353,32 @@ Board [8.6](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=125-7864
 | Message entry | `author`, `time`, `body`, `delivery`, `direction`. `<article>` in an `<ol>`, oldest first. |
 | Delivery words | Sent, Not sent, Simulated, No phone number. Never "Delivered" or "Read": the application does not know. |
 | Principal sending | **Concept.** The page reports success today but sends nothing (M-5). |
+
+## Page components
+
+Board [9.1](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=149-321)
+
+### Page header
+
+| | |
+|---|---|
+| Parameters | `title`, `description`, `breadcrumb`, `actions` |
+| Element | A `<div>` with the only `<h1>`. At most one primary action; more actions go into a menu. |
+| Below 1280 px | Actions move under the title. Below 768 px, a "Back to …" link replaces the breadcrumb. |
+| Tokens | `--bs2-type-display-page-title` from 1280 px, `--bs2-type-display-page-title-compact` below it. `-mobile` (32/40) only on signed-out pages and below 360 px. |
+
+### Page shell
+
+| | |
+|---|---|
+| Parameters | `portal`, `currentPage`, `school`, `account`, `content` |
+| Element | Skip link, `<header>`, `<nav>`, `<main tabindex="-1">`. A new page starts at the `<h1>`. |
+| From 1280 px | Sidebar 224, top bar 72 |
+| Below 1280 px | Menu drawer 288, top bar 64 |
+| Tokens | `--bs2-layout-*` for margins, gaps and sidebar; `--bs2-component-top-bar-height` and `-height-small` |
+| Behaviour | Moving, filtering, saving, leaving and failing follow the table on board 9.1. The page never reports success before the server confirms it. |
+
+Page types and their examples: [PHASE_5_REPORT.md](PHASE_5_REPORT.md#templates). Grading scale settings, shared rooms and parent messages are **proposed requirements** (board [9.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=149-928)). Do not build them until their rules are agreed.
 
 ## Approved measurements that look unusual
 

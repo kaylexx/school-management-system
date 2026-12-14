@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12. **Owner:** Claude (D-028). Requested in D-033.
 
-The component library is finished. What remains is page layouts, moving the approved screens onto the library, and designing the rest of the product: about **14 to 22 working sessions**. Codex does not have to wait for all of it. The approved parts can be built now.
+The component library and page templates are built. What remains is moving the approved screens onto the library, designing the rest of the product and the final design QA: about **12 to 18 working sessions**. Codex does not have to wait for all of it. The approved parts can be built now.
 
 ## Where things stand
 
@@ -10,14 +10,14 @@ The component library is finished. What remains is page layouts, moving the appr
 |---|---|---|---|
 | 0 to 3 | Foundations, 45 icons, 69 components, tokens, navigation for five portals | Approved | 0 |
 | 4 | 14 school-specific components | Approved (D-034) | 0 |
-| 5 | Patterns and page templates | Not started | 2 to 3 |
-| 6 | Approved screens rebuilt from the library | Not started | 2 to 3 |
+| 5 | 11 page templates and 2 page components | Approved (D-035, [report](PHASE_5_REPORT.md)) | 0 |
+| 6 | Approved screens rebuilt from the library | Prepared ([readiness](migration/PHASE_6_READINESS.md)) | 2 to 3 |
 | 7 | Remaining product screens | Not started | 8 to 12 |
-| 8 | Final design-to-code mapping and design QA | Started: tokens and component contracts exist | 2 to 3 |
+| 8 | Final design-to-code mapping and design QA | Started: tokens, component contracts and the first [pilot QA](PRINCIPAL_DASHBOARD_DESIGN_QA.md) | 2 to 3 |
 
-A session is one focused working pass that ends in something to review. This is the same unit Codex uses. The numbers are estimates from the pace of Phases 1 to 4. They leave out waiting for decisions, and they grow if review changes are large.
+A session is one focused working pass that ends in something to review. This is the same unit Codex uses. The numbers are estimates from the pace of Phases 1 to 5. They leave out waiting for decisions, and they grow if review changes are large.
 
-**Components still to build:** none are planned. Phase 5 and 7 may show a gap. It is then added through a [component request](README.md#component-requests), not in advance.
+**Components still to build:** none are planned. Phase 7 may show a gap. It is then added through a [component request](README.md#component-requests), not in advance.
 
 ## Phase 5: patterns and page templates
 
@@ -34,7 +34,7 @@ A session is one focused working pass that ends in something to review. This is 
 
 Patterns: page header, list to detail, save and leave, partial failure, and how loading, empty, error, no access and not-available-yet pages look.
 
-**Accepted when**
+**Accepted when** (the result is in the [Phase 5 report](PHASE_5_REPORT.md); not every example is drawn at all five widths)
 
 - each template exists at 1440, 1280, 768, 390 and 320 px, made only from library components;
 - each shows its normal, loading, empty, error and no-access states;
@@ -44,13 +44,13 @@ Patterns: page header, list to detail, save and leave, partial failure, and how 
 
 ## Phase 6: moving the approved screens
 
-**Needed first:** Phase 5 approved, the baseline version saved, and the library published and turned on in the product file. The last two are owner steps and are still pending ([PUBLISHING.md](PUBLISHING.md)).
+**Needed first:** Phase 5 approved, and the library published and turned on in the product file. These are owner steps ([PUBLISHING.md](PUBLISHING.md)). The baseline version is saved.
 
 | Step | Work | Check |
 |---|---|---|
 | 1 | Copy the approved frames to a migration page. The originals stay untouched. | Originals `IDENTICAL` |
 | 2 | Connect the copies to the library variables | `IDENTICAL` or within 0.1% |
-| 3 | Replace drawn parts with library components | Within 0.1%, or an approved exception (CR-07, CR-09, CR-10, and CR-11 if approved) |
+| 3 | Replace drawn parts with library components | Within 0.1%, or an approved exception (CR-07, CR-09, CR-10, and CR-11) |
 | 4 | Make refined versions: the new navigation groups, horizontal grade bars and the current attendance rules | Owner review of each screen |
 | 5 | Mark the old variables as deprecated. Remove them only after a check shows that nothing uses them. | Owner approval |
 
@@ -103,7 +103,6 @@ Details are in the [Phase 4 report](PHASE_4_REPORT.md#depends-on-codex). None of
 
 | Action | Needed by |
 |---|---|
-| Review Phase 4 and CR-11 | Start of Phase 5 |
-| Save the version "Pre-migration baseline 2026-12-12" in the product file | Phase 6 |
-| Publish the library and turn it on in the product file | Phase 6 |
-| Choose the grade scale (G-1) and decide on parent messages (M-4) | Phase 7, waves 2 and 3 |
+| ~~Review Phase 5~~ Done (D-035) | Phase 6 |
+| ~~Publish the library and turn it on in the product file~~ Done | Phase 6 |
+| Answer the questions on [board 9.2](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2?node-id=149-928): who approves grading scales and shared rooms, message rules, and student messaging | Before those functions are built. Screens can be designed first as proposals. |

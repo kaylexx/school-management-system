@@ -1579,6 +1579,16 @@
      "values": {
       "Value": 112
      }
+    },
+    {
+     "name": "Size/Top bar small",
+     "type": "FLOAT",
+     "css": "var(--bs2-size-top-bar-small)",
+     "scopes": [],
+     "description": "Primitive 64 px. Added in Phase 5 (D-034), measured from the approved 768 and 390 screens.",
+     "values": {
+      "Value": 64
+     }
     }
    ]
   },
@@ -5401,6 +5411,21 @@
        "resolved": 112
       }
      }
+    },
+    {
+     "name": "Top bar/Height small",
+     "type": "FLOAT",
+     "css": "var(--bs2-component-top-bar-height-small)",
+     "scopes": [
+      "WIDTH_HEIGHT"
+     ],
+     "description": "Top bar height below 1280 px. Approved value from the Principal and Teacher 768 and 390 screens.",
+     "values": {
+      "Value": {
+       "alias": "Size/Top bar small",
+       "resolved": 64
+      }
+     }
     }
    ]
   }
@@ -5431,7 +5456,7 @@
    "size": 32,
    "lineHeight": 40,
    "letterSpacing": 0,
-   "description": "Page title on mobile (390 and below). Source: Foundations Display/Page mobile."
+   "description": "Page title on signed-out pages on phones, and below 360 px when 36 px wraps badly. Other phone pages use Page title compact, as the approved 390 px screens do. Source: Foundations Display/Page mobile."
   },
   {
    "name": "Metric/Featured",
@@ -5756,7 +5781,7 @@
    "description": "Featured metric card background: Surface/Feature (#153D31) to Surface/Feature edge (#1C6047), linear. Stops are bound to Semantic variables. Source: approved Principal V2 \"Featured attendance rate\" card. CSS: linear-gradient(118deg, var(--bs2-surface-feature), var(--bs2-surface-feature-edge))."
   }
  ],
- "version": "4.0.0",
+ "version": "5.0.0",
  "cssOnly": [
   {
    "css": "--bs2-numeric-tabular",

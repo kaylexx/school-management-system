@@ -117,6 +117,10 @@ The first four students of the approved Teacher roster were rebuilt from library
 
 Approved as CR-11 (D-034), as an exception for these causes only. A second check confirmed that nothing else changed: student names and record sources have 0 changed pixels, and every difference is inside the four options or the status label. The 0.1% limit stays for everything else.
 
+## Phase 5 check (2026-12-12)
+
+Approved frames, exported again after the Phase 5 templates were built: **11 of 11 `IDENTICAL`**. The named version in the product file was saved right after this check. Later edits on that day were made only in the library file.
+
 ### Intentional differences (approved)
 
 The baseline images are not edited to hide these. The tool still reports `FAIL` for them, and each must match this list exactly.
@@ -136,6 +140,6 @@ None.
 
 The Phase 2 sidebar result applies to the frozen copy on board 4.7 (77:1722). The live sidebar differs on purpose since D-032.
 
-## Additional safeguard (owner action)
+## Additional safeguard
 
-Save a named version in the product file's version history, for example **"Pre-migration baseline 2026-12-12"**. This keeps a restorable copy of the frames as well as the images.
+Done on 2026-12-12: the product file has the named version **"Pre-migration baseline 2026-12-12"** (2432265543919175286). It is a restorable copy of the frames as well as the images.
