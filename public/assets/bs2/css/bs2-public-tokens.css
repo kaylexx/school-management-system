@@ -1,0 +1,44 @@
+/* Baltimore Schools 2.0: public website tokens. Approved 2026-12-14 (D-037).
+   Source: Figma collection "Public website (proposed)" in the product file. Load after bs2-tokens.css.
+   Not used by any page yet. 1024 to 1439 uses the values designed at 1280; widths between the drawn frames are a rule, not a drawing. */
+:root {
+  --bs2-public-section-padding: 64px;
+  --bs2-public-content-margin: 16px;
+  --bs2-public-hero-height: 720px;
+  --bs2-public-card-gap: 16px;
+  --bs2-public-column-gap: 32px;
+  --bs2-public-type-hero: var(--bs2-type-display-page-title-compact); /* 36/40 */
+  --bs2-public-type-hero-tracking: normal;
+  --bs2-public-type-section-title: var(--bs2-type-display-page-title-mobile); /* 32/40 */
+}
+@media (min-width: 768px) {
+  :root {
+    --bs2-public-section-padding: 80px;
+    --bs2-public-content-margin: 32px;
+    --bs2-public-hero-height: 620px;
+    --bs2-public-card-gap: 24px;
+    --bs2-public-column-gap: 40px;
+    --bs2-public-type-hero: var(--bs2-type-display-page-title); /* 44/52 */
+    --bs2-public-type-section-title: var(--bs2-type-display-page-title-compact); /* 36/40 */
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --bs2-public-section-padding: 96px;
+    --bs2-public-content-margin: 64px;
+    --bs2-public-hero-height: 680px;
+    --bs2-public-column-gap: 64px;
+    --bs2-public-type-hero: 600 72px/76px var(--bs2-font-family-display); /* Figma style Public/Hero */
+    --bs2-public-type-hero-tracking: -0.02em;
+    --bs2-public-type-section-title: var(--bs2-type-display-page-title); /* 44/52 */
+  }
+}
+@media (min-width: 1440px) {
+  :root {
+    --bs2-public-section-padding: 112px;
+    --bs2-public-content-margin: 80px;
+    --bs2-public-hero-height: 720px;
+    --bs2-public-card-gap: 32px;
+    --bs2-public-column-gap: 80px;
+  }
+}

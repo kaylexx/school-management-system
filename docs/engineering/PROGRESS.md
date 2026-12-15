@@ -365,3 +365,27 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Saved the final Figma version `2433006820938802442`. In Figma only status texts of the handoff index changed. Counted again: 56 screens with 147 frames, and 22 sections with 66 frames on page 13.
 - Finalized the [review package](CODEX_REVIEW_PACKAGE.md) and the [readiness checklist](READINESS_CHECKLIST.md). Open before building: independent review by Codex, its findings, the final readiness check, and the owner’s authorization.
 - No application code, database or configuration was changed. Nothing was pushed or deployed.
+
+## 2026-12-15: V2-01 Public frontend foundation and landing [Claude]
+
+- Verified the starting checkpoint:
+  - Codex's checkpoint `224456d` and HEAD `7eaac94` (owner-directed documents only);
+  - clean working tree;
+  - migrations 001–024.
+- Built:
+  - the shared public foundation (`templates/public/site.php`, `public/assets/bs2/`);
+  - W-01 at the site root (`index.php`, which replaces `index.html`);
+  - W-06 with a real HTTP 404, through a new `.htaccess` fallback outside `portal/`.
+
+  No framework, package, database, session or migration was added.
+- Gated, so not linked: registration, recovery, Help and the legal pages. Questions without approved answers are left out. The ten deviations and exceptions (X1–X10) wait for the owner.
+- Compared with the Figma frames and the approved previews at 1440, 1280, 1024, 768, 390 and 320, plus the menu and W-06. Corrected six differences, among them the dark band behind the cards on phones, the clipped Menu button at 320 and the scrim at 1024.
+- Tests:
+  - new `public_site_test.php` 159/159;
+  - all 12 existing suites pass;
+  - guard inventory NONE 0;
+  - browser checks (keyboard, menu, overflow at 25 widths, contrast on photos, reduced motion, forced colours).
+
+  Not tested: screen readers, real zoom, real devices.
+- The Playwright MCP hung twice, so the browser checks use `tools/design/cdp_public.mjs` with the installed Chromium. Nothing was installed.
+- Committed locally. Not pushed or deployed. **Implementation-complete, awaiting Codex's independent review and the owner's acceptance.** No other batch was started. [Review package](V2_01_REVIEW_PACKAGE.md)

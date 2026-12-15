@@ -13,11 +13,11 @@ Shared by Claude (builds and designs), Codex (reviews) and the project owner (D-
 
 ## Implementation: Version 2.0
 
-The design is accepted and frozen (D-043). The owner conditionally authorized V2-01 on 2026-12-15. Implementation begins after Claude independently verifies the Codex starting checkpoint. [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) · [Readiness checklist](READINESS_CHECKLIST.md)
+The design is accepted and frozen (D-043). The owner authorized V2-01 on 2026-12-15. Claude verified the Codex starting checkpoint and built the batch. It waits for Codex's review and the owner's acceptance. [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) · [Readiness checklist](READINESS_CHECKLIST.md)
 
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
-| V2-01 | Public frontend foundation and landing | Conditionally authorized, awaiting Claude's checkpoint confirmation | Claude (exclusive) | Codex |
+| V2-01 | Public frontend foundation and landing | Review: implementation-complete, awaiting independent review ([package](V2_01_REVIEW_PACKAGE.md)) | Claude (exclusive) | Codex (pending) |
 | V2-02 | Accounts and registration | Planned | — | — |
 | V2-03 | Complete public website | Planned, follows V2-01 and precedes V2-02 | — | — |
 | V2-04 | Teacher day | Planned | — | — |
@@ -40,19 +40,19 @@ The design is accepted and frozen (D-043). The owner conditionally authorized V2
 
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
-| # | Field | Content (2026-12-15) |
+| # | Field | Content (2026-12-15, Claude) |
 |---|---|---|
-| 1 | Active batch | V2-01 Public Frontend Foundation and Landing, conditionally authorized. |
-| 2 | Builder | Claude has exclusive implementation ownership from 2026-12-15. Codex independently reviews. |
-| 3 | Last finished task | Codex confirmed the local starting checkpoint and the owner-approved sequence and assignment. |
-| 4 | Starting commit | The commit containing this checkpoint on `redesign-v2`, directly after `50b089f`. Resolve with `git log -1 --format=%H -- docs/engineering/TASKS.md` before edits. |
-| 5 | Changed files | This commit includes the task board, engineering roadmap, readiness checklist, readiness resolution and V2-01 public foundation assignment. Preserve existing audit, design, review and browser evidence working files. |
-| 6 | Migrations | Read-only status check on 2026-12-15 confirmed 001 through 024 applied in `baltimoreschool_dev`. V2-01 requires no migration. |
-| 7 | Test results | Codex verified Git scope, the screen mapping and migration status. Prior review evidence includes 28 CLI and nine browser checks. Application suites were outside this documentation checkpoint. |
-| 8 | Known defects | Legacy Principal unscoped aggregates remain outside the V2 integration path. IB-40 to IB-47 remain in the [backlog](../design-system/IMPLEMENTATION_BACKLOG.md). |
-| 9 | Pending confirmation | Claude independently verifies this starting revision, working tree, design baseline and isolated environment before writing implementation files. |
-| 10 | Open dependencies | PR-01 historical database export remains an owner/security action before remote publication. Use localhost, fictional data and simulated notifications. No push, deploy, history rewrite or original-database access. |
-| 11 | Exact next task | Run `git status -sb` and `git log -1 --format=%H`, verify the checkpoint and migration status, then follow the [V2-01 assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) for W-01 and W-06. |
+| 1 | Active batch | V2-01 Public Frontend Foundation and Landing: **implementation-complete, awaiting independent review.** Not accepted. |
+| 2 | Builder | Claude, from 2026-12-15. Codex reviews independently. |
+| 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
+| 4 | Commit | The local commit on `redesign-v2` that contains this checkpoint (`git log -1 --format=%H -- docs/engineering/TASKS.md`). Its parent is `7eaac94`. Not pushed. |
+| 5 | Changed files | **New:**<br>• `index.php`, `not-found.php`, `templates/public/site.php`, `public/assets/bs2/**`<br>• `tests/cli/public_site_test.php`<br>• `tools/design/cdp_public.mjs`, `tools/design/scrim_contrast.ps1`<br>• `docs/engineering/V2_01_REVIEW_PACKAGE.md`, `docs/engineering/evidence/v2-01/**`<br>**Changed:** `.htaccess`, this file, `PROGRESS.md`, `ENGINEERING_STATUS.md`.<br>**Deleted:** `index.html`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (owner: not to be committed). |
+| 6 | Migrations | 001–024 applied in `baltimoreschool_dev`. The checksums match (status check, 2026-12-15). V2-01 adds no migration. |
+| 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
+| 8 | Known defects | No open defect in V2-01.<br>• Deviations and exceptions V2-01-X1 to X10 wait for the owner.<br>• The old template pages `public/*.html` still answer 200, as before; this is pre-existing and not linked.<br>• Legacy Principal unscoped aggregates and IB-40 to IB-47 are unchanged. |
+| 9 | Waiting for review | V2-01, since 2026-12-15: independent review by Codex, then the owner's acceptance. |
+| 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
+| 11 | Exact next task | Codex reviews V2-01 with the [review package](V2_01_REVIEW_PACKAGE.md). Claude starts no other batch before review and acceptance. |
 
 ### Review records
 

@@ -2,6 +2,18 @@
 
 **2026-12-12 | Codex | Owner review | Planning only**
 
+**Update · 2026-12-15 (V2-01).** The owner authorized Batch V2-01. Claude built it:
+- the shared public foundation;
+- W-01 Homepage at the site root;
+- W-06 Page not found, with a real HTTP 404.
+
+State: **implementation-complete, awaiting independent review by Codex and the owner's acceptance.** Nothing is accepted yet.
+- Registration, recovery, Help and the legal pages stay gated, so they are not linked. Ten deviations and exceptions wait for the owner.
+- All CLI suites pass, including the new `public_site_test.php` (159 checks).
+- No migration, no change to `portal/` or the authentication services, nothing pushed.
+
+[Review package](V2_01_REVIEW_PACKAGE.md). The next batch starts only after review and acceptance.
+
 **Update · 2026-12-14 (D-038 to D-040).** The owner assigned the building of Version 2.0 to Claude and the independent review to Codex, and decided the product rules. The [roadmap](ENGINEERING_DELIVERY_ROADMAP.md) has 18 batches for 60 screens. None is authorized yet, and the building has not started. It stays on hold until the points of the [readiness checklist](READINESS_CHECKLIST.md) are met, beginning with the independent review by Codex ([review package](CODEX_REVIEW_PACKAGE.md), D-042). All 60 screens are approved (D-043). Operational acceptance and production stay open. Where the text below says that ownership waits for the owner, this update applies.
 
 **Status before D-038 · 2026-12-14.** The owner accepted Batch 01B as development-complete for the verified scoped workflows. [Engineering handoff](BATCH_01B_ENGINEERING_HANDOFF.md) is complete. Operational acceptance remains pending, broader product implementation is frozen, implementation ownership awaits the owner, and production deployment is unauthorized. The December 12 assessment below is retained as historical context.

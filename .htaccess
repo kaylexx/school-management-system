@@ -25,7 +25,7 @@ Options -Indexes
     RewriteRule (^|/)\. - [F,L]
 
     # Non-public folders
-    RewriteRule ^(config|storage|database|docs|tools|tests|node_modules|scss|essentials)(/|$) - [F,L]
+    RewriteRule ^(config|storage|database|docs|tools|tests|node_modules|scss|essentials|templates)(/|$) - [F,L]
     RewriteRule ^portal/(lib|twilio)(/|$) - [F,L]
 
     # Developer tools and disabled legacy file transfer (B1-05)
@@ -51,6 +51,12 @@ Options -Indexes
 
     # Unrelated personal documents committed under public/assets/img (SEC-28)
     RewriteRule ^public/assets/img/.+\.(pdf|zip)$ - [F,L,NC]
+
+    # Batch V2-01, W-06: a public address that does not exist gets the page-not-found page with HTTP 404.
+    # Existing files and folders are served as before. portal/ keeps its own behaviour.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule !^portal(/|$) not-found.php [END]
 </IfModule>
 
 # Keep the B1-12 route closed even when mod_rewrite is unavailable.
