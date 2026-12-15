@@ -121,7 +121,7 @@ tokens.css
 ```
 
 - One file, loaded first on every page, replacing the per-portal `:root` blocks. [P]
-- The **status palette is defined once** (present, absent, late, excused; grade bands; message states) and shared across all roles. [P]
+- The **status palette is defined once** (present, absent, late, excused; grade bands; message states) and shared across all roles. [P] *(Note, 2026-12-12: "excused" was a proposal only. It is not an attendance status in the schema or the application; see `docs/design-system/ATTENDANCE_SCOPE_FINDINGS.md`.)*
 - Role differentiation (if Design wants it) comes only from a semantic `--color-role-accent`, never from separate palettes. [P]
 - Figma variable names should map 1:1 to CSS custom property names to simplify handoff (Code Connect is optional). [P]
 
