@@ -63,66 +63,45 @@ Old pages that check only the role. When a new screen is ready, its old page is 
 
 A session is one focused pass of building or reviewing with a clear result. It is not a day.
 
-| Batch | Content | Screens | Needs first | Build | Review |
-|---|---|---|---|---|---|
-| [V2-01](#v2-01-shared-frame-sign-in-and-first-real-page) | Shared frame, sign-in and first real page | U-01, W-06, T-07 | — | 2–3 | 1 |
-| [V2-02](#v2-02-accounts-and-registration) | Accounts and registration | U-02, U-03, U-04, U-05, U-06, U-07 | V2-01 | 2–3 | 1 |
-| [V2-03](#v2-03-public-website) | Public website | W-01, W-02, W-03, W-04, W-05 | V2-01, V2-02 | 1–2 | 1 |
-| [V2-04](#v2-04-teacher-day) | Teacher day | T-01, T-02, T-06, T-10 | V2-01 | 3–4 | 1 |
-| [V2-05](#v2-05-principal-daily-work-and-corrections) | Principal daily work and corrections | P-01, P-03, P-07, P-08, P-11 | V2-04 | 3–5 | 1–2 |
-| [V2-06](#v2-06-schools-and-academic-setup) | Schools and academic setup | A-03, A-05, A-06, A-07 | V2-01 | 3–4 | 1 |
-| [V2-07](#v2-07-users-and-school-administration) | Users and school administration | A-01, A-02, A-04, P-10 | V2-06 | 2–3 | 1 |
-| [V2-08](#v2-08-timetable-and-teacher-assignments) | Timetable and teacher assignments | P-04 | V2-05, V2-06, V2-07 | 3–4 | 1 |
-| [V2-09](#v2-09-family-links-and-parent-portal) | Family links and Parent portal | P-09, F-01, F-02, F-05, F-08 | V2-02, V2-05, V2-08 | 3–4 | 1–2 |
-| [V2-10](#v2-10-student-portal) | Student portal | S-01, S-03, S-05, S-06, S-07 | V2-09 | 2–3 | 1 |
-| [V2-11](#v2-11-account-recovery-for-families) | Account recovery for families | — | V2-02, V2-07, V2-09 | 2–3 | 1 |
-| [V2-12](#v2-12-documents) | Documents | F-06, S-08, T-11, P-12, A-08 | V2-08, V2-09, V2-10 | 4–6 | 1–2 |
-| [V2-13](#v2-13-assignments-and-grades) | Assignments and grades | T-04, T-05, F-04, S-04 | V2-06, V2-08, V2-10 | 3–4 | 1 |
-| [V2-14](#v2-14-academic-reports-and-analytics) | Academic reports and analytics | P-02, P-06, T-09, F-03, S-02 | V2-12, V2-13 | 4–5 | 1 |
-| [V2-15](#v2-15-notifications-messages-and-absence-suggestions) | Notifications, messages and absence suggestions | P-05, T-03, T-08, F-07 | V2-04, V2-07, V2-09 | 4–6 | 1–2 |
-| [V2-16](#v2-16-operational-data-integration) | Operational data integration | — | V2-08, V2-13 | 2–3 | 1 |
-| [V2-17](#v2-17-final-acceptance) | Final acceptance | — | V2-01 to V2-16 | 3–4 | 2–3 |
-| [V2-18](#v2-18-production-readiness) | Production readiness | — | V2-17 | 3–5 | 1 |
+| Batch | Content | Primary screens | Dependencies and gates |
+| --- | --- | --- | --- |
+| V2-01 | Public frontend foundation and landing | W-01, W-06 | Baseline, owner authorization |
+| V2-03 | Complete public website | W-02, W-03, W-04, W-05 | 01 |
+| V2-02 | Shared authenticated shell and accounts | U-01, U-02, U-03, U-04, U-05, U-06, U-07 | 01; website handoff 03 precedes starting |
+| V2-06 | Administrator academic setup | A-03, A-05, A-06, A-07 | 02 |
+| V2-07 | Administrator users and school administration | A-01, A-02, A-04, P-10 | 06; P-10 held for Principal entry |
+| V2-05 | Principal daily work and corrections | P-01, P-03, P-07, P-08, P-11 | 06, 07; 04 before live correction acceptance |
+| V2-08 | Timetable and teacher assignments | P-04 | 05 Principal shell, 06, 07 |
+| V2-04 | Teacher daily work and timetable | T-01, T-02, T-06, T-07, T-10 | 02, 06, 08 |
+| V2-09 | Family links and Parent portal | P-09, F-01, F-02, F-05, F-08 | 02, 05, 08; release policy before attendance visibility |
+| V2-11 | Enable family recovery | — | 02, 07, 09; finish before Student portal |
+| V2-10 | Student portal | S-01, S-03, S-05, S-06, S-07 | 09; shared family recovery 11 before Student milestone |
+| V2-12 | Cross-role documents | F-06, S-08, T-11, P-12, A-08 | 08, 09, 10 |
+| V2-13 | Assignments and grades | T-04, T-05, F-04, S-04 | 06, 08, 10 |
+| V2-14 | Academic reports and analytics | P-02, P-06, T-09, F-03, S-02 | 12, 13 |
+| V2-15 | Notifications, messages and absence suggestions | P-05, T-03, T-08, F-07 | 04, 07, 09; approved eligibility before enablement |
+| V2-16 | Operational data integration | — | 08, 13 |
+| V2-17 | Final acceptance | — | 01–16 |
+| V2-18 | Production preparation | — | 17; separate operational and production gates |
 
-```mermaid
-flowchart LR
-  B1[V2-01 Frame] --> B2[V2-02 Accounts] --> B3[V2-03 Website]
-  B1 --> B4[V2-04 Teacher] --> B5[V2-05 Principal]
-  B1 --> B6[V2-06 Setup] --> B7[V2-07 Users]
-  B5 --> B8[V2-08 Timetable]
-  B7 --> B8
-  B2 --> B9[V2-09 Parents]
-  B8 --> B9 --> B10[V2-10 Students]
-  B9 --> B11[V2-11 Recovery]
-  B10 --> B12[V2-12 Documents]
-  B10 --> B13[V2-13 Grades] --> B14[V2-14 Reports]
-  B12 --> B14
-  B9 --> B15[V2-15 Messages]
-  B13 --> B16[V2-16 Data]
-  B3 --> B17[V2-17 Acceptance]
-  B11 --> B17
-  B12 --> B17
-  B14 --> B17
-  B15 --> B17
-  B16 --> B17
-  B17 --> B18[V2-18 Production]
-```
+Order above is the active milestone sequence as of 2026-12-15. Batch IDs remain stable. This table is the canonical 60-screen mapping and takes precedence over older tranche labels in the Figma handoff and backlog. All approved policy, migration, service, accessibility and independent acceptance requirements still apply. See the [readiness resolution](V2_READINESS_RESOLUTION.md) and [first Claude assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md).
 
-**Recommended first batch: V2-01.** It is small, needs no migration and no open decision, and uses services that were already tested. It shows early whether the whole chain works, and every other batch depends on it.
-
-V2-06 does not depend on the teacher and principal batches, so it can move earlier. Two batches at the same time need two different owners and different files. Tests share one database, so they run one after another.
+- V2-01 supplies reusable web primitives and W-01/W-06 without an account dependency. V2-03 completes the public site using only enabled, verified destinations or an approved unavailable treatment. V2-02 finishes account UI and auth; V2-11 enables family recovery only after trusted deactivation and relationship authority. Plan the recovery interface in V2-02 and wire it when the owning service is accepted.
+- Administrator is the first authenticated portal. P-10 reuses its staff-account service but waits for Principal navigation. Principal shell and independent scoped views precede Teacher, and P-04 establishes verified timetable assignments. Build only the Principal views with sufficient verified inputs first. Defer acceptance of live corrections and attendance-dependent views until reviewed finalized attendance is available through V2-04 and approved test evidence. V2-08 depends on Principal shell/scoping, so it does not wait for correction acceptance.
+- V2-09 creates verified family authority before V2-10. Attendance release, documents, grades, reports and messages span portal boundaries. Keep their consumer screens/actions gated until the shared service and role-specific tests are accepted. In particular A-08 is integrated in V2-12 after the Administrator core ships. A minimal service contract may precede the UI that owns it. No legacy defaults or placeholder success.
+- V2-16 uses synthetic rehearsals during development. Operational data, separate audit evidence and production approvals remain outside the build gate.
 
 ## Estimate
 
 | Work | Sessions |
 |---|---|
 | Design for the approved additions and gaps | Finished and approved (D-043) |
-| Building, V2-01 to V2-17 | 46–66 |
-| Independent review, V2-01 to V2-17 | 18–23 |
+| Building, V2-01 to V2-17 | 44–59 |
+| Independent review, V2-01 to V2-17 | 16–23 |
 | Production preparation, V2-18 | 4–6 |
-| **Together** | **68–95** |
+| **Together** | **64–88** |
 
-These are planning figures, not a promise.
+The 64–88 session range updates the independent 62–85 estimate for separate public and authenticated verification and the Principal/Teacher staged acceptance. Review includes accessibility and authorization. Re-estimate after V2-01 and after the Principal/Teacher dependency is exercised. Institutional wait time is excluded.
 
 **Changed on 2026-12-14 (D-041, D-042):** V2-12 from 2–3 to 4–6 sessions, because documents now cover five roles, review and district rules instead of one family page. V2-14 from 3–4 to 4–5, because preparing and publishing reports for whole classes is now drawn and is larger than planned. The design work of 1–2 sessions is done and no longer counted. All other batches keep their estimate: their additions were already part of the plan. Before: 66–93 sessions together.
 
@@ -150,32 +129,18 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 
 ## Batch details
 
-### V2-01 Shared frame, sign-in and first real page
+### V2-01 Public frontend foundation and landing
 
-| # | Field | Content |
-|---|---|---|
-| 1 | Objective | One frame that every later screen uses, proved by one complete path: sign in, open the Teacher portal, see real authorized lessons, sign out. |
-| 2 | Approved screens | U-01 Sign in, W-06 Page not found, T-07 Schedule (read only). Page states from template 10.11. |
-| 3 | Existing services to reuse | `lib/auth.php`, `login.php`, role `logout.php`, `verified_timetable.php`. Markup and CSS of `pilot-shell.php` and its preview CSS, local fonts and exported icons. `bs2-tokens.css`. |
-| 4 | Frontend work | Serve tokens, fonts and icons from a public asset folder (`docs/` is closed to the browser). PHP partials for sidebar, top bar, menu drawer, page header, state panel, alert, dialog, button and field. The menu for each of the five roles shows only pages that exist. |
-| 5 | Backend work | One shared helper for CSRF and one for escaping output (R-11, R-17). One error page without technical detail (R-15). `login.php` keeps its contract. No new framework and no build step. |
-| 6 | Database | None. |
-| 7 | Authorization | Guards from `auth.php` on every page. A teacher sees only lessons assigned to that teacher. Partials cannot be opened directly. |
-| 8 | Functional acceptance | All five QA roles sign in and reach their own portal. Wrong email and wrong password give the same message. A session ends after 30 minutes without use. T-07 shows the reviewed lessons, and the empty and unavailable states. |
-| 9 | Responsive and accessibility | Standard set. Also the menu drawer: focus, Escape, and return to the Menu button. |
-| 10 | Tests | Standard set. New: partials render without a database; T-07 refuses another teacher, another role and a signed-out person; 403 and 404 pages reveal nothing. |
-| 11 | Independent review | Standard review. Focus: the partials and the CSRF helper, because every later batch depends on them. |
-| 12 | Handoff and completion | Partials documented with one example each. `teacher/schedule.php` stays closed and the menu points to the new page. The two previews still work. |
-| 13 | Dependencies and blockers | None for development. Optional: T-O-08 (test tools). |
+The [first implementation assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) is the build contract. W-01 and W-06 are the only product screens in scope. Public primitives become available for the authenticated shell after this checkpoint.
 
 ### V2-02 Accounts and registration
 
 | # | Field | Content |
 |---|---|---|
-| 1 | Objective | Safe registration for parents and students, and activation and recovery for staff, in the approved design. |
-| 2 | Approved screens | U-02, U-03, U-04, U-05, U-06, U-07. |
+| 1 | Objective | Shared authenticated shell, safe login and logout, registration for Parent and Student, and activation and recovery for staff. Apply the [landing and error contract](V2_READINESS_RESOLUTION.md#safe-landing-and-failure-contract). |
+| 2 | Approved screens | U-01, U-02, U-03, U-04, U-05, U-06, U-07. Family use of U-07 remains unavailable until V2-11. |
 | 3 | Existing services to reuse | `register_handler.php`, `verify_otp_handler.php`, `resend_otp.php`, `verify_email.php`, `lib/staff_activation.php`, `lib/staff_recovery.php`, `lib/staff_credential_authority.php`, `recovery_budget()`. |
-| 4 | Frontend work | Six screens with field errors, code entry and a waiting time before a new code. |
+| 4 | Frontend work | Seven screens plus authenticated layout partials, safe role navigation, approved states and accessible drawer. Include field errors, code entry and resend waiting. |
 | 5 | Backend work | Student registration stops asking for health information, and stops requiring a home address (DR-12). One password rule of 8 to 72 characters (IB-33). Email codes stored as a digest, with a limit on tries (R-16, T-E-28). A changed email is not trusted until it is confirmed again. This is required before V2-11. |
 | 6 | Database | Small: storage for code digests and tries. The address may stay empty. Existing values are kept. |
 | 7 | Authorization | Public pages. Only Parent and Student can be registered. Registration gives no access to student records. Staff codes keep their checks. |
@@ -191,17 +156,17 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | # | Field | Content |
 |---|---|---|
 | 1 | Objective | The approved public website in place of the old home page. |
-| 2 | Approved screens | W-01, W-02, W-03, W-04, W-05. |
-| 3 | Existing services to reuse | Account pages of V2-02. `bs2-public-tokens.css`. The maintenance banner of the library. |
-| 4 | Frontend work | Five pages with header, mobile menu, footer and the ten website components. |
+| 2 | Approved screens | W-02, W-03, W-04, W-05. W-01 and W-06 are delivered in V2-01. |
+| 3 | Existing services to reuse | Verified existing sign-in entry only. Recheck accounts links after V2-02 and V2-11. `bs2-public-tokens.css`. The maintenance banner of the library. |
+| 4 | Frontend work | Four pages using the header, mobile menu, footer and shared primitives from V2-01. |
 | 5 | Backend work | A small configuration for contact details (DR-14). An empty value hides its line. No contact form (DR-22). |
-| 6 | Database | None. Contact details for each school follow in V2-06. The texts about online recovery on W-02 follow in V2-11; until then the approved text stays. |
+| 6 | Database | None. Contact details for each school follow in V2-06. Enable online family recovery text and links only with V2-11. Before then show truthful approved school-office guidance if available. |
 | 7 | Authorization | Public pages without personal data. The application stays local-only until production is approved. |
 | 8 | Functional acceptance | Every account link opens the right page. Legal pages without final text are not linked. No statement claims more than works in production (IB-55). |
 | 9 | Responsive and accessibility | Standard set. Skip link first, and text on photos has at least 4.5:1 contrast. |
 | 10 | Tests | Standard set. New: links, missing photo, missing contact detail. Loading speed (IB-17). |
 | 11 | Independent review | Standard review. Focus: statements, privacy wording, and no real contact details. |
-| 12 | Handoff and completion | `index.html` replaced. The old version stays in the Git history. |
+| 12 | Handoff and completion | Finish website navigation using accepted routes only. Record the later activation gates for account actions. |
 | 13 | Dependencies and blockers | **Production only:** legal text (DR-13), contact details (DR-14), own photos (DR-15), test results for W-05. |
 
 ### V2-04 Teacher day
@@ -209,7 +174,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 | # | Field | Content |
 |---|---|---|
 | 1 | Objective | A teacher takes attendance for a whole class and saves once, with the rules that Codex tested. |
-| 2 | Approved screens | T-01, T-02, T-06, T-10. |
+| 2 | Approved screens | T-01, T-02, T-06, T-07, T-10. T-07 uses a new protected route with the verified timetable service and distinct empty, unavailable and denied states. The legacy schedule remains contained. |
 | 3 | Existing services to reuse | `attendance_session.php`, `lib/attendance_session.php` (draft, final, revisions), `verified_timetable.php`. The pattern of `staff_change_password()`. |
 | 4 | Frontend work | T-02 with search, Mark all present for unmarked rows only, Reset, No SMS and a save bar (IB-01 to IB-05). T-01 with real lessons and an honest state for grades. Roster and account page. |
 | 5 | Backend work | Choose a lesson by date. Roster outside a lesson (IB-22). Account details, and password change for teachers. A sign that a family has no phone number, without showing a number. |
@@ -478,7 +443,7 @@ Codex estimated 20–37 sessions on 12 December. That was before the 56 screens,
 
 | Task | Batch |
 |---|---|
-| R-11 CSRF, R-15 errors, R-17 output | V2-01, then every batch |
+| R-11 CSRF, R-15 errors, R-17 output | Public errors and safe output in V2-01, authenticated and mutation contracts in V2-02 and each applicable batch |
 | R-16 limits, R-22 health data | V2-02 |
 | R-14 teacher limits, R-18 school limits | V2-04, V2-05, V2-13, and every batch with records |
 | R-19 false settings, R-20 password check, R-23 log | V2-04, V2-07 |
@@ -508,40 +473,7 @@ The product rules are decided. The facts below are not supplied yet. **No missin
 
 ## Every screen and its batch
 
-Each of the 60 screens has exactly one batch that builds it. The second table lists later parts of a screen.
-
-| Batch | Screens | Number |
-|---|---|---|
-| V2-01 | U-01, W-06, T-07 | 3 |
-| V2-02 | U-02, U-03, U-04, U-05, U-06, U-07 | 6 |
-| V2-03 | W-01, W-02, W-03, W-04, W-05 | 5 |
-| V2-04 | T-01, T-02, T-06, T-10 | 4 |
-| V2-05 | P-01, P-03, P-07, P-08, P-11 | 5 |
-| V2-06 | A-03, A-05, A-06, A-07 | 4 |
-| V2-07 | A-01, A-02, A-04, P-10 | 4 |
-| V2-08 | P-04 | 1 |
-| V2-09 | P-09, F-01, F-02, F-05, F-08 | 5 |
-| V2-10 | S-01, S-03, S-05, S-06, S-07 | 5 |
-| V2-12 | F-06, S-08, T-11, P-12, A-08 | 5 |
-| V2-13 | T-04, T-05, F-04, S-04 | 4 |
-| V2-14 | P-02, P-06, T-09, F-03, S-02 | 5 |
-| V2-15 | P-05, T-03, T-08, F-07 | 4 |
-| **Together** | | **60** |
-
-| Screen | Later part | Batch |
-|---|---|---|
-| T-02 | Saved view, “Ask for a correction” | V2-05 |
-| T-02 | Text about families after 30 minutes | V2-15 |
-| P-08 | Subjects and classes | V2-08 |
-| P-07, P-09, A-02 | Help with sign-in | V2-11 |
-| U-01, U-07, W-01 to W-06 | Recovery for all roles, link text | V2-11 |
-| S-08, F-06 | Report page | V2-14 |
-| S-01 | Announcements | V2-15 |
-| S-01, T-01, F-01 | Parts for grades and work | V2-13, V2-14 |
-| All portals | Menu entry Documents | V2-12 |
-| A-01 to A-04 | Menu group Academic setup | V2-06 |
-
----
+The [active batch table](#batches-in-order) maps all 60 screens to exactly one primary batch. V2-11 and V2-16–18 have no primary screen. Cross-role enablement and acceptance do not change primary ownership.
 
 ## History: proposal of 2026-12-12
 

@@ -13,13 +13,13 @@ Shared by Claude (builds and designs), Codex (reviews) and the project owner (D-
 
 ## Implementation: Version 2.0
 
-Content, order and acceptance of each batch: [roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order). Rules and states: [AGENTS.md](../../AGENTS.md#implementation-rules). **The design is accepted and frozen (D-043). Building has not started and is on hold. No batch is authorized.** What must happen first: [readiness checklist](READINESS_CHECKLIST.md).
+The design is accepted and frozen (D-043). The owner conditionally authorized V2-01 on 2026-12-15. Implementation begins after Claude independently verifies the Codex starting checkpoint. [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) · [Readiness checklist](READINESS_CHECKLIST.md)
 
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
-| V2-01 | Shared frame, sign-in and first real page | Planned | — | — |
+| V2-01 | Public frontend foundation and landing | Conditionally authorized, awaiting Claude's checkpoint confirmation | Claude (exclusive) | Codex |
 | V2-02 | Accounts and registration | Planned | — | — |
-| V2-03 | Public website | Planned | — | — |
+| V2-03 | Complete public website | Planned, follows V2-01 and precedes V2-02 | — | — |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
 | V2-06 | Schools and academic setup | Planned | — | — |
@@ -40,23 +40,23 @@ Content, order and acceptance of each batch: [roadmap](ENGINEERING_DELIVERY_ROAD
 
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
-| # | Field | Content (2026-12-14) |
+| # | Field | Content (2026-12-15) |
 |---|---|---|
-| 1 | Active batch | None. Planning is finished and the design is closed (D-043). Building is on hold. |
-| 2 | Builder | Claude is the primary builder (D-038). No batch is assigned. |
-| 3 | Last finished task | Final acceptance of all 60 screens (D-043), three policy confirmations (D-044), final version of the review package |
-| 4 | Commit or working tree | `f964609` on `redesign-v2` (decisions, roadmap, design additions), `75c855e` (review package) and the commit after it (final acceptance and this checkpoint). Not pushed. |
-| 5 | Changed files | Documents and preview pictures only: see the last two entries in PROGRESS.md. Older uncommitted files of both agents stay as they were: `docs/audit/UI_UX_AUDIT.md`, files in `docs/design/`, and `docs/engineering/evidence/authenticated-baseline/` (Codex). |
-| 6 | Migrations | 001 to 024 applied in `baltimoreschool_dev`, as reported by Codex. Nothing new. Planned changes: [review package](CODEX_REVIEW_PACKAGE.md#database). |
-| 7 | Test results | 450 passed, 0 failed, 2 skipped, and 8 browser checks (Codex, 2026-12-14). Not repeated during planning. |
-| 8 | Known defects | IB-40 to IB-47 in the [implementation backlog](../design-system/IMPLEMENTATION_BACKLOG.md) |
-| 9 | Waiting for review | **Codex:** the whole preparation ([review package](CODEX_REVIEW_PACKAGE.md)), since 2026-12-14, required before V2-01. The owner’s design review is finished (D-043). |
-| 10 | Open dependencies | The independent review, correction of the findings, the final readiness check, and permission of the owner for V2-01. |
-| 11 | Exact next task | **Now:** Codex works through the [review package](CODEX_REVIEW_PACKAGE.md) and writes the result under “Review records”. Claude corrects findings. **After authorization of V2-01:** run `C:\xampp\php\php.exe database/migrate.php status` and all suites in `tests/cli/` one after another to confirm the starting point. Then move tokens, fonts and icons into a public asset folder and build the first partials from `docs/engineering/evidence/frontend/pilot-shell.php`. |
+| 1 | Active batch | V2-01 Public Frontend Foundation and Landing, conditionally authorized. |
+| 2 | Builder | Claude has exclusive implementation ownership from 2026-12-15. Codex independently reviews. |
+| 3 | Last finished task | Codex confirmed the local starting checkpoint and the owner-approved sequence and assignment. |
+| 4 | Starting commit | The commit containing this checkpoint on `redesign-v2`, directly after `50b089f`. Resolve with `git log -1 --format=%H -- docs/engineering/TASKS.md` before edits. |
+| 5 | Changed files | This commit includes the task board, engineering roadmap, readiness checklist, readiness resolution and V2-01 public foundation assignment. Preserve existing audit, design, review and browser evidence working files. |
+| 6 | Migrations | Read-only status check on 2026-12-15 confirmed 001 through 024 applied in `baltimoreschool_dev`. V2-01 requires no migration. |
+| 7 | Test results | Codex verified Git scope, the screen mapping and migration status. Prior review evidence includes 28 CLI and nine browser checks. Application suites were outside this documentation checkpoint. |
+| 8 | Known defects | Legacy Principal unscoped aggregates remain outside the V2 integration path. IB-40 to IB-47 remain in the [backlog](../design-system/IMPLEMENTATION_BACKLOG.md). |
+| 9 | Pending confirmation | Claude independently verifies this starting revision, working tree, design baseline and isolated environment before writing implementation files. |
+| 10 | Open dependencies | PR-01 historical database export remains an owner/security action before remote publication. Use localhost, fictional data and simulated notifications. No push, deploy, history rewrite or original-database access. |
+| 11 | Exact next task | Run `git status -sb` and `git log -1 --format=%H`, verify the checkpoint and migration status, then follow the [V2-01 assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) for W-01 and W-06. |
 
 ### Review records
 
-None yet. The first one is the review of the preparation, see the [review package](CODEX_REVIEW_PACKAGE.md#how-to-record-the-result). Format: batch, commit, reviewer, date, what was checked and how, findings with severity, result, what was not checked.
+**V2 pre-implementation preparation | 50b089f (redesign-v2) | Codex | 2026-12-14.** **CONDITIONALLY READY — SPECIFIC FINDINGS REQUIRE RESOLUTION.** Reviewed the 18 batches, 60 screen mappings and live Figma index, source contracts, synthetic database baseline, and targeted CLI and browser checks. High findings cover public history exposure, safe role landings, first-batch contracts, and batch-specific authorization and policy gates. The report assigns an owner and checkpoint to each finding and records verification limits. Operational acceptance, production readiness, and V2-01 authorization remain with the owner. [Independent readiness review](INDEPENDENT_PRE_IMPLEMENTATION_REVIEW.md)
 
 ## Owner actions
 

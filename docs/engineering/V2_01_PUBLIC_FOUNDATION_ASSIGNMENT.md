@@ -1,0 +1,27 @@
+# V2-01 · Public frontend foundation and landing
+
+**Exclusive builder:** Claude. **Independent reviewer:** Codex. **Acceptance:** Owner. **Status:** Conditionally authorized on 2026-12-15, pending Claude's independent verification of the [starting checkpoint](TASKS.md#current-checkpoint). **Effort:** 2–3 build sessions plus 1 independent review session.
+
+## Approved references
+
+- [W-01 Homepage](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-973) and its [1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-974), [1280](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-1595), [768](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-1906), [390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-1293), [320](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2209) and [mobile menu](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-2511) frames.
+- [W-06 Page not found](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-4139) and its [1440](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-4140) and [390](https://www.figma.com/design/jyGwpHE6PT3YMphxNM8x0o?node-id=144-4221) frames.
+- Frozen Figma version `2433006820938802442`, [published library 5.0.1](https://www.figma.com/design/ztCormP5f8byyaVkJV1GZ2), and [responsive exports and implementation references](../design-system/V2_FINAL_HANDOFF.md#public-website). W-00 is supporting component guidance. Preserve approved structure, content hierarchy, typography and responsive behavior. Record absent assets or unavailable actions as handoff exceptions for owner review.
+
+## Implementation limits and expected paths
+
+Inspect existing public Apache route/entry behavior before changing it. Expected paths are the root entry `index.html` or an equivalent single PHP entry if needed for shared partials, a narrow public W-06 handler, web-served `public/assets/` paths for local CSS, fonts, icons and minimal JS, and public partials outside public direct routing or explicitly guarded. Adjust root Apache configuration only if a narrowly scoped public error mapping is needed and existing contained/protected paths retain their behavior. Record exact changed paths at start. Place batch test evidence under `docs/engineering/evidence/`.
+
+Reuse approved shared/public token CSS, approved local fonts/icons, component contracts and the public design's maintenance-banner pattern if its approved state applies. Implement header, mobile menu, footer, skip link, buttons/links, layout containers and fallback media once. Keep existing authentication as a destination only. Public output must render without a session, database query, vendor request or new framework. Use approved fictional or licensed local assets. Use the approved missing-content treatment when contact details or imagery are unavailable and document any mismatch. Keep unpublished legal, registration and recovery destinations gated. No database migration.
+
+## Acceptance and evidence
+
+- W-01 loads at the existing local root and matches the approved V2 landing page, including navigation hierarchy, key sections, spacing, imagery treatment and mobile menu. W-06 loads for a genuinely missing public path with HTTP 404 and gives a working way home. A valid confirmed route stays valid. Existing 401/403 guards and protected or missing portal behavior remain intact.
+- Verify 320, 390, 768, 1280 and 1440 widths and intermediate wrapping, including no horizontal page scroll at 320. Capture W-01 and W-06 comparison screenshots at their reference sizes and record any approved content differences. Check grid, type, local icons, media crop, focus states and menu overlay at the same viewport.
+- Use the handoff accessibility contract and WCAG 2.2 AA checks. Verify landmarks and heading order, skip-link focus, descriptive accessible names, text and non-text contrast, 44 px design-system touch targets, 200% text and 320 px reflow, keyboard order, visible focus, Escape and focus restoration on menu close, reduced motion and forced colors. Check screen-reader navigation with available tooling and record any manual coverage still owed rather than marking it passed.
+- Run PHP lint for changed PHP, the shared guard inventory if PHP or routing changes, existing auth/route regressions, and local browser tests for home, real 404, approved navigation, mobile menu keyboard flow, fallback media, unchanged pilot previews and preserved protected paths. In Playwright block non-loopback resources and verify no prohibited requests, broken local assets, console failures or signup/recovery dead ends. If Apache rules changed, exercise known asset paths, private paths and existing redirects/statuses. Confirm baseline migration checksums without applying changes.
+- Codex reviews the exact revision, compares Figma frames and evidence, independently repeats representative viewport, keyboard, links, HTTP status and containment checks, and records findings and limitations. Claude fixes review findings within scope. The owner accepts. A backup transfer records the checkpoint and swaps independent reviewer to Claude.
+
+## Exclusions
+
+W-02–05, U-01–07, T-07 and all authenticated portal changes. No redesign, login redirect implementation, external forms, real contact details, production legal claims, live telemetry, notification delivery, database changes, remote publication or deployment.

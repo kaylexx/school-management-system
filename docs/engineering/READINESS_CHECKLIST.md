@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **Kept by:** Claude. **For:** the project owner, Claude and Codex. This is the one list that says what must be true before building, before real use and before production. Other documents link here.
 
-**Today: not ready to build.** Group 1 has 4 open points: the independent review by Codex, its findings, the final readiness check and the owner’s authorization. None of them needs the institution.
+**2026-12-15 checkpoint:** The owner conditionally authorized V2-01. Codex confirmed the starting checkpoint. Claude's independent confirmation is pending. Operational acceptance and production gates remain open.
 
 | Mark | Meaning |
 |---|---|
@@ -24,10 +24,10 @@ Only the person in the column “Who” can close a point. An approved rule neve
 | 1.6 | Implementation roadmap | **Done** as a plan. Codex may ask for changes in 1.9. | Claude | [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md) |
 | 1.7 | Engineering dependency mapping | **Done** as a plan | Claude | [Dependency table](CODEX_REVIEW_PACKAGE.md#dependencies) |
 | 1.8 | Cross-agent ownership and handover protocol | **Done** | Owner | D-038, [AGENTS.md](../../AGENTS.md#checkpoint-and-handover) |
-| 1.9 | Independent engineering review of the preparation | **Open** | Codex | [Review package](CODEX_REVIEW_PACKAGE.md) |
-| 1.10 | Review findings resolved | **Open**, starts after 1.9 | Claude, then Codex confirms | TASKS.md, [Review records](TASKS.md#review-records) |
-| 1.11 | Final check that the project is ready to build: points 1.1 to 1.10 are closed, and the starting point of the first batch is confirmed | **Open**, starts after 1.10 | Codex and Claude, owner confirms | This list |
-| 1.12 | Explicit permission for a batch by its ID | **Open** | Owner | DECISIONS.md |
+| 1.9 | Independent engineering review of the preparation | **Done** | Codex | [Review](INDEPENDENT_PRE_IMPLEMENTATION_REVIEW.md) |
+| 1.10 | First-batch planning findings resolved, later findings assigned to their owning gates | **Waiting** for Claude to confirm the resolution and separation of later gates | Claude, then Codex confirms | [Readiness resolution](V2_READINESS_RESOLUTION.md) |
+| 1.11 | Final readiness checkpoint and verification of the starting point | **Waiting** for joint confirmation and owner acknowledgement | Codex and Claude, owner confirms | [V2-01 assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) |
+| 1.12 | Explicit permission for a batch by its ID | **Conditional** for V2-01 only, pending Claude's starting checkpoint confirmation | Owner | Owner instruction, 2026-12-15, recorded in [TASKS.md](TASKS.md#current-checkpoint) |
 
 Points 1.9 to 1.12 are conditions of the owner for all building, also for V2-01 (D-042, D-043).
 
