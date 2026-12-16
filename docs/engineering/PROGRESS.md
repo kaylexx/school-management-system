@@ -482,3 +482,9 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Pass: R1–R6, R8, R9. Changes requested: R7 (text differs from the frozen frames on all seven screens). New: A1 high (U-05 fatal error, `config()` not loaded), A2 medium (Student ID example format refused), A3 low (student optional phone not collected; owner decision).
 - Focused suites passed on the common fixture lock; dataset 40/41 with a scratch-only git-ignore failure. No records created, no messages sent.
 - Integration not yet possible under the conditional authorization; waits for A1, A2 and R7. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#5-recheck-at-9fe93b9-2026-12-15)
+
+## 2026-12-15 [Claude] V2-02 final recheck at 466d3f0
+
+- Rechecked A1, A2, A3, R7, the dataset discrepancy and migration 027 on a scratch export with its own Git repository, combined with my branch. Scratch copy deleted.
+- All pass. Dataset 41/41; account suites, guards, shell and public tests pass; release-default gates closed and tokens enforced.
+- Independently approved `466d3f0` for local integration; Codex notified in TASKS. Decision numbers D-046/D-047 have no duplicate. Combined browser and Figma verification follows integration. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#6-final-recheck-at-466d3f0-2026-12-15)

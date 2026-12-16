@@ -136,3 +136,24 @@ Still deferred, and not part of this verdict:
 - production email delivery;
 - the final legal pages before registration opens;
 - the safe resume of U-05 without the original session, before its public entry opens.
+
+## 6. Final recheck at `466d3f0` (2026-12-15)
+
+Focused recheck of Codex's commit `466d3f0`, not a new audit. Method: a scratch export of `466d3f0`, combined with my branch at `a837d7c` and given its own Git repository so the dataset suite's git-ignore check can run. I served it on loopback port 8092 and probed it with release-default gates first, then with gates opened in the scratch copy only. Afterwards I deleted it. No file of Codex's was changed.
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| A1 U-05 renders | **Pass** | `account_views.php` loads its configuration. `account_views_test` renders all nine view states in fresh processes, with no error output. U-05 answers 200 on the combined copy. The wrong-code path returns the frame message, tied to the code field (`aria-invalid`, `aria-describedby` = hint + error), in the browser at 390 px. The full sign-up → code → confirmation journey with a real account was run by Codex on a scratch copy; I did not repeat it before integration. It is part of the combined verification below. |
+| A2 Student ID | **Pass** | "S-20418" and "00020418" pass validation unchanged (case and leading zeros kept). "S 20418" and markup are refused. The field shows the placeholder "For example S-20418" and the hint "On letters from the school". The printed reference is stored as unverified intake in `pending_student_references` (migration 027) and grants no access. Only an exact numeric internal ID follows the existing pending-link path. The school's real ID format and mapping remain an institution fact (not completed here). |
+| A3 Student phone | **Pass** | Not collected; recorded as owner-approved exception D-047. Codex's handoff cites it. |
+| R7 Content and states | **Pass** | The text of all seven screens matches the frozen frames, including U-01 refused ("Email or password is incorrect." / "Check both and try again.", focused alert), U-04 notice, U-05 lead, notice, label, button, wrong-code and help, U-06 and both U-07 steps. One trivial difference: the U-05 hint ends with a full stop. No regression of R1–R6, R8, R9. |
+| Database test | **Pass** | `dev_dataset` 41/41 in a Git checkout; the earlier 40/41 came only from the export without Git. Ledger 001–027 matches; 64 tables. |
+| Migration 027 | **Pass** | Applied on `baltimoreschool_dev` (by Codex, under the common lock; I applied none). One table with a cascade foreign key to `usertable`, ASCII binary reference (keeps case), clean `down`. |
+
+**Regression checks:** `account_flow` 32/32, `account_views` 9/9, `auth` 23/23, `route_guards` 163/163, `login_hardening` 12/12, `notify_gateway` 30/30, `school_authority_integrity` 18/18, `shell_test` 142/142, `public_site_test` 345/345. With the release defaults: sign-in 200; the other five account pages 404; all six account endpoints 403 without a token. The browser at 390 px showed no horizontal overflow and no console error other than the expected 401 of the refused sign-in.
+
+**Decision numbers:** no duplicate. D-046 and D-047 exist only on `v2/claude/03-public`; `redesign-v2` and `v2/codex/02-accounts` end at D-045. Keep both when integrating.
+
+**Independent approval:** I approve `466d3f0` for local integration together with my branch `v2/claude/03-public` at `a837d7c`. No blocking finding remains. This approval is not final batch acceptance, which stays with the owner.
+
+**Next, after Codex integrates:** combined browser journeys (sign-in, registration, U-05 verification, activation, staff recovery, sign-out) with fictional accounts under the common fixture lock; the seven screens against the Figma frames at 1440 and 390; public navigation and default availability; restricted features and draft legal pages.
