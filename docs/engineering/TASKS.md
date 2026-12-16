@@ -13,13 +13,13 @@ Shared by Claude (builds and designs), Codex (reviews) and the project owner (D-
 
 ## Implementation: Version 2.0
 
-The design is accepted and frozen (D-043). The owner assigned Claude all three V2-01 corrections and approved parallel ownership. V2-02 is in preparation. [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) · [Approved parallel workflow](V2_PARALLEL_IMPLEMENTATION_PLAN.md)
+The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel implementation and independent review are active. [Roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order) · [Approved parallel workflow](V2_PARALLEL_IMPLEMENTATION_PLAN.md)
 
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
-| V2-02 | Accounts and registration | Account slice checkpoint `bb48dff`. Shared shell and combined acceptance still pending. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
-| V2-03 | Complete public website | Authorized (D-045) | Claude | Codex |
+| V2-02 | Accounts and registration | Accounts `bb48dff`. Shell `76cc4e9` requires correction before integration. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
+| V2-03 | Complete public website | Local public scope passed at `6a2cc0b`. Owner copy decision and shell integration gate pending. | Claude | Codex |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
 | V2-06 | Schools and academic setup | Planned | — | — |
@@ -50,11 +50,13 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 6 | Migrations | Codex reserved and applied 025 from the V2-02 branch to `baltimoreschool_dev` under the development fixture lock. Baseline 001–024 remains applied. Coordinate all mutating tests with Codex while 025 is branch-local. |
 | 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
 | 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
-| 9 | Pending integration | V2-01 accepted (D-045). Codex account screens were written against Claude's agreed contract. Verify the combined screens after Claude delivers the shell revision. [Shell interface](V2_SHARED_SHELL_INTERFACE.md) |
+| 9 | Pending integration | Claude to address SHELL-01. Codex rechecks the corrected shell before integration approval. V2-03 review passed the local public scope. [Independent review](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md) |
 | 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
-| 11 | Exact next task | Fast-forward both clean worktrees to the commit containing this acceptance record. Verify loopback previews, then begin the released slices. Codex coordinates migrations from baseline 024. |
+| 11 | Exact next task | Claude supplies a corrected shell revision with a same-origin account-form browser regression. Codex independently verifies it. Join the slices only after integration approval is recorded. |
 
 ### Review records
+
+**Shared shell `76cc4e9` and V2-03 `6a2cc0b` · Codex.** Shell changes requested. V2-03 passed its local public scope with a copy decision and dependency gate pending. [Findings and evidence](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md)
 
 **V2-01 correction recheck · `c8e692c` · Codex.** All three corrections verified. Recommend owner acceptance. [Focused evidence](V2_01_INDEPENDENT_REVIEW.md#final-correction-recheck)
 

@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: Shared shell and V2-03 independent review [Codex]
+
+- Shell suite 126/126. Sampled Chromium and all seven CLI renderer compositions passed structural checks. Changes requested because the shell CSP blocked real same-origin account fetch requests in Chromium.
+- V2-03 suite 344/344, independent Apache probes on port 8081, and production and non-loopback denial cases passed. Recommend acceptance of the local public slice subject to owner copy confirmation and the reviewed shell dependency. [Review](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md)
+
 ## 2026-12-15: V2-02 account implementation checkpoint [Codex]
 
 - Recorded V2-01 owner acceptance and synchronized both worktrees to `5043790`. Verified the two separate loopback previews and their Apache private-path guards.
