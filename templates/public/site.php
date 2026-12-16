@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 /*
  * Baltimore Schools 2.0: shared parts of the public website (Batch V2-01).
- * Header, mobile menu, footer, page frame and the list of destinations.
- * Included by index.php (W-01) and not-found.php (W-06). Never served directly:
- * .htaccess denies templates/, and this file stops when it is not included.
+ * Header, mobile menu, footer, page frame, contact details and the list of destinations.
+ * Included by index.php (W-01), not-found.php (W-06) and, from V2-03, help.php (W-02), privacy.php (W-03),
+ * terms.php (W-04) and accessibility.php (W-05). Never served directly: .htaccess denies templates/,
+ * and this file stops when it is not included.
+ * Escaping, addresses and headers come from the shared helpers in templates/ui/base.php (V2-03).
  *
  * No session, no database, no outside request. Everything on these pages is static.
  */
@@ -14,6 +16,10 @@ if (!defined('BS2_PUBLIC_PAGE')) {
     http_response_code(404);
     exit;
 }
+if (!defined('BS2_TEMPLATE')) {
+    define('BS2_TEMPLATE', true);
+}
+require_once __DIR__ . '/../ui/base.php';
 
 /**
  * Pages outside the public website. A destination that is not enabled is left out everywhere,
@@ -29,8 +35,13 @@ const BS2_PUBLIC_DESTINATIONS = [
     'staff_activation' => ['path' => 'portal/staff_activate.php',  'enabled' => false],
     // U-07: recovery stays gated until V2-02 and V2-11 (PR-04, PR-07).
     'staff_recovery'   => ['path' => 'portal/staff_recover.php',   'enabled' => false],
-    // W-02 to W-05 are built in V2-03. Legal pages stay unlinked until their text is approved.
-    'help'             => ['path' => 'help.php',                   'enabled' => false],
+    // U-04/U-05: "Enter a code from an email" on W-02. Address agreed in V2_SHARED_SHELL_INTERFACE.md §7;
+    // stays gated until Codex's V2-02 verification pages are accepted.
+    'email_code'       => ['path' => 'portal/verify_email.php',    'enabled' => false],
+    // W-02 Help (V2-03). Its account links follow the destinations above, so it may be linked now.
+    'help'             => ['path' => 'help.php',                   'enabled' => true],
+    // W-03 to W-05 are built in V2-03 with draft text. They stay unlinked until the text is approved
+    // (DR-13, W-05 test results), and answer only in the local environment (ps_draft_page()).
     'privacy'          => ['path' => 'privacy.php',                'enabled' => false],
     'terms'            => ['path' => 'terms.php',                  'enabled' => false],
     'accessibility'    => ['path' => 'accessibility.php',          'enabled' => false],
@@ -41,13 +52,12 @@ const BS2_PUBLIC_ACCOUNT_ROUTES = ['parent_account', 'student_account', 'staff_a
 /** Path of the site root as the browser sees it, without a trailing slash (e.g. "/pgcps"). */
 function ps_base(): string
 {
-    $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
-    return rtrim($dir, '/');
+    return bs2_base();
 }
 
 function ps_e(string $value): string
 {
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return bs2_e($value);
 }
 
 /** URL of an enabled destination, or null when it is gated. */
@@ -62,7 +72,63 @@ function ps_url(string $key): ?string
 
 function ps_asset(string $path): string
 {
-    return ps_base() . '/public/assets/bs2/' . $path;
+    return bs2_asset($path);
+}
+
+/** Value of the contact details that is shown while the school has not given it. */
+const BS2_CONTACT_PENDING = 'To be confirmed';
+
+/**
+ * Contact details of the school office (DR-14): config/public_contact.php, or a local copy
+ * config/public_contact.local.php that git ignores. An empty value hides its line everywhere.
+ * While 'example' is true, every page says that the details are examples.
+ * $replace is for tests in the same PHP process only; no request value ever reaches it.
+ */
+function ps_contact(?array $replace = null): array
+{
+    static $contact = null;
+    if ($contact !== null && $replace === null) {
+        return $contact;
+    }
+    if ($replace !== null) {
+        $raw = $replace;
+    } else {
+        $dir = BS2_APP_ROOT . '/config/';
+        $file = is_file($dir . 'public_contact.local.php') ? $dir . 'public_contact.local.php' : $dir . 'public_contact.php';
+        $raw = is_file($file) ? require $file : [];
+        $raw = is_array($raw) ? $raw : [];
+    }
+    $contact = ['example' => ($raw['example'] ?? true) !== false];
+    foreach (['phone', 'email', 'address', 'hours'] as $key) {
+        $value = is_string($raw[$key] ?? null) ? trim($raw[$key]) : '';
+        $value = preg_replace('/[\x00-\x1f\x7f]/u', '', $value) ?? '';
+        $contact[$key] = mb_substr($value, 0, 120, 'UTF-8');
+    }
+    return $contact;
+}
+
+/** A photo in a fixed box. Width and height are the file's own size; the box decides the shape. */
+function ps_photo(string $file, string $alt, int $w, int $h, string $class = '', bool $eager = false): void
+{
+    echo '<div class="ps-photo' . ($class !== '' ? ' ' . ps_e($class) : '') . '">'
+        . '<img src="' . ps_e(ps_asset('img/' . $file)) . '" alt="' . ps_e($alt) . '" width="' . $w . '" height="' . $h . '"'
+        . ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async"></div>';
+}
+
+/** Section label above a heading. Not a heading itself; the icon is decoration. */
+function ps_label(string $icon, string $text): void
+{
+    echo '<p class="ps-label"><img src="' . ps_e(ps_asset('icons/' . $icon)) . '" alt="" width="16" height="16">' . ps_e($text) . '</p>';
+}
+
+/** Public pages answer GET and HEAD only. */
+function ps_methods(): void
+{
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
 }
 
 /** True when at least one way to get an account is enabled. */
@@ -96,17 +162,53 @@ function ps_sections(bool $onHome): array
 
 function ps_security_headers(): void
 {
-    header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: same-origin');
-    header('X-Frame-Options: DENY');
+    bs2_headers(false, false);
 }
 
-function ps_page_start(string $title, string $description, string $bodyClass = ''): void
+/** Loads the shared visual components (one implementation for the public site and the portals). */
+function ps_components(): void
+{
+    require_once BS2_APP_ROOT . '/templates/ui/components.php';
+}
+
+/**
+ * Draft pages (W-03 to W-05) answer only in the local environment and only to this computer, until
+ * their text is approved and their destination is enabled. Anywhere else they are page not found.
+ * Reads the environment through portal/lib/config.php, which starts no session and no database.
+ */
+function ps_draft_allowed(): bool
+{
+    require_once BS2_APP_ROOT . '/portal/lib/config.php';
+    $client = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    return config('app.env') === 'local' && in_array($client, ['127.0.0.1', '::1'], true);
+}
+
+/** Dark title band under the solid header (W-02 to W-05): one h1 and its lead line. */
+function ps_title_band(string $title, string $lead): void
+{
+    ?>
+<div class="ps-titleband ps-on-dark">
+  <div class="ps-wrap ps-titleband__text">
+    <h1 class="ps-titleband__title ps-display"><?= ps_e($title) ?></h1>
+    <p class="ps-lead"><?= ps_e($lead) ?></p>
+  </div>
+</div>
+<?php
+}
+
+/**
+ * Page frame. $components loads the shared library styles (bs2-components.css) for pages that use
+ * templates/ui/components.php, such as the inline alert; public-site.css still comes last.
+ * $noindex keeps draft pages out of search engines.
+ */
+function ps_page_start(string $title, string $description, string $bodyClass = '', bool $components = false, bool $noindex = false): void
 {
     ps_security_headers();
-    $css = ['css/bs2-tokens.css', 'css/bs2-public-tokens.css', 'css/public-site.css'];
+    $css = ['css/bs2-tokens.css', 'css/bs2-public-tokens.css'];
+    if ($components) {
+        $css[] = 'css/bs2-components.css';
+    }
+    $css[] = 'css/public-site.css';
     ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -114,6 +216,9 @@ function ps_page_start(string $title, string $description, string $bodyClass = '
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= ps_e($title) ?></title>
 <meta name="description" content="<?= ps_e($description) ?>">
+<?php if ($noindex): ?>
+<meta name="robots" content="noindex">
+<?php endif; ?>
 <link rel="preload" href="<?= ps_e(ps_asset('fonts/Inter-4.1.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= ps_e(ps_asset('fonts/Bricolage-5.2.5-full.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <?php foreach ($css as $file): ?>
@@ -213,6 +318,19 @@ function ps_footer(bool $onHome): void
             $accounts[] = [$label, $url];
         }
     }
+    // Footer contact lines (DR-14). Example values say so; an empty value leaves its line out.
+    $contact = ps_contact();
+    $suffix = $contact['example'] ? ' (example)' : '';
+    $contactLines = [];
+    if ($contact['phone'] !== '') {
+        $contactLines[] = 'Phone: ' . $contact['phone'] . $suffix;
+    }
+    if ($contact['email'] !== '') {
+        $contactLines[] = 'Email: ' . $contact['email'] . $suffix;
+    }
+    if ($contact['hours'] !== '') {
+        $contactLines[] = 'Hours: ' . ($contact['hours'] === BS2_CONTACT_PENDING ? 'to be confirmed' : $contact['hours']);
+    }
     $legal = [];
     foreach (['privacy' => 'Privacy notice', 'terms' => 'Terms of use', 'accessibility' => 'Accessibility'] as $key => $label) {
         if (($url = ps_url($key)) !== null) {
@@ -245,13 +363,14 @@ function ps_footer(bool $onHome): void
         </ul>
       </nav>
 <?php endif; ?>
+<?php if ($contactLines !== []): ?>
       <div class="ps-footer__col">
         <h2 class="ps-display">Contact</h2>
-        <!-- Example values from the approved design until the school supplies its own (DR-14). -->
-        <p>Phone: 555-0100 (example)</p>
-        <p>Email: office@example.test (example)</p>
-        <p>Hours: to be confirmed</p>
+<?php foreach ($contactLines as $line): ?>
+        <p><?= ps_e($line) ?></p>
+<?php endforeach; ?>
       </div>
+<?php endif; ?>
     </div>
     <hr class="ps-footer__rule">
     <div class="ps-footer__bottom">
@@ -267,4 +386,93 @@ function ps_footer(bool $onHome): void
   </div>
 </footer>
 <?php
+}
+
+/**
+ * W-06 Page not found, always with HTTP 404. Used by not-found.php and by the draft pages (W-03 to W-05)
+ * outside the local environment, so that they look like any address that does not exist.
+ */
+function ps_not_found(): void
+{
+    http_response_code(404);
+    header('Cache-Control: no-store');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+        ps_security_headers();
+        return;
+    }
+
+    $help = ps_url('help');
+
+    ps_page_start(
+        'Page not found: Baltimore Schools',
+        'We cannot find this page.',
+        'ps-notfound'
+    );
+    ps_header(false, true);
+    ?>
+<main id="main" tabindex="-1">
+  <div class="ps-wrap ps-notfound__message ps-on-dark">
+    <h1 class="ps-notfound__title ps-display">We cannot find this page</h1>
+    <p class="ps-lead">The address may be wrong, or the page has moved.</p>
+    <div class="ps-actions ps-actions--stack">
+      <a class="ps-btn ps-btn--secondary" href="<?= ps_e(ps_base() . '/') ?>">Go to the homepage</a>
+<?php if ($help !== null): ?>
+      <a class="ps-btn ps-btn--on-dark" href="<?= ps_e($help) ?>">Open Help</a>
+<?php endif; ?>
+    </div>
+  </div>
+</main>
+<?php
+    ps_footer(false);
+    ps_page_end();
+}
+
+/**
+ * Draft document page (W-03 to W-05): title band, "On this page" and a reading column.
+ * $sections: [id, heading, [paragraph, ...]]. A paragraph in square brackets is text that the school,
+ * a lawyer or a test must still supply; it is shown in the warning ink so nobody mistakes it for policy.
+ * Outside the local environment the page is page not found, and it is never linked (BS2_PUBLIC_DESTINATIONS).
+ */
+function ps_document(string $title, string $lead, array $alert, array $sections): void
+{
+    ps_methods();
+    if (!ps_draft_allowed()) {
+        ps_not_found();
+        return;
+    }
+    ps_components();
+    header('Cache-Control: no-store');
+    ps_page_start($title . ': Baltimore Schools', $lead, '', true, true);
+    ps_header(false, true);
+    ?>
+<main id="main" tabindex="-1">
+<?php ps_title_band($title, $lead); ?>
+  <div class="ps-section">
+    <div class="ps-wrap ps-document">
+      <nav class="ps-document__toc" aria-labelledby="ps-toc-title">
+        <h2 id="ps-toc-title" class="ps-display">On this page</h2>
+        <ul>
+<?php foreach ($sections as [$id, $heading]): ?>
+          <li><a href="#<?= ps_e($id) ?>"><?= ps_e($heading) ?></a></li>
+<?php endforeach; ?>
+        </ul>
+      </nav>
+      <div class="ps-document__text">
+        <?php ui_alert(['kind' => 'warning', 'title' => $alert[0], 'text' => $alert[1]]); ?>
+<?php foreach ($sections as [$id, $heading, $paragraphs]): ?>
+        <section id="<?= ps_e($id) ?>" class="ps-document__section" aria-labelledby="<?= ps_e($id) ?>-title">
+          <h2 id="<?= ps_e($id) ?>-title" class="ps-display"><?= ps_e($heading) ?></h2>
+<?php foreach ($paragraphs as $text): ?>
+          <p<?= str_starts_with($text, '[') ? ' class="ps-pending"' : '' ?>><?= ps_e($text) ?></p>
+<?php endforeach; ?>
+        </section>
+<?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+</main>
+<?php
+    ps_footer(false);
+    ps_page_end();
 }

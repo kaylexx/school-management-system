@@ -430,3 +430,20 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
   Not tested: screen readers, real devices, Safari and Firefox, and Apache for the worktree (port 8081 is not up).
 - Additions to the interface and six decisions are listed for Codex in the [review note](V2_02_SHELL_REVIEW_NOTE.md).
 - Committed locally, not pushed. **Implementation-complete, awaiting Codex's review.** V2-03 public pages follow on `v2/claude/03-public`.
+
+## 2026-12-15: V2-03 public website [Claude]
+
+- Built on branch `v2/claude/03-public`, stacked on the shell slice `76cc4e9`:
+  - W-02 Help, linked everywhere;
+  - W-03 Privacy, W-04 Terms and W-05 Accessibility with their draft text, not linked, local and loopback only, otherwise 404;
+  - the public template switched to the shared `bs2_*` helpers and `ui_alert()`;
+  - contact details from `config/public_contact.php` (DR-14).
+- No database, session, migration, `portal/`, `.htaccess` or dependency change.
+- Tests:
+  - `public_site_test.php` 344/344; a mutation probe of the draft gate fails 3 checks;
+  - `shell_test.php` 126/126; guard inventory NONE 0;
+  - bounded Chromium checks against `php -S`: no overflow at 25 widths on 6 pages, no target under 44 px, no errors or outside requests.
+
+  The suite's Apache checks ran against the integration directory, not the worktree. Not tested: screen readers, real devices, Safari, Firefox, Apache for the worktree.
+- One unapproved wording: the staff card text while recovery is gated. It and six other deviations are in the [review package](V2_03_REVIEW_PACKAGE.md).
+- Committed locally, not pushed. **Implementation-complete, awaiting Codex's review** (after the shell slice).

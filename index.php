@@ -5,28 +5,11 @@ declare(strict_types=1);
 const BS2_PUBLIC_PAGE = true;
 require __DIR__ . '/templates/public/site.php';
 
-if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
-    http_response_code(405);
-    header('Allow: GET, HEAD');
-    exit;
-}
+ps_methods();
 
 $signIn = ps_url('sign_in');
 $accountsOpen = ps_accounts_open();
 $help = ps_url('help');
-
-/** A photo in a fixed box. Width and height are the file's own size; the box decides the shape. */
-function ps_photo(string $file, string $alt, int $w, int $h, string $class = '', bool $eager = false): void
-{
-    echo '<div class="ps-photo' . ($class !== '' ? ' ' . ps_e($class) : '') . '">'
-        . '<img src="' . ps_e(ps_asset('img/' . $file)) . '" alt="' . ps_e($alt) . '" width="' . $w . '" height="' . $h . '"'
-        . ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async"></div>';
-}
-
-function ps_label(string $icon, string $text): void
-{
-    echo '<p class="ps-label"><img src="' . ps_e(ps_asset('icons/' . $icon)) . '" alt="" width="16" height="16">' . ps_e($text) . '</p>';
-}
 
 /* Questions. Only questions with an approved answer are shown (see V2-01 handoff exceptions).
    The answer to "The code did not arrive" is the approved W-02 answer; it belongs to registration. */
