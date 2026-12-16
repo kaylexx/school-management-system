@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/account_flow.php';
+require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../../config/account_availability.php';
 
 function account_view_available(): bool
@@ -55,7 +56,7 @@ function account_v2_submit(string $label, bool $disabled = false): void
 function account_v2_passwords(string $first = 'Password', string $again = 'Password again'): void
 {
     echo '<div class="ui-field-row">';
-    account_v2_field('password', $first, 'password', ['autocomplete' => 'new-password', 'hint' => 'Use at least 8 characters.']);
+    account_v2_field('password', $first, 'password', ['autocomplete' => 'new-password', 'hint' => '8 to 72 characters']);
     account_v2_field('confirm_password', $again, 'password', ['autocomplete' => 'new-password']);
     echo '</div>';
 }
@@ -74,18 +75,18 @@ function account_v2_registration(string $role): void
     account_v2_field('email', 'Email address', 'email', ['autocomplete' => 'email']);
     if ($role === 'student') {
         account_v2_field('guardianName', 'Parent or guardian name');
-        account_v2_field('guardianPhone', 'Parent or guardian phone number', 'tel');
+        account_v2_field('guardianPhone', 'Parent phone number', 'tel');
     } else {
         account_v2_field('phone', 'Phone number', 'tel', ['autocomplete' => 'tel']);
     }
     account_v2_passwords();
     if ($role === 'parent') {
-        echo '<h2>Which child?</h2>';
-        account_v2_field('studentID', 'Student ID', 'text', ['inputmode' => 'numeric']);
+        account_v2_field('studentID', 'Student ID', 'text', ['placeholder' => 'For example S-20418', 'hint' => 'On letters from the school', 'maxlength' => 30]);
         ui_select(['id' => 'relationship', 'label' => "You are the child's", 'options' => ACCOUNT_PARENT_RELATIONSHIPS, 'placeholder' => 'Choose', 'required' => true]);
         ui_checkbox(['id' => 'agreeTerms', 'label' => 'I agree to the terms of use', 'required' => true]);
     }
     account_v2_submit('Create account');
+    ui_link_button(['label' => 'I already have an account', 'href' => bs2_url('portal/index.php'), 'variant' => 'quiet']);
 }
 
 function account_v2_sign_in(): void
@@ -127,14 +128,17 @@ function account_v2_staff(string $screen): void
         'value' => $prefill,
     ]);
     account_v2_passwords('New password', 'New password again');
-    account_v2_submit($activate ? 'Activate account' : 'Set new password');
+    account_v2_submit($activate ? 'Activate account' : 'Set password');
+    if (!$activate) {
+        ui_link_button(['label' => 'Send a new code', 'href' => bs2_url('portal/staff_recover.php'), 'variant' => 'quiet']);
+    }
 }
 
 function account_v2_verify(): void
 {
     account_v2_form('verify_otp_handler.php', 'verify-email');
-    ui_code_field(['id' => 'account-otp', 'name' => 'otp', 'label' => 'Verification code', 'required' => true, 'maxlength' => 6, 'hint' => 'Enter the six digits from the email.']);
-    account_v2_submit('Confirm email');
+    ui_code_field(['id' => 'account-otp', 'name' => 'otp', 'label' => 'Code', 'required' => true, 'maxlength' => 6, 'hint' => 'You can paste the whole code.']);
+    account_v2_submit('Confirm');
     account_v2_form('resend_otp.php', 'resend-email', true);
     account_v2_submit('Send a new code', true);
 }
@@ -155,27 +159,38 @@ function account_v2_page(string $screen, string $confirmedAddress = ''): never
     [$title, $lead] = match ($screen) {
         'login' => ['Sign in', 'Use the email address the school has for you.'],
         'parent' => ['Create a parent account', 'The school checks every request before you can see a child’s information.'],
-        'student' => ['Create a student account', 'The school will confirm your place.'],
+        'student' => ['Create a student account', 'The school must approve your account before you can use it.'],
         'confirmed' => ['Email confirmed', 'You can sign in now.'],
-        'confirmation-failed' => ['This link does not work', 'The link may have expired or already been used.'],
-        'verify' => ['Check your email', empty($_SESSION['account_email_label']) ? 'Enter the six-digit code from your email.' : 'We sent a six-digit code to ' . $_SESSION['account_email_label'] . '.'],
-        'activate' => ['Activate your staff account', 'Use the invitation code from your school.'],
-        'recover' => ['Reset your password', 'For school staff. We send a code to the email address the school has confirmed.'],
-        'recover-code' => ['Choose a new password', 'If the address belongs to an eligible staff account, a code is on its way.'],
+        'confirmation-failed' => ['This link does not work', 'It may be too old, or used already.'],
+        'verify' => ['Check your email', empty($_SESSION['account_email_label']) ? 'Enter the six-digit code from your email.' : 'We sent a 6-digit code to ' . $_SESSION['account_email_label'] . '. It works for a short time.'],
+        'activate' => ['Activate your account', 'Your school invited you. Choose a password to start.'],
+        'recover' => ['Reset your password', 'We send a code to the confirmed email address of your account.'],
+        'recover-code' => ['Choose a new password', 'If we can help you online, a code is on its way.'],
     };
     if ($screen === 'verify' && config('app.env') === 'local') {
-        $alerts[] = ['kind' => 'info', 'title' => 'Test environment', 'text' => 'Email delivery is simulated.'];
+        $alerts[] = ['kind' => 'info', 'title' => 'Test environment', 'text' => 'The email is simulated. No email was sent.'];
     }
     if ($screen === 'confirmed' && $confirmedAddress !== '') {
-        $alerts[] = ['kind' => 'success', 'title' => 'Confirmed address', 'text' => $confirmedAddress];
+        $alerts[] = ['kind' => 'success', 'title' => $confirmedAddress . ' is confirmed', 'text' => 'The school checks your request next.'];
     }
+    if ($screen === 'confirmation-failed') {
+        $alerts[] = ['kind' => 'warning', 'title' => 'Email not confirmed yet', 'text' => 'Ask for a new code. The old link stops working.'];
+    }
+    $office = $phone === '' ? 'contact the school office.' : 'call the school office on ' . $phone . '.';
+    $help = match ($screen) {
+        'activate' => 'No invitation? Ask the person who manages accounts at your school.',
+        'verify' => 'No code? Look in your spam folder, or ' . $office,
+        'recover' => 'Is your address not confirmed, or has it changed? ' . ucfirst($office),
+        'recover-code' => 'No code after a few minutes? Maybe we cannot help you online. ' . ucfirst($office),
+        default => $help,
+    };
     account_start([
         'title' => $title, 'lead' => $lead, 'alerts' => $alerts,
         'back' => $screen === 'login' ? ['href' => bs2_url(), 'label' => 'Home']
             : ['href' => bs2_url('portal/index.php'), 'label' => 'Back to sign in'],
         'forms' => !in_array($screen, ['confirmed', 'confirmation-failed'], true),
         'wide' => in_array($screen, ['parent', 'student'], true),
-        'help' => $screen === 'activate' ? 'No invitation? Contact the school office.' : $help,
+        'help' => $help,
     ]);
     match ($screen) {
         'login' => account_v2_sign_in(),

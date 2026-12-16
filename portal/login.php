@@ -24,7 +24,7 @@ try {
         ? auth_sign_in(db(), trim($email), $password) : null;
     if ($identity === null) {
         http_response_code(401);
-        echo json_encode(['response' => 'Unable to sign in with those credentials.']);
+        echo json_encode(['response' => 'Email or password is incorrect.', 'detail' => 'Check both and try again.']);
         exit;
     }
     echo json_encode(['userID' => $identity['userID'], 'action' => account_landing($identity), 'response' => 'Login Successful']);

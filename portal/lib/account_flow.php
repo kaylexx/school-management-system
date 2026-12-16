@@ -71,3 +71,13 @@ function account_password_errors(): array
     return $password === ($_POST['confirm_password'] ?? null)
         ? [] : ['confirm_password' => 'The passwords must match.'];
 }
+
+/** Preserve institutional reference text. A reference alone never supplies authority. */
+function account_student_reference(mixed $value): ?string
+{
+    if (!is_string($value)) {
+        return null;
+    }
+    $value = trim($value);
+    return preg_match('/\A[A-Za-z0-9][A-Za-z0-9-]{0,29}\z/', $value) === 1 ? $value : null;
+}

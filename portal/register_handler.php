@@ -71,8 +71,8 @@ if ($role === 'student') {
     $middle = registration_value('middleName', 50, $errors, false);
     $guardian = registration_value('guardianName', 100, $errors);
 } else {
-    $studentId = auth_positive_id($_POST['studentID'] ?? null);
-    if ($studentId === null || $studentId > 2147483647) {
+    $studentId = account_student_reference($_POST['studentID'] ?? null);
+    if ($studentId === null) {
         $errors['studentID'] = 'Enter a valid Student ID.';
     }
     $relationship = registration_value('relationship', 30, $errors);
@@ -103,9 +103,15 @@ try {
                 (studentID,email,address,phone,parentName,guardian_phone,classID,gradeID,schoolyear)
                 VALUES (?,?,'','',?,?,0,0,2025)", [$userId, $email, $guardian, $providedPhone]);
         } else {
-            school_query($db, 'INSERT INTO parent_link_requests (parentID,studentID,relationship)
-                SELECT ?,userID,? FROM usertable WHERE categoryID=? AND userID=?',
-                [$userId, $relationship, ROLE_STUDENT, $studentId]);
+            school_query($db, 'INSERT INTO pending_student_references (parent_id,student_reference,relationship)
+                VALUES (?,?,?)', [$userId, $studentId, $relationship]);
+            // Preserve the existing exact internal-ID intake. Printed references await school review.
+            $internalId = auth_positive_id($studentId);
+            if ($internalId !== null && $internalId <= 2147483647 && (string)$internalId === $studentId) {
+                school_query($db, 'INSERT INTO parent_link_requests (parentID,studentID,relationship)
+                    SELECT ?,userID,? FROM usertable WHERE categoryID=? AND userID=?',
+                    [$userId, $relationship, ROLE_STUDENT, $internalId]);
+            }
         }
         $challenge = account_email_challenge_create($db, $userId, $category, $email);
         $db->commit();

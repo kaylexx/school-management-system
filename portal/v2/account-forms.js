@@ -23,9 +23,11 @@ for (const form of document.querySelectorAll('[data-account-form]')) {
     });
   }
 
-  function showErrors(message, errors) {
+  function showErrors(message, errors, detail) {
     const target = alert.querySelector('.ui-alert__detail');
-    if (target) target.textContent = message;
+    const title = alert.querySelector('.ui-alert__title');
+    if (title) title.textContent = detail ? message : 'Check your details';
+    if (target) target.textContent = detail || message;
     else alert.textContent = message;
     alert.hidden = false;
     for (const [name, text] of Object.entries(errors || {})) {
@@ -62,7 +64,7 @@ for (const form of document.querySelectorAll('[data-account-form]')) {
         status.textContent = '';
         if (form.elements.password) form.elements.password.value = '';
         if (form.elements.confirm_password) form.elements.confirm_password.value = '';
-        showErrors(message, result.errors);
+        showErrors(message, result.errors, result.detail);
         return;
       }
       const target = result.redirectUrl || result.action;

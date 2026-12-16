@@ -66,6 +66,11 @@ try {
     expect_account((int)school_query($db, 'SELECT email_verified FROM usertable WHERE userID=?', [$id])->fetchColumn() === 1, 'verification persisted');
     expect_account(account_new_password_valid('abcdefgh') && !account_new_password_valid('abcdefg'), 'new password minimum');
     expect_account(!account_new_password_valid(str_repeat('a',73)), 'new password byte limit');
+    expect_account(account_student_reference('S-20418') === 'S-20418', 'printed alphanumeric reference preserved');
+    expect_account(account_student_reference('00020418') === '00020418', 'leading zeros preserved');
+    expect_account(account_student_reference('  ab-009  ') === 'ab-009', 'formatting spaces trimmed and case preserved');
+    expect_account(account_student_reference('S 20418') === null && account_student_reference(['S-20418']) === null
+        && account_student_reference(str_repeat('A',31)) === null, 'malformed and oversized references denied');
     foreach (AUTH_ROLES as $role) {
         expect_account(account_landing(['categoryID' => $role]) === 'v2/account-home.php', 'safe fallback for role');
     }
