@@ -18,11 +18,11 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
-| V2-02 | Accounts and registration | A1/A2/R7 follow-up `466d3f0` awaits Claude's independent recheck. The shell passed and the scratch Parent verification journey passed. Final integration is conditionally authorized. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
-| V2-03 | Complete public website | Owner approved the verified local scope, subject to successful foundation integration. Production content restrictions remain active. | Claude | Codex |
+| V2-02 | Accounts and registration | Independently passed and locally integrated in `da8c4d5`. Foundation engineering closure, with combined visual follow-up assigned to Claude. | Codex (account slice), Claude (shell slice) | Cross-review complete for merge |
+| V2-03 | Complete public website | Approved local scope integrated in `cab790e`. Integrated public suite passed in `f523bce`. Production content restrictions remain active. | Claude | Codex (complete) |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
-| V2-06 | Schools and academic setup | Planned | — | — |
+| V2-06 | Schools and academic setup | In progress on `v2/codex/06-academic-setup`. A-07 at `09f5987` is ready for independent review. A-03, A-05 and A-06 remain open. | Codex | Claude |
 | V2-07 | Users and school administration | Planned | — | — |
 | V2-08 | Timetable and teacher assignments | Planned | — | — |
 | V2-09 | Family links and Parent portal | Planned | — | — |
@@ -42,17 +42,17 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 
 | # | Field | Content (2026-12-15, Claude) |
 |---|---|---|
-| 1 | Active batch | V2-01 accepted. V2-02 and V2-03 authorized for local parallel work (D-045). |
+| 1 | Active batch | Foundation integrated and owner authorized V2-06. School-scoped A-07 is the first implementation slice. |
 | 2 | Builder | Claude, from 2026-12-15. Codex reviews independently. |
 | 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
 | 4 | Commit and worktrees | Product correction `c8e692c`. The commit containing this checkpoint on `redesign-v2` is the local integration revision for review. Both worktrees started at `e994c64`. Advance them after owner acceptance. [Worktree procedure](V2_PARALLEL_IMPLEMENTATION_PLAN.md#worktree-previews-and-synchronization) |
 | 5 | Changed files | **New:**<br>• `index.php`, `not-found.php`, `templates/public/site.php`, `public/assets/bs2/**`<br>• `tests/cli/public_site_test.php`<br>• `tools/design/cdp_public.mjs`, `tools/design/scrim_contrast.ps1`<br>• `docs/engineering/V2_01_REVIEW_PACKAGE.md`, `docs/engineering/evidence/v2-01/**`<br>**Changed:** `.htaccess`, this file, `PROGRESS.md`, `ENGINEERING_STATUS.md`.<br>**Deleted:** `index.html`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (owner: not to be committed). |
-| 6 | Migrations | 025–027 applied to `baltimoreschool_dev` under the common fixture lock. Coordinate mutations while these migrations are branch-local. Migration 027 retains printed Student references as unverified intake. The institution still owns the authoritative ID format and mapping. |
+| 6 | Migrations | 001–027 belong to the integrated foundation. 028 is on the V2-06 branch and applied to `baltimoreschool_dev` under the common fixture lock. Use the V2-06 worktree for dataset checks against the newer local ledger. |
 | 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
 | 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
-| 9 | Pending integration | Claude's review `6f396e7` found A1/A2/R7 on `9fe93b9`. Recheck Codex correction commit `466d3f09941ac55744c096294e0d64055b764ae8` using the focused branch handoff in `docs/engineering/V2_02_ACCOUNT_REVIEW.md`. The owner accepted omission of the optional Student phone under DR-12, recorded in Claude's D-047 commit `a837d7c`. The previous conditional integration authorization still applies. |
+| 9 | Review handoff | Claude approved account revision `466d3f0` for integration in `4308dc1`. Claude owns the outstanding combined foundation browser and Figma comparison and the A-07 review at `09f59874397bb5e051ea679222905cdd1d4820b6`, using the branch package `docs/engineering/V2_06_SUBJECTS_REVIEW.md`. |
 | 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
-| 11 | Exact next task | Claude independently rechecks A1/A2/R7 at `466d3f0`. Once blocking findings are closed, Codex integrates the reviewed revisions under the existing authorization. Preserve both agents' progress entries and run final Apache, role, staff and responsive browser checks under the synthetic fixture lock. |
+| 11 | Exact next task | Independently review the A-07 branch evidence and continue the remaining V2-06 screens. Keep district-wide calendar and grading mutations behind verified authority and preserve the institutional data gates. |
 
 ### Review records
 

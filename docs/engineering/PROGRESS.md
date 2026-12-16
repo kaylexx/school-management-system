@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: Foundation closure and Administrator Subjects [Codex]
+
+- Integrated the reviewed public website and shared shell in `cab790e` and reviewed authentication in `da8c4d5`. Kept both agents' decisions and progress and reconciled the shared task checkpoint. At `f523bce` the integrated public suite passed 345/345. Shell 142/142, nine account view states, account 32/32, dataset 41/41 and route guards 163/163 passed. All five synthetic roles signed in against the integration site. Claude retains the final combined browser and Figma comparison.
+- Began V2-06 with A-07. The scoped subject catalogue supports add, edit and archive with audit history, verified school boundaries and no teacher assignment. Migration 028 was applied under the shared lock. The first slice is separate from the integration branch. A-03, A-05 and A-06 remain in the batch.
+
 ## 2026-12-15: Final account correction handoff [Codex]
 
 - Committed A1/A2/R7 corrections as `466d3f0`. The U-05 configuration dependency is explicit. Printed Student references retain alphanumeric text and leading zeros in pending intake. The owner-approved Student phone omission is D-047.
