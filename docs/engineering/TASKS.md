@@ -18,7 +18,7 @@ The design is accepted and frozen (D-043). The owner assigned Claude all three V
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
-| V2-02 | Accounts and registration | Authorized (D-045) | Codex (account slice), Claude (shell slice) | Cross-review by slice |
+| V2-02 | Accounts and registration | Account slice checkpoint `bb48dff`. Shared shell and combined acceptance still pending. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
 | V2-03 | Complete public website | Authorized (D-045) | Claude | Codex |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
@@ -47,10 +47,10 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
 | 4 | Commit and worktrees | Product correction `c8e692c`. The commit containing this checkpoint on `redesign-v2` is the local integration revision for review. Both worktrees started at `e994c64`. Advance them after owner acceptance. [Worktree procedure](V2_PARALLEL_IMPLEMENTATION_PLAN.md#worktree-previews-and-synchronization) |
 | 5 | Changed files | **New:**<br>• `index.php`, `not-found.php`, `templates/public/site.php`, `public/assets/bs2/**`<br>• `tests/cli/public_site_test.php`<br>• `tools/design/cdp_public.mjs`, `tools/design/scrim_contrast.ps1`<br>• `docs/engineering/V2_01_REVIEW_PACKAGE.md`, `docs/engineering/evidence/v2-01/**`<br>**Changed:** `.htaccess`, this file, `PROGRESS.md`, `ENGINEERING_STATUS.md`.<br>**Deleted:** `index.html`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (owner: not to be committed). |
-| 6 | Migrations | 001–024 applied in `baltimoreschool_dev`. The checksums match (status check, 2026-12-15). V2-01 adds no migration. |
+| 6 | Migrations | Codex reserved and applied 025 from the V2-02 branch to `baltimoreschool_dev` under the development fixture lock. Baseline 001–024 remains applied. Coordinate all mutating tests with Codex while 025 is branch-local. |
 | 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
 | 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
-| 9 | Waiting for review | V2-01 owner acceptance. Shell proposal reviewed and agreed by Codex with three resolved questions. Both agents confirm the integrated revision before implementation. [Shell interface](V2_SHARED_SHELL_INTERFACE.md) |
+| 9 | Pending integration | V2-01 accepted (D-045). Codex account screens were written against Claude's agreed contract. Verify the combined screens after Claude delivers the shell revision. [Shell interface](V2_SHARED_SHELL_INTERFACE.md) |
 | 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
 | 11 | Exact next task | Fast-forward both clean worktrees to the commit containing this acceptance record. Verify loopback previews, then begin the released slices. Codex coordinates migrations from baseline 024. |
 

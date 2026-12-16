@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: V2-02 account implementation checkpoint [Codex]
+
+- Recorded V2-01 owner acceptance and synchronized both worktrees to `5043790`. Verified the two separate loopback previews and their Apache private-path guards.
+- Committed the Codex account slice as `bb48dff` on `v2/codex/02-accounts`, including its review package. Migration 025 was applied only to `baltimoreschool_dev` under the fixture lock. Focused account, auth and route checks passed. The agreed shell dependency and integrated visual review remain open.
+
 ## 2026-12-15: V2-01 correction verification and parallel release preparation [Codex]
 
 - Verified Claude's `c8e692c` corrections. Public-site suite 169/169, five focused baseline suites passed, and fresh browser checks verified the 44 px targets and responsive text contrast. Recommend owner acceptance. [Independent recheck](V2_01_INDEPENDENT_REVIEW.md#final-correction-recheck)
