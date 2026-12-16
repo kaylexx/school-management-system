@@ -1,10 +1,8 @@
 <?php
-
 declare(strict_types=1);
 
-require_once __DIR__ . '/lib/auth.php';
+require_once __DIR__ . '/lib/account_flow.php';
 require_once __DIR__ . '/lib/db.php';
-
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -14,34 +12,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     echo json_encode(['response' => 'Method not allowed.']);
     exit;
 }
-
-$destinations = [
-    ROLE_ADMIN => 'admin/index.php',
-    ROLE_PRINCIPAL => 'principal/index.php',
-    ROLE_TEACHER => 'teacher/index.php',
-    ROLE_PARENT => 'parent/profile.php',
-    ROLE_STUDENT => 'student/index.php',
-];
-$email = $_POST['username'] ?? '';
-$password = $_POST['password'] ?? '';
-
 try {
-    $identity = null;
-    if (is_string($email) && is_string($password) && trim($email) !== '' && $password !== '') {
-        @session_bootstrap();
-        $identity = auth_sign_in(db(), trim($email), $password);
-    }
-    if ($identity === null) {
-        http_response_code(401);
-        echo json_encode(['response' => 'Unable to sign in with those credentials.']);
+    if (!account_csrf_valid('sign-in', $_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['response' => 'Refresh the form and try again.']);
         exit;
     }
-
-    echo json_encode([
-        'userID' => $identity['userID'],
-        'action' => $identity['scoped_staff_only'] ? 'staff_account.php' : $destinations[$identity['categoryID']],
-        'response' => 'Login Successful',
-    ]);
+    $email = $_POST['username'] ?? null;
+    $password = $_POST['password'] ?? null;
+    $identity = is_string($email) && trim($email) !== '' && is_string($password) && $password !== ''
+        ? auth_sign_in(db(), trim($email), $password) : null;
+    if ($identity === null) {
+        http_response_code(401);
+        echo json_encode(['response' => 'Email or password is incorrect.', 'detail' => 'Check both and try again.']);
+        exit;
+    }
+    echo json_encode(['userID' => $identity['userID'], 'action' => account_landing($identity), 'response' => 'Login Successful']);
 } catch (Throwable $error) {
     error_log('[auth] Sign-in service failure (' . get_class($error) . ')');
     http_response_code(503);

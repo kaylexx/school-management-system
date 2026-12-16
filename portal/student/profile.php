@@ -107,13 +107,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
         $sql = "UPDATE usertable SET 
                 firstName = :firstName,
                 surName = :surName,
-                email = :email,
                 phone = :phone
                 WHERE userID = :userID";
         $stmt = $dbh->prepare($sql);
         $stmt->bindParam(':firstName', $_POST['firstName']);
         $stmt->bindParam(':surName', $_POST['surName']);
-        $stmt->bindParam(':email', $_POST['email']);
         $stmt->bindParam(':phone', $_POST['phone']);
         $stmt->bindParam(':userID', $studentID, PDO::PARAM_INT);
         
@@ -872,7 +870,8 @@ function getInitials($name) {
                         </div>
                         <div class="form-floating">
                             <input type="email" class="form-control" id="email" name="email" 
-                                   value="<?php echo htmlspecialchars($studentInfo['email'] ?? ''); ?>" required>
+                                   value="<?php echo htmlspecialchars($studentInfo['email'] ?? ''); ?>" readonly>
+                            <small>Contact your school office to request an email change.</small>
                             <label for="email">Email Address</label>
                         </div>
                         <div class="form-floating">

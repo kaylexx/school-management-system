@@ -1,78 +1,57 @@
 <?php
 declare(strict_types=1);
 // @public
-require_once __DIR__ . '/lib/staff_recovery.php';
+require_once __DIR__ . '/lib/account_views.php';
 require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/staff_recovery.php';
+require_once __DIR__ . '/lib/staff_credential_authority.php';
 
 header('Cache-Control: no-store');
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
-    header('Content-Type: text/html; charset=utf-8');
-    ?>
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Activate staff account</title></head>
-<body><main>
-    <h1>Activate staff account</h1>
-    <form method="post">
-        <p><label>Invitation code <input name="code" required minlength="64" maxlength="64" autocomplete="one-time-code"></label></p>
-        <p><label>New password <input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label></p>
-        <button type="submit">Activate account</button>
-    </form>
-    <p role="status" id="activation-status"></p>
-    <a href="index.php">Back to sign in</a>
-</main>
-<script>
-const form = document.querySelector('form');
-const status = document.getElementById('activation-status');
-const button = form.querySelector('button');
-form.addEventListener('submit', async event => {
-    event.preventDefault();
-    button.disabled = true;
-    status.textContent = 'Activating your account.';
-    try {
-        const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-        if (response.ok) {
-            form.reset();
-            form.hidden = true;
-            status.textContent = 'Your account is ready. Return to sign in.';
-        } else {
-            status.textContent = 'Activation could not be completed. Check your code or contact your school for a replacement.';
+header('Referrer-Policy: no-referrer');
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if ($method === 'GET') {
+    if (account_route_enabled('staff_activation') && array_key_exists('code', $_GET)) {
+        session_bootstrap();
+        $code = $_GET['code'];
+        unset($_SESSION['account_invitation']);
+        if (is_string($code) && preg_match('/\A[a-f0-9]{64}\z/', $code)) {
+            $_SESSION['account_invitation'] = ['code' => $code, 'expires' => time() + 300];
         }
-    } catch {
-        status.textContent = 'Activation is temporarily unavailable. Please try again.';
-    } finally {
-        button.disabled = false;
+        header('Location: staff_activate.php', true, 303);
+        exit;
     }
-});
-</script></body></html>
-    <?php
-    exit;
+    account_v2_entry('activate', 'staff_activation');
 }
 header('Content-Type: application/json; charset=utf-8');
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+if ($method !== 'POST') {
     header('Allow: GET, POST');
-    http_response_code(405);
-    echo '{"error":"method_not_allowed"}';
-    exit;
+    account_response(['message' => 'Method unavailable.'], 405);
 }
-$token = $_POST['code'] ?? null;
-$password = $_POST['password'] ?? null;
+if (!account_csrf_valid('activate-staff', $_POST['csrf'] ?? null)) {
+    account_response(['message' => 'Refresh the form and try again.'], 403);
+}
+if (!account_route_enabled('staff_activation')) {
+    account_response(['message' => 'Activation is unavailable.'], 404);
+}
+$errors = account_password_errors();
+if ($errors !== []) {
+    account_response(['status' => 'error', 'message' => 'Check the highlighted fields.', 'errors' => $errors], 422);
+}
+$code = $_POST['code'] ?? null;
 try {
     $db = db();
     if (!recovery_budget($db, 'activation-ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20)
-        || !is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token) || !staff_password_valid($password)) {
+        || !is_string($code) || !preg_match('/\A[a-f0-9]{64}\z/', $code)) {
         throw new SchoolScopeDenied();
     }
-    require_once __DIR__ . '/lib/staff_credential_authority.php';
-    if (!staff_redeem_authorized_code($db,$token,$password,'activate')) {
-        staff_activate($db, $token, $password);
+    if (!staff_redeem_authorized_code($db, $code, $_POST['password'], 'activate')) {
+        staff_activate($db, $code, $_POST['password']);
     }
-    echo '{"success":true}';
+    unset($_SESSION['account_invitation']);
+    account_response(['success' => true, 'message' => 'Account activated.', 'redirectUrl' => 'index.php']);
 } catch (SchoolScopeDenied) {
-    http_response_code(400);
-    echo '{"error":"activation_unavailable"}';
+    account_response(['error' => 'activation_unavailable', 'message' => 'The invitation could not be used.'], 400);
 } catch (Throwable) {
     error_log('[staff activation] Activation unavailable.');
-    http_response_code(503);
-    echo '{"error":"service_unavailable"}';
+    account_response(['error' => 'service_unavailable', 'message' => 'Activation is temporarily unavailable.'], 503);
 }
