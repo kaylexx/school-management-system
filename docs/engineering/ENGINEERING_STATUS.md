@@ -1,5 +1,7 @@
 # Engineering status
 
+**Current checkpoint · D-045.** The owner accepted V2-01 after independent recheck of all three corrections. V2-02 account and shell slices and V2-03 are authorized for local parallel implementation. [Task board](TASKS.md#current-checkpoint)
+
 **2026-12-12 | Codex | Owner review | Planning only**
 
 **Update · 2026-12-15 (V2-01).** The owner authorized Batch V2-01. Claude built it:

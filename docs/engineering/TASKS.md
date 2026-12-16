@@ -17,9 +17,9 @@ The design is accepted and frozen (D-043). The owner assigned Claude all three V
 
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
-| V2-01 | Public frontend foundation and landing | Corrections verified at `c8e692c`. Owner acceptance pending. [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
-| V2-02 | Accounts and registration | Prepared. V2-01 owner acceptance and both agents' starting checkpoint confirmation pending. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
-| V2-03 | Complete public website | Planned, follows V2-01 and precedes V2-02 | — | — |
+| V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
+| V2-02 | Accounts and registration | Authorized (D-045) | Codex (account slice), Claude (shell slice) | Cross-review by slice |
+| V2-03 | Complete public website | Authorized (D-045) | Claude | Codex |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
 | V2-06 | Schools and academic setup | Planned | — | — |
@@ -42,7 +42,7 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 
 | # | Field | Content (2026-12-15, Claude) |
 |---|---|---|
-| 1 | Active batch | V2-01 technically verified, awaiting owner acceptance. V2-02 and V2-03 prepared for release. |
+| 1 | Active batch | V2-01 accepted. V2-02 and V2-03 authorized for local parallel work (D-045). |
 | 2 | Builder | Claude, from 2026-12-15. Codex reviews independently. |
 | 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
 | 4 | Commit and worktrees | Product correction `c8e692c`. The commit containing this checkpoint on `redesign-v2` is the local integration revision for review. Both worktrees started at `e994c64`. Advance them after owner acceptance. [Worktree procedure](V2_PARALLEL_IMPLEMENTATION_PLAN.md#worktree-previews-and-synchronization) |
@@ -52,7 +52,7 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
 | 9 | Waiting for review | V2-01 owner acceptance. Shell proposal reviewed and agreed by Codex with three resolved questions. Both agents confirm the integrated revision before implementation. [Shell interface](V2_SHARED_SHELL_INTERFACE.md) |
 | 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
-| 11 | Exact next task | After owner acceptance, confirm the checkpoint and fast-forward both clean worktrees. Start only the released slices. Codex coordinates migrations from baseline 024. No identifier has been reserved. |
+| 11 | Exact next task | Fast-forward both clean worktrees to the commit containing this acceptance record. Verify loopback previews, then begin the released slices. Codex coordinates migrations from baseline 024. |
 
 ### Review records
 
