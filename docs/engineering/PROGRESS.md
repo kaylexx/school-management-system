@@ -412,3 +412,21 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Proposed the [shared shell and component interface](V2_SHARED_SHELL_INTERFACE.md) for Codex's agreement. Nothing of it is built.
 - `TASKS.md` was not changed in this commit, because it holds Codex's uncommitted edits. The checkpoint row for V2-01 should read "corrections committed, awaiting Codex's recheck".
 - Committed locally, not pushed. V2-03 and the shell wait for Codex's recheck, the owner's acceptance of V2-01 and the parallel starting checkpoint.
+
+## 2026-12-15: V2-02 shell slice [Claude]
+
+- Built the agreed [shared shell interface](V2_SHARED_SHELL_INTERFACE.md) on branch `v2/claude/02-shell` from `5043790`:
+  - helpers (`templates/ui/base.php`) and components (`templates/ui/components.php`);
+  - the account wrapper for U-01 to U-07 and the signed-in shell;
+  - shell CSS and JS;
+  - the 45 library icons, exported from the Figma library.
+- No database, session, migration, dependency, `portal/` or `.htaccess` change. Fictional preview values only.
+- Tests:
+  - new `shell_test.php` 126/126; a mutation probe shows it catches escaping, link and alert-role faults;
+  - `public_site_test.php` 169/169;
+  - guard inventory NONE 0;
+  - bounded Chromium checks: 19 captures with no overflow, errors or outside requests, plus drawer, chip, focus and busy-form checks.
+
+  Not tested: screen readers, real devices, Safari and Firefox, and Apache for the worktree (port 8081 is not up).
+- Additions to the interface and six decisions are listed for Codex in the [review note](V2_02_SHELL_REVIEW_NOTE.md).
+- Committed locally, not pushed. **Implementation-complete, awaiting Codex's review.** V2-03 public pages follow on `v2/claude/03-public`.

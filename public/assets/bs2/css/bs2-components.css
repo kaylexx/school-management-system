@@ -1,0 +1,277 @@
+/*
+ * Baltimore Schools 2.0: library components (templates/ui/components.php). Load after bs2-tokens.css.
+ * Reads component tokens first, then semantic tokens; never primitives (COMPONENT_API.md).
+ * Values not covered by a token are the library's own and are named where they appear.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-4.1.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/Bricolage-5.2.5-full.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bs2-surface-canvas);
+  color: var(--bs2-text-primary);
+  font: var(--bs2-type-body-default);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--bs2-focus-ring-style);
+}
+
+.bs2-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bs2-skip {
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  border-radius: var(--bs2-radius-control);
+  background: var(--bs2-surface-raised);
+  color: var(--bs2-text-link);
+  font: var(--bs2-type-body-strong);
+}
+.bs2-skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ui-icon { flex: none; display: block; }
+
+/* ---- Brand lockup and school tile (board 4.2) ---- */
+.bs2-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--bs2-component-identity-gap);
+  min-height: 62px; /* Brand lockup height, board 4.2 */
+  padding: 0 var(--bs2-component-identity-inset-end) 0 var(--bs2-component-identity-inset);
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-radius-card);
+  background: var(--bs2-surface-raised);
+  color: var(--bs2-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bs2-lockup__text { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.bs2-lockup__name { font: var(--bs2-type-brand-wordmark); color: var(--bs2-text-primary); }
+.bs2-lockup__portal { font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+
+.bs2-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--bs2-component-tile-size);
+  height: var(--bs2-component-tile-size);
+  border-radius: var(--bs2-component-tile-radius);
+  background: var(--bs2-action-primary);
+  color: var(--bs2-text-on-action);
+}
+.bs2-tile--neutral {
+  border-radius: var(--bs2-radius-control);
+  background: var(--bs2-surface-nested);
+  color: var(--bs2-icon-selected);
+}
+
+/* ---- Back link (page header below 768, account pages) ---- */
+.bs2-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs2-space-inline-2xs);
+  min-height: var(--bs2-control-touch-target);
+  margin-left: -10px; /* the chevron's own side bearing, so the glyph lines up with the text below */
+  padding-right: 8px;
+  border-radius: var(--bs2-radius-control);
+  color: var(--bs2-text-link);
+  font: var(--bs2-type-action-button);
+  text-decoration: none;
+}
+.bs2-back .ui-icon { width: 24px; height: 24px; }
+.bs2-back:hover span { text-decoration: underline; }
+
+/* ---- Button (board 3.1) ---- */
+.ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bs2-space-inline-xs);
+  min-height: var(--bs2-component-button-height);
+  min-width: var(--bs2-control-touch-target);
+  padding: var(--bs2-space-inset-s) var(--bs2-space-inset-l);
+  border: 1px solid transparent;
+  border-radius: var(--bs2-component-button-radius);
+  font: var(--bs2-type-action-button);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ui-btn--large { min-height: var(--bs2-component-button-large-height); }
+.ui-btn--primary {
+  background: var(--bs2-component-button-primary-fill);
+  color: var(--bs2-component-button-primary-text);
+}
+.ui-btn--primary:hover { background: var(--bs2-component-button-primary-hover); }
+.ui-btn--primary:active { background: var(--bs2-component-button-primary-pressed); }
+.ui-btn--secondary {
+  background: var(--bs2-component-button-secondary-fill);
+  border-color: var(--bs2-component-button-secondary-outline);
+  color: var(--bs2-text-primary);
+}
+.ui-btn--secondary:hover { background: var(--bs2-component-button-secondary-hover); }
+.ui-btn--secondary:active { background: var(--bs2-component-button-secondary-pressed); }
+.ui-btn--quiet { background: transparent; color: var(--bs2-text-link); }
+.ui-btn--quiet:hover { background: var(--bs2-surface-hover); }
+.ui-btn--quiet:active { background: var(--bs2-surface-pressed); }
+.ui-btn--danger {
+  background: var(--bs2-component-button-destructive-fill);
+  color: var(--bs2-text-on-action);
+}
+.ui-btn--danger:hover { background: var(--bs2-component-button-destructive-hover); }
+.ui-btn--danger:active { background: var(--bs2-component-button-destructive-pressed); }
+.ui-btn:disabled {
+  background: var(--bs2-surface-disabled);
+  border-color: transparent;
+  color: var(--bs2-text-disabled);
+  cursor: not-allowed;
+}
+.ui-btn[aria-busy="true"] { cursor: progress; pointer-events: none; }
+.ui-btn__spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: bs2-spin 0.8s linear infinite;
+}
+@keyframes bs2-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn__spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}
+
+/* ---- Text input (board 3.3) ---- */
+.ui-field { display: flex; flex-direction: column; gap: var(--bs2-space-stack-2xs); min-width: 0; }
+.ui-field__label { font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.ui-field__control {
+  width: 100%;
+  height: var(--bs2-component-field-height);
+  padding: 0 var(--bs2-space-inset-m);
+  border: 1px solid var(--bs2-component-field-outline);
+  border-radius: var(--bs2-component-field-radius);
+  background: var(--bs2-component-field-fill);
+  color: var(--bs2-text-primary);
+  font: var(--bs2-type-body-default);
+}
+.ui-field__control::placeholder { color: var(--bs2-text-subdued); opacity: 1; }
+.ui-field__control:hover { border-color: var(--bs2-component-field-hover-outline); }
+.ui-field__control:focus-visible { border-color: var(--bs2-border-selected); }
+.ui-field__control:disabled {
+  background: var(--bs2-component-field-disabled-fill);
+  color: var(--bs2-text-disabled);
+  cursor: not-allowed;
+}
+.ui-field__control[readonly] { background: var(--bs2-component-field-read-only-fill); }
+.ui-field--error .ui-field__control { border-color: var(--bs2-component-field-error-outline); }
+.ui-field--code .ui-field__control { font-variant-numeric: tabular-nums; letter-spacing: 0.12em; }
+.ui-field__hint { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bs2-space-inline-icon);
+  font: var(--bs2-type-body-small);
+  color: var(--bs2-feedback-danger-ink);
+}
+.ui-field__error .ui-icon { margin-top: 2px; }
+
+/* ---- Inline alert (board 6.2) ---- */
+.ui-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--bs2-space-inline-xs);
+  min-height: var(--bs2-component-alert-min-height);
+  padding: var(--bs2-space-inset-s) var(--bs2-space-inset-m);
+  border-radius: var(--bs2-radius-panel);
+}
+.ui-alert__text { display: flex; flex-direction: column; gap: var(--bs2-space-stack-2xs); min-width: 0; flex: 1; }
+.ui-alert__title { font: var(--bs2-type-body-strong); }
+.ui-alert__detail { font: var(--bs2-type-body-small); color: var(--bs2-text-primary); }
+.ui-alert--info { background: var(--bs2-feedback-info-surface); }
+.ui-alert--info .ui-alert__title, .ui-alert--info > .ui-icon { color: var(--bs2-feedback-info-ink); }
+.ui-alert--success { background: var(--bs2-feedback-success-surface); }
+.ui-alert--success .ui-alert__title, .ui-alert--success > .ui-icon { color: var(--bs2-feedback-success-ink); }
+.ui-alert--warning { background: var(--bs2-feedback-warning-surface); }
+.ui-alert--warning .ui-alert__title, .ui-alert--warning > .ui-icon { color: var(--bs2-feedback-warning-ink); }
+.ui-alert--error { background: var(--bs2-feedback-danger-surface); }
+.ui-alert--error .ui-alert__title, .ui-alert--error > .ui-icon { color: var(--bs2-feedback-danger-ink); }
+
+/* ---- Status chip (board 3.6) ---- */
+.ui-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs2-space-inline-2xs);
+  min-height: var(--bs2-component-badge-height);
+  padding: 0 var(--bs2-space-inset-s);
+  border-radius: var(--bs2-radius-pill);
+  font: var(--bs2-type-label-default);
+  white-space: nowrap;
+  background: var(--bs2-surface-nested);
+  color: var(--bs2-text-secondary);
+}
+.ui-status--info { background: var(--bs2-feedback-info-surface); color: var(--bs2-feedback-info-ink); }
+.ui-status--success { background: var(--bs2-feedback-success-surface); color: var(--bs2-feedback-success-ink); }
+.ui-status--warning { background: var(--bs2-feedback-warning-surface); color: var(--bs2-feedback-warning-ink); }
+.ui-status--error { background: var(--bs2-feedback-danger-surface); color: var(--bs2-feedback-danger-ink); }
+
+/* ---- State panel (board 6.3) ---- */
+.ui-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bs2-space-stack-xs);
+  max-width: var(--bs2-layout-content-reading-max);
+  padding: var(--bs2-space-inset-2xl);
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-radius-card-large);
+  background: var(--bs2-surface-raised);
+}
+.ui-state__icon { color: var(--bs2-icon-default); }
+.ui-state--error .ui-state__icon { color: var(--bs2-feedback-danger-ink); }
+.ui-state__title { font: var(--bs2-type-heading-card); }
+.ui-state__text, .ui-state__reference { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-state__reference span { font-variant-numeric: tabular-nums; color: var(--bs2-text-primary); }
+.ui-state__action { margin-top: var(--bs2-space-stack-2xs); }
+@media (max-width: 767.98px) {
+  .ui-state { padding: var(--bs2-space-inset-l); }
+}
