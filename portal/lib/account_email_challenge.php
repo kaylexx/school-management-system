@@ -53,7 +53,7 @@ function account_email_challenge_change(PDO $db, string $proof, ?string $code): 
             return null;
         }
         if ($code === null) {
-            if (!(int)$row['can_resend']) {
+            if (!(int)$row['can_resend'] || (int)$row['resends_remaining'] < 1 || (int)$row['total_attempts_remaining'] < 1) {
                 return null;
             }
             do {
@@ -61,15 +61,16 @@ function account_email_challenge_change(PDO $db, string $proof, ?string $code): 
                 $newDigest = account_email_digest($proof, $newCode);
             } while (hash_equals($row['code_digest'], $newDigest));
             school_query($db, 'UPDATE account_email_challenges SET code_digest=?, attempts_remaining=?,
-                expires_at=UTC_TIMESTAMP(6)+INTERVAL 15 MINUTE,resend_after=UTC_TIMESTAMP(6)+INTERVAL 60 SECOND WHERE user_id=?',
+                expires_at=UTC_TIMESTAMP(6)+INTERVAL 15 MINUTE,resend_after=UTC_TIMESTAMP(6)+INTERVAL 60 SECOND,
+                resends_remaining=resends_remaining-1 WHERE user_id=?',
                 [$newDigest, ACCOUNT_EMAIL_ATTEMPTS, $id]);
             return ['email' => $row['email'], 'code' => $newCode, 'user_id' => $id];
         }
-        if (!(int)$row['fresh'] || (int)$row['attempts_remaining'] < 1) {
+        if (!(int)$row['fresh'] || (int)$row['attempts_remaining'] < 1 || (int)$row['total_attempts_remaining'] < 1) {
             return null;
         }
         if (!preg_match('/\A[0-9]{6}\z/', $code) || !hash_equals($row['code_digest'], account_email_digest($proof, $code))) {
-            school_query($db, 'UPDATE account_email_challenges SET attempts_remaining=attempts_remaining-1 WHERE user_id=?', [$id]);
+            school_query($db, 'UPDATE account_email_challenges SET attempts_remaining=attempts_remaining-1, total_attempts_remaining=total_attempts_remaining-1 WHERE user_id=?', [$id]);
             return null;
         }
         school_query($db, 'UPDATE usertable SET email_verified=1, verification_token=NULL, verification_expiry=NULL WHERE userID=?', [$id]);
@@ -88,6 +89,12 @@ function account_challenge_json(string $action, callable $operation): never
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        header('Allow: POST');
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => 'Method not allowed.']);
+        exit;
+    }
     try {
         if (!account_csrf_valid($action, $_POST['csrf'] ?? null)) {
             http_response_code(403);

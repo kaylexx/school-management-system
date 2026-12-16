@@ -37,10 +37,13 @@ function one(string $sql, array $params = [])
 
 // --- Target and schema -------------------------------------------------------------------------
 check('connected to the development database', one('SELECT DATABASE()') === DEV_DATABASE_NAME);
-check('all 24 migrations applied', (int) one('SELECT COUNT(*) FROM schema_migrations') === 24
-    && (int) one("SELECT COUNT(*) FROM schema_migrations WHERE id = '024_reviewed_period_sessions'") === 1);
+$expectedMigrations = array_map(static fn(string $path): string => basename($path, '.sql'), glob(__DIR__ . '/../../database/migrations/*.sql'));
+$appliedMigrations = $pdo->query('SELECT id FROM schema_migrations ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+sort($expectedMigrations);
+check('migration ledger matches this checkout', $appliedMigrations === $expectedMigrations);
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
-check('62 base tables including reviewed reporting period membership', $tables === 62, "found $tables");
+check('63 base tables including account email challenges', $tables === 63
+    && (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='account_email_challenges'") === 1, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
 check('foreign keys in place', $fks >= 25, "$fks constraints");
 
@@ -137,7 +140,7 @@ check('upcoming (ungraded) assignments exist', $upcoming > 0, "$upcoming");
 // --- Seed credentials stay out of version control ----------------------------------------------
 $root = dirname(__DIR__, 2);
 $list = $root . '/storage/dev/seed_accounts.md';
-check('account list written to storage/ (git-ignored)', is_file($list));
+check('account list written to shared development storage', is_file($list) || is_file(dirname($devFixtureLockPath) . '/seed_accounts.md'));
 $tracked = trim((string) shell_exec('git -C ' . escapeshellarg($root) . ' check-ignore storage/dev/seed_accounts.md config/app.local.php'));
 check('account list and local config are git-ignored', substr_count($tracked, "\n") === 1);
 

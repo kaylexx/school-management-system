@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
 
+const ACCOUNT_PARENT_RELATIONSHIPS = ['Parent' => 'Parent', 'Guardian' => 'Guardian', 'Other' => 'Other'];
 const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff'];
 
 function account_csrf_token(string $action): string
@@ -46,4 +47,27 @@ function account_landing(array $identity): string
         return 'staff_account.php';
     }
     return 'v2/account-home.php';
+}
+
+function account_mask_email(string $email): string
+{
+    [$local, $domain] = explode('@', $email, 2);
+    return mb_substr($local, 0, 1, 'UTF-8') . '•••@' . $domain;
+}
+
+function account_response(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    echo json_encode($payload);
+    exit;
+}
+
+function account_password_errors(): array
+{
+    $password = $_POST['password'] ?? null;
+    if (!account_new_password_valid($password)) {
+        return ['password' => 'Use at least 8 characters and at most 72 bytes.'];
+    }
+    return $password === ($_POST['confirm_password'] ?? null)
+        ? [] : ['confirm_password' => 'The passwords must match.'];
 }

@@ -49,6 +49,14 @@ try {
     school_query($db, 'UPDATE account_email_challenges SET expires_at=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND WHERE user_id=?', [$id]);
     expect_account(account_email_challenge_change($db, $proof, $sent['code']) === null, 'expired code denied');
     school_query($db, 'UPDATE account_email_challenges SET expires_at=UTC_TIMESTAMP(6)+INTERVAL 1 MINUTE WHERE user_id=?', [$id]);
+
+    $budget = school_query($db, 'SELECT total_attempts_remaining,resends_remaining FROM account_email_challenges WHERE user_id=?', [$id])->fetch(PDO::FETCH_ASSOC);
+    expect_account((int)$budget['total_attempts_remaining'] === 9 && (int)$budget['resends_remaining'] === 1, 'resends do not restore the overall attempt budget');
+    school_query($db, 'UPDATE account_email_challenges SET resend_after=UTC_TIMESTAMP(6)-INTERVAL 1 SECOND,total_attempts_remaining=0 WHERE user_id=?', [$id]);
+    expect_account(account_email_challenge_change($db, $proof, null) === null, 'resend denied after overall attempt exhaustion');
+    expect_account(account_email_challenge_change($db, $proof, $sent['code']) === null, 'correct code denied after overall attempt exhaustion');
+    school_query($db, 'UPDATE account_email_challenges SET total_attempts_remaining=1,resends_remaining=0 WHERE user_id=?', [$id]);
+    expect_account(account_email_challenge_change($db, $proof, null) === null, 'resend denied after send budget exhaustion');
     $changed = 'changed-' . $email;
     school_query($db, 'UPDATE usertable SET email=? WHERE userID=?', [$changed, $id]);
     expect_account(account_email_challenge_change($db, $proof, $sent['code']) === null, 'changed email is not confirmed by old challenge');

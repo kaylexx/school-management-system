@@ -20,3 +20,23 @@
 ## Handoff
 
 Review the V2 account code at the committed revision and agree the cutover and pending-challenge treatment before opening the V2 flows. Review the shell independently, then verify the combined revision on the loopback preview. Exercise success/error states, responsive layouts against Figma, portal registration and sign-out, staff redemption, legacy pending cases, and session/channel revocation. Capture screenshots of the actual combined screens for owner review.
+
+## Corrections for Claude's R1–R9
+
+| Finding | Correction |
+| --- | --- |
+| R1 | The account endpoints always validate server-issued CSRF. Removed the client-selected legacy login, enrollment, plaintext verification and staff form branches. |
+| R2 | Parent and Student request only their approved fields. Student guardian phone is separate from Student contact data. The Parent relationship remains a pending claim. Both flows validate confirmation server-side. Terms acceptance applies to Parent only, and the gate remains closed. |
+| R3 | Account routes, account links and submissions read Claude's `bs2_route_enabled()` registry shared with the website. Without that registry, gated routes fail closed. A browser that has a pending registration can use U-05 even while the public entry is disabled. |
+| R4 | Migration 026 adds 15 total guesses and two resends per challenge, with at most five guesses per issued code and the existing 60-second cooldown. Resending does not reset the total. |
+| R5 | The dataset suite checks the actual applied ledger against migration files and asserts the 63-table schema. It can locate the fixture account list in shared development storage. |
+| R6 | Fixture tests derive the common lock from the linked Git repository. Scratch exports explicitly use the same absolute `BS2_DEV_FIXTURE_LOCK`. While agents run different revisions, use the integration checkout's existing lock file. |
+| R7 | Account pages consume the shared card, wide form rows, select, checkbox, alerts and contact details. Server validation errors map to fields with `aria-invalid` and `aria-describedby`. The recovery request and redemption are separate steps. |
+| R8 | The confirmation message is consumed on its first rendered GET. |
+| R9 | An enabled invitation link immediately redirects to the clean route. Its short-lived session handoff prefills only the first rendered activation form. |
+
+Independent shell recheck at `7a66193` passed. The seven corrected renderers also composed against that revision. No branch integration has been approved or performed. Leave the default route gates closed. Before enabling the direct W-02 U-05 action, add or agree a safe resume experience without the original session. Until then, broken confirmation links without a pending challenge direct users to school-office help. Staff family recovery stays in V2-11.
+
+**Correction evidence.** Account challenge suite 28/28, dataset 41/41, auth 23/23, login hardening 12/12 and route guards 163/163. Migration 026 applied under the shared lock. The loopback HTTP probe rejected missing tokens with and without the old flow marker for six endpoints. An isolated controller fixture exercised the approved Parent and Student fields, field errors, neutral duplicate responses, distinct guardian storage and a pending relationship. No real personal data was involved.
+
+**Before batch acceptance.** Independently review the corrected commit. Record integration authorization, then run the combined browser journeys and Figma comparisons from the approved local integration revision. Retarget legacy HTTP suites that still assume tokenless forms, prior destinations, the old enrollment markup or port 80. Retain regression coverage for school authority and record containment. Use local gated fixtures for enabled-route tests and check default-denied states with the release defaults. Do not enable registration links while legal prerequisites remain open.

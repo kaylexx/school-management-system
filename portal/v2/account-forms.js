@@ -3,28 +3,52 @@
 for (const form of document.querySelectorAll('[data-account-form]')) {
   const button = form.querySelector('button[type=submit]');
   const status = form.querySelector('[data-account-status]');
+  const alert = form.querySelector('[data-account-alert]');
   const isResend = form.hasAttribute('data-account-resend');
-  const idleLabel = button.textContent;
-  let timer;
 
   function waitToResend() {
-    clearInterval(timer);
-    const until = Date.now() + 60000;
     button.disabled = true;
-    button.textContent = idleLabel + ' (60 seconds)';
-    timer = setInterval(() => {
-      const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-      button.textContent = left ? idleLabel + ' (' + left + ' seconds)' : idleLabel;
-      if (!left) {
-        clearInterval(timer);
-        button.disabled = false;
-      }
-    }, 1000);
+    window.setTimeout(() => { button.disabled = false; }, 60000);
+  }
+
+  function clearErrors() {
+    alert.hidden = true;
+    form.querySelectorAll('[data-account-error]').forEach(error => error.remove());
+    form.querySelectorAll('[data-account-invalid]').forEach(field => {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('data-account-invalid');
+      const before = field.dataset.accountDescription;
+      if (before) field.setAttribute('aria-describedby', before);
+      else field.removeAttribute('aria-describedby');
+    });
+  }
+
+  function showErrors(message, errors) {
+    const target = alert.querySelector('.ui-alert__detail');
+    if (target) target.textContent = message;
+    else alert.textContent = message;
+    alert.hidden = false;
+    for (const [name, text] of Object.entries(errors || {})) {
+      const field = form.elements.namedItem(name);
+      if (!(field instanceof HTMLElement) || !field.id || typeof text !== 'string') continue;
+      const error = document.createElement('p');
+      error.id = field.id + '-server-error';
+      error.className = 'ui-field__error';
+      error.dataset.accountError = '';
+      error.textContent = text;
+      field.dataset.accountDescription = field.getAttribute('aria-describedby') || '';
+      field.dataset.accountInvalid = '';
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', [field.dataset.accountDescription, error.id].filter(Boolean).join(' '));
+      field.closest('.ui-field, .ui-check')?.append(error);
+    }
+    alert.focus();
   }
 
   if (isResend) waitToResend();
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    clearErrors();
     const body = new FormData(form);
     button.disabled = true;
     form.setAttribute('aria-busy', 'true');
@@ -34,29 +58,33 @@ for (const form of document.querySelectorAll('[data-account-form]')) {
       const response = await fetch(form.action, {method: 'POST', body});
       const result = await response.json();
       const message = result.message || result.response || 'The request could not be completed.';
-      status.textContent = message;
+      if (!response.ok || result.status === 'error') {
+        status.textContent = '';
+        if (form.elements.password) form.elements.password.value = '';
+        if (form.elements.confirm_password) form.elements.confirm_password.value = '';
+        showErrors(message, result.errors);
+        return;
+      }
       const target = result.redirectUrl || result.action;
-      if (response.ok && typeof target === 'string') {
-        const next = new URL(target, window.location.href);
-        if (next.origin === window.location.origin && next.pathname.startsWith(new URL('.', window.location.href).pathname)) {
+      if (typeof target === 'string') {
+        const endpoint = new URL(form.action);
+        const next = new URL(target, endpoint);
+        if (next.origin === endpoint.origin && next.pathname.startsWith(new URL('.', endpoint).pathname)) {
           window.location.assign(next);
           return;
         }
       }
-      if (!response.ok || result.status === 'error') {
-        if (form.elements.password) form.elements.password.value = '';
-        if (form.elements.confirm_password) form.elements.confirm_password.value = '';
-      }
-      if (isResend && response.ok && result.status === 'success') {
+      status.textContent = message;
+      if (isResend) {
         waiting = true;
         waitToResend();
       }
     } catch {
-      status.textContent = 'The request could not be completed. Try again.';
+      status.textContent = '';
+      showErrors('The request could not be completed. Try again.');
     } finally {
       form.removeAttribute('aria-busy');
       if (!waiting) button.disabled = false;
-      status.focus();
     }
   });
 }
