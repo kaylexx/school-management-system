@@ -247,7 +247,7 @@ async function checks() {
       ids: (() => { const s = {}; document.querySelectorAll('[id]').forEach(e => s[e.id] = (s[e.id] || 0) + 1); return Object.keys(s).filter(k => s[k] > 1); })(),
     }))()`);
     // Targets smaller than 24 px fail WCAG 2.2 AA (2.5.8); the product goal is 44 px.
-    for (const w of [1440, 390]) {
+    for (const w of [1440, 1024, 768, 390, 320]) {
       await setViewport(w);
       await sleep(200);
       out[`targets_${label}_${w}`] = await evalJs(`[...document.querySelectorAll('a[href],button,summary')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && !e.closest('dialog:not([open])'); }).map(e => { const r = e.getBoundingClientRect(); return { el: e.tagName + ' ' + (e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(t => t.h < 44 || t.w < 44)`);
@@ -302,7 +302,7 @@ async function scrim() {
   // The page CSP refuses inline styles (as it should); this measurement alone bypasses it.
   await send('Page.setBypassCSP', { enabled: true });
   const targets = `[['.ps-header .ps-logo > .ps-display', 'logo'], ['.ps-hero h1', 'h1'], ['.ps-hero p', 'lead'], ['.ps-header nav a', 'nav']]`;
-  for (const w of [1440, 1280, 1024, 768, 390, 320]) {
+  for (const w of [1440, 1280, 1180, 1100, 1024, 900, 768, 390, 320]) {
     await load(BASE + '/', w);
     await evalJs(SETTLE);
     const boxes = await evalJs(`${targets}.flatMap(([sel, name]) => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length && !e.closest('dialog')).map((e, i) => { const r = e.getBoundingClientRect(); return { name: name + i, x: r.x, y: r.y + scrollY, width: r.width, height: r.height, color: getComputedStyle(e).color }; }))`);

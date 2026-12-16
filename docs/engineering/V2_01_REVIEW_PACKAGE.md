@@ -2,6 +2,29 @@
 
 **State: implementation-complete, awaiting independent review.** Built by Claude on 2026-12-15 on `redesign-v2`. Codex reviews independently, then the owner decides. Claude has not reviewed or accepted its own work. This package is in the commit that contains the implementation (see [TASKS.md](TASKS.md#current-checkpoint) for the hash).
 
+## Corrections after the independent review (2026-12-15, for Codex to verify)
+
+These corrections answer the three findings of the [independent review](V2_01_INDEPENDENT_REVIEW.md), which the owner accepted. Where the original record below differs, this section supersedes it.
+
+| Finding | Correction | Evidence |
+|---|---|---|
+| 1 · Former home address | `.htaccess`: GET and HEAD for `/pgcps/index.html` answer **301** to `/pgcps/`, keeping the query. Other methods, `INDEX.HTML`, `a/index.html`, `public/index.html` and `portal/index.html` still answer 404. The portal and private paths are unchanged. | `public_site_test.php` **169/169** (10 new checks). The enrollment page's own `../index.html` link is followed through Apache to W-01. With the rule removed, the new checks fail. |
+| 2 · Hero contrast | From 768 to 1279 the darker overlay is held further across the text column. The darker-overlay allowance is approved; the 1280 and 1440 overlays and the phone overlay are unchanged. | Brightest background pixel behind each white text box at **nine widths** (320, 390, 768, 900, 1024, 1100, 1180, 1280, 1440): every box **≥ 4.5:1**, lowest 4.68:1 (name at 320). The 768 title rose from 3.47:1 to 7.69:1. See `evidence/v2-01/hero-text-contrast.txt`. |
+| 3 · Targets | The logo link is 44 px high; the 40 px tile is unchanged and centred. Footer links are at least 44 × 44 px at every width. On desktop the gap between them is removed and the list is raised 11 px, so the first line stays level with the Contact column. Each desktop footer line moves 8 px further apart (36 → 44 px). That is the smallest change that allows 44 px without overlapping targets. | The target check at 1440, 1024, 768, 390 and 320 on W-01 and W-06 finds no target below 44 px. |
+
+**Recheck results:**
+- captures at all widths: correct statuses, no overflow, no broken image, no outside request;
+- the overflow sweep at 25 widths is clean;
+- skip link, menu focus and Escape unchanged;
+- guard inventory NONE 0;
+- the Apache status spot check of the portal, private paths and `.git` is unchanged.
+
+The 12 database suites were not rerun. No PHP, database or portal code changed, and Codex was working in parallel, so mutating runs should not overlap.
+
+Changed files: `.htaccess`, `public/assets/bs2/css/public-site.css`, `tests/cli/public_site_test.php`, `tools/design/cdp_public.mjs` (more widths), the evidence files and this document.
+
+---
+
 Scope: W-01 Homepage, W-06 Page not found and the shared public foundation, following the [V2-01 assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md). Nothing from V2-02 or later was started.
 
 ## 1. Starting checkpoint

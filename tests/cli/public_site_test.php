@@ -145,7 +145,8 @@ if ($probe === false) {
     echo 'SKIP  Apache checks: http://localhost/pgcps/ did not answer' . PHP_EOL;
 } else {
     foreach ([
-        '/pgcps/' => 200, '/pgcps/index.php' => 200, '/pgcps/index.html' => 404, '/pgcps/no-such-page' => 404,
+        '/pgcps/' => 200, '/pgcps/index.php' => 200, '/pgcps/index.html' => 301, '/pgcps/no-such-page' => 404,
+        '/pgcps/a/index.html' => 404, '/pgcps/public/index.html' => 404, '/pgcps/portal/index.html' => 404,
         '/pgcps/a/b/c.php' => 404, '/pgcps/not-found.php' => 404, '/pgcps/templates/public/site.php' => 403,
         '/pgcps/templates/' => 403, '/pgcps/docs/x' => 403, '/pgcps/config/' => 403, '/pgcps/portal/lib/config.php' => 403,
         '/pgcps/portal/index.php' => 200, '/pgcps/public/assets/bs2/css/public-site.css' => 200,
@@ -156,12 +157,46 @@ if ($probe === false) {
         preg_match('/\s(\d{3})\s/', $line . ' ', $m);
         $got = (int) ($m[1] ?? 0);
         check($got === $expected, "Apache $url answers $expected ($got)");
-        if ($expected === 404 && $url !== '/pgcps/index.html' && str_starts_with($url, '/pgcps/') && !str_starts_with($url, '/pgcps/portal/')) {
+        if ($expected === 404 && !str_starts_with($url, '/pgcps/portal/')) {
             check(is_string($body) && str_contains($body, 'We cannot find this page'), "Apache $url shows W-06");
         }
     }
-    $body = @file_get_contents('http://localhost/pgcps/index.html', false, $ctx);
-    check(is_string($body) && str_contains($body, 'We cannot find this page'), 'The removed index.html shows W-06');
+
+    // The former home page file (V2-01 review finding 1).
+    $head = static function (string $url, string $method = 'GET') use (&$http_response_header): array {
+        $c = stream_context_create(['http' => ['method' => $method, 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 5]]);
+        @file_get_contents('http://localhost' . $url, false, $c);
+        $lines = $http_response_header ?? [];
+        preg_match('/\s(\d{3})\s/', ($lines[0] ?? '') . ' ', $m);
+        $location = '';
+        foreach ($lines as $l) {
+            if (stripos($l, 'Location:') === 0) {
+                $location = trim(substr($l, 9));
+            }
+        }
+        return [(int) ($m[1] ?? 0), $location];
+    };
+    foreach (['GET', 'HEAD'] as $method) {
+        [$code, $location] = $head('/pgcps/index.html', $method);
+        check($code === 301 && $location === 'http://localhost/pgcps/', "$method /pgcps/index.html moves permanently to the homepage ($code $location)");
+    }
+    [$code, $location] = $head('/pgcps/index.html', 'POST');
+    check($code === 404 && $location === '', "POST /pgcps/index.html is not redirected ($code)");
+    [$code, $location] = $head('/pgcps/index.html?from=old');
+    check($code === 301 && $location === 'http://localhost/pgcps/?from=old', "The redirect keeps the query ($location)");
+
+    // The return-home link of the existing enrollment page reaches W-01.
+    $enroll = @file_get_contents('http://localhost/pgcps/portal/student_enroll.php', false, $ctx);
+    preg_match('/<div class="enrollment-logo">\s*<a href="([^"]+)"/', (string) $enroll, $m);
+    $link = $m[1] ?? '';
+    check($link === '../index.html', "The enrollment page still links home with ../index.html ($link)");
+    $target = '/pgcps/portal/' . $link;
+    while (str_contains($target, '/../')) {
+        $target = preg_replace('#/[^/]+/\.\./#', '/', $target, 1);
+    }
+    [$code, $location] = $head($target);
+    $final = @file_get_contents($location !== '' ? $location : 'http://localhost/', false, $ctx);
+    check($code === 301 && is_string($final) && str_contains($final, 'One clear place'), "The enrollment home link ($target) ends on W-01");
     $body = @file_get_contents('http://localhost/pgcps/portal/no-such.php', false, $ctx);
     check(is_string($body) && !str_contains($body, 'We cannot find this page'), 'portal/ keeps its own not-found behaviour');
 }

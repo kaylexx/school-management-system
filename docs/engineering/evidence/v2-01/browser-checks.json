@@ -760,45 +760,11 @@
   ],
   "ids": []
  },
- "targets_W-01_1440": [
-  {
-   "el": "A Baltimore Schools, home page",
-   "w": 208,
-   "h": 40
-  },
-  {
-   "el": "A About",
-   "w": 39,
-   "h": 32
-  },
-  {
-   "el": "A What you can do",
-   "w": 112,
-   "h": 32
-  },
-  {
-   "el": "A Questions",
-   "w": 67,
-   "h": 32
-  },
-  {
-   "el": "A Sign in",
-   "w": 45,
-   "h": 32
-  }
- ],
- "targets_W-01_390": [
-  {
-   "el": "A Baltimore Schools, home page",
-   "w": 208,
-   "h": 40
-  },
-  {
-   "el": "A About",
-   "w": 39,
-   "h": 44
-  }
- ],
+ "targets_W-01_1440": [],
+ "targets_W-01_1024": [],
+ "targets_W-01_768": [],
+ "targets_W-01_390": [],
+ "targets_W-01_320": [],
  "structure_W-06": {
   "lang": "en",
   "landmarks": {
@@ -839,45 +805,11 @@
   ],
   "ids": []
  },
- "targets_W-06_1440": [
-  {
-   "el": "A Baltimore Schools, home page",
-   "w": 208,
-   "h": 40
-  },
-  {
-   "el": "A About",
-   "w": 39,
-   "h": 32
-  },
-  {
-   "el": "A What you can do",
-   "w": 112,
-   "h": 32
-  },
-  {
-   "el": "A Questions",
-   "w": 67,
-   "h": 32
-  },
-  {
-   "el": "A Sign in",
-   "w": 45,
-   "h": 32
-  }
- ],
- "targets_W-06_390": [
-  {
-   "el": "A Baltimore Schools, home page",
-   "w": 208,
-   "h": 40
-  },
-  {
-   "el": "A About",
-   "w": 39,
-   "h": 44
-  }
- ],
+ "targets_W-06_1440": [],
+ "targets_W-06_1024": [],
+ "targets_W-06_768": [],
+ "targets_W-06_390": [],
+ "targets_W-06_320": [],
  "contrast": [
   {
    "text": "Baltimore Schools",

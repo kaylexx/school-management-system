@@ -209,6 +209,7 @@ ul { padding: 0; list-style: none; }
   text-decoration: none;
   white-space: nowrap;
 }
+a.ps-logo { min-height: 44px; } /* 44 px target; the 40 px tile is centred in it */
 .ps-logo__tile {
   display: grid;
   place-items: center;
@@ -356,8 +357,8 @@ ul { padding: 0; list-style: none; }
   .ps-hero__media::after {
     background:
       linear-gradient(180deg, rgb(var(--ps-scrim) / 0.78) 0%, rgb(var(--ps-scrim) / 0.6) 12%, rgb(var(--ps-scrim) / 0) 30%),
-      linear-gradient(90deg, rgb(var(--ps-scrim) / 0.95) 0%, rgb(var(--ps-scrim) / 0.85) 60%,
-        rgb(var(--ps-scrim) / 0.2) 85%, rgb(var(--ps-scrim) / 0.1) 100%);
+      linear-gradient(90deg, rgb(var(--ps-scrim) / 0.95) 0%, rgb(var(--ps-scrim) / 0.88) 60%,
+        rgb(var(--ps-scrim) / 0.8) 72%, rgb(var(--ps-scrim) / 0.2) 88%, rgb(var(--ps-scrim) / 0.1) 100%);
   }
   .ps-hero__body {
     justify-content: center;
@@ -670,6 +671,7 @@ ul { padding: 0; list-style: none; }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px; /* short words such as "About" */
   text-decoration: none;
 }
 .ps-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -682,7 +684,9 @@ ul { padding: 0; list-style: none; }
   .ps-footer__cols { flex-direction: row; }
   .ps-footer__about { flex: 1; min-width: 0; }
   .ps-footer__col { flex: 0 0 220px; }
-  .ps-footer__col a { min-height: 32px; }
+  /* 44 px targets (project contract). No gap between them, so each line moves 8 px instead of 12. */
+  /* The first line of text stays level with the first Contact line: (22 px line - 44 px box) / 2. */
+  .ps-footer__col ul { gap: 0; margin-top: -11px; }
   .ps-footer__bottom { flex-direction: row; align-items: center; justify-content: space-between; }
   .ps-footer__bottom p { order: -1; }
 }

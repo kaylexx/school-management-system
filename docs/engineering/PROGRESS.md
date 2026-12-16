@@ -389,3 +389,21 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
   Not tested: screen readers, real zoom, real devices.
 - The Playwright MCP hung twice, so the browser checks use `tools/design/cdp_public.mjs` with the installed Chromium. Nothing was installed.
 - Committed locally. Not pushed or deployed. **Implementation-complete, awaiting Codex's independent review and the owner's acceptance.** No other batch was started. [Review package](V2_01_REVIEW_PACKAGE.md)
+
+## 2026-12-15: V2-01 corrections and shared shell interface [Claude]
+
+- The owner accepted Codex's [independent review](V2_01_INDEPENDENT_REVIEW.md) and approved parallel ownership. Corrected all three findings:
+  - `/index.html` now answers 301 to the homepage (GET and HEAD);
+  - white text over the header photo reaches at least 4.5:1 at nine widths;
+  - logo and footer links are at least 44 px.
+
+  Details: the corrections section of the [review package](V2_01_REVIEW_PACKAGE.md).
+- Tests:
+  - `public_site_test.php` 169/169; the new redirect checks fail without the fix;
+  - browser captures and checks clean;
+  - guard inventory NONE 0.
+
+  The database suites were not rerun: no PHP or database code changed, and Codex was active in parallel.
+- Proposed the [shared shell and component interface](V2_SHARED_SHELL_INTERFACE.md) for Codex's agreement. Nothing of it is built.
+- `TASKS.md` was not changed in this commit, because it holds Codex's uncommitted edits. The checkpoint row for V2-01 should read "corrections committed, awaiting Codex's recheck".
+- Committed locally, not pushed. V2-03 and the shell wait for Codex's recheck, the owner's acceptance of V2-01 and the parallel starting checkpoint.

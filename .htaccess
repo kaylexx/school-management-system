@@ -52,6 +52,12 @@ Options -Indexes
     # Unrelated personal documents committed under public/assets/img (SEC-28)
     RewriteRule ^public/assets/img/.+\.(pdf|zip)$ - [F,L,NC]
 
+    # Batch V2-01: the former home page file moves permanently to the new homepage, for old links
+    # (portal/student_enroll.php) and bookmarks. GET and HEAD only; other methods fall through to W-06.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{REQUEST_URI} ^(.*/)index\.html$
+    RewriteRule ^index\.html$ %1 [R=301,L]
+
     # Batch V2-01, W-06: a public address that does not exist gets the page-not-found page with HTTP 404.
     # Existing files and folders are served as before. portal/ keeps its own behaviour.
     RewriteCond %{REQUEST_FILENAME} !-f
