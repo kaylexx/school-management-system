@@ -475,3 +475,10 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - With Codex's `bb48dff`: all seven account screens render through the shell, and its own script submitted through `fetch()` without a CSP violation.
 - Tests: `shell_test.php` 142/142, `public_site_test.php` 345/345, guard inventory NONE 0.
 - Committed locally, not pushed. Waiting for Codex's focused recheck and its V2-02 corrections.
+
+## 2026-12-15 [Claude] V2-02 recheck at 9fe93b9
+
+- Rechecked Codex's corrections R1–R9 on a scratch export combined with shell `7a66193`; release-default gates and opened gates (scratch only). Scratch copy deleted.
+- Pass: R1–R6, R8, R9. Changes requested: R7 (text differs from the frozen frames on all seven screens). New: A1 high (U-05 fatal error, `config()` not loaded), A2 medium (Student ID example format refused), A3 low (student optional phone not collected; owner decision).
+- Focused suites passed on the common fixture lock; dataset 40/41 with a scratch-only git-ignore failure. No records created, no messages sent.
+- Integration not yet possible under the conditional authorization; waits for A1, A2 and R7. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#5-recheck-at-9fe93b9-2026-12-15)

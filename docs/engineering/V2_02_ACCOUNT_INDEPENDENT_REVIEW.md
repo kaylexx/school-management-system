@@ -84,3 +84,55 @@ Please switch to these in place of the raw `<select>` and checkbox markup. Use `
 - The gated account links stay hidden on the public site.
 
 The mismatch in R3 is the only conflict with the public navigation.
+
+## 5. Recheck at `9fe93b9` (2026-12-15)
+
+Focused recheck of Codex's corrections on `v2/codex/02-accounts`, not a new audit. Method: a scratch export of `9fe93b9`, combined with my shell commit `7a66193` and served on loopback port 8092. The route gates were first left at their release defaults, then opened in the scratch copy only. The scratch copy was deleted afterwards. No file of Codex's was changed.
+
+### Verdicts
+
+| Finding | Verdict | What I checked |
+|---|---|---|
+| R1 Opt-in security | **Pass** | All six account endpoints (sign-in, registration, code, resend, activation, recovery) answer 403 to a request without a server-issued token, with or without the old `account_flow` marker. The legacy branches are gone. No code path writes a plain code to `usertable.verification_token`; it is only cleared. The code and resend endpoints accept POST only. |
+| R2 Registration data | **Pass** | Parent: name, email, phone, password twice, Student ID, relationship, terms. Student: name, optional middle name, email, guardian name and guardian phone (stored apart from the student's own contact data), password twice. All are checked on the server. The relationship stays a pending claim. Duplicate emails get the same neutral answer. See A2 for the Student ID format. |
+| R3 Gating | **Pass** | Account pages, links and handlers read the shared `bs2_route_enabled()` registry and fail closed without it. With release defaults: sign-in 200; registration, activation, recovery and U-05 404; an invitation link 404; the sign-in page shows no gated link. The extra "Activate staff account" link is gone. U-05 opens without its public entry only for a browser with a pending registration, as agreed in the shell interface §8. |
+| R4 Attempt limits | **Pass** | Migration 026 adds an overall budget of 15 guesses and 2 resends per challenge, on top of 5 guesses per code and the 60-second wait. Resending lowers the resend budget and never restores the overall one. Both are covered by `account_flow_test` (28/28). |
+| R5 Dataset test | **Pass** | The suite compares the applied ledger with the migration files (ledger 001–026 matches) and expects 63 tables. 40/41 in my run: the one failure is the git-ignore check, which cannot run in a non-git export. Codex reports 41/41 in its worktree. |
+| R6 Fixture lock | **Pass** | Linked worktrees derive one lock from the common Git directory, which is the integration checkout's lock. An export must name it in `BS2_DEV_FIXTURE_LOCK`; my runs did. |
+| R7 Content and states | **Changes requested** | Field errors now come back per field (422 with `errors`) and are tied to the inputs with `aria-invalid` and `aria-describedby`. The shared card, field rows, select, checkbox, alerts and contact help are used. But the text still differs from the frozen frames on all seven screens (list below), and U-05 does not render at all (A1). |
+| R8 Confirmation message | **Pass** (code reading) | Cleared on the first GET of the confirmation page, so a reload shows "This link does not work". |
+| R9 Activation code in URL | **Pass** (code reading; the closed gate was probed) | An enabled invitation link answers 303 to the clean address with `Referrer-Policy: no-referrer`; the code is kept in the session for 5 minutes and prefills one form. Remaining, by nature of a link: the code is still in the first request line, so it can reach server access logs. |
+
+### New findings
+
+- **A1, High: U-05 does not render.** `portal/lib/account_views.php` line 166 calls `config()` without loading `portal/lib/config.php`. Every request for "Check your email" ends in a fatal error, including the real path after a registration. With display errors on, the page also shows a server path. Fix: load the config file in `account_views.php` and add a render test for every screen. To read the rest of the screen, I added that line in the scratch copy only.
+- **A2, Medium: Student ID format.** U-02 shows the example "For example S-20418" and the hint "On letters from the school". The page shows neither, and the server accepts digits only, so "S-20418" is refused with "Enter a valid Student ID." Accept the printed form, or confirm with the owner which identifier the school letters carry. That is an institution fact, so it is not decided here.
+- **A3, Low: student phone.** U-03 has "Phone number (optional)". It is not collected. Collecting less is acceptable for privacy, but it is a deviation from the frame, and the owner must approve it.
+
+### Text still differing from the frames (R7)
+
+| Screen | On the page | Frozen frame |
+|---|---|---|
+| U-01 | refused: "Unable to sign in with those credentials." | "Email or password is incorrect." / "Check both and try again." |
+| U-02 | password hint "Use at least 8 characters."; extra heading "Which child?"; no Student ID example or hint; no "I already have an account" | "8 to 72 characters"; example and hint as in A2; "I already have an account" |
+| U-03 | lead "The school will confirm your place."; "Parent or guardian phone number"; no "I already have an account" | "The school must approve your account before you can use it."; "Parent phone number"; "I already have an account" |
+| U-04 | confirmed: alert "Confirmed address"; link does not work: lead "The link may have expired or already been used." and no notice | "<address> is confirmed" / "The school checks your request next."; "It may be too old, or used already." and "Email not confirmed yet" / "Ask for a new code. The old link stops working." |
+| U-05 | "Enter the six-digit code from your email." or "We sent a six-digit code to …"; label "Verification code"; hint "Enter the six digits from the email."; notice "Email delivery is simulated."; button "Confirm email"; wrong code "The code could not be confirmed. …"; generic help | "We sent a 6-digit code to … It works for a short time."; "Code"; "You can paste the whole code"; "The email is simulated. No email was sent."; "Confirm"; "This code is wrong or too old. Check the email or ask for a new one."; "No code? Look in your spam folder, or call the school office on …" |
+| U-06 | "Activate your staff account"; "Use the invitation code from your school."; "No invitation? Contact the school office." | "Activate your account"; "Your school invited you. Choose a password to start."; "No invitation? Ask the person who manages accounts at your school." |
+| U-07 | step 1 lead "For school staff. …" and generic help; step 2 lead "If the address belongs to an eligible staff account, …", button "Set new password", no "Send a new code", generic help | "We send a code to the confirmed email address of your account."; "Is your address not confirmed, or has it changed? Call the school office on …"; "If we can help you online, a code is on its way."; "Set password"; "Send a new code"; "No code after a few minutes? Maybe we cannot help you online. Call the school office on …" |
+
+Some wording is deliberate while recovery is for staff only (family recovery is V2-11). If Codex wants to keep a staff-only sentence until then, it needs an owner-approved deviation; otherwise use the frame text.
+
+### Tests run (scratch export, common fixture lock)
+
+`account_flow` 28/28, `auth` 23/23, `route_guards` 163/163, `login_hardening` 12/12, `notify_gateway` 30/30, `school_authority_integrity` 18/18, `staff_offline_identity` and `attendance_reporting` passed, `dev_dataset` 40/41 (scratch-only failure, see R5). Migrations 001–026 applied on `baltimoreschool_dev`; I applied none. HTTP probes used fictional input only. They stopped at validation, or used an unknown address, so they created and changed no record. No email or SMS was sent; delivery in development is simulated and is not production verification.
+
+### Result
+
+**Changes requested: R7, A1 and A2 block.** R1–R6, R8 and R9 pass. A1 blocks the registration journey, and R7 blocks the visual acceptance against the frozen baseline. A3 needs an owner decision, not a code change. Under the owner's conditional authorization, integration waits until these are resolved and rechecked. After that I run the combined browser journeys and the Figma comparison.
+
+Still deferred, and not part of this verdict:
+- family password recovery (V2-11);
+- production email delivery;
+- the final legal pages before registration opens;
+- the safe resume of U-05 without the original session, before its public entry opens.
