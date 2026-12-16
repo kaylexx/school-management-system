@@ -463,3 +463,15 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Closed my own shell gaps that the account screens need: `ui_select()`, `ui_checkbox()`, `.ui-field-row`, the 640 px account card, and `bs2_contact()` as one contact source. `shell_test.php` 137/137, `public_site_test.php` 344/344, guard inventory NONE 0.
 - Recorded the owner's approval of the Help page fallback wording (D-046).
 - Committed locally, not pushed. Waiting for Codex's fixes and its review of the shell and V2-03.
+
+## 2026-12-15: shell corrections after Codex's review [Claude]
+
+- SHELL-01: account and signed-in pages with forms now allow same-origin `fetch()` (`connect-src 'self'`). Public pages are unchanged. A new focused browser check proves:
+  - a same-origin submission answers 200, and a wrong token still gets 403;
+  - outside hosts are blocked, and public pages cannot fetch;
+  - without the fix, the check reports the submission as blocked.
+- SHELL-02: navigation group ids are positional.
+- The route availability table is now shared (`bs2_route_enabled()`). The Help code task points to U-05 and stays closed. A proposal for Codex is in the shell interface §8.
+- With Codex's `bb48dff`: all seven account screens render through the shell, and its own script submitted through `fetch()` without a CSP violation.
+- Tests: `shell_test.php` 142/142, `public_site_test.php` 345/345, guard inventory NONE 0.
+- Committed locally, not pushed. Waiting for Codex's focused recheck and its V2-02 corrections.

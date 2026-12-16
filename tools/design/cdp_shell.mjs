@@ -11,7 +11,8 @@ import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const [outDir = 'docs/engineering/evidence/v2-02-shell', BASE = 'http://localhost:8091/tools/design/shell_preview.php'] = process.argv.slice(2);
+const [outDir = 'docs/engineering/evidence/v2-02-shell', BASE = 'http://localhost:8091/tools/design/shell_preview.php', MODE = 'all'] = process.argv.slice(2);
+// MODE 'fetch' runs only the SHELL-01 submission checks below, without the captures and other checks.
 const CHROME = join(process.env.LOCALAPPDATA || '', 'ms-playwright', 'chromium-1255', 'chrome-win64', 'chrome.exe');
 const PORT = 9334;
 mkdirSync(outDir, { recursive: true });
@@ -109,6 +110,7 @@ const shot = async (file) => writeFileSync(join(outDir, file), Buffer.from((awai
 
 const out = { captures: [], checks: {} };
 try {
+ if (MODE !== 'fetch') {
   const views = { account: [1440, 1024, 768, 390, 320], 'account-refused': [1440, 390], 'account-code': [1440, 390], app: [1440, 1280, 1024, 768, 390, 320], 'app-denied': [1440, 390], 'app-compact': [1440, 768] };
   for (const [view, widths] of Object.entries(views)) {
     for (const width of widths) {
@@ -186,6 +188,36 @@ try {
   out.checks.passwordValue = await evalJs(`document.querySelector('input[type=password]').value`);
   await load('app', 1440);
   out.checks.fieldError = await evalJs(`(() => { const i = document.getElementById('phone'); const d = document.getElementById(i.getAttribute('aria-describedby')); return { invalid: i.getAttribute('aria-invalid'), describedBy: d && d.textContent.trim() }; })()`);
+ }
+
+  // SHELL-01: an account form submitted by the page's own script with fetch() reaches the same origin;
+  // the server still checks the form token; outside hosts stay blocked; public pages allow no fetch().
+  const WATCH = `(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.effectiveDirective + ' ' + e.blockedURI)); return true; })()`;
+  const submitAndRead = async () => {
+    await evalJs(`(() => { const f = document.querySelector('form[data-preview-fetch]'); f.querySelector('#rel').value = 'guardian'; f.querySelector('#agree').checked = true; f.querySelector('button[type=submit]').click(); return true; })()`);
+    for (let i = 0; i < 30; i++) { if (await evalJs(`!!document.querySelector('[data-preview-status]').dataset.code`)) break; await sleep(100); }
+    return evalJs(`(() => { const s = document.querySelector('[data-preview-status]'); return { code: s.dataset.code || null, text: s.textContent, csp: window.__csp.slice() }; })()`);
+  };
+  await load('account-form', 1440);
+  await evalJs(WATCH);
+  const csp = await evalJs(`fetch(location.href, { method: 'HEAD' }).then(r => r.headers.get('content-security-policy') || 'not exposed', () => 'n/a')`);
+  const allowed = await submitAndRead();
+  await load('account-form', 390);
+  await evalJs(WATCH);
+  await evalJs(`(() => { document.querySelector('input[name=csrf]').value = 'wrong-token'; return true; })()`);
+  const wrongToken = await submitAndRead();
+  const outside = await evalJs(`fetch('http://example.test/collect', { method: 'POST', body: 'x' }).then(() => 'sent', () => 'blocked')`);
+  await sleep(200);
+  const outsideCsp = await evalJs(`window.__csp.slice()`);
+  const origin = new URL(BASE).origin;
+  resetLog();
+  const loadedPublic = new Promise((r) => { const l = (m) => { if (m.method === 'Page.loadEventFired') { listeners.splice(listeners.indexOf(l), 1); r(); } }; listeners.push(l); });
+  await send('Page.navigate', { url: origin + '/help.php' });
+  await bounded(loadedPublic, 10000, 'load help');
+  await evalJs(WATCH);
+  const publicFetch = await evalJs(`fetch('/help.php').then(() => 'sent', () => 'blocked')`);
+  await sleep(200);
+  out.checks.fetchSubmission = { csp, allowed, wrongToken, outside, outsideCsp, publicFetch, publicCsp: await evalJs(`window.__csp.slice()`), errors: log.errors };
 } finally {
   clearTimeout(hardStop);
   try { ws.close(); } catch { /* closing */ }

@@ -85,7 +85,25 @@ Codex's V2-02 account screens needed controls that the shell slice did not yet o
 
 `shell_test.php` is now 136/136. The preview is `tools/design/shell_preview.php?view=account-form`.
 
-## 7. Open dependencies (production only)
+## 7. Corrections after Codex's review (SHELL-01, SHELL-02)
+
+- **SHELL-01 (high).** `bs2_headers()` now adds `connect-src 'self'` only on pages that allow forms. Public pages are unchanged.
+  - The browser check `node tools/design/cdp_shell.mjs <dir> <preview URL> fetch` shows:
+    - a same-origin `fetch()` submission answers 200;
+    - a wrong form token still gets 403;
+    - an outside host is blocked by `connect-src`;
+    - a public page cannot `fetch()`.
+  - Without the fix, the same check reports the submission as blocked.
+  - Evidence: [shell-fetch-check.json](evidence/v2-03/shell-fetch-check.json).
+- **SHELL-02 (low).** Navigation group ids come from their position (`array_values`), never from a caller's key. A test covers it.
+- **Shared availability.** The route table moved to `templates/ui/base.php` (`BS2_ROUTES`, `bs2_route_enabled()`, `bs2_route_url()`). `email_code` now points to `portal/verify_otp.php` (U-05) and stays closed. The proposal for Codex is in the [interface](V2_SHARED_SHELL_INTERFACE.md) §8.
+- **Compatibility.** I combined Codex's `bb48dff` with these files in a scratch tree:
+  - all seven account screens answer 200 at 1440 and 390, with one h1, no overflow and no script error;
+  - the six pages with forms send `connect-src 'self'`;
+  - Codex's own `account-forms.js` submitted "Send a new code" through `fetch()` with no CSP violation, and the server accepted the form token (this path writes nothing).
+- **Tests.** `shell_test.php` 142/142, `public_site_test.php` 345/345, guard inventory NONE 0.
+
+## 8. Open dependencies (production only)
 
 These are open; the code does not complete them:
 - legal text (DR-13);

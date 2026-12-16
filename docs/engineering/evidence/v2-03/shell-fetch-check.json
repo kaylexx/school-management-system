@@ -1,0 +1,27 @@
+{
+ "captures": [],
+ "checks": {
+  "fetchSubmission": {
+   "csp": "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+   "allowed": {
+    "code": "200",
+    "text": "Received. Nothing was stored.",
+    "csp": []
+   },
+   "wrongToken": {
+    "code": "403",
+    "text": "Refresh the form and try again.",
+    "csp": []
+   },
+   "outside": "blocked",
+   "outsideCsp": [
+    "connect-src http://example.test/collect"
+   ],
+   "publicFetch": "blocked",
+   "publicCsp": [
+    "connect-src http://localhost:8091/help.php"
+   ],
+   "errors": []
+  }
+ }
+}

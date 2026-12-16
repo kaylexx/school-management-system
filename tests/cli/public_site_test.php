@@ -74,7 +74,7 @@ check(str_contains($home, '555-0100 (example)') && str_contains($home, 'office@e
 
 // Gated destinations (PR-03, PR-04): no link, no button, no section.
 $refs = references($home);
-foreach (['parent_register.php', 'student_enroll.php', 'staff_activate.php', 'staff_recover.php', 'verify_email.php',
+foreach (['parent_register.php', 'student_enroll.php', 'staff_activate.php', 'staff_recover.php', 'verify_otp.php',
     'privacy', 'terms', 'accessibility'] as $gated) {
     $found = array_filter($refs, static fn (string $r): bool => stripos($r, $gated) !== false);
     check($found === [], "W-01 does not link to the gated destination $gated");
@@ -126,6 +126,7 @@ foreach (references($nf) as $ref) {
 check($exit === 0 && $status === 200, "W-02 answers 200 ($status)");
 check(stripos($headers, 'Set-Cookie') === false, 'W-02 starts no session');
 check(preg_match("/^Content-Security-Policy:.*form-action 'none'/mi", $headers) === 1, 'W-02 sends the public CSP');
+check(stripos($headers, 'connect-src') === false, 'Public pages allow no fetch() (default-src none)');
 check(substr_count($help, '<h1') === 1 && str_contains($help, '>Help</h1>'), 'W-02 has one h1, Help');
 check(substr_count($help, '<main') === 1, 'W-02 has one main landmark');
 check(str_contains($help, '<title>Help: Baltimore Schools</title>'), 'W-02 has its title');
@@ -141,7 +142,7 @@ foreach (['Phone' => '555-0100', 'Email' => 'office@example.test', 'Address' => 
 check(str_contains($help, 'Never tell anyone your password or a code.'), 'W-02 shows the safety line');
 // Gated: no recovery, registration or verification entry while they are gated (PR-03, PR-04, PR-07).
 $hrefs = references($help);
-foreach (['staff_recover.php', 'parent_register.php', 'student_enroll.php', 'staff_activate.php', 'verify_email.php', '#accounts', 'privacy', 'terms', 'accessibility'] as $gated) {
+foreach (['staff_recover.php', 'parent_register.php', 'student_enroll.php', 'staff_activate.php', 'verify_otp.php', '#accounts', 'privacy', 'terms', 'accessibility'] as $gated) {
     check(array_filter($hrefs, static fn (string $r): bool => stripos($r, $gated) !== false) === [], "W-02 does not link to the gated destination $gated");
 }
 check(!str_contains($help, 'Reset staff password'), 'W-02 shows no staff reset button while recovery is gated');

@@ -102,7 +102,9 @@ function bs2_href(string $href): string
 
 /**
  * Response headers for a page built from these templates. Call before any output.
- * $forms: the page holds a form, so the policy allows a same-origin submission.
+ * $forms: the page holds a form, so the policy allows a same-origin submission, by the browser
+ *         (form-action) or by the page's own script with fetch() (connect-src). Only 'self': no
+ *         other host can be reached either way. Public pages pass false and keep both at 'none'.
  * $private: the page holds a form token or someone's information, so no cache keeps it.
  */
 function bs2_headers(bool $forms = false, bool $private = false): void
@@ -111,8 +113,9 @@ function bs2_headers(bool $forms = false, bool $private = false): void
         return;
     }
     $formAction = $forms ? "'self'" : "'none'";
+    $connect = $forms ? " connect-src 'self';" : '';
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action $formAction; frame-ancestors 'none'");
+    header("Content-Security-Policy: default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self';$connect base-uri 'none'; form-action $formAction; frame-ancestors 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
     header('X-Frame-Options: DENY');
@@ -178,4 +181,44 @@ function bs2_contact(?array $replace = null): array
         $contact[$key] = mb_substr($value, 0, 120, 'UTF-8');
     }
     return $contact;
+}
+
+/**
+ * Pages and whether they are open: one setting for the public site (templates/public/site.php) and the
+ * account pages (portal/, Codex), so a page is never linked in one place and closed in another.
+ * A destination that is not enabled is left out everywhere,
+ * never shown as a disabled link (handoff: "Leave out a page that cannot be opened").
+ * Enable a destination only in the batch that accepts it, after its review.
+ */
+const BS2_ROUTES = [
+    // U-01, existing sign-in entry. The only account page linked in V2-01 (V2-01 assignment).
+    'sign_in'          => ['path' => 'portal/index.php',          'enabled' => true],
+    // U-02, U-03, U-06: registration and activation stay gated until V2-02 (PR-03).
+    'parent_account'   => ['path' => 'portal/parent_register.php', 'enabled' => false],
+    'student_account'  => ['path' => 'portal/student_enroll.php',  'enabled' => false],
+    'staff_activation' => ['path' => 'portal/staff_activate.php',  'enabled' => false],
+    // U-07: recovery stays gated until V2-02 and V2-11 (PR-04, PR-07).
+    'staff_recovery'   => ['path' => 'portal/staff_recover.php',   'enabled' => false],
+    // U-05: "Enter a code from an email" on W-02 leads to the code entry, not to the U-04 result handler
+    // (Codex review, V2-03). Enable only when U-05 can resume for an eligible pending person (§8 proposal).
+    'email_code'       => ['path' => 'portal/verify_otp.php',      'enabled' => false],
+    // W-02 Help (V2-03). Its account links follow the destinations above, so it may be linked now.
+    'help'             => ['path' => 'help.php',                   'enabled' => true],
+    // W-03 to W-05 are built in V2-03 with draft text. They stay unlinked until the text is approved
+    // (DR-13, W-05 test results), and answer only in the local environment (ps_draft_allowed()).
+    'privacy'          => ['path' => 'privacy.php',                'enabled' => false],
+    'terms'            => ['path' => 'terms.php',                  'enabled' => false],
+    'accessibility'    => ['path' => 'accessibility.php',          'enabled' => false],
+];
+
+/** True when the page of this key is open. Unknown keys are closed. */
+function bs2_route_enabled(string $key): bool
+{
+    return (BS2_ROUTES[$key]['enabled'] ?? false) === true;
+}
+
+/** Site-root address of an open page, or null when it is closed or unknown. */
+function bs2_route_url(string $key): ?string
+{
+    return bs2_route_enabled($key) ? bs2_base() . '/' . BS2_ROUTES[$key]['path'] : null;
 }

@@ -69,12 +69,12 @@ function bs2_shell_nav(array $o, string $idPrefix): void
     $portalLabel = BS2_PORTALS[$o['portal']];
     ?>
 <nav class="bs2-nav" aria-label="<?= bs2_e($portalLabel) ?> navigation">
-<?php foreach (($o['nav'] ?? []) as $g => $group):
+<?php foreach (array_values((array) ($o['nav'] ?? [])) as $g => $group): // list indices only: ids stay predictable
         $items = (array) ($group['items'] ?? []);
         if ($items === []) {
             continue;
         }
-        $labelId = $idPrefix . '-group-' . $g;
+        $labelId = $idPrefix . '-group-' . (int) $g;
         $label = trim((string) ($group['label'] ?? ''));
         ?>
   <div class="bs2-nav__group">

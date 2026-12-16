@@ -5,7 +5,9 @@ declare(strict_types=1);
  * Development preview of the shared shell slice, with fictional values only.
  * Runs only under PHP's built-in server on loopback, never through Apache:
  *   php -S 127.0.0.1:8091 -t <worktree>   then open http://localhost:8091 /tools/design/shell_preview.php?view=account
- * Views: account, account-refused, account-code, app, app-denied, app-compact.
+ * Views: account, account-refused, account-code, account-form, app, app-denied, app-compact.
+ * POST ?view=submit answers the account-form script with JSON: a stand-in for an account endpoint, so the
+ * browser check can prove that a same-origin fetch() submission passes the CSP (SHELL-01). Nothing is stored.
  * Forms here post nowhere useful: the sign-out action is this page, and nothing is stored.
  */
 
@@ -22,6 +24,14 @@ $view = (string) ($_GET['view'] ?? 'account');
 $self = 'shell_preview.php';
 $help = 'Need help? Call the school office on 555-0100.';
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $view === 'submit') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $ok = hash_equals('preview-token', (string) ($_POST['csrf'] ?? ''));
+    http_response_code($ok ? 200 : 403);
+    echo json_encode(['message' => $ok ? 'Received. Nothing was stored.' : 'Refresh the form and try again.']);
+    exit;
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD') {
     http_response_code(303);
     header('Location: ' . $self . '?view=account');
@@ -35,7 +45,8 @@ if (str_starts_with($view, 'account')) {
             'title' => 'Create a parent account', 'lead' => 'The school checks every request before you can see a child’s information.',
             'back' => ['href' => $self . '?view=account', 'label' => 'Back to sign in'], 'forms' => true, 'help' => $help, 'wide' => true,
         ]);
-        echo '<form class="bs2-account__form" method="post" action="' . bs2_e($self) . '">';
+        echo '<form class="bs2-account__form" method="post" action="' . bs2_e($self . '?view=submit') . '" data-preview-fetch>';
+        ui_csrf_input('csrf', 'preview-token');
         echo '<div class="ui-field-row">';
         ui_field(['id' => 'first', 'label' => 'First name', 'value' => 'Sam', 'autocomplete' => 'given-name']);
         ui_field(['id' => 'last', 'label' => 'Last name', 'value' => 'Quinn', 'autocomplete' => 'family-name']);
@@ -46,7 +57,8 @@ if (str_starts_with($view, 'account')) {
         echo '</div>';
         ui_checkbox(['id' => 'agree', 'name' => 'agreeTerms', 'label' => 'I agree to the terms of use', 'checked' => isset($_GET['checked'])]);
         ui_button(['label' => 'Create account']);
-        echo '</form>';
+        echo '<p data-preview-status role="status"></p></form>';
+        echo '<script src="shell_preview.js" defer></script>';
         account_end();
         exit;
     }

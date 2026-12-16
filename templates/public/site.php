@@ -21,31 +21,8 @@ if (!defined('BS2_TEMPLATE')) {
 }
 require_once __DIR__ . '/../ui/base.php';
 
-/**
- * Pages outside the public website. A destination that is not enabled is left out everywhere,
- * never shown as a disabled link (handoff: "Leave out a page that cannot be opened").
- * Enable a destination only in the batch that accepts it, after its review.
- */
-const BS2_PUBLIC_DESTINATIONS = [
-    // U-01, existing sign-in entry. The only account page linked in V2-01 (V2-01 assignment).
-    'sign_in'          => ['path' => 'portal/index.php',          'enabled' => true],
-    // U-02, U-03, U-06: registration and activation stay gated until V2-02 (PR-03).
-    'parent_account'   => ['path' => 'portal/parent_register.php', 'enabled' => false],
-    'student_account'  => ['path' => 'portal/student_enroll.php',  'enabled' => false],
-    'staff_activation' => ['path' => 'portal/staff_activate.php',  'enabled' => false],
-    // U-07: recovery stays gated until V2-02 and V2-11 (PR-04, PR-07).
-    'staff_recovery'   => ['path' => 'portal/staff_recover.php',   'enabled' => false],
-    // U-04/U-05: "Enter a code from an email" on W-02. Address agreed in V2_SHARED_SHELL_INTERFACE.md §7;
-    // stays gated until Codex's V2-02 verification pages are accepted.
-    'email_code'       => ['path' => 'portal/verify_email.php',    'enabled' => false],
-    // W-02 Help (V2-03). Its account links follow the destinations above, so it may be linked now.
-    'help'             => ['path' => 'help.php',                   'enabled' => true],
-    // W-03 to W-05 are built in V2-03 with draft text. They stay unlinked until the text is approved
-    // (DR-13, W-05 test results), and answer only in the local environment (ps_draft_page()).
-    'privacy'          => ['path' => 'privacy.php',                'enabled' => false],
-    'terms'            => ['path' => 'terms.php',                  'enabled' => false],
-    'accessibility'    => ['path' => 'accessibility.php',          'enabled' => false],
-];
+/** Pages and their on/off setting: BS2_ROUTES in templates/ui/base.php, shared with the account pages. */
+const BS2_PUBLIC_DESTINATIONS = BS2_ROUTES;
 
 const BS2_PUBLIC_ACCOUNT_ROUTES = ['parent_account', 'student_account', 'staff_activation'];
 
@@ -63,11 +40,7 @@ function ps_e(string $value): string
 /** URL of an enabled destination, or null when it is gated. */
 function ps_url(string $key): ?string
 {
-    $d = BS2_PUBLIC_DESTINATIONS[$key] ?? null;
-    if ($d === null || $d['enabled'] !== true) {
-        return null;
-    }
-    return ps_base() . '/' . $d['path'];
+    return bs2_route_url($key);
 }
 
 function ps_asset(string $path): string

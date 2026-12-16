@@ -166,6 +166,19 @@ $contact = bs2_contact();
 check($contact['example'] === true && $contact['phone'] === '555-0100' && $contact['email'] === 'office@example.test',
     'Account pages read the same example contact details as the public site (DR-14)');
 
+// Navigation groups get ids from their position, never from a caller's array key (SHELL-02).
+require_once $root . '/templates/shell/app.php';
+$html = render(fn () => bs2_shell_nav(['portal' => 'principal', 'nav' => [
+    'x" onmouseover="bad' => ['label' => 'School', 'items' => [['label' => 'Attendance', 'href' => 'a.php']]],
+    'second' => ['label' => 'More', 'items' => [['label' => 'Reports', 'href' => 'r.php']]],
+]], 'side'));
+check(str_contains($html, 'id="side-group-0"') && str_contains($html, 'aria-labelledby="side-group-1"') && !str_contains($html, 'onmouseover'),
+    'Keyed navigation groups get safe, positional ids');
+
+check(bs2_route_enabled('sign_in') && !bs2_route_enabled('parent_account') && !bs2_route_enabled('staff_recovery') && !bs2_route_enabled('no-such-page'),
+    'One shared setting says which account pages are open; unknown pages are closed');
+check(bs2_route_url('parent_account') === null && str_ends_with((string) bs2_route_url('sign_in'), '/portal/index.php'), 'Closed pages have no address');
+
 // ---------- Buttons ----------
 foreach (['primary', 'secondary', 'quiet', 'danger'] as $variant) {
     check(str_contains(render(fn () => ui_button(['label' => 'Go', 'variant' => $variant])), "ui-btn--$variant"), "Button variant $variant");
@@ -192,6 +205,8 @@ check(throws(fn () => ui_state(['kind' => 'exploded', 'title' => 'x'])) && throw
 [$status, $headers, $body] = fixture('account', '/pgcps/tests/cli/fixtures/shell_page.php');
 check($status === 200, "Account page answers 200 ($status)");
 check(preg_match("/^Content-Security-Policy:.*form-action 'self'/mi", $headers) === 1, "An account page with a form allows form-action 'self'");
+check(preg_match("/^Content-Security-Policy:.*connect-src 'self';/mi", $headers) === 1 && preg_match('/connect-src[^;]*(https?:|\*)/i', $headers) !== 1,
+    "An account page with a form allows same-origin fetch() only (SHELL-01)");
 check(preg_match("/^Content-Security-Policy: default-src 'none'.*script-src 'self'.*frame-ancestors 'none'/mi", $headers) === 1, 'Account pages send the public CSP');
 check(stripos($headers, 'Cache-Control: no-store') !== false, 'Account pages are never cached (form tokens)');
 check(stripos($headers, 'X-Content-Type-Options: nosniff') !== false && stripos($headers, 'X-Frame-Options: DENY') !== false
@@ -207,6 +222,7 @@ check(!preg_match('#(src|href)="https?://#', $body), 'Nothing loads from another
 
 [, $headers, $body] = fixture('account-noform', '/pgcps/tests/cli/fixtures/shell_page.php');
 check(preg_match("/form-action 'none'/", $headers) === 1, "An account page without a form keeps form-action 'none'");
+check(stripos($headers, 'connect-src') === false, 'An account page without a form allows no fetch() (default-src none)');
 check(!str_contains($body, 'bs2-account__help'), 'No help line when none is given');
 
 [$status, $headers, $body] = fixture('app', '/pgcps/tests/cli/fixtures/shell_page.php');
