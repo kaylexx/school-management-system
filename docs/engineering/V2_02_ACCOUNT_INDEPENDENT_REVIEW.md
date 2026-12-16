@@ -107,7 +107,7 @@ Focused recheck of Codex's corrections on `v2/codex/02-accounts`, not a new audi
 
 - **A1, High: U-05 does not render.** `portal/lib/account_views.php` line 166 calls `config()` without loading `portal/lib/config.php`. Every request for "Check your email" ends in a fatal error, including the real path after a registration. With display errors on, the page also shows a server path. Fix: load the config file in `account_views.php` and add a render test for every screen. To read the rest of the screen, I added that line in the scratch copy only.
 - **A2, Medium: Student ID format.** U-02 shows the example "For example S-20418" and the hint "On letters from the school". The page shows neither, and the server accepts digits only, so "S-20418" is refused with "Enter a valid Student ID." Accept the printed form, or confirm with the owner which identifier the school letters carry. That is an institution fact, so it is not decided here.
-- **A3, Low: student phone.** U-03 has "Phone number (optional)". It is not collected. Collecting less is acceptable for privacy, but it is a deviation from the frame, and the owner must approve it.
+- **A3, Low: student phone.** U-03 has "Phone number (optional)". It is not collected. Collecting less is acceptable for privacy, but it is a deviation from the frame, and the owner must approve it. **Update:** the owner approved the omission as an exception (D-047). A3 is closed.
 
 ### Text still differing from the frames (R7)
 
