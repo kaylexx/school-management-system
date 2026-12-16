@@ -1,3 +1,10 @@
+<?php
+
+require_once __DIR__ . '/lib/account_views.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && account_view_available()) {
+    account_v2_page('student');
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

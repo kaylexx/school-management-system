@@ -1,4 +1,19 @@
 <?php
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['account_flow'] ?? null) === 'v2') {
+    require_once __DIR__ . '/lib/account_email_challenge.php';
+    require_once __DIR__ . '/lib/db.php';
+    require_once __DIR__ . '/lib/notify.php';
+    account_challenge_json('verify-email', static function (mixed $proof): array {
+        $code = $_POST['otp'] ?? '';
+        $result = is_string($proof) ? account_email_challenge_change(db(), $proof, is_string($code) ? $code : '') : null;
+        if ($result === null) {
+            return ['status' => 'error', 'message' => 'The code could not be confirmed. Check the code or request a new one.'];
+        }
+        unset($_SESSION['account_email_proof']);
+        $_SESSION['account_confirmation'] = true;
+        return ['status' => 'success', 'message' => 'Email confirmed.', 'redirectUrl' => 'verify_email.php'];
+    });
+}
 // Public Parent and Student email verification.
 error_reporting(E_ALL);
 ini_set('display_errors', 0);

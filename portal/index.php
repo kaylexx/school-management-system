@@ -1,4 +1,9 @@
 <?php
+
+require_once __DIR__ . '/lib/account_views.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && account_view_available()) {
+    account_v2_page('login');
+}
 // Get role from URL parameter
 $role = isset($_GET['role']) ? $_GET['role'] : '';
 

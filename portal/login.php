@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/account_flow.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -26,6 +27,12 @@ $email = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
 
 try {
+    $v2 = ($_POST['account_flow'] ?? null) === 'v2';
+    if ($v2 && !account_csrf_valid('sign-in', $_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['response' => 'Refresh the form and try again.']);
+        exit;
+    }
     $identity = null;
     if (is_string($email) && is_string($password) && trim($email) !== '' && $password !== '') {
         @session_bootstrap();
@@ -39,7 +46,8 @@ try {
 
     echo json_encode([
         'userID' => $identity['userID'],
-        'action' => $identity['scoped_staff_only'] ? 'staff_account.php' : $destinations[$identity['categoryID']],
+        'action' => $v2 ? account_landing($identity)
+            : ($identity['scoped_staff_only'] ? 'staff_account.php' : $destinations[$identity['categoryID']]),
         'response' => 'Login Successful',
     ]);
 } catch (Throwable $error) {

@@ -1,4 +1,12 @@
 <?php
+
+require_once __DIR__ . '/lib/account_views.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !isset($_GET['token']) && account_view_available()) {
+    session_bootstrap();
+    if (!empty($_SESSION['account_confirmation'])) {
+        account_v2_page('confirmed');
+    }
+}
 // Email Verification Handler
 require_once('../essentials/config.php');
 
@@ -60,6 +68,9 @@ try {
     $messageType = 'danger';
     $message = "Email verification is temporarily unavailable. Please try again later.";
     error_log("[otp] Legacy verification service failure.");
+}
+if (account_view_available()) {
+    account_v2_page($messageType === 'success' ? 'confirmed' : 'confirmation-failed');
 }
 ?>
 

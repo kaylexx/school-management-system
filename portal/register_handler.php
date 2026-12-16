@@ -36,6 +36,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     registration_response(['status' => 'error', 'message' => 'Invalid request method.'], 405);
 }
 
+require_once __DIR__ . '/lib/account_email_challenge.php';
+$v2 = ($_POST['account_flow'] ?? null) === 'v2';
+if ($v2 && !account_csrf_valid('register', $_POST['csrf'] ?? null)) {
+    registration_response(['status' => 'error', 'message' => 'Refresh the form and try again.'], 403);
+}
+$challenge = null;
 try {
     $role = registration_field('role', 20);
     $category = match ($role) {
@@ -57,8 +63,11 @@ try {
         || !in_array($gender, ['1', '2'], true)) {
         throw new InvalidArgumentException('Please check the phone number and gender.');
     }
-    if (!is_string($password) || strlen($password) < 6 || strlen($password) > 72 || str_contains($password, "\0")) {
-        throw new InvalidArgumentException('Please enter a password between 6 and 72 bytes.');
+    if ($v2 ? !account_new_password_valid($password)
+        : (!is_string($password) || strlen($password) < 6 || strlen($password) > 72 || str_contains($password, "\0"))) {
+        throw new InvalidArgumentException($v2
+            ? 'Use at least 8 characters and at most 72 bytes for your password.'
+            : 'Please enter a password between 6 and 72 bytes.');
     }
     if (($_POST['agreeTerms'] ?? null) !== '1') {
         throw new InvalidArgumentException('Please agree to the Terms and Conditions.');
@@ -70,7 +79,7 @@ try {
     if ($role === 'student') {
         $middleName = registration_field('middleName', 50);
         $dob = registration_field('dateOfBirth', 10, true);
-        $address = registration_field('address', 255, true);
+        $address = $v2 ? '' : registration_field('address', 255, true);
         $parentName = registration_field('parentName', 100) ?: null;
         $relationship = registration_field('relationship', 30) ?: null;
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $dob);
@@ -108,7 +117,7 @@ try {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)');
         $insert->execute([
             $email, $firstName, $surName, $middleName, $phone, $gender, $title, $category, $hash,
-            $dob, $address, $parentName, $role === 'student' ? $relationship : null, $otp, $expires,
+            $dob, $address, $parentName, $role === 'student' ? $relationship : null, $v2 ? null : $otp, $v2 ? null : $expires,
         ]);
         $userID = (int) $pdo->lastInsertId();
 
@@ -125,6 +134,10 @@ try {
                 SELECT ?, userID, ? FROM usertable WHERE categoryID = ? AND userID IN ($slots)");
             $requests->execute([$userID, $relationship, ROLE_STUDENT, ...array_values($studentIDs)]);
         }
+        if ($v2) {
+            $challenge = account_email_challenge_create($pdo, $userID, $category, $email);
+            $otp = $challenge['code'];
+        }
         $pdo->commit();
     } finally {
         if ($pdo->inTransaction()) {
@@ -135,6 +148,10 @@ try {
     registration_response(['status' => 'error', 'message' => $error->getMessage()]);
 } catch (PDOException $error) {
     if (($error->errorInfo[1] ?? null) === 1062 && str_contains($error->errorInfo[2] ?? '', 'uq_usertable_email')) {
+        if ($v2) {
+            unset($_SESSION['account_confirmation'], $_SESSION['account_email_proof']);
+            registration_response(account_registration_pending_response());
+        }
         registration_response(['status' => 'error', 'message' => 'Registration could not be completed. If you already have an account, sign in or use email verification.']);
     }
     error_log('[registration] Database write failed.');
@@ -156,6 +173,12 @@ try {
 } catch (Throwable $error) {
     $sent = false;
     error_log('[registration] Verification delivery failed after account creation.');
+}
+
+if ($v2) {
+    unset($_SESSION['account_confirmation']);
+    $_SESSION['account_email_proof'] = $challenge['proof'];
+    registration_response(account_registration_pending_response());
 }
 
 $message = match (true) {

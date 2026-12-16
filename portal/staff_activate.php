@@ -1,5 +1,25 @@
 <?php
 declare(strict_types=1);
+
+require_once __DIR__ . '/lib/account_views.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && account_view_available()) {
+    account_v2_page('activate');
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['account_flow'] ?? null) === 'v2') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    if (!account_csrf_valid('activate-staff', $_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['message' => 'Refresh the form and try again.']);
+        exit;
+    }
+    if (($_POST['action'] ?? null) !== 'request'
+        && (!account_new_password_valid($_POST['password'] ?? null) || $_POST['password'] !== ($_POST['confirm_password'] ?? null))) {
+        http_response_code(400);
+        echo json_encode(['message' => 'Enter matching passwords with at least 8 characters and no more than 72 bytes.']);
+        exit;
+    }
+}
 // @public
 require_once __DIR__ . '/lib/staff_recovery.php';
 require_once __DIR__ . '/lib/db.php';

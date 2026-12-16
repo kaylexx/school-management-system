@@ -1,4 +1,9 @@
 <?php
+
+require_once __DIR__ . '/lib/account_views.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && account_view_available() && ($_GET['flow'] ?? null) === 'v2') {
+    account_v2_page('verify');
+}
 // Get email and role from URL parameters
 $email = $_GET['email'] ?? '';
 $role = $_GET['role'] ?? 'parent';
