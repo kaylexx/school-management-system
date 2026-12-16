@@ -518,3 +518,10 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Rechecked A1, A2, A3, R7, the dataset discrepancy and migration 027 on a scratch export with its own Git repository, combined with my branch. Scratch copy deleted.
 - All pass. Dataset 41/41; account suites, guards, shell and public tests pass; release-default gates closed and tokens enforced.
 - Independently approved `466d3f0` for local integration; Codex notified in TASKS. Decision numbers D-046/D-047 have no duplicate. Combined browser and Figma verification follows integration. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#6-final-recheck-at-466d3f0-2026-12-15)
+
+## 2026-12-15 [Claude] Combined foundation verification and A-07 review
+
+- Branch `v2/claude/05-principal` from integrated `eee378c`.
+- Combined browser checks: all-role sign-in and sign-out (Apache), Parent and Student registration to U-05 and U-04 (scratch with gates open and a fixed fictional code; fixtures removed), seven screens at 1440 and 390 against Figma, public sweep. Recommends final acceptance of V2-02 and V2-03; follow-ups F-1 and V-1 to V-5 for Codex. [Record](V2_FOUNDATION_COMBINED_VERIFICATION.md)
+- A-07 Subjects (`09f5987`): security and data pass; design deviations S-1 to S-6 requested, not blocking. [Review](V2_06_SUBJECTS_INDEPENDENT_REVIEW.md)
+- New tools: `tools/design/cdp_lib.mjs`, `tools/design/cdp_accounts.mjs`.

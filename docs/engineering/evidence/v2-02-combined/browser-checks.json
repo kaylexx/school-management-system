@@ -1,0 +1,478 @@
+{
+  "signin": {
+    "passed": 21,
+    "failed": 2,
+    "checks": [
+      {
+        "name": "administrator: signs in and lands on a V2 page",
+        "ok": true,
+        "detail": "/pgcps/portal/staff_account.php · Staff account"
+      },
+      {
+        "name": "administrator: no console error or CSP violation",
+        "ok": true
+      },
+      {
+        "name": "administrator: sign-out control present",
+        "ok": false
+      },
+      {
+        "name": "principal: signs in and lands on a V2 page",
+        "ok": true,
+        "detail": "/pgcps/portal/v2/account-home.php · Your account"
+      },
+      {
+        "name": "principal: no console error or CSP violation",
+        "ok": true
+      },
+      {
+        "name": "principal: sign-out control present",
+        "ok": true
+      },
+      {
+        "name": "principal: sign-out returns to a public page",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "principal: account home is closed after sign-out",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "teacher: signs in and lands on a V2 page",
+        "ok": true,
+        "detail": "/pgcps/portal/staff_account.php · Staff account"
+      },
+      {
+        "name": "teacher: no console error or CSP violation",
+        "ok": true
+      },
+      {
+        "name": "teacher: sign-out control present",
+        "ok": false
+      },
+      {
+        "name": "parent: signs in and lands on a V2 page",
+        "ok": true,
+        "detail": "/pgcps/portal/v2/account-home.php · Your account"
+      },
+      {
+        "name": "parent: no console error or CSP violation",
+        "ok": true
+      },
+      {
+        "name": "parent: sign-out control present",
+        "ok": true
+      },
+      {
+        "name": "parent: sign-out returns to a public page",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "parent: account home is closed after sign-out",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "student: signs in and lands on a V2 page",
+        "ok": true,
+        "detail": "/pgcps/portal/v2/account-home.php · Your account"
+      },
+      {
+        "name": "student: no console error or CSP violation",
+        "ok": true
+      },
+      {
+        "name": "student: sign-out control present",
+        "ok": true
+      },
+      {
+        "name": "student: sign-out returns to a public page",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "student: account home is closed after sign-out",
+        "ok": true,
+        "detail": "/pgcps/portal/index.php"
+      },
+      {
+        "name": "refused sign-in shows the U-01 alert and focuses it",
+        "ok": true,
+        "detail": "{\"hidden\":false,\"title\":\"Email or password is incorrect.\",\"detail\":\"Check both and try again.\",\"focused\":true}"
+      },
+      {
+        "name": "refused sign-in stays on U-01",
+        "ok": true
+      }
+    ]
+  },
+  "register": {
+    "passed": 12,
+    "failed": 2,
+    "checks": [
+      {
+        "name": "parent: registration leads to U-05",
+        "ok": false,
+        "detail": "/portal/verify_otp.php?flow=v2"
+      },
+      {
+        "name": "parent: U-05 shows the masked address",
+        "ok": true,
+        "detail": "We sent a 6-digit code to v•••@example.test. It works for a short time."
+      },
+      {
+        "name": "parent: wrong code is refused at the field",
+        "ok": true
+      },
+      {
+        "name": "parent: scratch fixture code available",
+        "ok": true
+      },
+      {
+        "name": "parent: U-04 confirms the address",
+        "ok": true
+      },
+      {
+        "name": "parent: confirmation replay shows \"This link does not work\"",
+        "ok": true
+      },
+      {
+        "name": "parent: pending account does not open a portal",
+        "ok": true,
+        "detail": "/portal/index.php · Sign in"
+      },
+      {
+        "name": "student: registration leads to U-05",
+        "ok": false,
+        "detail": "/portal/verify_otp.php?flow=v2"
+      },
+      {
+        "name": "student: U-05 shows the masked address",
+        "ok": true,
+        "detail": "We sent a 6-digit code to v•••@example.test. It works for a short time."
+      },
+      {
+        "name": "student: wrong code is refused at the field",
+        "ok": true
+      },
+      {
+        "name": "student: scratch fixture code available",
+        "ok": true
+      },
+      {
+        "name": "student: U-04 confirms the address",
+        "ok": true
+      },
+      {
+        "name": "student: confirmation replay shows \"This link does not work\"",
+        "ok": true
+      },
+      {
+        "name": "student: pending account does not open a portal",
+        "ok": true,
+        "detail": "/portal/index.php · Sign in"
+      }
+    ]
+  },
+  "screens": {
+    "passed": 15,
+    "failed": 1,
+    "checks": [
+      {
+        "name": "U-01 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": false,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[\"Failed to load resource: the server responded with a status of 404 (Not Found)\"]}"
+      },
+      {
+        "name": "U-01 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-02 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-02 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-03 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-03 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-04-failed at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-04-failed at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-05 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-05 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-06 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-06 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-07-1 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-07-1 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-07-2 at 1440: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      },
+      {
+        "name": "U-07-2 at 390: answers 200, no overflow, labelled controls, no console error",
+        "ok": true,
+        "detail": "{\"http\":200,\"overflow\":false,\"labelsMissing\":[],\"console\":[]}"
+      }
+    ],
+    "facts": {
+      "U-01@1440": {
+        "status": "Sign in: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "Sign in",
+        "small": [
+          "Skip to main content 1x1",
+          " 398x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ]
+      },
+      "U-01@390": {
+        "status": "Sign in: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Sign in",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-02@1440": {
+        "status": "Create a parent account: Baltimore Schools",
+        "card": 640,
+        "overflow": false,
+        "h1": "Create a parent account",
+        "small": [
+          "Skip to main content 1x1",
+          " 598x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-02@390": {
+        "status": "Create a parent account: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Create a parent account",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-03@1440": {
+        "status": "Create a student account: Baltimore Schools",
+        "card": 640,
+        "overflow": false,
+        "h1": "Create a student account",
+        "small": [
+          "Skip to main content 1x1",
+          " 598x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-03@390": {
+        "status": "Create a student account: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Create a student account",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-04-failed@1440": {
+        "status": "This link does not work: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "This link does not work",
+        "small": [
+          "Skip to main content 1x1"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-04-failed@390": {
+        "status": "This link does not work: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "This link does not work",
+        "small": [
+          "Skip to main content 1x1"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-05@1440": {
+        "status": "Check your email: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "Check your email",
+        "small": [
+          "Skip to main content 1x1",
+          " 398x0",
+          " 398x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-05@390": {
+        "status": "Check your email: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Check your email",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-06@1440": {
+        "status": "Activate your account: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "Activate your account",
+        "small": [
+          "Skip to main content 1x1",
+          " 398x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-06@390": {
+        "status": "Activate your account: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Activate your account",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-07-1@1440": {
+        "status": "Reset your password: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "Reset your password",
+        "small": [
+          "Skip to main content 1x1",
+          " 398x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-07-1@390": {
+        "status": "Reset your password: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Reset your password",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-07-2@1440": {
+        "status": "Choose a new password: Baltimore Schools",
+        "card": 440,
+        "overflow": false,
+        "h1": "Choose a new password",
+        "small": [
+          "Skip to main content 1x1",
+          " 398x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      },
+      "U-07-2@390": {
+        "status": "Choose a new password: Baltimore Schools",
+        "card": 358,
+        "overflow": false,
+        "h1": "Choose a new password",
+        "small": [
+          "Skip to main content 1x1",
+          " 332x0"
+        ],
+        "labelsMissing": [],
+        "http": 200,
+        "console": []
+      }
+    }
+  }
+}
