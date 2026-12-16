@@ -27,12 +27,26 @@ require_once $layout;
     ROLE_PARENT => ['parent', 'Parent'],
     ROLE_STUDENT => ['student', 'Student'],
 };
+$navigation = [];
+if ($actor['categoryID'] === ROLE_ADMIN) {
+    require_once __DIR__ . '/../lib/academic_subjects.php';
+    require_once __DIR__ . '/../lib/db.php';
+    if (academic_subject_schools(db(), $actor['userID']) !== []) {
+        $navigation = [['label' => 'Academic setup', 'items' => [
+            ['label' => 'Subjects', 'href' => bs2_url('portal/v2/admin/subjects.php'), 'icon' => 'book', 'current' => false],
+        ]]];
+    }
+}
 shell_start([
     'title' => 'Your account',
     'portal' => $portal,
     'person' => ['name' => trim($actor['firstName'] . ' ' . $actor['surName']) ?: 'Account', 'role_label' => $label, 'school_label' => null],
-    'nav' => [],
+    'nav' => $navigation,
     'sign_out' => ['action' => 'sign-out.php', 'csrf_field' => 'csrf', 'csrf_token' => account_csrf_token('sign-out')],
 ]);
-shell_state(['kind' => 'unavailable', 'title' => 'Your portal is unavailable', 'text' => 'There are no portal pages available for this account yet.']);
+if ($navigation === []) {
+    shell_state(['kind' => 'unavailable', 'title' => 'Your portal is unavailable', 'text' => 'There are no portal pages available for this account yet.']);
+} else {
+    ui_link_button(['label' => 'Open Subjects', 'href' => bs2_url('portal/v2/admin/subjects.php'), 'variant' => 'primary']);
+}
 shell_end();

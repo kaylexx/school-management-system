@@ -8,6 +8,12 @@ if (current_user() === null) {
     exit;
 }
 $actor = require_role(ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER);
+$subjectsAvailable = false;
+if ($actor['categoryID'] === ROLE_ADMIN) {
+    require_once __DIR__ . '/lib/academic_subjects.php';
+    require_once __DIR__ . '/lib/db.php';
+    $subjectsAvailable = academic_subject_schools(db(), $actor['userID']) !== [];
+}
 $logout = match ($actor['categoryID']) {
     ROLE_ADMIN => 'admin/logout.php',
     ROLE_PRINCIPAL => 'principal/logout.php',
@@ -22,6 +28,7 @@ $logout = match ($actor['categoryID']) {
 <main>
   <h1>Staff account</h1>
   <p>Your account is active. Access to school records depends on a verified assignment.</p>
+  <?php if ($subjectsAvailable): ?><p><a href="v2/admin/subjects.php">Subjects</a></p><?php endif; ?>
   <a href="<?= $logout ?>">Sign out</a>
 </main>
 </html>

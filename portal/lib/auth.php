@@ -110,6 +110,12 @@ function current_user(): ?array
     return auth_session_identity()['user'];
 }
 
+function auth_is_scoped_subject_route(): bool
+{
+    $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    return $script !== false && $script === realpath(__DIR__ . '/../v2/admin/subjects.php');
+}
+
 function auth_deny(string $error, string $mode): never
 {
     header('Cache-Control: no-store');
@@ -120,7 +126,15 @@ function auth_deny(string $error, string $mode): never
         exit;
     }
 
-    // Both Batch 01B consumers live one level under portal/.
+    if (auth_is_scoped_subject_route()) {
+        if ($error === 'forbidden') {
+            http_response_code(403);
+            echo 'Access denied.';
+            exit;
+        }
+        header('Location: ../../index.php', true, 302);
+        exit;
+    }
     header('Location: ../index.php', true, 302);
     exit;
 }
@@ -157,7 +171,7 @@ function auth_require(string $mode, array $roles): array
         }
     }
     $routeDirectory = strtolower(basename(dirname(str_replace('\\','/',$_SERVER['SCRIPT_FILENAME'] ?? ''))));
-    if (!empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
+    if (!auth_is_scoped_subject_route() && !empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
         && basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'logout.php') {
         if ($mode === 'json') {
             auth_deny('forbidden',$mode);
