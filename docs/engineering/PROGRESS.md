@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: V2-06 academic setup review checkpoint [Codex]
+
+- Committed scoped school details and contacts, grading approval and exceptions, school years and terms, calendar exceptions, grade and class workflows, and A-07 review corrections at `03233ba`. Migrations 029–030 are branch-local and applied only to the shared synthetic database under the common lock.
+- Browser-tested the school contact, year, term, grade, class and scale workflows plus revised A-07 search, filters and dialogs. Captured desktop and mobile evidence. Academic setup 18/18, subjects 9/9, route guards 174/174, auth 23/23 and dataset 41/41 passed. Confirmed school establishment, personnel assignment and official institutional and public publication inputs remain gated. No implementation was merged.
+
 ## 2026-12-15: Foundation closure and Administrator Subjects [Codex]
 
 - Integrated the reviewed public website and shared shell in `cab790e` and reviewed authentication in `da8c4d5`. Kept both agents' decisions and progress and reconciled the shared task checkpoint. At `f523bce` the integrated public suite passed 345/345. Shell 142/142, nine account view states, account 32/32, dataset 41/41 and route guards 163/163 passed. All five synthetic roles signed in against the integration site. Claude retains the final combined browser and Figma comparison.
