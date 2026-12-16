@@ -138,6 +138,34 @@ check(str_contains($html, 'autocomplete="one-time-code"') && str_contains($html,
 check(throws(fn () => ui_field(['id' => '1bad"', 'label' => 'x'])) && throws(fn () => ui_field(['id' => 'a', 'label' => 'x', 'type' => 'hidden'])),
     'Bad field ids and types are refused');
 
+// Select and checkbox (V2-03 addition, for U-02 and U-03).
+$html = render(fn () => ui_select(['id' => 'relationship', 'label' => 'You are the child’s', 'placeholder' => 'Choose', 'required' => true,
+    'options' => ['mother' => 'Mother', 'guardian' => 'Guardian <b>'], 'selected' => 'guardian', 'hint' => 'One choice']));
+check(str_contains($html, '<label class="ui-field__label" for="relationship">You are the child’s</label>') && str_contains($html, '<select class="ui-field__control" id="relationship" name="relationship" required'),
+    'A select has a visible label tied to a native select');
+check(str_contains($html, '<option value="">Choose</option>') && str_contains($html, '<option value="guardian" selected>Guardian &lt;b&gt;</option>'),
+    'The select has an empty first choice, keeps the selected value and escapes option labels');
+check(str_contains($html, 'aria-describedby="relationship-hint"') && substr_count($html, '<svg') === 1, 'The select hint is linked; the chevron is the only icon');
+$html = render(fn () => ui_select(['id' => 'rel', 'label' => 'Relationship', 'options' => ['a' => 'A'], 'error' => 'Choose one.']));
+check(str_contains($html, 'aria-invalid="true"') && str_contains($html, 'aria-describedby="rel-error"') && str_contains($html, 'ui-field--error'), 'A select error is linked');
+check(throws(fn () => ui_select(['id' => 'x', 'label' => 'x'])) && throws(fn () => ui_select(['id' => 'x"', 'label' => 'x', 'options' => ['a' => 'A']])),
+    'A select without options or with a bad id is refused');
+$html = render(fn () => ui_checkbox(['id' => 'agree', 'name' => 'agreeTerms', 'label' => 'I agree to the terms of use', 'required' => true]));
+check(str_contains($html, '<label class="ui-check__label" for="agree">') && str_contains($html, 'type="checkbox" id="agree" name="agreeTerms" value="1" required'),
+    'A checkbox is a native input inside its label, value 1 by default');
+check(!str_contains($html, ' checked') && !str_contains($html, 'aria-describedby'), 'A checkbox starts unchecked and without description');
+$html = render(fn () => ui_checkbox(['id' => 'agree', 'label' => 'I agree', 'checked' => true, 'description' => 'More', 'error' => 'Agree first.']));
+check(str_contains($html, ' checked') && str_contains($html, 'aria-describedby="agree-description agree-error"') && str_contains($html, 'aria-invalid="true"'),
+    'A checked checkbox links its description and error');
+check(throws(fn () => ui_checkbox(['id' => '', 'label' => 'x'])), 'A checkbox without an id is refused');
+
+check(str_contains(render(function () { account_start(['title' => 'Create a parent account', 'wide' => true]); account_end(); }), 'class="bs2-account__card bs2-account__card--wide"'),
+    'The account wrapper offers the 640 px card for registration');
+
+$contact = bs2_contact();
+check($contact['example'] === true && $contact['phone'] === '555-0100' && $contact['email'] === 'office@example.test',
+    'Account pages read the same example contact details as the public site (DR-14)');
+
 // ---------- Buttons ----------
 foreach (['primary', 'secondary', 'quiet', 'danger'] as $variant) {
     check(str_contains(render(fn () => ui_button(['label' => 'Go', 'variant' => $variant])), "ui-btn--$variant"), "Button variant $variant");

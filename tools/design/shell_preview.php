@@ -29,6 +29,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' && $_SERVER['REQUEST_METHOD'] !== 'HEAD
 }
 
 if (str_starts_with($view, 'account')) {
+    if ($view === 'account-form') {
+        // Shared controls for U-02 and U-03: two-field rows, select and checkbox. Fictional values only.
+        account_start([
+            'title' => 'Create a parent account', 'lead' => 'The school checks every request before you can see a child’s information.',
+            'back' => ['href' => $self . '?view=account', 'label' => 'Back to sign in'], 'forms' => true, 'help' => $help, 'wide' => true,
+        ]);
+        echo '<form class="bs2-account__form" method="post" action="' . bs2_e($self) . '">';
+        echo '<div class="ui-field-row">';
+        ui_field(['id' => 'first', 'label' => 'First name', 'value' => 'Sam', 'autocomplete' => 'given-name']);
+        ui_field(['id' => 'last', 'label' => 'Last name', 'value' => 'Quinn', 'autocomplete' => 'family-name']);
+        echo '</div><div class="ui-field-row">';
+        ui_field(['id' => 'sid', 'label' => 'Student ID', 'placeholder' => 'For example S-20418', 'hint' => 'On letters from the school']);
+        ui_select(['id' => 'rel', 'label' => 'You are the child’s', 'placeholder' => 'Choose', 'required' => true,
+            'options' => ['mother' => 'Mother', 'father' => 'Father', 'guardian' => 'Guardian']]);
+        echo '</div>';
+        ui_checkbox(['id' => 'agree', 'name' => 'agreeTerms', 'label' => 'I agree to the terms of use', 'checked' => isset($_GET['checked'])]);
+        ui_button(['label' => 'Create account']);
+        echo '</form>';
+        account_end();
+        exit;
+    }
     if ($view === 'account-code') {
         account_start([
             'title' => 'Enter your code', 'lead' => 'We sent a 6-digit code to s•••@example.test.',

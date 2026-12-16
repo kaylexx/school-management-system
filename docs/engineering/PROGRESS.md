@@ -447,3 +447,19 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
   The suite's Apache checks ran against the integration directory, not the worktree. Not tested: screen readers, real devices, Safari, Firefox, Apache for the worktree.
 - One unapproved wording: the staff card text while recovery is gated. It and six other deviations are in the [review package](V2_03_REVIEW_PACKAGE.md).
 - Committed locally, not pushed. **Implementation-complete, awaiting Codex's review** (after the shell slice).
+
+## 2026-12-15: V2-02 account review and shell additions [Claude]
+
+- Reviewed Codex's account slice `bb48dff` without changing its files: [review](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md). **Changes needed**, 2 high and 5 medium findings:
+  - CSRF and the new rules apply only when the client sends `account_flow=v2`;
+  - registration collects more than U-02 and U-03;
+  - entry pages switch on when the shell file exists, not by an explicit flag;
+  - no overall limit on code guesses;
+  - `dev_dataset_test` fails after 025;
+  - the fixture lock is per worktree;
+  - screens differ from the frames.
+- Tests on an export of the commit, holding both lock files: account_flow 24, auth 23/23, route_guards 163/163, login_hardening 12/12, notify_gateway 30/30, school_authority_integrity 18/18, staff_offline_identity and attendance_reporting passed; dev_dataset 2 real failures. HTTP suites not run (they hit the integration directory).
+- Combined preview of both branches: all seven account pages render through the shell at 1440 and 390 with no errors or overflow. Public navigation still works.
+- Closed my own shell gaps that the account screens need: `ui_select()`, `ui_checkbox()`, `.ui-field-row`, the 640 px account card, and `bs2_contact()` as one contact source. `shell_test.php` 137/137, `public_site_test.php` 344/344, guard inventory NONE 0.
+- Recorded the owner's approval of the Help page fallback wording (D-046).
+- Committed locally, not pushed. Waiting for Codex's fixes and its review of the shell and V2-03.

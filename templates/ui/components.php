@@ -133,6 +133,85 @@ function ui_code_field(array $o): void
     ]));
 }
 
+/**
+ * Select (board 3.3): a native <select> with the library chevron. options: [value => label, ...].
+ * placeholder adds a first, empty choice ("Choose"); with required, the browser refuses it.
+ * hint, error, required and disabled work as in ui_field().
+ */
+function ui_select(array $o): void
+{
+    $id = (string) ($o['id'] ?? '');
+    $name = (string) ($o['name'] ?? $id);
+    $options = $o['options'] ?? null;
+    if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $id) !== 1 || $name === '' || !is_array($options) || $options === []) {
+        throw new InvalidArgumentException('ui_select() needs an id made of letters, digits, - and _, and options.');
+    }
+    $selected = array_key_exists('selected', $o) && $o['selected'] !== null ? (string) $o['selected'] : null;
+    $error = trim((string) ($o['error'] ?? ''));
+    $hint = trim((string) ($o['hint'] ?? ''));
+    $describedBy = $error !== '' ? $id . '-error' : ($hint !== '' ? $id . '-hint' : '');
+    $attrs = ' id="' . bs2_e($id) . '" name="' . bs2_e($name) . '"'
+        . (!empty($o['required']) ? ' required' : '') . (!empty($o['disabled']) ? ' disabled' : '')
+        . ($error !== '' ? ' aria-invalid="true"' : '') . ($describedBy !== '' ? ' aria-describedby="' . bs2_e($describedBy) . '"' : '');
+    $placeholder = trim((string) ($o['placeholder'] ?? ''));
+    ?>
+<div class="ui-field ui-field--select<?= $error !== '' ? ' ui-field--error' : '' ?>">
+  <label class="ui-field__label" for="<?= bs2_e($id) ?>"><?= bs2_e((string) ($o['label'] ?? '')) ?></label>
+  <div class="ui-field__select">
+    <select class="ui-field__control"<?= $attrs ?>>
+<?php if ($placeholder !== ''): ?>
+      <option value=""<?= $selected === null || $selected === '' ? ' selected' : '' ?>><?= bs2_e($placeholder) ?></option>
+<?php endif; ?>
+<?php foreach ($options as $value => $label): ?>
+      <option value="<?= bs2_e((string) $value) ?>"<?= $selected === (string) $value ? ' selected' : '' ?>><?= bs2_e((string) $label) ?></option>
+<?php endforeach; ?>
+    </select>
+    <?= bs2_icon_svg('chevron-down', null, 18) ?>
+  </div>
+<?php if ($error !== ''): ?>
+  <p class="ui-field__error" id="<?= bs2_e($id) ?>-error"><?= bs2_icon_svg('alert-triangle', null, 16) ?><span><?= bs2_e($error) ?></span></p>
+<?php elseif ($hint !== ''): ?>
+  <p class="ui-field__hint" id="<?= bs2_e($id) ?>-hint"><?= bs2_e($hint) ?></p>
+<?php endif; ?>
+</div>
+<?php
+}
+
+/**
+ * Checkbox (board 3.4): a native checkbox with a 20 px box and the label beside it. The whole label
+ * is the target, at least 44 px high, without changing the drawn 22 px line. description, error,
+ * checked, required and disabled are optional; value defaults to "1".
+ */
+function ui_checkbox(array $o): void
+{
+    $id = (string) ($o['id'] ?? '');
+    $name = (string) ($o['name'] ?? $id);
+    if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $id) !== 1 || $name === '') {
+        throw new InvalidArgumentException('ui_checkbox() needs an id made of letters, digits, - and _.');
+    }
+    $error = trim((string) ($o['error'] ?? ''));
+    $description = trim((string) ($o['description'] ?? ''));
+    $ids = array_filter([$description !== '' ? $id . '-description' : '', $error !== '' ? $id . '-error' : '']);
+    $attrs = ' id="' . bs2_e($id) . '" name="' . bs2_e($name) . '" value="' . bs2_e((string) ($o['value'] ?? '1')) . '"'
+        . (!empty($o['checked']) ? ' checked' : '') . (!empty($o['required']) ? ' required' : '')
+        . (!empty($o['disabled']) ? ' disabled' : '') . ($error !== '' ? ' aria-invalid="true"' : '')
+        . ($ids !== [] ? ' aria-describedby="' . bs2_e(implode(' ', $ids)) . '"' : '');
+    ?>
+<div class="ui-check<?= $error !== '' ? ' ui-check--error' : '' ?>">
+  <label class="ui-check__label" for="<?= bs2_e($id) ?>">
+    <span class="ui-check__box"><input class="ui-check__input" type="checkbox"<?= $attrs ?>><?= bs2_icon_svg('check', null, 16) ?></span>
+    <span class="ui-check__text"><?= bs2_e((string) ($o['label'] ?? '')) ?></span>
+  </label>
+<?php if ($description !== ''): ?>
+  <p class="ui-check__description" id="<?= bs2_e($id) ?>-description"><?= bs2_e($description) ?></p>
+<?php endif; ?>
+<?php if ($error !== ''): ?>
+  <p class="ui-field__error" id="<?= bs2_e($id) ?>-error"><?= bs2_icon_svg('alert-triangle', null, 16) ?><span><?= bs2_e($error) ?></span></p>
+<?php endif; ?>
+</div>
+<?php
+}
+
 function bs2_button_class(array $o): string
 {
     $variant = bs2_pick($o, 'variant', 'primary');

@@ -14,7 +14,7 @@ $recovery = ps_url('staff_recovery');
 
 /* "I cannot sign in": one card per kind of account (W-02). The parent card names the office phone
    only when it is known; the staff card offers the reset only when recovery is enabled (PR-04, PR-07).
-   Until then staff are sent to the school office, which is true today (deviation D3 in the review note). */
+   Until then staff are sent to the school office: fallback wording approved by the owner (D-046). */
 $phone = $contact['phone'] !== '' ? $contact['phone'] . ($contact['example'] ? ' (example)' : '') : '';
 $people = [
     ['route-people.svg', 'Parents and guardians', $phone !== ''

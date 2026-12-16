@@ -12,6 +12,7 @@ declare(strict_types=1);
  *   'alerts' => [ui_alert() values],         // shown under the heading, before the form
  *   'forms'  => true,                       // the page holds a form: CSP form-action 'self'
  *   'help'   => 'Need help? Call the school office on 555-0100.' | null,  // under the card; null hides it
+ *   'wide'   => true,                       // 640 px card for the registration forms U-02 and U-03; default 440
  * ]);
  * … fields and buttons from templates/ui/components.php …
  * account_end();
@@ -47,7 +48,7 @@ function account_start(array $o): void
     <span class="bs2-lockup__text"><span class="bs2-lockup__name">Baltimore Schools</span><span class="bs2-lockup__portal">School portal</span></span>
     <span class="bs2-visually-hidden">, home page</span>
   </a>
-  <main id="main" class="bs2-account__card" tabindex="-1">
+  <main id="main" class="bs2-account__card<?= !empty($o['wide']) ? ' bs2-account__card--wide' : '' ?>" tabindex="-1">
 <?php if (is_array($back) && isset($back['href'], $back['label'])): ?>
     <a class="bs2-back" href="<?= bs2_e(bs2_href((string) $back['href'])) ?>"><?= bs2_icon_svg('chevron-left') ?><span><?= bs2_e((string) $back['label']) ?></span></a>
 <?php endif; ?>

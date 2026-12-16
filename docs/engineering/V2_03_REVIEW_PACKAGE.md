@@ -32,7 +32,7 @@ To enable an entry, set `enabled => true` for its key in `BS2_PUBLIC_DESTINATION
 
 ## 3. Deviations from the frames
 
-1. **Staff card while recovery is gated.** The approved text ("Reset your password with a code…") and button only appear when `staff_recovery` is enabled. Until then the card says "Ask the school office. They can help you sign in again." **This wording is mine and not approved.** The owner should confirm it or give other wording.
+1. **Staff card while recovery is gated.** The approved text ("Reset your password with a code…") and button only appear when `staff_recovery` is enabled. Until then the card says "Ask the school office. They can help you sign in again." **The owner approved this as fallback wording on 2026-12-15 (D-046).** The final account experience must support online and school-assisted recovery.
 2. **Hidden parts.** The "What do you want to do?" column and "Common questions" are left out while all their destinations are gated. This follows the handoff rule "Leave out a page that cannot be opened". The contact column then stands alone at 600 px.
 3. **Questions without an approved answer** are left out, as on W-01: "Who can see my child's information?", "A mark or a grade is wrong…" and "My invitation does not work".
 4. **"On this page" links are underlined.** The frame shows them in link colour only. The underline means colour is not the only cue.
@@ -70,12 +70,22 @@ Evidence: [evidence/v2-03](evidence/v2-03/README.md).
 
 ## 5. Please check in particular
 
-- The staff card fallback (deviation 1), and whether any statement claims more than works (IB-55).
+- Whether any statement claims more than works (IB-55).
 - That the draft gate cannot open outside local and loopback.
 - That nothing implies real contact details.
 - That `site.php` behaves like V2-01 after the helper switch (W-01 and W-06 output and headers).
 
-## 6. Open dependencies (production only)
+## 6. Correction after the cross-review started (2026-12-15)
+
+Codex's V2-02 account screens needed controls that the shell slice did not yet offer. Added to the shared library, with no change to token values:
+- `ui_select()`: a native select with the library chevron.
+- `ui_checkbox()`: a 20 px box, with a 44 px target around the 22 px line.
+- `.ui-field-row`: two fields side by side from 768 px.
+- `account_start(['wide' => true])`: the 640 px card of U-02 and U-03.
+
+`shell_test.php` is now 136/136. The preview is `tools/design/shell_preview.php?view=account-form`.
+
+## 7. Open dependencies (production only)
 
 These are open; the code does not complete them:
 - legal text (DR-13);

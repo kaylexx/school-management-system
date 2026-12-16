@@ -146,3 +146,36 @@ function bs2_document_end(): void
 {
     echo "</body>\n</html>\n";
 }
+
+/** Value of a contact detail that the school has not given yet. */
+const BS2_CONTACT_PENDING = 'To be confirmed';
+
+/**
+ * Contact details of the school office (DR-14), for the public site and the account pages:
+ * config/public_contact.php, or a local copy
+ * config/public_contact.local.php that git ignores. An empty value hides its line everywhere.
+ * While 'example' is true, every page says that the details are examples.
+ * $replace is for tests in the same PHP process only; no request value ever reaches it.
+ */
+function bs2_contact(?array $replace = null): array
+{
+    static $contact = null;
+    if ($contact !== null && $replace === null) {
+        return $contact;
+    }
+    if ($replace !== null) {
+        $raw = $replace;
+    } else {
+        $dir = BS2_APP_ROOT . '/config/';
+        $file = is_file($dir . 'public_contact.local.php') ? $dir . 'public_contact.local.php' : $dir . 'public_contact.php';
+        $raw = is_file($file) ? require $file : [];
+        $raw = is_array($raw) ? $raw : [];
+    }
+    $contact = ['example' => ($raw['example'] ?? true) !== false];
+    foreach (['phone', 'email', 'address', 'hours'] as $key) {
+        $value = is_string($raw[$key] ?? null) ? trim($raw[$key]) : '';
+        $value = preg_replace('/[\x00-\x1f\x7f]/u', '', $value) ?? '';
+        $contact[$key] = mb_substr($value, 0, 120, 'UTF-8');
+    }
+    return $contact;
+}
