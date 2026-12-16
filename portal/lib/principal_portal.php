@@ -1,0 +1,236 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * V2-05 Principal portal: who the principal is, which school they may see, the form tokens and the
+ * page frame. Every page calls principal_context() first: it allows only a signed-in principal with a
+ * current verified review assignment (school_current_period), and answers every other case before
+ * any record is read.
+ */
+
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/school_authority.php';
+require_once __DIR__ . '/record_authority.php';
+require_once __DIR__ . '/attendance_session.php';
+require_once __DIR__ . '/account_flow.php';
+
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password'];
+const PRINCIPAL_PAGES = [
+    'dashboard' => 'portal/v2/principal/index.php',
+    'attendance' => 'portal/v2/principal/attendance.php',
+    'lesson' => 'portal/v2/principal/lesson.php',
+    'students' => 'portal/v2/principal/students.php',
+    'student' => 'portal/v2/principal/student.php',
+    'teachers' => 'portal/v2/principal/teachers.php',
+    'teacher' => 'portal/v2/principal/teacher.php',
+    'account' => 'portal/v2/principal/account.php',
+];
+
+/** Form token for a Principal form; kept apart from the account tokens of the sign-in service. */
+function principal_csrf_token(string $action): string
+{
+    if (!in_array($action, PRINCIPAL_CSRF_ACTIONS, true)) {
+        throw new InvalidArgumentException('Unknown principal form action.');
+    }
+    session_bootstrap();
+    $_SESSION['principal_csrf'][$action] ??= bin2hex(random_bytes(32));
+    return $_SESSION['principal_csrf'][$action];
+}
+
+function principal_csrf_valid(string $action, mixed $token): bool
+{
+    if (!in_array($action, PRINCIPAL_CSRF_ACTIONS, true) || !is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+        return false;
+    }
+    session_bootstrap();
+    $expected = $_SESSION['principal_csrf'][$action] ?? null;
+    return is_string($expected) && hash_equals($expected, $token);
+}
+
+/** Site-root address of a Principal page, with an optional query. */
+function principal_url(string $page, array $query = []): string
+{
+    $path = PRINCIPAL_PAGES[$page] ?? throw new InvalidArgumentException("Unknown principal page: $page");
+    $query = array_filter($query, static fn($v): bool => $v !== null && $v !== '');
+    return bs2_url($path) . ($query !== [] ? '?' . http_build_query($query) : '');
+}
+
+/**
+ * Every Principal page starts with:
+ *   principal_precheck();
+ *   $context = principal_context(require_role(ROLE_PRINCIPAL));
+ * principal_precheck() answers a signed-out visitor or another role with an absolute address before the
+ * shared guard runs: auth_deny() redirects to the relative ../index.php, which is right only one level
+ * under portal/ (reported to Codex). require_role() then checks the session epoch as everywhere else.
+ */
+function principal_precheck(): void
+{
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: same-origin');
+    principal_load_templates();
+    $identity = auth_session_identity();
+    if ($identity['user'] === null) {
+        header('Location: ' . bs2_url('portal/index.php'), true, 303);
+        exit;
+    }
+    if ((int) $identity['user']['categoryID'] !== ROLE_PRINCIPAL) {
+        http_response_code(403);
+        shell_start(['title' => 'Not available', 'portal' => 'principal', 'home' => null, 'nav' => []]);
+        shell_state(['kind' => 'denied', 'title' => 'This page is for principals', 'text' => 'Your account opens another portal.']);
+        shell_end();
+        exit;
+    }
+}
+
+/**
+ * The signed-in principal and the one school they may see now. Answers 403 with the shell's denied
+ * state when there is no current verified assignment, so no page reads a record without it.
+ */
+function principal_context(array $viewer): array
+{
+    if ((int) ($viewer['categoryID'] ?? 0) !== ROLE_PRINCIPAL || !isset($_SESSION['auth_epoch'])) {
+        auth_deny('session_expired', 'html');
+    }
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
+        header('Allow: GET, HEAD, POST');
+        http_response_code(405);
+        exit;
+    }
+    principal_load_templates();
+    $db = db();
+    try {
+        $assignment = school_current_period($db, 'principal', (int) $viewer['userID']);
+    } catch (Throwable $error) {
+        error_log('[principal] School assignment unavailable (' . get_class($error) . ').');
+        $assignment = false;
+        http_response_code(503);
+    }
+    $context = ['viewer' => $viewer, 'db' => $db, 'school' => null, 'school_name' => null, 'scope' => null];
+    if (!$assignment) {
+        if (http_response_code() !== 503) {
+            http_response_code(403);
+        }
+        principal_page_start($context, 'Your portal is unavailable', 'dashboard');
+        shell_state(http_response_code() === 503
+            ? ['kind' => 'error', 'title' => 'Your portal is temporarily unavailable', 'text' => 'Try again later. If it keeps happening, contact the district office.']
+            : ['kind' => 'denied', 'title' => 'No school is assigned to you', 'text' => 'The district office confirms which school you lead. Until then, school records stay closed.']);
+        principal_page_end();
+        exit;
+    }
+    $school = (int) $assignment['school_id'];
+    $name = school_query($db, 'SELECT schoolName FROM schooltable WHERE schoolID=?', [$school])->fetchColumn();
+    $context['school'] = $school;
+    $context['school_name'] = is_string($name) && trim($name) !== '' ? trim($name) : 'Your school';
+    $context['scope'] = 'principal-period:' . (int) $assignment['period_id'];
+    return $context;
+}
+
+function principal_load_templates(): void
+{
+    defined('BS2_TEMPLATE') || define('BS2_TEMPLATE', true);
+    require_once dirname(__DIR__, 2) . '/templates/shell/app.php';
+    require_once dirname(__DIR__, 2) . '/templates/ui/portal.php';
+}
+
+/** Navigation: only the pages of V2-05 that exist; the others arrive with their batches. */
+function principal_nav(string $current): array
+{
+    $item = static fn(string $key, string $label, string $icon): array => [
+        'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon,
+        'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher'),
+    ];
+    return [
+        ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check')]],
+        ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user')]],
+    ];
+}
+
+/** The shell for a Principal page. $o: description, actions, tools, breadcrumbs, hidden, alerts. */
+function principal_page_start(array $context, string $title, string $current, array $o = []): void
+{
+    principal_load_templates();
+    $viewer = $context['viewer'];
+    shell_start([
+        'title' => $title,
+        'portal' => 'principal',
+        'home' => principal_url('dashboard'),
+        'person' => [
+            'name' => trim(($viewer['firstName'] ?? '') . ' ' . ($viewer['surName'] ?? '')) ?: 'Principal',
+            'role_label' => 'Principal',
+            'school_label' => $context['school_name'],
+            'account_href' => $context['school'] !== null ? principal_url('account') : null,
+        ],
+        'nav' => $context['school'] !== null ? principal_nav($current) : [],
+        'sign_out' => ['action' => bs2_url('portal/v2/sign-out.php'), 'csrf_field' => 'csrf', 'csrf_token' => account_csrf_token('sign-out')],
+        'header' => [
+            'description' => $o['description'] ?? '',
+            'actions' => $o['actions'] ?? [],
+            'tools' => $o['tools'] ?? null,
+            'breadcrumbs' => $o['breadcrumbs'] ?? null,
+            'hidden' => $o['hidden'] ?? false,
+        ],
+        'alerts' => $o['alerts'] ?? [],
+        'css' => ['css/bs2-portal.css'],
+    ]);
+}
+
+function principal_page_end(): void
+{
+    echo '<script src="' . bs2_e(bs2_asset('js/bs2-portal.js')) . '" defer></script>';
+    shell_end();
+}
+
+/** One-time notice after a redirect (Post/Redirect/Get). */
+function principal_flash(?string $set = null): ?string
+{
+    session_bootstrap();
+    if ($set !== null) {
+        $_SESSION['principal_notice'] = $set;
+        return null;
+    }
+    $notice = $_SESSION['principal_notice'] ?? null;
+    unset($_SESSION['principal_notice']);
+    return is_string($notice) ? $notice : null;
+}
+
+function principal_redirect(string $url, string $notice): never
+{
+    principal_flash($notice);
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
+/** A display name from first and last name, never empty. */
+function principal_person_name(?string $first, ?string $last): string
+{
+    $name = trim(trim((string) $first) . ' ' . trim((string) $last));
+    return $name !== '' ? $name : 'Name not recorded';
+}
+
+/** "7–11 December 2026" or "30 November – 4 December 2026". */
+function principal_range_label(string $start, string $end): string
+{
+    $a = new DateTimeImmutable($start);
+    $b = new DateTimeImmutable($end);
+    if ($start === $end) {
+        return $a->format('j F Y');
+    }
+    if ($a->format('Y-m') === $b->format('Y-m')) {
+        return $a->format('j') . '–' . $b->format('j F Y');
+    }
+    if ($a->format('Y') === $b->format('Y')) {
+        return $a->format('j F') . ' – ' . $b->format('j F Y');
+    }
+    return $a->format('j F Y') . ' – ' . $b->format('j F Y');
+}
+
+/** "five" for small counts as the frames write them; digits from ten on. */
+function principal_number_words(int $n): string
+{
+    $words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    return $n >= 0 && $n < 10 ? $words[$n] : number_format($n);
+}

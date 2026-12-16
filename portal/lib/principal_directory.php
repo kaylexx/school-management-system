@@ -1,0 +1,189 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * V2-05 Students (P-07) and Teachers (P-08) of the principal's school.
+ *
+ * Students: only current verified placements at the school (as portal/student_directory.php), and
+ * each list or record view is written to student_directory_access, as that service does.
+ * Class: the class of the student's newest reviewed lesson at the school (verified roster).
+ * Teachers: the teachers of reviewed lessons at the school. No other staff list is verified yet.
+ * Grade, printed student and employee numbers, school year, family links and sign-in times have no
+ * verified source: they are returned as null and shown as "Not available".
+ */
+
+require_once __DIR__ . '/school_authority.php';
+require_once __DIR__ . '/record_authority.php';
+
+const PRINCIPAL_LIST_PAGE = 20;
+
+/** SQL condition: the student row s has a current verified placement p at school ? */
+function principal_placement_sql(): string
+{
+    return "p.school_id=? AND p.effective_from<=UTC_TIMESTAMP(6) AND (p.expires_at IS NULL OR p.expires_at>UTC_TIMESTAMP(6))
+        AND NOT EXISTS (SELECT 1 FROM school_authority_reconciliation c WHERE c.open_subject_id=s.userID AND c.authority_kind='student_placement')";
+}
+
+/** SQL expression: the class of the student s from their newest reviewed lesson at school ?. */
+function principal_class_sql(): string
+{
+    return "(SELECT v.class_ref FROM verified_class_roster r JOIN verified_class_session v ON v.session_id=r.session_id
+        JOIN organization_school_scope o ON o.scope_id=v.scope_id AND o.school_id=? AND o.current_school_id=o.school_id
+        WHERE r.student_id=s.userID AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+        ORDER BY v.school_day DESC, v.starts_at DESC LIMIT 1)";
+}
+
+function principal_search_term(mixed $value): string
+{
+    $text = is_string($value) && mb_check_encoding($value, 'UTF-8') ? trim(preg_replace('/\s+/u', ' ', $value)) : '';
+    return mb_substr($text, 0, 80, 'UTF-8');
+}
+
+function principal_like(string $term): string
+{
+    return '%' . addcslashes($term, '\\%_') . '%';
+}
+
+function principal_log_directory_access(PDO $db, int $viewer, int $school, string $scope): void
+{
+    school_query($db, 'INSERT INTO student_directory_access(viewer_id,school_id,scope_ref,accessed_at) VALUES (?,?,?,UTC_TIMESTAMP(6))',
+        [$viewer, $school, $scope]);
+}
+
+/** One page of students: ['rows', 'total', 'page', 'pages', 'classes']. */
+function principal_students(PDO $db, array $context, string $search, ?string $class, int $page): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $search, $class, $page): array {
+        $scope = verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        $base = "FROM student_school_placement p JOIN usertable s ON s.userID=p.current_subject_id AND s.categoryID=5 WHERE " . principal_placement_sql();
+        $rows = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, " . principal_class_sql() . " AS class_ref
+            $base ORDER BY s.surName, s.firstName, s.userID", [$school, $school])->fetchAll(PDO::FETCH_ASSOC);
+        $classes = array_values(array_unique(array_filter(array_column($rows, 'class_ref'), 'is_string')));
+        natsort($classes);
+        $needle = mb_strtolower($search, 'UTF-8');
+        $rows = array_values(array_filter($rows, static function (array $r) use ($needle, $class): bool {
+            $name = mb_strtolower(trim($r['first_name'] . ' ' . $r['last_name']), 'UTF-8');
+            return ($needle === '' || str_contains($name, $needle) || str_contains(mb_strtolower($r['last_name'] . ' ' . $r['first_name'], 'UTF-8'), $needle))
+                && ($class === null || $r['class_ref'] === $class);
+        }));
+        $total = count($rows);
+        $pages = max(1, (int) ceil($total / PRINCIPAL_LIST_PAGE));
+        $page = max(1, min($pages, $page));
+        principal_log_directory_access($db, $viewer, $school, $scope);
+        return ['rows' => array_slice($rows, ($page - 1) * PRINCIPAL_LIST_PAGE, PRINCIPAL_LIST_PAGE), 'total' => $total,
+            'page' => $page, 'pages' => $pages, 'classes' => array_values($classes)];
+    });
+}
+
+/** One student of the school with their attendance in the newest reviewed period, or SchoolScopeDenied. */
+function principal_student(PDO $db, array $context, int $student): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $student): array {
+        $scope = verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        $row = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, s.email, s.email_verified,
+                " . principal_class_sql() . " AS class_ref
+            FROM student_school_placement p JOIN usertable s ON s.userID=p.current_subject_id AND s.categoryID=5
+            WHERE s.userID=? AND " . principal_placement_sql(), [$school, $student, $school])->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            throw new SchoolScopeDenied();
+        }
+        principal_log_directory_access($db, $viewer, $school, $scope);
+        // Saved marks of the student's reviewed lessons in the newest reviewed period of the school.
+        $period = school_query($db, 'SELECT period_id, start_day, end_day FROM verified_attendance_period
+            WHERE school_id=? AND revoked_at IS NULL AND reviewed_at<=UTC_TIMESTAMP(6) ORDER BY end_day DESC, period_id DESC LIMIT 1', [$school])->fetch(PDO::FETCH_ASSOC) ?: null;
+        $lessons = [];
+        if ($period !== null) {
+            $ids = school_query($db, 'SELECT link.session_id FROM verified_attendance_period_session link
+                JOIN verified_class_roster r ON r.session_id=link.session_id AND r.student_id=?
+                JOIN verified_class_session v ON v.session_id=link.session_id
+                WHERE link.period_id=? ORDER BY v.school_day, v.starts_at', [$student, $period['period_id']])->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($ids as $id) {
+                try {
+                    $lesson = verified_attendance_session($db, (int) $id, $viewer, ROLE_PRINCIPAL);
+                } catch (SchoolScopeDenied | SchoolStateConflict) {
+                    $lessons = null; // one lesson cannot be vouched for: show no figure at all
+                    break;
+                }
+                $mark = null;
+                foreach ($lesson['roster'] as $r) {
+                    if ($r['student_id'] === $student) {
+                        $mark = $lesson['state'] === 'finalized' ? $r['mark'] : null;
+                    }
+                }
+                $lessons[] = ['session_id' => (int) $id, 'label' => $lesson['label'], 'period' => $lesson['period'], 'school_day' => $lesson['school_day'], 'mark' => $mark];
+            }
+        }
+        $row['period'] = $period;
+        $row['lessons'] = $lessons;
+        return $row;
+    });
+}
+
+/** Teachers of reviewed lessons at the school, with their subjects, classes and students. */
+function principal_teachers(PDO $db, array $context, string $search, ?string $subject): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $search, $subject): array {
+        verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        $rows = principal_teacher_rows($db, $school, null);
+        $subjects = [];
+        foreach ($rows as $r) {
+            $subjects = array_merge($subjects, $r['subjects']);
+        }
+        $subjects = array_values(array_unique($subjects));
+        natsort($subjects);
+        $needle = mb_strtolower($search, 'UTF-8');
+        $rows = array_values(array_filter($rows, static fn(array $r): bool =>
+            ($needle === '' || str_contains(mb_strtolower($r['first_name'] . ' ' . $r['last_name'], 'UTF-8'), $needle))
+            && ($subject === null || in_array($subject, $r['subjects'], true))));
+        return ['rows' => $rows, 'subjects' => array_values($subjects)];
+    });
+}
+
+/** One teacher of the school with their reviewed lessons, or SchoolScopeDenied. */
+function principal_teacher(PDO $db, array $context, int $teacher): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $teacher): array {
+        verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        $rows = principal_teacher_rows($db, $school, $teacher);
+        if ($rows === []) {
+            throw new SchoolScopeDenied();
+        }
+        $row = $rows[0];
+        $row['lessons'] = school_query($db, "SELECT v.session_id, v.class_ref, v.subject_ref, v.lesson_label, v.period_label, v.school_day,
+                (SELECT COUNT(*) FROM verified_class_roster r WHERE r.session_id=v.session_id) AS students,
+                (SELECT change_kind FROM attendance_session_revision h WHERE h.session_id=v.session_id ORDER BY h.revision_no DESC LIMIT 1) AS head
+            FROM verified_class_session v JOIN organization_school_scope o ON o.scope_id=v.scope_id AND o.school_id=? AND o.current_school_id=o.school_id
+            WHERE v.teacher_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+            ORDER BY v.school_day DESC, v.starts_at DESC LIMIT 20", [$school, $teacher])->fetchAll(PDO::FETCH_ASSOC);
+        return $row;
+    });
+}
+
+function principal_teacher_rows(PDO $db, int $school, ?int $teacher): array
+{
+    $rows = school_query($db, "SELECT t.userID AS teacher_id, t.firstName AS first_name, t.surName AS last_name, t.email, t.email_verified,
+            GROUP_CONCAT(DISTINCT v.subject_ref ORDER BY v.subject_ref SEPARATOR '\n') AS subjects,
+            GROUP_CONCAT(DISTINCT v.class_ref ORDER BY v.class_ref SEPARATOR '\n') AS classes,
+            COUNT(DISTINCT r.student_id) AS students
+        FROM verified_class_session v
+        JOIN organization_school_scope o ON o.scope_id=v.scope_id AND o.school_id=? AND o.current_school_id=o.school_id
+        JOIN usertable t ON t.userID=v.teacher_id AND t.categoryID=3
+        LEFT JOIN verified_class_roster r ON r.session_id=v.session_id
+        WHERE v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . ($teacher !== null ? ' AND v.teacher_id=?' : '') . "
+        GROUP BY t.userID, t.firstName, t.surName, t.email, t.email_verified
+        ORDER BY t.surName, t.firstName, t.userID", $teacher !== null ? [$school, $teacher] : [$school])->fetchAll(PDO::FETCH_ASSOC);
+    return array_map(static fn(array $r): array => [
+        'subjects' => $r['subjects'] !== null ? explode("\n", $r['subjects']) : [],
+        'classes' => $r['classes'] !== null ? explode("\n", $r['classes']) : [],
+        'students' => (int) $r['students'],
+        'teacher_id' => (int) $r['teacher_id'],
+    ] + $r, $rows);
+}

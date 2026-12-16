@@ -236,7 +236,7 @@ check(str_contains($body, '<dialog class="bs2-drawer" id="bs2-drawer" aria-label
     && str_contains($body, 'aria-controls="bs2-drawer" aria-expanded="false"'), 'The Menu button controls the drawer dialog');
 check(preg_match('#<form class="bs2-signout" method="post" action="/pgcps/portal/logout.php">\s*<input type="hidden" name="csrf" value="fixture-token">#', $body) === 1,
     'Sign-out is a POST form with the form token');
-check(!str_contains($body, 'School workspace') && str_contains($body, '<strong>Teacher portal</strong>'), 'Without a verified school label, no school is shown');
+check(str_contains($body, '<strong>Baltimore Schools</strong><small>Teacher portal</small>'), 'Without a verified school label, the top bar shows the district context (A-07 frame)');
 check(str_contains($body, '>JE<'), 'The avatar shows initials from the display name');
 check(str_contains($body, 'class="ui-state ui-state--denied"'), 'The whole-page state renders in the content slot');
 check(strpos($body, 'Skip to main content') < strpos($body, '<aside') && strpos($body, '<header') < strpos($body, '<main'), 'Skip link, then navigation and header, then main');

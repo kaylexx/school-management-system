@@ -525,3 +525,12 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Combined browser checks: all-role sign-in and sign-out (Apache), Parent and Student registration to U-05 and U-04 (scratch with gates open and a fixed fictional code; fixtures removed), seven screens at 1440 and 390 against Figma, public sweep. Recommends final acceptance of V2-02 and V2-03; follow-ups F-1 and V-1 to V-5 for Codex. [Record](V2_FOUNDATION_COMBINED_VERIFICATION.md)
 - A-07 Subjects (`09f5987`): security and data pass; design deviations S-1 to S-6 requested, not blocking. [Review](V2_06_SUBJECTS_INDEPENDENT_REVIEW.md)
 - New tools: `tools/design/cdp_lib.mjs`, `tools/design/cdp_accounts.mjs`.
+
+## 2026-12-15 [Claude] V2-05 Principal daily work and corrections built
+
+- Screens P-01, P-03 (with the lesson page), P-07, P-08 and P-11 under `portal/v2/principal/`, with shared portal components (`templates/ui/portal.php`, `bs2-portal.css`, `bs2-portal.js`) and shell options (breadcrumbs, tools slot, extra styles, account link; S-6 top bar fix).
+- Corrections and requests (DR-18): migration 040 `attendance_correction`, numbered clear of Codex's 029–039 and applied to `baltimoreschool_dev` under the lock; every applied change is a new revision.
+- Only verified sources: reviewed periods and lessons, verified placements and the directory access log. Facts without a verified source read "Not available" or are left out; deviations are listed in the handoff.
+- Tests: `principal_portal_test` 58/58 (fixtures removed), `cdp_principal.mjs` 47/47 at 1440 and 390, shell 142/142, public 345/345, route guards 163/163, guard inventory NONE 0, account and authority suites pass; `dev_dataset_test` 39/41 because of the cross-branch ledger difference.
+- Found and fixed in my own work before handoff: inline styles blocked by the CSP (meters and charts) and a signed-out redirect to a missing page (`auth_deny()` uses a relative address; reported to Codex).
+- Requests to Codex in the [handoff](V2_05_PRINCIPAL_HANDOFF.md) §5. Not independently reviewed. Committed locally, not pushed.

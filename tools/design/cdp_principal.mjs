@@ -1,0 +1,124 @@
+// V2-05 browser checks of the Principal screens on a local server of this checkout, with the preview
+// data of tools/principal_preview_dev.php. Signs in as the QA principal (the password is read from the
+// QA file and never printed), captures each screen at 1440 and 390, and runs the correction workflows.
+//   node tools/design/cdp_principal.mjs <base> <outDir>
+// It never changes the password: the password form is only checked with a wrong current password.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { openBrowser } from './cdp_lib.mjs';
+
+const [baseArg = 'http://127.0.0.1:8091', outDir = '.'] = process.argv.slice(2);
+const BASE = baseArg.replace(/\/$/, '');
+const QA = 'C:/XAMPP/htdocs/pgcps/storage/dev/qa-accounts.json';
+const P = `${BASE}/portal/v2/principal`;
+mkdirSync(outDir, { recursive: true });
+const result = { base: BASE, checks: [], screens: [] };
+const check = (name, ok, detail = '') => result.checks.push({ name, ok: !!ok, ...(detail ? { detail } : {}) });
+
+const b = await openBrowser({ port: 9351, limitMs: 420000 });
+const text = (sel) => b.evalJs(`(document.querySelector(${JSON.stringify(sel)})?.textContent || '').trim().replace(/\\s+/g, ' ')`);
+const path = () => b.evalJs('location.pathname + location.search');
+const status = async () => b.evalJs(`performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0`);
+const audit = () => b.evalJs(`(() => {
+  const over = document.documentElement.scrollWidth > window.innerWidth + 1;
+  const unlabeled = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
+    .filter((e) => !e.labels?.length && !e.getAttribute('aria-label')).map((e) => e.name || e.id);
+  const h1 = [...document.querySelectorAll('h1')].map((h) => h.textContent.trim());
+  const small = [...document.querySelectorAll('a.ui-btn, button.ui-btn, .bs2-icon-btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 40; }).length;
+  return { over, unlabeled, h1, small, title: document.title };
+})()`);
+
+try {
+  const qa = JSON.parse(readFileSync(QA, 'utf8'));
+  await b.load(`${BASE}/portal/index.php`, 1440);
+  await b.setValue('#username', qa.principal.email);
+  await b.setValue('#password', qa.principal.password);
+  await b.navigating(`document.querySelector('form[data-account-form] button[type=submit]').click()`);
+  check('QA principal signs in', !(await path()).endsWith('/portal/index.php'), await path());
+
+  const pages = [
+    ['P-01', 'index.php'], ['P-03', 'attendance.php'], ['P-03-lesson', 'lesson.php?session=' + (await (async () => { await b.load(`${P}/attendance.php`); return b.evalJs(`(document.querySelector('a[href*="lesson.php?session="]')?.href || '').split('session=')[1]?.split('&')[0] || '0'`); })())],
+    ['P-07', 'students.php'], ['P-07-record', 'student.php?id=' + (await (async () => { await b.load(`${P}/students.php`); return b.evalJs(`(document.querySelector('a[href*="student.php?id="]')?.href || '').split('id=')[1] || '0'`); })())],
+    ['P-08', 'teachers.php'], ['P-08-record', 'teacher.php?id=' + (await (async () => { await b.load(`${P}/teachers.php`); return b.evalJs(`(document.querySelector('a[href*="teacher.php?id="]')?.href || '').split('id=')[1] || '0'`); })())],
+    ['P-11', 'account.php'],
+  ];
+  for (const [name, page] of pages) {
+    for (const width of [1440, 390]) {
+      await b.load(`${P}/${page}`, width);
+      const a = await audit();
+      const code = await status();
+      const file = `${name}-${width}.png`;
+      await b.shot(join(outDir, file));
+      result.screens.push({ name, width, file, status: code, h1: a.h1 });
+      check(`${name} at ${width}: 200, one h1, no overflow, labelled controls`, code === 200 && a.h1.length === 1 && !a.over && !a.unlabeled.length,
+        JSON.stringify({ code, ...a }));
+      check(`${name} at ${width}: no console error or CSP violation`, !b.log.console.length && !b.log.errors.length && !b.log.csp.length,
+        [...b.log.console, ...b.log.errors, ...b.log.csp].join(' | '));
+    }
+  }
+
+  // Unknown or foreign records answer "not found".
+  for (const page of ['lesson.php?session=999999', 'student.php?id=1', 'teacher.php?id=1']) {
+    await b.load(`${P}/${page}`, 1440);
+    check(`${page} answers 404 with the not-found state`, (await status()) === 404 && (await text('.ui-state__title')).length > 0, await text('.ui-state__title'));
+  }
+
+  // Request decision (?request=) opens a modal dialog; Apply writes a correction.
+  await b.load(`${P}/attendance.php`, 1440);
+  const requestHref = await b.evalJs(`document.querySelector('#requests-title')?.closest('section').querySelector('a[href*="request="]')?.getAttribute('href') || ''`);
+  check('P-03 lists the waiting request with a link to its lesson', requestHref.includes('lesson.php'), requestHref);
+  await b.load(new URL(requestHref, `${P}/`).href, 1440);
+  const modal = await b.evalJs(`(() => { const d = document.querySelector('dialog[data-bs2-modal]'); return { open: !!d?.open, ready: d?.hasAttribute('data-bs2-modal-ready'), focus: d?.contains(document.activeElement) }; })()`);
+  check('the request dialog opens as a modal with focus inside', modal.open && modal.ready && modal.focus, JSON.stringify(modal));
+  await b.shot(join(outDir, 'P-03-request-dialog-1440.png'), false);
+  await b.navigating(`document.querySelector('button[name=decision][value=apply]').click()`);
+  check('applying the request returns to the lesson with a notice', (await text('.ui-alert__title')).startsWith('The request was applied'), await text('.ui-alert__title'));
+  check('the corrected mark and its history are shown', (await text('#corrections-title')) !== '' && (await b.evalJs(`document.querySelector('#corrections-title').closest('section').textContent.includes('Late to Present')`)));
+
+  // Direct correction: a reason is required; then the mark changes and the history grows.
+  const correctHref = await b.evalJs(`document.querySelector('a[href*="correct="]')?.getAttribute('href') || ''`);
+  await b.load(new URL(correctHref, `${P}/`).href, 390);
+  await b.shot(join(outDir, 'P-03-correct-dialog-390.png'), false);
+  await b.evalJs(`document.querySelector('input[name=mark][value=absent]').checked = true; document.querySelector('#reason').removeAttribute('required')`);
+  await b.navigating(`document.querySelector('#correct-dialog form button[type=submit]').click()`);
+  check('a correction without a reason is refused and tied to the field', (await status()) === 422
+    && (await b.evalJs(`document.querySelector('#reason')?.getAttribute('aria-invalid') === 'true'`)), await text('#reason-error'));
+  await b.setValue('#reason', 'Seen leaving before the register (fictional).');
+  await b.evalJs(`document.querySelector('input[name=mark][value=absent]').checked = true`);
+  await b.navigating(`document.querySelector('#correct-dialog form button[type=submit]').click()`);
+  check('a correction with a reason is saved', (await text('.ui-alert__title')).startsWith('The mark was corrected'), await text('.ui-alert__title'));
+  check('the saved mark now reads Absent', await b.evalJs(`document.querySelector('#marks-title').closest('section').querySelector('.ui-mark--absent') !== null`));
+  await b.shot(join(outDir, 'P-03-lesson-after-390.png'));
+
+  // Forged form token is refused.
+  const forged = await b.evalJs(`fetch(location.pathname + location.search, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'action=correct-mark&csrf=' + 'a'.repeat(64) + '&student=1&mark=present&reason=x&revision=0' }).then((r) => r.status)`);
+  check('a correction with a forged form token is refused', forged === 400, String(forged));
+
+  // P-11: field errors, and a wrong current password (the password is never changed here).
+  await b.load(`${P}/account.php`, 1440);
+  await b.setValue('#first_name', '');
+  await b.navigating(`document.querySelector('button[form=profile-form]').click()`);
+  check('P-11 refuses an empty first name, tied to the field', (await status()) === 422
+    && (await b.evalJs(`document.querySelector('#first_name').getAttribute('aria-invalid') === 'true'`)), await text('#first_name-error'));
+  await b.load(`${P}/account.php`, 1440);
+  await b.setValue('#current_password', 'not-the-password-1');
+  await b.setValue('#new_password', 'fictional-pass-99');
+  await b.setValue('#new_password_again', 'fictional-pass-99');
+  await b.navigating(`document.querySelector('#current_password').form.querySelector('button[type=submit]').click()`);
+  check('P-11 refuses a wrong current password and keeps the session', (await status()) === 422 && (await text('#current_password-error')).includes('not right'), await text('#current_password-error'));
+
+  // Signed out: pages send the visitor to sign-in.
+  await b.navigating(`document.querySelector('form[action$="sign-out.php"] button[type=submit]').click()`);
+  await b.load(`${P}/index.php`, 1440);
+  check('after sign-out the dashboard is closed', (await path()).includes('/portal/index.php') || (await status()) === 401 || (await status()) === 403, await path());
+} catch (error) {
+  check('script completed', false, String(error && error.message));
+} finally {
+  await b.close();
+}
+writeFileSync(join(outDir, 'principal-checks.json'), JSON.stringify(result, null, 2));
+const failed = result.checks.filter((c) => !c.ok);
+for (const c of result.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'} ${c.name}${c.ok || !c.detail ? '' : ' :: ' + c.detail}`);
+console.log(`${result.checks.length - failed.length}/${result.checks.length} passed`);
+process.exit(failed.length ? 1 : 0);
