@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../lib/account_flow.php';
+require_once __DIR__ . '/../../lib/db.php';
+require_once __DIR__ . '/../../lib/academic_setup.php';
+
+$viewer = require_role(ROLE_ADMIN);
+$actor = $viewer['userID'];
+$db = db();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (!in_array($method, ['GET','HEAD','POST'], true)) {
+    header('Allow: GET, HEAD, POST');
+    http_response_code(405);
+    exit;
+}
+
+$pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes'];
+$actions = [
+    'schools'=>['school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
+    'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
+    'classes'=>['grade-add','class-add','class-save','class-archive'],
+];
+$view = $_GET['view'] ?? 'schools';
+if (!is_string($view) || !isset($pages[$view])) {
+    http_response_code(404);
+    exit;
+}
+$schools = array_column(academic_subject_schools($db, $actor), 'schoolName', 'schoolID');
+$requested = $method === 'POST' ? ($_POST['school'] ?? null) : ($_GET['school'] ?? null);
+$school = $requested === null && $method !== 'POST' ? array_key_first($schools) : auth_positive_id($requested);
+$scope = $school !== null ? academic_scope($db, $actor, $school) : null;
+$org = $scope ? (int)$scope['organization_id'] : null;
+$district = $org !== null && academic_district_granted($db, $actor, $org);
+$error = null;
+if ($method === 'POST') {
+    $action = $_POST['action'] ?? null;
+    if (!$scope || !account_csrf_valid('academic-setup', $_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        $error = 'This change is unavailable. Open an authorized school and try again.';
+    } elseif (!in_array($action, $actions[$view], true)) {
+        http_response_code(400);
+        $error = 'Choose a valid action.';
+    } else {
+        try {
+            academic_setup_change($db, $actor, $school, $action, $_POST);
+            $_SESSION['academic_setup_notice'] = 'Change saved.';
+            $year = auth_positive_id($_POST['year'] ?? null);
+            $yearQuery = $year === null ? '' : '&year=' . $year;
+            header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
+            exit;
+        } catch (SchoolScopeDenied) {
+            http_response_code(403);
+            $error = 'Your verified grants do not cover this change.';
+        } catch (InvalidArgumentException | SchoolStateConflict $issue) {
+            http_response_code(422);
+            $error = $issue->getMessage();
+        } catch (PDOException $issue) {
+            if (($issue->errorInfo[1] ?? null) === 1062) {
+                http_response_code(409);
+                $error = 'A record with those settings already exists.';
+            } else {
+                error_log('[academic setup] Database operation failed.');
+                http_response_code(503);
+                $error = 'The change could not be saved. Try again later.';
+            }
+        } catch (Throwable) {
+            error_log('[academic setup] Academic setup operation failed.');
+            http_response_code(503);
+            $error = 'The change could not be saved. Try again later.';
+        }
+    }
+} elseif ($requested !== null && !$scope) {
+    http_response_code(403);
+}
+
+define('BS2_TEMPLATE', true);
+require dirname(__DIR__, 3) . '/templates/shell/app.php';
+require __DIR__ . '/../../lib/academic_setup_views.php';
+$base = bs2_url('portal/v2/admin/academic-setup.php');
+$url = $base . '?view=' . $view . ($scope ? '&school=' . $school : '');
+$notice = $_SESSION['academic_setup_notice'] ?? null;
+unset($_SESSION['academic_setup_notice']);
+$nav = [];
+foreach ($pages as $key => $title) {
+    $nav[] = ['label'=>$title,'href'=>$base . '?view=' . $key . ($scope ? '&school=' . $school : ''),'current'=>$key===$view,'icon'=>'book'];
+}
+$nav[] = ['label'=>'Subjects','href'=>bs2_url('portal/v2/admin/subjects.php'),'icon'=>'book'];
+shell_start([
+    'title'=>$pages[$view], 'portal'=>'admin',
+    'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
+        'role_label'=>'Administrator','school_label'=>null],
+    'nav'=>[['label'=>'Academic setup','items'=>$nav]],
+    'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
+    'header'=>['description'=>$scope['schoolName'] ?? null],
+    'alerts'=>$error ? [['kind'=>'error','title'=>'Academic setup','text'=>$error]]
+        : (is_string($notice) ? [['kind'=>'success','title'=>'Academic setup','text'=>$notice]] : []),
+]);
+if (!$scope) {
+    shell_state(['kind'=>$requested === null ? 'unavailable' : 'denied','title'=>'No school available',
+        'text'=>'A verified school administration grant is required.']);
+    shell_end();
+    exit;
+}
+?>
+<link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
+<section class="academic-panel" aria-label="School filter">
+  <form method="get" action="<?= bs2_e($base) ?>" class="academic-toolbar">
+    <input type="hidden" name="view" value="<?= bs2_e($view) ?>">
+    <?php ui_select(['id'=>'selected-school','name'=>'school','label'=>'School','options'=>$schools,'selected'=>$school]); ?>
+    <?php ui_button(['label'=>'Show school','type'=>'submit','variant'=>'secondary']); ?>
+  </form>
+</section>
+<?php
+$years = school_query($db, 'SELECT * FROM academic_year WHERE organization_id=? ORDER BY begins DESC', [$org])->fetchAll(PDO::FETCH_ASSOC);
+$selectedYear = auth_positive_id($_GET['year'] ?? $_POST['year'] ?? null);
+$year = null;
+foreach ($years as $entry) {
+    if ((int)$entry['year_id'] === $selectedYear) {
+        $year = $entry;
+    }
+}
+if ($view === 'schools') {
+    academic_school_view($db,$school,$scope,$years,$year,$district,$url);
+} elseif ($view === 'years') {
+    academic_calendar_view($db,$school,$years,$year,$district,$url);
+} else {
+    academic_classes_view($db,$org,$school,$years,$district,$url);
+}
+shell_end();

@@ -45,3 +45,39 @@
   .academic-table td { display: grid; grid-template-columns: minmax(6rem, 35%) 1fr; gap: 8px; overflow-wrap: anywhere; }
   .academic-table td::before { content: attr(data-label); font-weight: 600; }
 }
+.academic-editor textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: var(--bs2-radius-8);
+  border: 1px solid var(--bs2-border-control);
+  color: inherit;
+  background: var(--bs2-surface-raised);
+}
+.academic-editor form {
+  display: grid;
+  gap: 12px;
+}
+.academic-panel h3 {
+  margin-top: 20px;
+}
+
+.academic-table a { color: var(--bs2-text-link); }
+.academic-table th small {
+  display: block;
+  font-weight: 400;
+}
+.academic-table .academic-number { text-align: end; }
+.academic-dialog {
+  width: min(100% - 24px, 640px);
+  max-height: min(720px, calc(100dvh - 24px));
+  margin: auto;
+  color: var(--bs2-text-primary);
+  overflow: auto;
+}
+.academic-dialog::backdrop { background: var(--bs2-surface-scrim); }
+@media (max-width: 600px) {
+  .academic-table .academic-number { text-align: start; }
+}

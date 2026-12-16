@@ -33,7 +33,10 @@ if ($actor['categoryID'] === ROLE_ADMIN) {
     require_once __DIR__ . '/../lib/db.php';
     if (academic_subject_schools(db(), $actor['userID']) !== []) {
         $navigation = [['label' => 'Academic setup', 'items' => [
-            ['label' => 'Subjects', 'href' => bs2_url('portal/v2/admin/subjects.php'), 'icon' => 'book', 'current' => false],
+            ['label'=>'Schools','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=schools'),'icon'=>'school'],
+            ['label'=>'School years','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=years'),'icon'=>'calendar'],
+            ['label'=>'Grades and classes','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=classes'),'icon'=>'layers'],
+            ['label'=>'Subjects','href'=>bs2_url('portal/v2/admin/subjects.php'),'icon'=>'book'],
         ]]];
     }
 }

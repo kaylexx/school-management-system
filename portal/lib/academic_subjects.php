@@ -13,8 +13,9 @@ function academic_subject_schools(PDO $db, int $actor): array
 
 function academic_subjects(PDO $db, int $actor, int $school): array
 {
-    return school_query($db, 'SELECT c.*, gr.gradeName FROM academic_subject_catalogue c
-        JOIN gradetable gr ON gr.gradeID=c.grade_id
+    return school_query($db, 'SELECT c.*, COALESCE(grade.grade_name, legacy.gradeName) AS gradeName FROM academic_subject_catalogue c
+        LEFT JOIN academic_grade grade ON grade.grade_id=c.catalogue_grade_id
+        LEFT JOIN gradetable legacy ON legacy.gradeID=c.grade_id
         WHERE c.school_id=? AND EXISTS (SELECT 1 FROM active_verified_school_grant g
             WHERE g.school_id=c.school_id AND g.administrator_id=?)
         ORDER BY c.archived_at IS NOT NULL, c.subject_name, c.subject_id', [$school, $actor])->fetchAll(PDO::FETCH_ASSOC);
@@ -26,8 +27,9 @@ function academic_subject_change(PDO $db, int $actor, int $school, string $actio
         throw new InvalidArgumentException('Choose a valid subject action.');
     }
     school_transaction($db, [$actor], static function () use ($db, $actor, $school, $action, $id, $input): void {
-        if (!school_query($db, 'SELECT grant_id FROM active_verified_school_grant
-            WHERE administrator_id=? AND school_id=? ORDER BY grant_id LIMIT 1 FOR UPDATE', [$actor, $school])->fetchColumn()) {
+        $org = school_query($db, 'SELECT organization_id FROM active_verified_school_grant
+            WHERE administrator_id=? AND school_id=? ORDER BY grant_id LIMIT 1 FOR UPDATE', [$actor, $school])->fetchColumn();
+        if ($org === false) {
             throw new SchoolScopeDenied();
         }
         $before = $id === null ? null : school_query($db, 'SELECT * FROM academic_subject_catalogue
@@ -48,7 +50,7 @@ function academic_subject_change(PDO $db, int $actor, int $school, string $actio
             if (!preg_match('/\A[A-Z0-9][A-Z0-9-]{0,9}\z/', $code)) {
                 throw new InvalidArgumentException('Enter a code of up to 10 letters, numbers or hyphens.');
             }
-            if ($grade === null || !school_query($db, 'SELECT 1 FROM gradetable WHERE gradeID=?', [$grade])->fetchColumn()) {
+            if ($grade === null || !school_query($db, 'SELECT 1 FROM academic_grade WHERE grade_id=? AND organization_id=?', [$grade,$org])->fetchColumn()) {
                 throw new InvalidArgumentException('Choose a grade.');
             }
             if (!preg_match('/\A(?:10|[0-9])(?:\.[0-9]{1,2})?\z/', $credit) || (float)$credit > 10) {
@@ -56,11 +58,11 @@ function academic_subject_change(PDO $db, int $actor, int $school, string $actio
             }
             try {
                 if ($action === 'create') {
-                    school_query($db, 'INSERT INTO academic_subject_catalogue (school_id, grade_id, subject_name, subject_code, credits)
+                    school_query($db, 'INSERT INTO academic_subject_catalogue (school_id, catalogue_grade_id, subject_name, subject_code, credits)
                         VALUES (?,?,?,?,?)', [$school, $grade, $name, $code, $credit]);
                     $id = (int)$db->lastInsertId();
                 } else {
-                    school_query($db, 'UPDATE academic_subject_catalogue SET grade_id=?,subject_name=?,subject_code=?,credits=?
+                    school_query($db, 'UPDATE academic_subject_catalogue SET grade_id=NULL,catalogue_grade_id=?,subject_name=?,subject_code=?,credits=?
                         WHERE subject_id=? AND school_id=?', [$grade, $name, $code, $credit, $id, $school]);
                 }
             } catch (PDOException $error) {

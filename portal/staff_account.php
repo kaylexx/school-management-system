@@ -28,7 +28,10 @@ $logout = match ($actor['categoryID']) {
 <main>
   <h1>Staff account</h1>
   <p>Your account is active. Access to school records depends on a verified assignment.</p>
-  <?php if ($subjectsAvailable): ?><p><a href="v2/admin/subjects.php">Subjects</a></p><?php endif; ?>
+  <?php if ($subjectsAvailable): ?>
+    <p><a href="v2/admin/academic-setup.php?view=schools">Academic setup</a></p>
+    <p><a href="v2/admin/subjects.php">Subjects</a></p>
+  <?php endif; ?>
   <a href="<?= $logout ?>">Sign out</a>
 </main>
 </html>

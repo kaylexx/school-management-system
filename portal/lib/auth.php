@@ -110,10 +110,13 @@ function current_user(): ?array
     return auth_session_identity()['user'];
 }
 
-function auth_is_scoped_subject_route(): bool
+function auth_is_scoped_academic_route(): bool
 {
     $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
-    return $script !== false && $script === realpath(__DIR__ . '/../v2/admin/subjects.php');
+    return $script !== false && in_array($script, [
+        realpath(__DIR__ . '/../v2/admin/subjects.php'),
+        realpath(__DIR__ . '/../v2/admin/academic-setup.php'),
+    ], true);
 }
 
 function auth_deny(string $error, string $mode): never
@@ -126,7 +129,7 @@ function auth_deny(string $error, string $mode): never
         exit;
     }
 
-    if (auth_is_scoped_subject_route()) {
+    if (auth_is_scoped_academic_route()) {
         if ($error === 'forbidden') {
             http_response_code(403);
             echo 'Access denied.';
@@ -171,7 +174,7 @@ function auth_require(string $mode, array $roles): array
         }
     }
     $routeDirectory = strtolower(basename(dirname(str_replace('\\','/',$_SERVER['SCRIPT_FILENAME'] ?? ''))));
-    if (!auth_is_scoped_subject_route() && !empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
+    if (!auth_is_scoped_academic_route() && !empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
         && basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'logout.php') {
         if ($mode === 'json') {
             auth_deny('forbidden',$mode);

@@ -42,7 +42,7 @@ $appliedMigrations = $pdo->query('SELECT id FROM schema_migrations ORDER BY id')
 sort($expectedMigrations);
 check('migration ledger matches this checkout', $appliedMigrations === $expectedMigrations);
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
-check('66 base tables including account workflow and academic subject tables', $tables === 66
+check('74 base tables including account workflow and academic setup tables', $tables === 74
     && (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='account_email_challenges'") === 1, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
 check('foreign keys in place', $fks >= 25, "$fks constraints");

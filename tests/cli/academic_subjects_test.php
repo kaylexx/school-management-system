@@ -20,17 +20,21 @@ function expect_subject(bool $condition, string $label): void
 }
 
 $db = db();
-$grant = $db->query('SELECT administrator_id, school_id FROM active_verified_school_grant ORDER BY grant_id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
-$grade = (int)$db->query('SELECT gradeID FROM gradetable ORDER BY gradeID LIMIT 1')->fetchColumn();
-if (!$grant || !$grade) {
+$grant = $db->query('SELECT administrator_id, school_id, organization_id FROM active_verified_school_grant ORDER BY grant_id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+if (!$grant) {
     throw new RuntimeException('Verified synthetic school grant and grade fixtures are required.');
 }
 $actor = (int)$grant['administrator_id'];
 $school = (int)$grant['school_id'];
 $code = 'QA-' . strtoupper(bin2hex(random_bytes(3)));
-$data = ['name' => 'Fictional subject fixture', 'code' => $code, 'grade' => (string)$grade, 'credits' => '2.50'];
 $id = null;
+$grade = null;
 try {
+    $org = (int)$grant['organization_id'];
+    school_query($db, 'INSERT INTO academic_grade (organization_id,grade_name,display_order)
+        SELECT ?,?,COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$org,$code,$org]);
+    $grade = (int)$db->lastInsertId();
+    $data = ['name'=>'Fictional subject fixture','code'=>$code,'grade'=>(string)$grade,'credits'=>'2.50'];
     expect_subject(in_array($school, array_map('intval', array_column(academic_subject_schools($db, $actor), 'schoolID')), true), 'verified school listed');
     academic_subject_change($db, $actor, $school, 'create', null, $data);
     $id = (int)school_query($db, 'SELECT subject_id FROM academic_subject_catalogue WHERE school_id=? AND subject_code=?', [$school, $code])->fetchColumn();
@@ -71,5 +75,8 @@ try {
     if ($id !== null) {
         school_query($db, 'DELETE FROM academic_subject_audit WHERE subject_id=?', [$id]);
         school_query($db, 'DELETE FROM academic_subject_catalogue WHERE subject_id=?', [$id]);
+    }
+    if ($grade !== null) {
+        school_query($db, 'DELETE FROM academic_grade WHERE grade_id=?', [$grade]);
     }
 }

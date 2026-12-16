@@ -107,12 +107,30 @@ try {
             assert_route($exit === 0 && $ok, "$path denied role " . ($role ?? 'anonymous') . " ($status)");
         }
     }
-    foreach (['portal/admin/index.php' => 1, 'portal/admin/user.php' => 1, 'portal/admin/school.php' => 1,
+    foreach (['portal/admin/index.php' => 1, 'portal/admin/user.php' => 1,
         'portal/principal/analytics.php' => 2, 'portal/principal/attendance.php' => 2,
         'portal/principal/administration.php' => 2, 'portal/principal/communications.php' => 2,
         'portal/principal/reports.php' => 2] as $path => $role) {
         [$status, , $body, $exit] = request_route($path, $role, '');
         assert_route($exit === 0 && $status === 200 && stripos($body, '<html') !== false, "$path renders for the correct role ($status)");
+    }
+
+    foreach ([
+        'school'=>'academic-setup.php?view=schools','session'=>'academic-setup.php?view=years',
+        'level'=>'academic-setup.php?view=classes','course'=>'subjects.php',
+    ] as $legacy=>$target) {
+        $route = 'portal/admin/' . $legacy . '.php';
+        [$status,$headers,$body,$exit] = request_route($route,1,'');
+        assert_route($exit===0 && $status===302 && stripos($headers,'Location: ../v2/admin/' . $target)!==false
+            && $body==='', "$legacy enters the scoped setup UI");
+        [$status,,,$exit] = request_route($route,1,'action=save');
+        assert_route($exit===0 && $status===405, "$legacy legacy write denied");
+    }
+    foreach (['academic-setup.php','subjects.php'] as $name) {
+        [$status,$headers,,$exit] = request_route('portal/v2/admin/' . $name,null,'');
+        assert_route($exit===0 && $status===302 && stripos($headers,'Location: ../../index.php')!==false, "$name requires login");
+        [$status,,,$exit] = request_route('portal/v2/admin/' . $name,2,'');
+        assert_route($exit===0 && $status===403, "$name rejects a Principal");
     }
     [$status, , $body, $exit] = request_route('portal/admin/dashboarddata.php', 1, 'action=school');
     assert_route($exit === 0 && $status === 200 && ctype_digit(trim($body)), 'Admin school count preserves the existing numeric response');
