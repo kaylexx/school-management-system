@@ -1,0 +1,628 @@
+{
+ "captures": [
+  {
+   "view": "account",
+   "width": 1440,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "errors": [],
+   "outside": [],
+   "bad": [
+    "404 http://localhost:8091/favicon.ico"
+   ]
+  },
+  {
+   "view": "account",
+   "width": 1024,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account",
+   "width": 768,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account",
+   "width": 390,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account",
+   "width": 320,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account-refused",
+   "width": 1440,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account-refused",
+   "width": 390,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Sign in"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Sign in: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account-code",
+   "width": 1440,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Enter your code"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Enter your code: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "account-code",
+   "width": 390,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Enter your code"
+   ],
+   "landmarks": {
+    "header": 0,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Enter your code: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 1440,
+   "status": 200,
+   "height": 1336,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [
+    "bs2-nav__item 194x42 Dashboard",
+    "bs2-nav__item 194x42 Attendance3",
+    "bs2-nav__item 194x42 Classes",
+    "bs2-nav__item 194x42 Reports",
+    "bs2-nav__item 194x42 Sign out"
+   ],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [
+     "Principal portal navigation"
+    ],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 1280,
+   "status": 200,
+   "height": 1336,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [
+    "bs2-nav__item 194x42 Dashboard",
+    "bs2-nav__item 194x42 Attendance3",
+    "bs2-nav__item 194x42 Classes",
+    "bs2-nav__item 194x42 Reports",
+    "bs2-nav__item 194x42 Sign out"
+   ],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [
+     "Principal portal navigation"
+    ],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 1024,
+   "status": 200,
+   "height": 1424,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 768,
+   "status": 200,
+   "height": 1424,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 390,
+   "status": 200,
+   "height": 1426,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app",
+   "width": 320,
+   "status": 200,
+   "height": 1446,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Dashboard"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Dashboard: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app-denied",
+   "width": 1440,
+   "status": 403,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [
+    "bs2-nav__item 194x42 Dashboard",
+    "bs2-nav__item 194x42 Attendance3",
+    "bs2-nav__item 194x42 Classes",
+    "bs2-nav__item 194x42 Reports",
+    "bs2-nav__item 194x42 Sign out"
+   ],
+   "h1": [
+    "Reports"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [
+     "Principal portal navigation"
+    ],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Reports: Baltimore Schools",
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+   ],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app-denied",
+   "width": 390,
+   "status": 403,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Reports"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Reports: Baltimore Schools",
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+   ],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app-compact",
+   "width": 1440,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [
+    "bs2-nav__item 194x36 Dashboard",
+    "bs2-nav__item 194x36 Attendance3",
+    "bs2-nav__item 194x36 Classes",
+    "bs2-nav__item 194x36 Reports",
+    "bs2-nav__item 194x36 Sign out"
+   ],
+   "h1": [
+    "Attendance"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [
+     "Principal portal navigation"
+    ],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Attendance: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  },
+  {
+   "view": "app-compact",
+   "width": 768,
+   "status": 200,
+   "height": 900,
+   "overflow": false,
+   "outsideBoxes": [],
+   "smallTargets": [],
+   "h1": [
+    "Attendance"
+   ],
+   "landmarks": {
+    "header": 1,
+    "nav": [],
+    "main": 1
+   },
+   "fonts": [
+    "Inter",
+    "Bricolage Grotesque"
+   ],
+   "title": "Attendance: Baltimore Schools",
+   "console": [],
+   "errors": [],
+   "outside": [],
+   "bad": []
+  }
+ ],
+ "checks": {
+  "skip": {
+   "first": {
+    "tag": "A",
+    "label": "Skip to main content",
+    "inDialog": false,
+    "ring": true
+   },
+   "after": "main"
+  },
+  "drawer": {
+   "opened": {
+    "open": true,
+    "expanded": "true",
+    "active": {
+     "tag": "BUTTON",
+     "label": "Close navigation",
+     "inDialog": true,
+     "ring": true
+    }
+   },
+   "stops": [
+    "in:Dashboard",
+    "in:Attendance3",
+    "in:Classes",
+    "in:Reports",
+    "in:Sign out",
+    "OUT:Skip to main content Baltimore SchoolsPr",
+    "in:Baltimore SchoolsPrincipal portal, home",
+    "in:Close navigation",
+    "in:Dashboard"
+   ],
+   "drawerTargetsUnder44": [],
+   "afterEsc": {
+    "open": false,
+    "expanded": "false",
+    "active": {
+     "tag": "BUTTON",
+     "label": "Open navigation",
+     "inDialog": false,
+     "ring": true
+    }
+   },
+   "afterClose": {
+    "open": false,
+    "active": {
+     "tag": "BUTTON",
+     "label": "Open navigation",
+     "inDialog": false,
+     "ring": true
+    }
+   },
+   "afterOutside": false,
+   "afterWide": {
+    "open": false,
+    "active": "main"
+   }
+  },
+  "accountChip": {
+   "opened": true,
+   "afterEsc": {
+    "open": false,
+    "active": {
+     "tag": "SUMMARY",
+     "label": "Avery Example, Principal",
+     "inDialog": false,
+     "ring": true
+    }
+   }
+  },
+  "focusRings": [
+   "A:Skip to main content:ring",
+   "A:Baltimore SchoolsSchool portal , home pa:ring",
+   "INPUT::ring",
+   "INPUT::ring",
+   "BUTTON:Sign in:ring",
+   "A:Forgot password?:ring"
+  ],
+  "busy": {
+   "busy": "true",
+   "spinners": 1,
+   "label": "Sign in"
+  },
+  "alertRole": "alert",
+  "passwordValue": "",
+  "fieldError": {
+   "invalid": "true",
+   "describedBy": "Enter the full phone number."
+  }
+ }
+}

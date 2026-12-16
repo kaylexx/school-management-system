@@ -1,0 +1,702 @@
+[
+ {
+  "name": "W-01",
+  "width": 1440,
+  "status": 200,
+  "height": 5326,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [
+   "log: Failed to load resource: the server responded with a status of 404 (Not Found) http://localhost:8091/favicon.ico"
+  ],
+  "errors": [],
+  "outside": [],
+  "bad": [
+   "404 http://localhost:8091/favicon.ico"
+  ],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-1440.jpg"
+ },
+ {
+  "name": "W-01",
+  "width": 1280,
+  "status": 200,
+  "height": 5126,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1280,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-1280.jpg"
+ },
+ {
+  "name": "W-01",
+  "width": 1024,
+  "status": 200,
+  "height": 5285,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1024,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-1024.jpg"
+ },
+ {
+  "name": "W-01",
+  "width": 768,
+  "status": 200,
+  "height": 6673,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 768,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-768.jpg"
+ },
+ {
+  "name": "W-01",
+  "width": 390,
+  "status": 200,
+  "height": 6825,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/img/about-work.jpg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-390.jpg"
+ },
+ {
+  "name": "W-01",
+  "width": 320,
+  "status": 200,
+  "height": 7125,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 320,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Baltimore Schools: one clear place for the school day",
+  "h1": [
+   "One clear place for the school day"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg",
+   "/public/assets/bs2/img/about-work.jpg",
+   "/public/assets/bs2/icons/plus.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-01-320.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 1440,
+  "status": 200,
+  "height": 1840,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-1440.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 1280,
+  "status": 200,
+  "height": 1800,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1280,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-1280.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 1024,
+  "status": 200,
+  "height": 1835,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1024,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-1024.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 768,
+  "status": 200,
+  "height": 2417,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 768,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-768.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 390,
+  "status": 200,
+  "height": 2449,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-390.jpg"
+ },
+ {
+  "name": "W-02",
+  "width": 320,
+  "status": 200,
+  "height": 2543,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 320,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Help: Baltimore Schools",
+  "h1": [
+   "Help"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-02-320.jpg"
+ },
+ {
+  "name": "W-03",
+  "width": 1440,
+  "status": 200,
+  "height": 1718,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Privacy notice: Baltimore Schools",
+  "h1": [
+   "Privacy notice"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-03-1440.jpg"
+ },
+ {
+  "name": "W-03",
+  "width": 768,
+  "status": 200,
+  "height": 2355,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 768,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Privacy notice: Baltimore Schools",
+  "h1": [
+   "Privacy notice"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-03-768.jpg"
+ },
+ {
+  "name": "W-03",
+  "width": 390,
+  "status": 200,
+  "height": 2515,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Privacy notice: Baltimore Schools",
+  "h1": [
+   "Privacy notice"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-03-390.jpg"
+ },
+ {
+  "name": "W-04",
+  "width": 1440,
+  "status": 200,
+  "height": 1706,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Terms of use: Baltimore Schools",
+  "h1": [
+   "Terms of use"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-04-1440.jpg"
+ },
+ {
+  "name": "W-04",
+  "width": 768,
+  "status": 200,
+  "height": 2343,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 768,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Terms of use: Baltimore Schools",
+  "h1": [
+   "Terms of use"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-04-768.jpg"
+ },
+ {
+  "name": "W-04",
+  "width": 390,
+  "status": 200,
+  "height": 2431,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Terms of use: Baltimore Schools",
+  "h1": [
+   "Terms of use"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-04-390.jpg"
+ },
+ {
+  "name": "W-05",
+  "width": 1440,
+  "status": 200,
+  "height": 1510,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Accessibility: Baltimore Schools",
+  "h1": [
+   "Accessibility"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-05-1440.jpg"
+ },
+ {
+  "name": "W-05",
+  "width": 768,
+  "status": 200,
+  "height": 2059,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 768,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Accessibility: Baltimore Schools",
+  "h1": [
+   "Accessibility"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-05-768.jpg"
+ },
+ {
+  "name": "W-05",
+  "width": 390,
+  "status": 200,
+  "height": 2147,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque",
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Accessibility: Baltimore Schools",
+  "h1": [
+   "Accessibility"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-05-390.jpg"
+ },
+ {
+  "name": "W-06",
+  "width": 1440,
+  "status": 404,
+  "height": 900,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 1440,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Page not found: Baltimore Schools",
+  "h1": [
+   "We cannot find this page"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/menu.svg",
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [
+   "log: Failed to load resource: the server responded with a status of 404 (Not Found) http://localhost:8091/not-found.php"
+  ],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-06-1440.jpg"
+ },
+ {
+  "name": "W-06",
+  "width": 390,
+  "status": 404,
+  "height": 1199,
+  "overflowX": false,
+  "outsideBoxes": [],
+  "headerOverlap": false,
+  "scrollWidth": 390,
+  "brokenImages": [],
+  "fonts": [
+   "Inter",
+   "Bricolage Grotesque"
+  ],
+  "title": "Page not found: Baltimore Schools",
+  "h1": [
+   "We cannot find this page"
+  ],
+  "hiddenImages": [
+   "/public/assets/bs2/icons/school-on-dark.svg",
+   "/public/assets/bs2/icons/close.svg"
+  ],
+  "console": [
+   "log: Failed to load resource: the server responded with a status of 404 (Not Found) http://localhost:8091/not-found.php"
+  ],
+  "errors": [],
+  "outside": [],
+  "bad": [],
+  "file": "docs\\engineering\\evidence\\v2-03\\W-06-390.jpg"
+ }
+]

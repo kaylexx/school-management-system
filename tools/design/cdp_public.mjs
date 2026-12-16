@@ -1,10 +1,13 @@
 // Batch V2-01 browser checks for the public website, without the Playwright MCP.
+// Batch V2-03: also W-02 Help and the draft pages W-03 to W-05; optional base URL; hard time limit.
 // Drives the locally installed Playwright Chromium over the DevTools protocol with
 // Node's built-in WebSocket (Node 22+). No dependency is installed.
 // Every host other than localhost is blocked by the resolver rule below.
 //
 //   node tools/design/cdp_public.mjs capture <outDir>   full-page JPEGs per width + per-page facts
 //   node tools/design/cdp_public.mjs checks  <outDir>   keyboard, menu, overflow sweep, headings, targets, contrast
+//   [base]  third argument, default http://localhost/pgcps. With another base (php -S), the not-found page
+//           is requested as /not-found.php, because only Apache sends unknown addresses there.
 //
 // Output: JSON on stdout. Evidence files go to <outDir>.
 import { spawn } from 'node:child_process';
@@ -12,10 +15,15 @@ import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const BASE = 'http://localhost/pgcps';
+
 const CHROME = join(process.env.LOCALAPPDATA || '', 'ms-playwright', 'chromium-1255', 'chrome-win64', 'chrome.exe');
 const PORT = 9333;
-const [mode = 'capture', outDir = 'docs/engineering/evidence/v2-01'] = process.argv.slice(2);
+const [mode = 'capture', outDir = 'docs/engineering/evidence/v2-01', baseArg] = process.argv.slice(2);
+const BASE = (baseArg || 'http://localhost/pgcps').replace(/\/$/, '');
+const NF = baseArg ? '/not-found.php' : '/no-such-page';
+const PAGES = [['W-01', '/'], ['W-02', '/help.php'], ['W-03', '/privacy.php'], ['W-04', '/terms.php'], ['W-05', '/accessibility.php'], ['W-06', NF]];
+// Hard limit: a stuck browser never keeps this script running.
+setTimeout(() => { process.stderr.write('cdp_public: time limit reached\n'); try { chrome.kill(); } catch { /* gone */ } process.exit(2); }, 480000).unref();
 mkdirSync(outDir, { recursive: true });
 
 const dbg = (...a) => process.stderr.write(a.join(' ') + '\n');
@@ -167,6 +175,27 @@ const ACTIVE = `(() => { const a = document.activeElement; if (!a) return null;
     id: a.id || null, inDialog: !!a.closest('dialog'), visible: r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0,
     outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor, boxShadow: cs.boxShadow }; })()`;
 
+const CONTRAST = `(() => {
+    const parse = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+    const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const bgOf = el => { for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('linear')) return 'image'; if (e.classList && (e.classList.contains('ps-hero'))) return 'photo-scrim'; const c = parse(cs.backgroundColor); if (c && c.a >= 1) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+    const rows = []; const seen = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const t = walker.currentNode; if (!t.textContent.trim()) continue;
+      const el = t.parentElement; const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+      if (!r.width || cs.visibility === 'hidden' || el.closest('dialog:not([open])') || el.closest('.ps-visually-hidden, .ps-skip')) continue;
+      const fg = parse(cs.color); const bg = bgOf(el);
+      if (typeof bg === 'string') { rows.push({ text: t.textContent.trim().slice(0, 40), bg, ratio: null }); continue; }
+      const L1 = lum(fg), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10);
+      const large = size >= 24 || (size >= 18.66 && weight >= 700);
+      const k = cs.color + '|' + JSON.stringify(bg) + '|' + large; if (seen.has(k)) continue; seen.add(k);
+      rows.push({ text: t.textContent.trim().slice(0, 40), fg: cs.color, bg: 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')', size, ratio: Math.round(ratio * 100) / 100, need: large ? 3 : 4.5, pass: ratio >= (large ? 3 : 4.5) });
+    }
+    return rows;
+  })()`;
+
 async function checks() {
   const out = {};
 
@@ -226,7 +255,7 @@ async function checks() {
   const widths = [320, 360, 375, 390, 414, 480, 600, 640, 720, 767, 768, 820, 900, 1000, 1023, 1024, 1100, 1200, 1279, 1280, 1366, 1439, 1440, 1600, 1920];
   out.overflow = [];
   for (const w of widths) {
-    for (const p of ['/', '/no-such-page']) {
+    for (const [, p] of PAGES) {
       await load(BASE + p, w);
       const f = await evalJs(`({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
         wide: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > ${w} + 0.5 || r.left < -0.5) && !e.closest('dialog:not([open])') && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5).map(e => e.tagName + '.' + [...e.classList].join('.')) })`);
@@ -235,7 +264,7 @@ async function checks() {
   }
 
   // 5. Structure: landmarks, headings, images, link targets.
-  for (const [label, p] of [['W-01', '/'], ['W-06', '/no-such-page']]) {
+  for (const [label, p] of PAGES) {
     await load(BASE + p, 1440);
     out['structure_' + label] = await evalJs(`(() => ({
       lang: document.documentElement.lang,
@@ -254,29 +283,28 @@ async function checks() {
     }
   }
 
+  // 5b. "On this page" (W-03 to W-05): a link moves to its section and the heading is in view.
+  out.toc = [];
+  for (const w of [1440, 390]) {
+    await load(BASE + '/privacy.php', w);
+    const links = await evalJs(`[...document.querySelectorAll('.ps-document__toc a')].map(a => a.getAttribute('href'))`);
+    for (const href of [links[0], links[links.length - 1]]) {
+      await evalJs(`document.querySelector('.ps-document__toc a[href="${href}"]').focus()`);
+      await ENTER();
+      await sleep(400);
+      out.toc.push({ width: w, href, ...(await evalJs(`(() => { const t = document.querySelector(location.hash); const r = t ? t.getBoundingClientRect() : null; return { hash: location.hash, inView: !!r && r.top >= -1 && r.top < innerHeight }; })()`)) });
+    }
+  }
+
   // 6. Contrast of text on solid backgrounds (text on photos needs review by eye).
+  out.contrastPages = {};
+  for (const [label, p] of [['W-02', '/help.php'], ['W-03', '/privacy.php']]) {
+    await load(BASE + p, 1440);
+    out.contrastPages[label] = await evalJs(CONTRAST);
+  }
   await load(BASE + '/', 1440);
   await evalJs(SETTLE);
-  out.contrast = await evalJs(`(() => {
-    const parse = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
-    const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-    const bgOf = el => { for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('linear')) return 'image'; if (e.classList && (e.classList.contains('ps-hero'))) return 'photo-scrim'; const c = parse(cs.backgroundColor); if (c && c.a >= 1) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
-    const rows = []; const seen = new Set();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const t = walker.currentNode; if (!t.textContent.trim()) continue;
-      const el = t.parentElement; const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-      if (!r.width || cs.visibility === 'hidden' || el.closest('dialog:not([open])') || el.closest('.ps-visually-hidden, .ps-skip')) continue;
-      const fg = parse(cs.color); const bg = bgOf(el);
-      if (typeof bg === 'string') { rows.push({ text: t.textContent.trim().slice(0, 40), bg, ratio: null }); continue; }
-      const L1 = lum(fg), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-      const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10);
-      const large = size >= 24 || (size >= 18.66 && weight >= 700);
-      const k = cs.color + '|' + JSON.stringify(bg) + '|' + large; if (seen.has(k)) continue; seen.add(k);
-      rows.push({ text: t.textContent.trim().slice(0, 40), fg: cs.color, bg: 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')', size, ratio: Math.round(ratio * 100) / 100, need: large ? 3 : 4.5, pass: ratio >= (large ? 3 : 4.5) });
-    }
-    return rows;
-  })()`);
+  out.contrast = await evalJs(CONTRAST);
 
   // 7. Reduced motion and forced colours.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -284,7 +312,7 @@ async function checks() {
   out.reducedMotion = await evalJs(`[...document.querySelectorAll('*')].filter(e => { const cs = getComputedStyle(e); return parseFloat(cs.transitionDuration) > 0.01 || (cs.animationName !== 'none' && parseFloat(cs.animationDuration) > 0.01); }).map(e => e.tagName + '.' + [...e.classList].join('.')).slice(0, 10)`);
   out.scrollBehaviour = await evalJs(`getComputedStyle(document.documentElement).scrollBehavior`);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
-  for (const [name, p, w] of [['W-01-forced-colors', '/', 1440], ['W-06-forced-colors', '/no-such-page', 390]]) {
+  for (const [name, p, w] of [['W-01-forced-colors', '/', 1440], ['W-06-forced-colors', NF, 390], ['W-02-forced-colors', '/help.php', 1440], ['W-03-forced-colors', '/privacy.php', 390]]) {
     await load(BASE + p, w);
     await evalJs(SETTLE);
     const s = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
@@ -325,7 +353,9 @@ try {
   } else if (mode === 'capture') {
     result = [];
     for (const w of [1440, 1280, 1024, 768, 390, 320]) result.push(await capture('W-01', '/', w));
-    for (const w of [1440, 390]) result.push(await capture('W-06', '/no-such-page', w));
+    for (const w of [1440, 1280, 1024, 768, 390, 320]) result.push(await capture('W-02', '/help.php', w));
+    for (const [name, path] of PAGES.slice(2, 5)) for (const w of [1440, 768, 390]) result.push(await capture(name, path, w));
+    for (const w of [1440, 390]) result.push(await capture('W-06', NF, w));
   } else {
     result = await checks();
   }

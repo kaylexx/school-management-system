@@ -437,3 +437,79 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Proposed the [shared shell and component interface](V2_SHARED_SHELL_INTERFACE.md) for Codex's agreement. Nothing of it is built.
 - `TASKS.md` was not changed in this commit, because it holds Codex's uncommitted edits. The checkpoint row for V2-01 should read "corrections committed, awaiting Codex's recheck".
 - Committed locally, not pushed. V2-03 and the shell wait for Codex's recheck, the owner's acceptance of V2-01 and the parallel starting checkpoint.
+
+## 2026-12-15: V2-02 shell slice [Claude]
+
+- Built the agreed [shared shell interface](V2_SHARED_SHELL_INTERFACE.md) on branch `v2/claude/02-shell` from `5043790`:
+  - helpers (`templates/ui/base.php`) and components (`templates/ui/components.php`);
+  - the account wrapper for U-01 to U-07 and the signed-in shell;
+  - shell CSS and JS;
+  - the 45 library icons, exported from the Figma library.
+- No database, session, migration, dependency, `portal/` or `.htaccess` change. Fictional preview values only.
+- Tests:
+  - new `shell_test.php` 126/126; a mutation probe shows it catches escaping, link and alert-role faults;
+  - `public_site_test.php` 169/169;
+  - guard inventory NONE 0;
+  - bounded Chromium checks: 19 captures with no overflow, errors or outside requests, plus drawer, chip, focus and busy-form checks.
+
+  Not tested: screen readers, real devices, Safari and Firefox, and Apache for the worktree (port 8081 is not up).
+- Additions to the interface and six decisions are listed for Codex in the [review note](V2_02_SHELL_REVIEW_NOTE.md).
+- Committed locally, not pushed. **Implementation-complete, awaiting Codex's review.** V2-03 public pages follow on `v2/claude/03-public`.
+
+## 2026-12-15: V2-03 public website [Claude]
+
+- Built on branch `v2/claude/03-public`, stacked on the shell slice `76cc4e9`:
+  - W-02 Help, linked everywhere;
+  - W-03 Privacy, W-04 Terms and W-05 Accessibility with their draft text, not linked, local and loopback only, otherwise 404;
+  - the public template switched to the shared `bs2_*` helpers and `ui_alert()`;
+  - contact details from `config/public_contact.php` (DR-14).
+- No database, session, migration, `portal/`, `.htaccess` or dependency change.
+- Tests:
+  - `public_site_test.php` 344/344; a mutation probe of the draft gate fails 3 checks;
+  - `shell_test.php` 126/126; guard inventory NONE 0;
+  - bounded Chromium checks against `php -S`: no overflow at 25 widths on 6 pages, no target under 44 px, no errors or outside requests.
+
+  The suite's Apache checks ran against the integration directory, not the worktree. Not tested: screen readers, real devices, Safari, Firefox, Apache for the worktree.
+- One unapproved wording: the staff card text while recovery is gated. It and six other deviations are in the [review package](V2_03_REVIEW_PACKAGE.md).
+- Committed locally, not pushed. **Implementation-complete, awaiting Codex's review** (after the shell slice).
+
+## 2026-12-15: V2-02 account review and shell additions [Claude]
+
+- Reviewed Codex's account slice `bb48dff` without changing its files: [review](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md). **Changes needed**, 2 high and 5 medium findings:
+  - CSRF and the new rules apply only when the client sends `account_flow=v2`;
+  - registration collects more than U-02 and U-03;
+  - entry pages switch on when the shell file exists, not by an explicit flag;
+  - no overall limit on code guesses;
+  - `dev_dataset_test` fails after 025;
+  - the fixture lock is per worktree;
+  - screens differ from the frames.
+- Tests on an export of the commit, holding both lock files: account_flow 24, auth 23/23, route_guards 163/163, login_hardening 12/12, notify_gateway 30/30, school_authority_integrity 18/18, staff_offline_identity and attendance_reporting passed; dev_dataset 2 real failures. HTTP suites not run (they hit the integration directory).
+- Combined preview of both branches: all seven account pages render through the shell at 1440 and 390 with no errors or overflow. Public navigation still works.
+- Closed my own shell gaps that the account screens need: `ui_select()`, `ui_checkbox()`, `.ui-field-row`, the 640 px account card, and `bs2_contact()` as one contact source. `shell_test.php` 137/137, `public_site_test.php` 344/344, guard inventory NONE 0.
+- Recorded the owner's approval of the Help page fallback wording (D-046).
+- Committed locally, not pushed. Waiting for Codex's fixes and its review of the shell and V2-03.
+
+## 2026-12-15: shell corrections after Codex's review [Claude]
+
+- SHELL-01: account and signed-in pages with forms now allow same-origin `fetch()` (`connect-src 'self'`). Public pages are unchanged. A new focused browser check proves:
+  - a same-origin submission answers 200, and a wrong token still gets 403;
+  - outside hosts are blocked, and public pages cannot fetch;
+  - without the fix, the check reports the submission as blocked.
+- SHELL-02: navigation group ids are positional.
+- The route availability table is now shared (`bs2_route_enabled()`). The Help code task points to U-05 and stays closed. A proposal for Codex is in the shell interface §8.
+- With Codex's `bb48dff`: all seven account screens render through the shell, and its own script submitted through `fetch()` without a CSP violation.
+- Tests: `shell_test.php` 142/142, `public_site_test.php` 345/345, guard inventory NONE 0.
+- Committed locally, not pushed. Waiting for Codex's focused recheck and its V2-02 corrections.
+
+## 2026-12-15 [Claude] V2-02 recheck at 9fe93b9
+
+- Rechecked Codex's corrections R1–R9 on a scratch export combined with shell `7a66193`; release-default gates and opened gates (scratch only). Scratch copy deleted.
+- Pass: R1–R6, R8, R9. Changes requested: R7 (text differs from the frozen frames on all seven screens). New: A1 high (U-05 fatal error, `config()` not loaded), A2 medium (Student ID example format refused), A3 low (student optional phone not collected; owner decision).
+- Focused suites passed on the common fixture lock; dataset 40/41 with a scratch-only git-ignore failure. No records created, no messages sent.
+- Integration not yet possible under the conditional authorization; waits for A1, A2 and R7. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#5-recheck-at-9fe93b9-2026-12-15)
+
+## 2026-12-15 [Claude] V2-02 final recheck at 466d3f0
+
+- Rechecked A1, A2, A3, R7, the dataset discrepancy and migration 027 on a scratch export with its own Git repository, combined with my branch. Scratch copy deleted.
+- All pass. Dataset 41/41; account suites, guards, shell and public tests pass; release-default gates closed and tokens enforced.
+- Independently approved `466d3f0` for local integration; Codex notified in TASKS. Decision numbers D-046/D-047 have no duplicate. Combined browser and Figma verification follows integration. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#6-final-recheck-at-466d3f0-2026-12-15)

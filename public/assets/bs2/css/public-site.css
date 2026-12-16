@@ -709,8 +709,87 @@ a.ps-logo { min-height: 44px; } /* 44 px target; the 40 px tile is centred in it
   .ps-notfound .ps-actions { width: auto; }
 }
 
+/* ---------- Help and document pages (W-02 to W-05, Batch V2-03) ---------- */
+/* Title band under the solid header: 48 above and 64 below the text at 1440, 24 and 48 on phones. */
+.ps-titleband { background: var(--bs2-surface-feature); color: var(--bs2-text-on-feature); }
+.ps-titleband__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs2-space-stack-s);
+  padding-top: var(--bs2-space-section-m);
+  padding-bottom: var(--bs2-space-section-xl);
+}
+.ps-titleband__title { font: var(--bs2-public-type-section-title); }
+@media (min-width: 768px) {
+  .ps-titleband__text { padding-top: var(--bs2-space-section-xl); padding-bottom: var(--bs2-space-section-2xl); }
+}
+
+/* Heading block, then content, 48 apart (W-02 sections). */
+.ps-stack { display: flex; flex-direction: column; gap: var(--bs2-space-section-xl); }
+.ps-title--sub { font: var(--bs2-type-display-page-title-mobile); } /* 32/40 in every W-02 frame */
+.ps-muted { color: var(--bs2-text-secondary); }
+
+/* "I cannot sign in" cards: white, 24 inside, 12 between lines. */
+.ps-helpcards { display: grid; gap: var(--bs2-public-card-gap); }
+.ps-helpcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bs2-space-stack-s);
+  padding: var(--bs2-space-inset-2xl);
+  background: var(--bs2-surface-raised);
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-radius-tiny);
+}
+.ps-helpcard img { width: 24px; height: 24px; }
+.ps-helpcard h3 { font: var(--bs2-type-heading-section); }
+.ps-helpcard p { color: var(--bs2-text-secondary); }
+@media (min-width: 1024px) {
+  .ps-helpcards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Medium button (Button/Medium): 44 high. */
+.ps-btn--medium { min-height: 44px; padding: var(--bs2-space-inset-s) var(--bs2-space-inset-l); }
+
+/* Two columns of 600 with the column gap; one column on phones and tablets. */
+.ps-split { display: grid; gap: var(--bs2-space-stack-xl); }
+.ps-split__col { display: flex; flex-direction: column; gap: var(--bs2-space-stack-l); min-width: 0; }
+@media (min-width: 1024px) {
+  .ps-split { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--bs2-public-column-gap); }
+  .ps-split--single { grid-template-columns: minmax(0, 600px); }
+}
+.ps-route__tile--icon { color: var(--bs2-action-primary); }
+
+/* Key value list: label and value side by side, 12 apart. */
+.ps-keyvalue { display: flex; flex-direction: column; gap: var(--bs2-space-stack-s); margin: 0; }
+.ps-keyvalue div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bs2-space-inline-s); align-items: baseline; }
+.ps-keyvalue dt { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ps-keyvalue dd { margin: 0; font: var(--bs2-type-body-default); overflow-wrap: anywhere; }
+
+/* Document: "On this page" (280) beside the reading column (720); stacked on phones and tablets. */
+.ps-document { display: grid; gap: var(--bs2-space-stack-2xl); }
+.ps-document__toc { display: flex; flex-direction: column; gap: var(--bs2-space-stack-2xs); }
+.ps-document__toc h2 { font: var(--bs2-type-heading-card); }
+.ps-document__toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bs2-text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ps-document__toc a:hover { text-decoration-thickness: 2px; }
+.ps-document__text { display: flex; flex-direction: column; gap: var(--bs2-space-stack-2xl); min-width: 0; max-width: 720px; }
+.ps-document__section { display: flex; flex-direction: column; gap: var(--bs2-space-stack-s); scroll-margin-top: var(--bs2-space-stack-l); }
+.ps-document__section h2 { font: var(--bs2-type-heading-section); }
+.ps-document__section p { color: var(--bs2-text-secondary); }
+.ps-document__section p.ps-pending { color: var(--bs2-feedback-warning-ink); }
+@media (min-width: 1024px) {
+  .ps-document { grid-template-columns: 280px minmax(0, 720px); column-gap: var(--bs2-public-column-gap); align-items: start; }
+}
+
 /* ---------- Forced colours ---------- */
 @media (forced-colors: active) {
-  .ps-card, .ps-panel, .ps-faq details, .ps-route, .ps-signin__card, .ps-label, .ps-btn, .ps-menu-button { border: 1px solid CanvasText; }
+  .ps-card, .ps-panel, .ps-faq details, .ps-route, .ps-signin__card, .ps-helpcard, .ui-alert, .ps-label, .ps-btn, .ps-menu-button { border: 1px solid CanvasText; }
   .ps-hero__media::after, .ps-signin > .ps-photo::after { background: none; }
 }
