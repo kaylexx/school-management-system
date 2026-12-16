@@ -301,18 +301,12 @@ if ($probe === false) {
     [$code, $location] = $head('/pgcps/index.html?from=old');
     check($code === 301 && $location === 'http://localhost/pgcps/?from=old', "The redirect keeps the query ($location)");
 
-    // The return-home link of the existing enrollment page reaches W-01.
-    $enroll = @file_get_contents('http://localhost/pgcps/portal/student_enroll.php', false, $ctx);
-    preg_match('/<div class="enrollment-logo">\s*<a href="([^"]+)"/', (string) $enroll, $m);
-    $link = $m[1] ?? '';
-    check($link === '../index.html', "The enrollment page still links home with ../index.html ($link)");
-    $target = '/pgcps/portal/' . $link;
-    while (str_contains($target, '/../')) {
-        $target = preg_replace('#/[^/]+/\.\./#', '/', $target, 1);
-    }
-    [$code, $location] = $head($target);
-    $final = @file_get_contents($location !== '' ? $location : 'http://localhost/', false, $ctx);
-    check($code === 301 && is_string($final) && str_contains($final, 'One clear place'), "The enrollment home link ($target) ends on W-01");
+    // Enrollment uses the shared release gate. The former root address still redirects.
+    [$enrollCode] = $head('/pgcps/portal/student_enroll.php');
+    check($enrollCode === 404, 'Enrollment is closed under the release-default registry');
+    [$homeCode, $homeLocation] = $head('/pgcps/index.html');
+    $final = @file_get_contents($homeLocation !== '' ? $homeLocation : 'http://localhost/', false, $ctx);
+    check($homeCode === 301 && is_string($final) && str_contains($final, 'One clear place'), 'Former homepage ends on W-01');
     $body = @file_get_contents('http://localhost/pgcps/portal/no-such.php', false, $ctx);
     check(is_string($body) && !str_contains($body, 'We cannot find this page'), 'portal/ keeps its own not-found behaviour');
 }
