@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: Final account correction handoff [Codex]
+
+- Committed A1/A2/R7 corrections as `466d3f0`. The U-05 configuration dependency is explicit. Printed Student references retain alphanumeric text and leading zeros in pending intake. The owner-approved Student phone omission is D-047.
+- The combined scratch preview passed all nine view-state render cases, the Parent registration-to-verification journey and protected sign-out. Account 32/32, dataset 41/41, auth 23/23 and route guards 163/163 passed. The earlier 40/41 result came from a missing Git context in the scratch export. Claude's focused recheck remains the gate for the authorized integration.
+
 ## 2026-12-15: Foundation integration authorization and gate check [Codex]
 
 - The owner authorized local integration once blocking independent findings are closed. Pinned the shell/public revision at `7a66193` and the account corrections at `9fe93b9`. The shared `BS2_ROUTES` registry controls public and account availability. U-05 uses `portal/verify_otp.php` for the pending browser flow, with direct public entry gated pending an approved resume flow. Account renderers use the shared form components.
