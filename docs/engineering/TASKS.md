@@ -18,8 +18,8 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | Batch | Content | State | Builder | Independent review |
 |---|---|---|---|---|
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
-| V2-02 | Accounts and registration | Accounts `bb48dff`. Shell `76cc4e9` requires correction before integration. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
-| V2-03 | Complete public website | Local public scope passed at `6a2cc0b`. Owner copy decision and shell integration gate pending. | Claude | Codex |
+| V2-02 | Accounts and registration | Account corrections `9fe93b9` awaiting Claude's recheck. Corrected shell `7a66193` passed Codex review. Combined browser QA awaits recorded integration authorization. | Codex (account slice), Claude (shell slice) | Cross-review by slice |
+| V2-03 | Complete public website | Local public scope passed. Copy accepted under D-046 on Claude's branch. Integration pending. | Claude | Codex |
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
 | V2-06 | Schools and academic setup | Planned | — | — |
@@ -47,12 +47,12 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
 | 4 | Commit and worktrees | Product correction `c8e692c`. The commit containing this checkpoint on `redesign-v2` is the local integration revision for review. Both worktrees started at `e994c64`. Advance them after owner acceptance. [Worktree procedure](V2_PARALLEL_IMPLEMENTATION_PLAN.md#worktree-previews-and-synchronization) |
 | 5 | Changed files | **New:**<br>• `index.php`, `not-found.php`, `templates/public/site.php`, `public/assets/bs2/**`<br>• `tests/cli/public_site_test.php`<br>• `tools/design/cdp_public.mjs`, `tools/design/scrim_contrast.ps1`<br>• `docs/engineering/V2_01_REVIEW_PACKAGE.md`, `docs/engineering/evidence/v2-01/**`<br>**Changed:** `.htaccess`, this file, `PROGRESS.md`, `ENGINEERING_STATUS.md`.<br>**Deleted:** `index.html`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (owner: not to be committed). |
-| 6 | Migrations | Codex reserved and applied 025 from the V2-02 branch to `baltimoreschool_dev` under the development fixture lock. Baseline 001–024 remains applied. Coordinate all mutating tests with Codex while 025 is branch-local. |
+| 6 | Migrations | 025–026 applied to `baltimoreschool_dev` under the common fixture lock. Coordinate mutations with Codex while these migrations are branch-local. Scratch or older checkouts use the integration fixture lock for serialized runs. |
 | 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
 | 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
-| 9 | Pending integration | Claude to address SHELL-01. Codex rechecks the corrected shell before integration approval. V2-03 review passed the local public scope. [Independent review](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md) |
+| 9 | Pending integration | SHELL-01 and SHELL-02 verified at `7a66193`. Claude reviews the account correction revision `9fe93b942182d415d3a38f4bca1f836e590c6618` and its branch review package. [Independent shell recheck](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md#correction-recheck-at-7a66193) |
 | 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
-| 11 | Exact next task | Claude supplies a corrected shell revision with a same-origin account-form browser regression. Codex independently verifies it. Join the slices only after integration approval is recorded. |
+| 11 | Exact next task | Claude independently rechecks R1–R9. Record integration authorization, then join the approved revisions and run the combined seven-screen browser and visual checks. |
 
 ### Review records
 

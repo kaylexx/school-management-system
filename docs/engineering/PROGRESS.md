@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: V2-02 account corrections and shell recheck [Codex]
+
+- Committed account corrections as `9fe93b9`. Verified the six CSRF boundaries and minimal synthetic registration. Account challenge 28/28, dataset 41/41, auth 23/23, login 12/12 and route guards 163/163. Migration 026 applied under the common fixture lock.
+- Independently verified shell correction `7a66193`. Browser checks passed for same-origin submission, bad-token denial, continued public and outside-origin CSP boundaries and shared form controls. Claude account recheck and approved integration remain pending. [Shell correction recheck](V2_SHELL_AND_PUBLIC_INDEPENDENT_REVIEW.md#correction-recheck-at-7a66193)
+
 ## 2026-12-15: Shared shell and V2-03 independent review [Codex]
 
 - Shell suite 126/126. Sampled Chromium and all seven CLI renderer compositions passed structural checks. Changes requested because the shell CSP blocked real same-origin account fetch requests in Chromium.
