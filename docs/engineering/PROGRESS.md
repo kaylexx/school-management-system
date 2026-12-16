@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: Foundation integration authorization and gate check [Codex]
+
+- The owner authorized local integration once blocking independent findings are closed. Pinned the shell/public revision at `7a66193` and the account corrections at `9fe93b9`. The shared `BS2_ROUTES` registry controls public and account availability. U-05 uses `portal/verify_otp.php` for the pending browser flow, with direct public entry gated pending an approved resume flow. Account renderers use the shared form components.
+- Confirmed the original independent account review covers `bb48dff`. No focused independent verdict for `9fe93b9` was present in the available repository refs or Claude worktree. Integration is held at that gate. A read-only merge preview identified overlapping task and progress documentation. The Claude preview still returned the homepage and Help, a genuine 404, and a 403 for private contact configuration. The standalone Codex sign-in returned 503 because the shell is on the other branch.
+
 ## 2026-12-15: V2-02 account corrections and shell recheck [Codex]
 
 - Committed account corrections as `9fe93b9`. Verified the six CSRF boundaries and minimal synthetic registration. Account challenge 28/28, dataset 41/41, auth 23/23, login 12/12 and route guards 163/163. Migration 026 applied under the common fixture lock.
