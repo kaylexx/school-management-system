@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: V2-01 correction verification and parallel release preparation [Codex]
+
+- Verified Claude's `c8e692c` corrections. Public-site suite 169/169, five focused baseline suites passed, and fresh browser checks verified the 44 px targets and responsive text contrast. Recommend owner acceptance. [Independent recheck](V2_01_INDEPENDENT_REVIEW.md#final-correction-recheck)
+- Confirmed the shared shell boundary and resolved CSRF, display labels and account entry paths. Recorded release scope, exclusive ownership, serialized synthetic database use and the per-worktree preview procedure. Both worktrees advance after owner acceptance. [Shell interface](V2_SHARED_SHELL_INTERFACE.md) · [Parallel workflow](V2_PARALLEL_IMPLEMENTATION_PLAN.md)
+
 ## 2026-12-12: B1-09 Admin and Principal guard integration [Codex]
 
 - Added early server-side guards to 22 Admin routes and five Principal pages, including three mixed action branches. Admin layout includes are web-denied directly. Public ingress was classified without reclassifying it as secure.

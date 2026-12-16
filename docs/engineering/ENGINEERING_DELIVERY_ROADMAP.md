@@ -61,6 +61,8 @@ Old pages that check only the role. When a new screen is ready, its old page is 
 
 ## Batches in order
 
+The [approved parallel workflow](V2_PARALLEL_IMPLEMENTATION_PLAN.md) maps builder ownership and review gates onto this sequence. Each implementation slice follows its own activation gates.
+
 A session is one focused pass of building or reviewing with a clear result. It is not a day.
 
 | Batch | Content | Primary screens | Dependencies and gates |
@@ -135,6 +137,8 @@ The [first implementation assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) is 
 
 ### V2-02 Accounts and registration
 
+**Preparation checkpoint.** Codex owns account flows and tests. Claude owns the single visual shell and component library. Start application changes after independent V2-01 correction verification, owner acceptance of V2-01, confirmation of the parallel checkpoint by both agents, and agreement on the interface below.
+
 | # | Field | Content |
 |---|---|---|
 | 1 | Objective | Shared authenticated shell, safe login and logout, registration for Parent and Student, and activation and recovery for staff. Apply the [landing and error contract](V2_READINESS_RESOLUTION.md#safe-landing-and-failure-contract). |
@@ -151,7 +155,24 @@ The [first implementation assignment](V2_01_PUBLIC_FOUNDATION_ASSIGNMENT.md) is 
 | 12 | Handoff and completion | Old forms replaced at the same addresses. The registration suite is updated without weakening any check. |
 | 13 | Dependencies and blockers | **Production only:** terms and privacy notice (DR-13) before registration opens. Real email sending. |
 
+#### Account preparation and shared shell interface
+
+References are frozen revision `2433006820938802442`, library 5.0.1, the [U-01–U-07 desktop/mobile and state frames](../design-system/V2_FINAL_HANDOFF.md#sign-in-and-registration-1), and the [screen specifications](../design-system/SCREEN_SPECIFICATIONS.md#u-01-sign-in). The expanded family copy and eligibility for U-07 belong to V2-11. U-04 includes confirmed and failure states. An already-confirmed outcome uses proof of the completed flow and reveals nothing from an email lookup.
+
+| Area | Keep | Build or reconcile in V2-02 |
+| --- | --- | --- |
+| U-01 | Existing `auth_sign_in()`, eligible hash upgrade, session renewal and revocation, shared role guards, JSON response shape and generic credential failure | Approved UI and local assets, safe landing resolver and guarded fallback, route-key allowlist, role/scope recheck on return, and neutral error states. Legacy Principal aggregates remain outside the resolver. |
+| U-02/U-03 | Parent/Student-only role allowlist, fresh Student identity, pending family intent and verified placement boundaries, notification gateway | Minimal forms, no medical/address collection required by the legacy form, generic duplicate and Student-ID outcomes, central new-password validation. Align the documented character rule with the current byte-safe hash boundary for multibyte input before coding. Apply new rules to password creation/update and preserve existing sign-in compatibility. |
+| U-04/U-05 | Existing endpoint addresses and response keys where safe, verification states and notification simulation | Replace plaintext verification codes with a keyed digest and bounded transactional attempt/resend/expiry state. Use opaque flow references outside email addresses in URLs, a server-enforced 60-second resend wait, atomic one-use redemption and invalidation on resend or email change, and a safe transition for outstanding legacy challenges. Agree response changes where legacy outcomes reveal identity. |
+| U-06/U-07 | Existing scoped staff invitation, activation/recovery service, generic recovery responses, one-use tokens, channel authority and session epoch invalidation | Approved forms, accessible errors, confirmation and status states. Keep family online recovery gated for V2-11. A changed email must be reconfirmed before it becomes a trusted channel. |
+
+**Interface offered to Claude for confirmation.** Claude owns shared PHP wrappers, token and component styles, navigation/drawer behavior, typography and accessible field, alert and state rendering. Codex owns the U-screen templates and entry points, view-model mapping, validation, CSRF, credentials/session services, route resolver and migration coordination. Agree exact paths before editing. The public account wrapper receives title, main-content slot, public back-link and status/alert slots. The protected shell receives authorized display labels, a server-filtered navigation list with current item, logout action, page header and main-content/state slots. The shell never computes permissions, receives credentials or performs database reads for account pages. Field rendering accepts stable IDs, label, hint/error references, autocomplete and disabled/busy state. Codex supplies safe content and uses Claude’s single implementation. Claude and Codex record agreement and one owner per file on the task board.
+
+**Acceptance evidence.** Review frozen desktop and mobile layouts, 320 px reflow, 200% text, focus and reduced motion, labels and error announcements, password manager/paste and OTP autofill. Exercise all five safe sign-in landings and fallback/denial paths, supported request contracts, duplicate/enumeration cases, malformed and exhausted challenges, expiry/replay/resend races, changed email and staff session revocation. Use only synthetic data and simulated delivery. No live account or family recovery rollout is included.
+
 ### V2-03 Public website
+
+**Release scope.** Claude owns W-02 Help, W-03 Privacy, W-04 Terms and W-05 Accessibility, public wrappers/navigation and their tests. Shell work is a separate Claude-owned V2-02 slice governed by the [agreed interface](V2_SHARED_SHELL_INTERFACE.md). Public content can prepare against existing accepted destinations and the shell helper signatures. Migration to shared helpers waits for the helper commit. Release requires owner acceptance of V2-01 and batch authorization. Verify responsive and accessible links/menu, truthful help and recovery states, missing-content fallbacks, genuine 404, public/portal route regression and frozen design fidelity. Gate legal and institutional claims and retain existing approved pages until their replacements are accepted.
 
 | # | Field | Content |
 |---|---|---|

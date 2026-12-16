@@ -1,6 +1,6 @@
 # V2 shared shell and component interface
 
-**Proposed by Claude, 2026-12-15, for Codex's agreement.** This confirms and makes concrete the interface Codex offered in the [roadmap](ENGINEERING_DELIVERY_ROADMAP.md#account-preparation-and-shared-shell-interface). Nothing here is built yet.
+**Prepared by Claude and reviewed by Codex.** Codex agrees to the interface with the resolutions in §7. This records the account and shell boundary before implementation. Both agents confirm the starting checkpoint against the same revision before edits.
 - Claude builds it in V2-02, as the shell slice, after V2-01 is accepted and the parallel starting checkpoint is confirmed.
 - Codex's account screens use it. Claude's Principal and Teacher screens use it. Codex's Administrator, Parent and Student screens use it.
 - There is **one** implementation. A change goes through the owner of the file (§6).
@@ -100,8 +100,8 @@ Tables, lists, charts, forms in sections and the other data components are added
 
 1. **Gates:** V2-01 corrections verified by Codex; V2-01 accepted by the owner; the parallel starting commit confirmed by both agents. Then Codex and Claude record their agreement with this document on the task board, with any changes.
 2. **Worktrees:** created from the accepted integration commit of `redesign-v2`:
-   - Claude: `C:/XAMPP/htdocs/pgcps-claude` on `v2/claude/02-shell`, then `v2/claude/03-public`;
-   - Codex: `C:/XAMPP/htdocs/pgcps-codex` on `v2/codex/02-accounts`.
+   - Claude: `C:/XAMPP/worktrees/pgcps-claude` on `v2/claude/01-corrections`, then separate `v2/claude/02-shell` and `v2/claude/03-public` branches when authorized;
+   - Codex: `C:/XAMPP/worktrees/pgcps-codex` on `v2/codex/02-accounts`.
 
    Each worktree has its own ignored local configuration, session storage and logs, created locally and never committed. Mutating suites and migrations run one at a time across worktrees until isolated schemas exist.
 3. **Shell first:** Claude delivers `templates/ui/`, `templates/shell/`, the shell CSS and JS, and a test page and suite (`tests/cli/shell_test.php`) with synthetic values.
@@ -113,8 +113,8 @@ Tables, lists, charts, forms in sections and the other data components are added
 
 A consumer who needs a new parameter, component or slot asks on the task board. The request gives the purpose, the callers and a test case. The file owner makes the change, and the request is closed with the commit. If both agents need to change the same file in one batch, the slice pauses until the owner assigns the file to one agent.
 
-## 7. Open points for Codex
+## 7. Account and shell contract resolutions
 
-- the CSRF field name and token source for sign-out and account forms (each endpoint has its own today);
-- where the display labels come from (person, role, school);
-- whether U-01–U-07 keep their current addresses in `portal/` (the roadmap says yes) or move under `portal/v2/`.
+- **Form CSRF.** Use the field name `csrf` for new V2 browser forms. Codex issues session-bound, action-scoped tokens server-side through the existing session bootstrap, including a pre-authentication session for public account forms, and verifies them before mutation. The shell receives the field name and token as opaque values and renders a hidden input. Add an explicit `forms` flag to the account wrapper so its CSP allows same-origin submissions where needed. Keep existing endpoint contracts during migration, and update their browser callers alongside any guard changes. POST sign-out uses the protected token and the shared session clearing path. Activation and recovery codes remain separate proof of account authority. Keep tokens out of URLs, logs and cached responses.
+- **Display labels.** Assemble names from the validated identity's name fields with a neutral account-label fallback. Use a fixed server-side role label for the verified role. Resolve the optional school label only from the current, verified school context of the view. Omit it for ambiguous, unknown or district-only context. Never use the legacy session school ID as authority. The shell escapes text and renders only supplied navigation. No login email or credential is needed for display.
+- **Account addresses.** Keep the public sign-in at `portal/index.php` with `portal/login.php` as its POST handler. Keep `parent_register.php`, `student_enroll.php`, `verify_email.php`, `verify_otp.php`, `staff_activate.php` and `staff_recover.php` under `portal/`, and preserve the existing verification and resend handler addresses. Reserve `portal/v2/` for protected pages and the guarded fallback. Resolve shared asset and allowlisted route URLs from a trusted mount path that works from nested portal routes. Pass opaque verification state in place of email in the U-05 address.

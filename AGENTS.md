@@ -14,8 +14,8 @@ Shared operating guide for every AI agent working in this repository (Codex, Cla
 
 | Area | Responsible | Other agent |
 |---|---|---|
-| **Building Version 2.0:** frontend, backend, migrations, tests and corrections | **Claude** | Codex builds only when the owner assigns a batch, for example when Claude is not available. It continues from the checkpoint. |
-| **Independent review:** code, security, authorization, functional and regression tests | **Codex** | Claude reviews what Codex builds |
+| **Building Version 2.0:** public website, shared application shell and visual components, Principal and Teacher | **Claude** | Codex independently reviews Claude's slices |
+| **Building Version 2.0:** authentication and registration, Administrator, Parent, Student and migration coordination | **Codex** | Claude independently reviews Codex's slices |
 | **Engineering foundation** of Batch 01B and its documents | Codex wrote it. Both keep it and extend it. | — |
 | **Design:** design system, Figma, specifications, design checks | **Claude** | Codex reports findings |
 | Direction, scope, start of each batch, acceptance, credentials, production, system settings | **Project owner** | Prepare instructions only |
@@ -27,7 +27,7 @@ Shared operating guide for every AI agent working in this repository (Codex, Cla
 ## Implementation rules
 
 1. **Permission first.** A batch starts only after the owner authorizes it by its ID. Permission for one batch is not permission for the next.
-2. **One owner for each batch.** The name is in the [batch table](docs/engineering/TASKS.md#implementation-version-20). Nobody else edits the files of that batch until it is handed over.
+2. **One owner per batch or explicitly assigned slice.** The [task board](docs/engineering/TASKS.md#implementation-version-20) records the builder and reviewer. Shared batches use separate path ownership. Use the approved [parallel workflow](docs/engineering/V2_PARALLEL_IMPLEMENTATION_PLAN.md).
 3. **Same sources for both:** [roadmap](docs/engineering/ENGINEERING_DELIVERY_ROADMAP.md), [decision register](docs/design-system/DECISION_REGISTER.md), [design handoff](docs/design-system/V2_FINAL_HANDOFF.md), [engineering handoff](docs/engineering/BATCH_01B_ENGINEERING_HANDOFF.md). If two sources disagree, stop that part and write it down. For data and permissions, the engineering handoff is right.
 4. **Look before work:** `git status`, the last commits, the checkpoint and the migration status. Never overwrite, revert, stage or commit changes of the other agent.
 5. **Extend, do not replace.** Use the existing guards, transactions, school authority and record checks. No second version of a shared component or service, no new framework, no weaker check to make a test pass.
