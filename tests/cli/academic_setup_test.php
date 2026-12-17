@@ -100,6 +100,9 @@ try {
         VALUES (?,1,?,'draft',UTC_TIMESTAMP(6))",[$lesson,$teacher]);
     setup_denies(fn()=>$change('closed-day-add',['year'=>$year,'name'=>'Unallowed closure','begins'=>'2080-12-01','ends'=>'2080-12-01']),
         SchoolStateConflict::class,'saved attendance blocks a district closure');
+    school_query($db,'DELETE FROM attendance_session_revision WHERE session_id=?',[$lesson]);
+    setup_denies(fn()=>$change('closed-day-add',['year'=>$year,'name'=>'Unallowed closure','begins'=>'2080-12-01','ends'=>'2080-12-01']),
+        SchoolStateConflict::class,'an unmarked verified lesson also blocks a district closure');
     $change('closed-day-add',['year'=>$year,'name'=>'District closure','begins'=>'2080-11-01','ends'=>'2080-11-01']);
     setup_denies(fn()=>$change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open']),InvalidArgumentException::class,'unapproved school exception denied');
     $change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open','approval'=>'Synthetic decision','reason'=>'Approved teaching day']);
@@ -119,10 +122,15 @@ try {
         'district approval applies before the school exception takes effect');
     setup_expect(json_decode(academic_effective_scale($db,$actor,$school,$year,'2080-08-03')['bands'],true)['A']===92,
         'effective approved school exception overrides district scale');
-    $change('year-current',['year'=>$year,'confirm'=>'1']);
+    academic_setup_change($db,$actor,$school,'year-current',['year'=>$year,'confirm'=>'1'],new DateTimeImmutable('2080-08-01'));
+    setup_expect(academic_day_status($db,$school,'2080-11-01') === 'open'
+        && academic_day_status($db,$other,'2080-11-01') === 'closed'
+        && academic_day_status($db,$school,'2079-11-01') === 'unknown','school opening overrides the district closure and missing calendar is unknown');
     $change('year-add',['name'=>'Fictional second year','begins'=>'2081-08-01','ends'=>'2082-06-30']);
     $next = (int)school_query($db,"SELECT year_id FROM academic_year WHERE organization_id=? AND status='planned'",[$org])->fetchColumn();
-    $change('year-current',['year'=>$next,'confirm'=>'1']);
+    setup_denies(fn()=>academic_setup_change($db,$actor,$school,'year-current',['year'=>$next,'confirm'=>'1'],
+        new DateTimeImmutable('2081-04-01')),SchoolStateConflict::class,'early rollover is refused during the current school year');
+    academic_setup_change($db,$actor,$school,'year-current',['year'=>$next,'confirm'=>'1'],new DateTimeImmutable('2081-08-01'));
     setup_expect((int)school_query($db,"SELECT COUNT(*) FROM academic_year WHERE organization_id=? AND status='current'",[$org])->fetchColumn()===1,'exactly one current year after rollover');
     setup_expect(school_query($db,'SELECT status FROM academic_year WHERE year_id=?',[$year])->fetchColumn()==='closed','previous year preserved as closed');
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_grading_scale WHERE year_id=? AND approved_at IS NOT NULL',[$year])->fetchColumn()===2,'prior grading versions retained');

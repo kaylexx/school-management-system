@@ -104,10 +104,10 @@ function academic_bands(array $input): array
     return $bands;
 }
 
-function academic_setup_change(PDO $db, int $actor, int $school, string $action, array $input): void
+function academic_setup_change(PDO $db, int $actor, int $school, string $action, array $input, ?DateTimeImmutable $now = null): void
 {
     $district = in_array($action, ['year-add','year-current','year-delete','term-add','closed-day-add','grade-add','district-scale-save','district-scale-approve'], true);
-    school_transaction($db, [$actor], static function () use ($db,$actor,$school,$action,$input,$district): void {
+    school_transaction($db, [$actor], static function () use ($db,$actor,$school,$action,$input,$district,$now): void {
         $scope = academic_scope($db, $actor, $school);
         if ($scope === null) {
             throw new SchoolScopeDenied();
@@ -124,7 +124,7 @@ function academic_setup_change(PDO $db, int $actor, int $school, string $action,
             'school-details-save' => academic_school_details_write($db, $verified, $input),
             'contact-confirm' => academic_contact_write($db, $school, $actor, $input),
             'year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'
-                => academic_calendar_write($db, $org, $school, $action, $input),
+                => academic_calendar_write($db, $org, $school, $action, $input, $now),
             'grade-add','class-add','class-save','class-archive' => academic_class_write($db, $org, $school, $action, $input),
             'district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'
                 => academic_scale_write($db, $org, $district ? null : $school, $action, $input),
@@ -165,7 +165,22 @@ function academic_contact_write(PDO $db, int $school, int $actor, array $input):
     return [(int)$db->lastInsertId(), ['confirmed_on' => $date]];
 }
 
-function academic_calendar_write(PDO $db, int $org, int $school, string $action, array $input): array
+/** The verified current calendar, with a school exception taking precedence over a district entry. */
+function academic_day_status(PDO $db, int $school, string $day): string
+{
+    academic_date(['day'=>$day],'day');
+    $result = school_query($db, "SELECT COALESCE(school_day.kind,district_day.kind,'open')
+        FROM organization_school_scope s
+        JOIN academic_year y ON y.organization_id=s.organization_id AND y.status='current' AND ? BETWEEN y.begins AND y.ends
+        LEFT JOIN academic_calendar_day school_day ON school_day.year_id=y.year_id AND school_day.school_id=s.school_id
+            AND ? BETWEEN school_day.begins AND school_day.ends
+        LEFT JOIN academic_calendar_day district_day ON district_day.year_id=y.year_id AND district_day.school_id IS NULL
+            AND ? BETWEEN district_day.begins AND district_day.ends
+        WHERE s.current_school_id=? AND s.confirmed_at<=UTC_TIMESTAMP(6)", [$day,$day,$day,$school])->fetchColumn();
+    return $result === false ? 'unknown' : (string)$result;
+}
+
+function academic_calendar_write(PDO $db, int $org, int $school, string $action, array $input, ?DateTimeImmutable $now = null): array
 {
     if ($action === 'year-add') {
         [$start,$end] = academic_range($input);
@@ -182,6 +197,11 @@ function academic_calendar_write(PDO $db, int $org, int $school, string $action,
     if ($action === 'year-current') {
         if ($year['status'] !== 'planned' || ($input['confirm'] ?? null) !== '1') {
             throw new SchoolStateConflict('Confirm a planned year to make it current.');
+        }
+        $zone = new DateTimeZone(date_default_timezone_get());
+        $today = ($now ?? new DateTimeImmutable('now',$zone))->setTimezone($zone)->format('Y-m-d');
+        if ($today < $year['begins'] || $today > $year['ends']) {
+            throw new SchoolStateConflict('A planned school year can become current only within its dates.');
         }
         $previous = school_query($db, "SELECT year_id FROM academic_year WHERE organization_id=? AND status='current'", [$org])->fetchColumn();
         if ($previous && school_query($db, 'SELECT ends FROM academic_year WHERE year_id=?', [$previous])->fetchColumn() >= $year['begins']) {
@@ -225,12 +245,16 @@ function academic_calendar_write(PDO $db, int $org, int $school, string $action,
         [$id,$target,$end,$start])->fetchColumn()) {
         throw new SchoolStateConflict('A calendar entry already overlaps those dates.');
     }
-    if ($kind === 'closed' && school_query($db, 'SELECT 1 FROM attendance_session_revision r
-        JOIN verified_class_session c ON c.session_id=r.session_id
+    if ($kind === 'closed' && school_query($db, "SELECT 1 FROM verified_class_session c
         JOIN organization_school_scope s ON s.scope_id=c.scope_id
-        WHERE s.organization_id=? AND (? IS NULL OR s.school_id=?) AND c.school_day BETWEEN ? AND ? LIMIT 1',
-        [$org,$target,$target,$start,$end])->fetchColumn()) {
-        throw new SchoolStateConflict('A day with saved attendance cannot be closed.');
+        WHERE s.organization_id=? AND (? IS NULL OR s.school_id=?) AND c.school_day BETWEEN ? AND ?
+          AND (c.revoked_at IS NULL OR EXISTS(
+            SELECT 1 FROM attendance_session_revision r WHERE r.session_id=c.session_id))
+          AND (? IS NOT NULL OR NOT EXISTS(
+            SELECT 1 FROM academic_calendar_day d WHERE d.year_id=? AND d.school_id=s.school_id
+              AND d.kind='open' AND c.school_day BETWEEN d.begins AND d.ends))
+        LIMIT 1", [$org,$target,$target,$start,$end,$target,$id])->fetchColumn()) {
+        throw new SchoolStateConflict('A day with verified lessons or saved attendance cannot be closed.');
     }
     school_query($db, 'INSERT INTO academic_calendar_day (year_id,school_id,event_name,begins,ends,kind,approval_ref,reason)
         VALUES (?,?,?,?,?,?,?,?)', [$id,$target,$name,$start,$end,$kind,$approval,$reason]);
