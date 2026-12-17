@@ -4,13 +4,13 @@ declare(strict_types=1);
 /*
  * T-10 Your account (frames 120:12074 at 1440, 120:12626 at 390; notes 120:12969).
  * Personal details: first name, last name, phone (principal_profile() with ROLE_TEACHER). Email, role
- * and school are read only. Change password: teacher_change_password() (Codex reviews it); it ends
+ * and school are read only. Change password: Codex's staff_change_password() with the Teacher role and the session epoch; it ends
  * every session of the teacher (auth_epoch), so this page clears the session and asks to sign in again.
  * Deviation, recorded in the handoff: Employee ID and Department have no verified source and are left out.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/teacher_portal.php';
-require_once dirname(__DIR__, 3) . '/portal/lib/teacher_account.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/principal_account.php';
 
 teacher_precheck();
 $context = teacher_context(require_role(ROLE_TEACHER));
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($errors === []) {
             try {
-                teacher_change_password($db, $id, $current, $new);
+                staff_change_password($db, $id, $current, $new, ROLE_TEACHER, (int) $_SESSION['auth_epoch']);
                 auth_clear_session();
                 principal_load_templates();
                 shell_start(['title' => 'Password changed', 'portal' => 'teacher', 'home' => null, 'nav' => []]);

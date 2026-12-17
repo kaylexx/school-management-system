@@ -15,7 +15,9 @@ require_once __DIR__ . '/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../../portal/lib/db.php';
 require_once __DIR__ . '/../../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../../portal/lib/teacher_attendance.php';
-require_once __DIR__ . '/../../portal/lib/teacher_account.php';
+require_once __DIR__ . '/../../portal/lib/principal_account.php';
+require_once __DIR__ . '/../../portal/lib/academic_setup.php';
+require_once __DIR__ . '/fixtures/academic_calendar_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME
     || !in_array(config('db.host'), ['localhost', '127.0.0.1', '::1'], true)
@@ -71,7 +73,8 @@ $id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FR
 $revisions = static fn(int $session): int => (int) school_query($db, 'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?', [$session])->fetchColumn();
 
 $tag = 'qa-v204-' . bin2hex(random_bytes(4));
-$sessions = $placements = $accounts = [];
+$sessions = $placements = $accounts = $calendarDays = [];
+$year = null;
 $accessFloor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn();
 $exit = 0;
 try {
@@ -117,6 +120,10 @@ try {
     $sessions[] = $earlier = $lesson($teacher, 'P1', $nowLocal->modify('-1 day'), [$students[0], $students[1], $students[2]]);
     $sessions[] = $foreign = $lesson($teacherB, 'P3', $nowLocal->modify('+60 minutes'), [$students[3]]);
 
+    $year = bs2_fixture_current_year($db, $school, $tag, $nowLocal->format('Y-m-d'));
+    if ($year === null) {
+        throw new RuntimeException('Another current academic year does not cover today; the calendar checks cannot run.');
+    }
     $context = ['viewer' => ['userID' => $teacher], 'db' => $db, 'school' => $school, 'timezone' => 'America/New_York',
         'today' => $nowLocal->format('Y-m-d'), 'now' => new DateTimeImmutable('now', $utc)];
     $contextB = ['viewer' => ['userID' => $teacherB]] + $context;
@@ -160,14 +167,26 @@ try {
         'when every student has a mark the save is still a draft, ready to be made final');
     $check($conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 1)) === 'changed' && $revisions($now) === 2,
         'confirming an older version is refused as "changed"');
-    $final = teacher_finalize_attendance($db, $context, $now, 2);
+    if ($year['created']) {
+        school_query($db, "UPDATE academic_year SET status='planned' WHERE year_id=?", [$year['year_id']]);
+        $unknownDraft = teacher_save_attendance($db, $context, $now, 2, [$s0 => 'present', $s1 => 'late', $s2 => 'absent']);
+        $check(teacher_day_status($db, $school, $context['today']) === 'unknown' && $unknownDraft['state'] === 'draft'
+            && $conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 3)) === 'calendar_unconfirmed' && $revisions($now) === 3,
+            'without a confirmed calendar a draft can be saved, but making it final is refused with its reason');
+        school_query($db, "UPDATE academic_year SET status='current' WHERE year_id=?", [$year['year_id']]);
+    } else {
+        echo 'SKIP unknown-calendar check: an existing current year is not changed by this test' . PHP_EOL;
+        teacher_save_attendance($db, $context, $now, 2, [$s0 => 'present', $s1 => 'late', $s2 => 'absent']);
+    }
+    $check(teacher_day_status($db, $school, $context['today']) === 'open', 'with the confirmed calendar today is open');
+    $final = teacher_finalize_attendance($db, $context, $now, 3);
     $finalMarks = school_query($db, 'SELECT m.student_id, m.mark FROM attendance_session_mark m JOIN attendance_session_revision r ON r.revision_id=m.revision_id
-        WHERE r.session_id=? AND r.revision_no=3 AND r.change_kind=\'finalized\'', [$now])->fetchAll(PDO::FETCH_KEY_PAIR);
-    $check($final['state'] === 'finalized' && $final['revision'] === 3 && [$final['present'], $final['late'], $final['absent']] === [1, 1, 1]
+        WHERE r.session_id=? AND r.revision_no=4 AND r.change_kind=\'finalized\'', [$now])->fetchAll(PDO::FETCH_KEY_PAIR);
+    $check($final['state'] === 'finalized' && $final['revision'] === 4 && [$final['present'], $final['late'], $final['absent']] === [1, 1, 1]
         && $finalMarks == [$s0 => 'present', $s1 => 'late', $s2 => 'absent'], '"Make attendance final" makes the saved draft final with the same marks');
-    $check($conflict(static fn() => teacher_save_attendance($db, $context, $now, 3, [$s0 => 'absent', $s1 => 'late', $s2 => 'absent'])) === 'finalized'
-        && $conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 3)) === 'finalized'
-        && $revisions($now) === 3, 'a final mark cannot be changed by the teacher (DR-18)');
+    $check($conflict(static fn() => teacher_save_attendance($db, $context, $now, 4, [$s0 => 'absent', $s1 => 'late', $s2 => 'absent'])) === 'finalized'
+        && $conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 4)) === 'finalized'
+        && $revisions($now) === 4, 'a final mark cannot be changed by the teacher (DR-18)');
 
     // Time rules.
     $check($conflict(static fn() => teacher_save_attendance($db, $context, $later, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_started'
@@ -175,25 +194,22 @@ try {
     $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_today'
         && $revisions($earlier) === 0, 'attendance of an earlier day is not taken from this page');
 
-    // School closures (owner policy, 2026-12-17) through teacher_day_status(). Until Codex's V2-06 is
-    // integrated, academic_day_status() is not in this checkout: a stub stands in for its contract
-    // ('open' | 'closed' | 'unknown'); with V2-06 present the real calendar answers and this part is skipped.
-    if (!function_exists('academic_day_status') && !is_file(app_root() . '/portal/lib/academic_setup.php')) {
-        $GLOBALS['bs2_closed_day'] = $context['today'];
-        function academic_day_status(PDO $db, int $school, string $day): string
-        {
-            return ($GLOBALS['bs2_closed_day'] ?? null) === $day ? 'closed' : 'unknown';
-        }
-        $check($conflict(static fn() => teacher_save_attendance($db, $context, $later, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'closed'
-            && $conflict(static fn() => teacher_finalize_attendance($db, $context, $later, 0)) === 'closed'
-            && teacher_lesson($db, $context, $later)['day_status'] === 'closed' && $revisions($later) === 0,
-            'on a day the calendar closes nothing can be saved or made final (stub of academic_day_status)');
-        $GLOBALS['bs2_closed_day'] = null;
-        $check(teacher_day_status($db, $school, $context['today']) === 'unknown', 'a day without a verified calendar is "unknown", not closed');
-    } else {
-        echo 'SKIP closed-day checks: V2-06 is present; add a calendar fixture (follow-up after integration)' . PHP_EOL;
+    // School closures through Codex's academic_day_status() (approved calendar policy, 2026-12-17).
+    $calendarDays[] = $closure = bs2_fixture_calendar_day($db, $year, $school, $context['today'], 'closed', $tag);
+    $check(teacher_day_status($db, $school, $context['today']) === 'closed'
+        && $conflict(static fn() => teacher_save_attendance($db, $context, $later, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'closed'
+        && $conflict(static fn() => teacher_finalize_attendance($db, $context, $later, 0)) === 'closed'
+        && teacher_lesson($db, $context, $later)['day_status'] === 'closed' && $revisions($later) === 0,
+        'on a day the school calendar closes nothing can be saved or made final');
+    school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [$closure]);
+    $calendarDays = [bs2_fixture_calendar_day($db, $year, null, $context['today'], 'closed', $tag),
+        bs2_fixture_calendar_day($db, $year, $school, $context['today'], 'open', $tag)];
+    $check(teacher_day_status($db, $school, $context['today']) === 'open',
+        "a school's approved exception opens a day the district closes");
+    foreach ($calendarDays as $day) {
+        school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [$day]);
     }
-
+    $calendarDays = [];
     // Correction requests (IB-36, DR-18) through the V2-05 service.
     $request = teacher_request_correction($db, $teacher, $now, $s2, 'late', 'Arrived late with a note.');
     $view = teacher_lesson($db, $context, $now);
@@ -230,13 +246,15 @@ try {
     $check($throws(static fn() => teacher_lesson($db, $contextB, $foreign), SchoolStateConflict::class),
         'a roster whose placement changed is not shown or saved (the class list is unavailable)');
 
-    // Password change: the category guard and the compare-and-swap.
+    // Password change through Codex's shared staff_change_password() (Teacher role and session epoch).
     $epoch = (int) school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=?', [$teacherB])->fetchColumn();
-    $check($throws(static fn() => teacher_change_password($db, $teacherB, 'wrong-password', 'new-pass-123'), SchoolScopeDenied::class),
+    $check($throws(static fn() => staff_change_password($db, $teacherB, 'wrong-password', 'new-pass-123', ROLE_TEACHER, $epoch), SchoolScopeDenied::class),
         'a wrong current password changes nothing');
-    $check($throws(static fn() => teacher_change_password($db, $principal, $secret, 'new-pass-123'), SchoolScopeDenied::class),
-        'the teacher function does not change a principal account');
-    teacher_change_password($db, $teacherB, $secret, 'new-pass-123');
+    $check($throws(static fn() => staff_change_password($db, $teacherB, $secret, 'new-pass-123', ROLE_TEACHER, $epoch + 1), SchoolScopeDenied::class),
+        'a session epoch that changed after the page loaded refuses the change');
+    $check($throws(static fn() => staff_change_password($db, $principal, $secret, 'new-pass-123', ROLE_TEACHER, $epoch), SchoolScopeDenied::class),
+        'the Teacher role does not change a principal account');
+    staff_change_password($db, $teacherB, $secret, 'new-pass-123', ROLE_TEACHER, $epoch);
     $row = school_query($db, 'SELECT password, auth_epoch FROM usertable WHERE userID=?', [$teacherB])->fetch(PDO::FETCH_ASSOC);
     $check(password_verify('new-pass-123', $row['password']) && (int) $row['auth_epoch'] === $epoch + 1,
         'the new password works and every session of the teacher ends');
@@ -282,7 +300,12 @@ try {
         $db->exec("DELETE FROM student_directory_access WHERE access_id>$accessFloor AND viewer_id IN ($in)");
         $db->exec("DELETE FROM usertable WHERE userID IN ($in)");
     }
+    if ($year !== null && $year['created']) {
+        school_query($db, "UPDATE academic_year SET status='current' WHERE year_id=?", [$year['year_id']]);
+    }
+    bs2_fixture_drop_year($db, $year, $calendarDays);
     $left = (int) school_query($db, 'SELECT COUNT(*) FROM usertable WHERE email LIKE ?', [$tag . '%'])->fetchColumn()
+        + (int) school_query($db, 'SELECT COUNT(*) FROM academic_year WHERE year_name=?', [substr('QA ' . $tag, 0, 60)])->fetchColumn()
         + (int) school_query($db, 'SELECT COUNT(*) FROM verified_class_session WHERE timetable_ref=?', [$tag])->fetchColumn()
         + (int) school_query($db, 'SELECT COUNT(*) FROM student_school_placement WHERE evidence_ref=?', [$tag])->fetchColumn();
     echo ($left === 0 ? 'PASS' : 'FAIL') . " fixtures removed ($left left)" . PHP_EOL;

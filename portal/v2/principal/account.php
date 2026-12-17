@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($errors === []) {
             try {
-                staff_change_password($db, $id, $current, $new);
+                staff_change_password($db, $id, $current, $new, ROLE_PRINCIPAL, (int) $_SESSION['auth_epoch']);
                 auth_clear_session();
                 principal_load_templates();
                 shell_start(['title' => 'Password changed', 'portal' => 'principal', 'home' => null, 'nav' => []]);

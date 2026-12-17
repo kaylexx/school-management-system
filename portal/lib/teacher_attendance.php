@@ -20,14 +20,14 @@ require_once __DIR__ . '/principal_directory.php';
 
 const TEACHER_LIST_PAGE = 20;
 /** Conflict codes of teacher_save_attendance() and teacher_finalize_attendance(), carried as the exception message. */
-const TEACHER_SAVE_CONFLICTS = ['changed', 'finalized', 'not_started', 'not_today', 'closed'];
+const TEACHER_SAVE_CONFLICTS = ['changed', 'finalized', 'not_started', 'not_today', 'closed', 'calendar_unconfirmed'];
 
 /**
  * Calendar status of a school day: 'open', 'closed' or 'unknown', from Codex's academic_day_status()
  * (V2-06, contract of bcad3e8: a school's approved exception takes precedence over a district entry).
- * Until V2-06 is integrated with this branch the function is absent and the answer is 'unknown'.
- * Only 'closed' stops attendance; 'unknown' (no verified current calendar) is reported in the
- * handoff as an open policy question rather than silently treated as closed or open forever.
+ * Approved calendar policy (owner, 2026-12-17): 'open' allows drafts and finalization; 'closed'
+ * allows nothing (a school's approved exception makes the day 'open'); 'unknown' (no confirmed current
+ * calendar) allows drafts but not finalization. If the function is absent, every day is 'unknown'.
  */
 function teacher_day_status(PDO $db, int $school, string $day): string
 {
@@ -222,6 +222,9 @@ function teacher_finalize_attendance(PDO $db, array $context, int $sessionId, in
         teacher_assert_writable($db, $context, $facts, $lesson, $expected);
         if ($lesson['state'] !== 'draft') {
             throw new SchoolStateConflict('changed');
+        }
+        if (teacher_day_status($db, (int) $context['school'], $facts['school_day']) !== 'open') {
+            throw new SchoolStateConflict('calendar_unconfirmed');
         }
         $marks = array_column($lesson['roster'], 'mark', 'student_id');
         if ($marks === [] || in_array(null, $marks, true)) {
