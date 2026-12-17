@@ -27,7 +27,7 @@ try {
         echo json_encode(['response' => 'Email or password is incorrect.', 'detail' => 'Check both and try again.']);
         exit;
     }
-    echo json_encode(['userID' => $identity['userID'], 'action' => account_landing($identity), 'response' => 'Login Successful']);
+    echo json_encode(['userID' => $identity['userID'], 'action' => account_landing($identity,db()), 'response' => 'Login Successful']);
 } catch (Throwable $error) {
     error_log('[auth] Sign-in service failure (' . get_class($error) . ')');
     http_response_code(503);

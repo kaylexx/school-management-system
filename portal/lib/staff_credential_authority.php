@@ -17,7 +17,7 @@ function staff_authorization(PDO $db, int $id): array
     return $row;
 }
 
-function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null): array
+function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null, ?int $teacherRequest = null): array
 {
     $token = bin2hex(random_bytes(32));
     $candidate = school_query($db, 'SELECT witness_id,target_id FROM staff_credential_authority
@@ -29,7 +29,7 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
     if ($candidate['target_id'] !== null) {
         $locks[] = (int)$candidate['target_id'];
     }
-    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool): array {
+    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool,$teacherRequest): array {
         $a = staff_authorization($db,$id);
         if ((int)$a['officer_id'] !== $officer || $a['issued_at'] !== null
             || $candidate['witness_id'] !== $a['witness_id'] || $candidate['target_id'] !== $a['target_id']) {
@@ -44,6 +44,12 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
                 || !notify_is_simulated() || !str_ends_with($a['email'],'@example.test')) {
                 throw new SchoolScopeDenied();
             }
+        }
+        if ($teacherRequest !== null && ($teacherSchool === null || !school_query($db,
+            "SELECT 1 FROM teacher_invitation_request WHERE request_id=? AND school_id=? AND state='pending'
+                AND BINARY email=BINARY ? AND BINARY first_name=BINARY ? AND BINARY last_name=BINARY ? FOR UPDATE",
+            [$teacherRequest,$teacherSchool,$a['email'],$a['first_name'],$a['last_name']])->fetchColumn())) {
+            throw new SchoolScopeDenied();
         }
         if ($a['target_id'] === null) {
             if (!$activation || school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$a['email']])->fetchColumn()) {
@@ -73,6 +79,10 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
         school_query($db, 'UPDATE staff_credential_authority SET target_id=?,digest=UNHEX(?),
             issued_at=UTC_TIMESTAMP(6),token_expires_at=LEAST(expires_at,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 15 MINUTE)),
             issued_epoch=? WHERE authority_id=?', [$a['target_id'],hash('sha256',$token),$epoch,$id]);
+        if ($teacherRequest !== null) {
+            school_query($db,"UPDATE teacher_invitation_request SET state='issued',decided_by=?,decided_at=UTC_TIMESTAMP(6),authority_id=?
+                WHERE request_id=?",[$officer,$id,$teacherRequest]);
+        }
         return $a;
     });
 

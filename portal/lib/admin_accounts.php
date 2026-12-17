@@ -155,3 +155,28 @@ function admin_edit_school_contact(PDO $db, int $actor, int $school, int $target
         return $changed;
     });
 }
+
+/** P-10 may act on a Student only when both current periods independently identify the same school. */
+function principal_change_school_student_status(PDO $db, int $principal, int $epoch, int $student, bool $disable, string $reason): void
+{
+    if ($principal === $student || !in_array($reason,$disable ? ['left_school','approved_hold'] : ['approved_restore'],true)) {
+        throw new SchoolScopeDenied();
+    }
+    school_transaction($db,[$principal,$student],static function () use ($db,$principal,$epoch,$student,$disable,$reason): void {
+        $live = school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=? AND categoryID=? AND account_disabled=0',
+            [$principal,ROLE_PRINCIPAL])->fetchColumn();
+        $authority = school_current_period($db,'principal',$principal);
+        $placement = school_current_period($db,'student',$student);
+        if ($live === false || (int)$live !== $epoch || !$authority || !$placement
+            || (int)$authority['school_id'] !== (int)$placement['school_id']) {
+            throw new SchoolScopeDenied();
+        }
+        $changed = school_query($db,'UPDATE usertable SET account_disabled=?,auth_epoch=auth_epoch+1
+            WHERE userID=? AND categoryID=? AND account_disabled=?',
+            [(int)$disable,$student,ROLE_STUDENT,(int)!$disable])->rowCount();
+        if ($changed !== 1) {
+            throw new SchoolStateConflict('The account status changed. Refresh the page and try again.');
+        }
+        admin_account_event($db,$principal,$student,$disable ? 'disabled' : 'enabled',$reason);
+    });
+}

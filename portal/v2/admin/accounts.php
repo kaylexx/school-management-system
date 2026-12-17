@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../lib/admin_accounts.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
 require_once __DIR__ . '/../../lib/staff_recovery.php';
 require_once __DIR__ . '/../../lib/staff_credential_authority.php';
+require_once __DIR__ . '/../../lib/teacher_invitation_request.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
@@ -65,7 +66,9 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'edit-contact') {
     }
 } else if ($method === 'POST' && ($_POST['action'] ?? null) === 'invite-teacher') {
     $authority = auth_positive_id($_POST['authority'] ?? null);
-    if ($view !== 'users' || !$scope || $authority === null || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
+    $requestId = auth_positive_id($_POST['teacher_request'] ?? null);
+    $invalidRequest = ($_POST['teacher_request'] ?? '') !== '' && $requestId === null;
+    if ($view !== 'users' || !$scope || $authority === null || $invalidRequest || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
         http_response_code(403);
         $error = 'Open an authorized school and enter an approved invitation reference.';
     } else {
@@ -77,7 +80,7 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'edit-contact') {
                 http_response_code(429);
                 $error = 'Too many invitations. Try again later.';
             } else {
-                $result = staff_issue_authorized_code($db,$actor,$authority,null,(int)$school);
+                $result = staff_issue_authorized_code($db,$actor,$authority,null,(int)$school,$requestId);
                 if ($result['state'] !== 'simulated') {
                     throw new RuntimeException('Simulated delivery unavailable.');
                 }
@@ -297,9 +300,25 @@ shell_start([
             <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
             <input type="hidden" name="action" value="invite-teacher">
             <p>Use the activation reference approved by two district officers. School assignment is handled separately.</p>
+            <?php
+            $requests = [''=>'No Principal request'];
+            foreach (teacher_invitation_pending($db,$actor,(int)$school) as $pending) {
+                $requests[(int)$pending['request_id']] = $pending['first_name'] . ' ' . $pending['last_name'] . ' ? ' . $pending['email'];
+            }
+            ui_select(['id'=>'teacher-request','name'=>'teacher_request','label'=>'Principal request','options'=>$requests]);
+            ?>
             <?php ui_field(['id'=>'authority','label'=>'Approved activation reference','type'=>'text','inputmode'=>'numeric','required'=>true]); ?>
             <?php ui_button(['label'=>'Send teacher invitation','type'=>'submit']); ?>
           </form>
+          <?php if (count($requests)>1) { ?>
+            <form method="post" action="<?= bs2_e($url . '&invite=1') ?>">
+              <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+              <input type="hidden" name="action" value="decline-teacher-request">
+              <?php ui_select(['id'=>'decline-teacher-request','name'=>'teacher_request','label'=>'Pending request to decline',
+                  'options'=>[''=>'Choose a pending request']+array_diff_key($requests,[''=>true]),'required'=>true]); ?>
+              <?php ui_button(['label'=>'Decline request','type'=>'submit','variant'=>'secondary']); ?>
+            </form>
+          <?php } ?>
         </details>
         <details>
           <summary>Invite a Principal</summary>

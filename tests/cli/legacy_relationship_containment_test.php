@@ -13,8 +13,12 @@ require_once __DIR__ . '/../../portal/lib/auth.php';
 
 function containment_request(CurlHandle $client, string $route, ?array $fields = null): array
 {
+    $port = getenv('BS2_REGRESSION_PORT') ?: '80';
+    if (!in_array($port,['80','8081','8082'],true)) {
+        throw new InvalidArgumentException('Expected a configured loopback preview port.');
+    }
     curl_setopt_array($client, [
-        CURLOPT_URL => 'http://localhost/pgcps/portal/' . $route,
+        CURLOPT_URL => 'http://127.0.0.1:' . $port . '/pgcps/portal/' . $route,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROXY => '',
@@ -31,6 +35,15 @@ function containment_request(CurlHandle $client, string $route, ?array $fields =
         throw new RuntimeException('Local HTTP request did not complete.');
     }
     return [curl_getinfo($client, CURLINFO_RESPONSE_CODE), $body];
+}
+
+function containment_login(CurlHandle $client, string $email, string $password): array
+{
+    [$status,$body] = containment_request($client,'index.php');
+    if ($status !== 200 || !preg_match('/name="csrf"\s+value="([a-f0-9]{64})"/',$body,$matches)) {
+        throw new RuntimeException('Local sign-in form did not provide a CSRF token.');
+    }
+    return containment_request($client,'login.php',['username'=>$email,'password'=>$password,'csrf'=>$matches[1]]);
 }
 
 function containment_client(): CurlHandle
@@ -87,8 +100,8 @@ try {
     [$anonymousList] = containment_request($anonymous, 'principal/parents.php');
     containment_check($anonymousList === 403, 'legacy Principal management GET denied before login');
 
-    [$parentLogin] = containment_request($parent, 'login.php', ['username' => $address('parent'), 'password' => $password]);
-    [$principalLogin] = containment_request($principal, 'login.php', ['username' => $address('principal'), 'password' => $password]);
+    [$parentLogin] = containment_login($parent,$address('parent'),$password);
+    [$principalLogin] = containment_login($principal,$address('principal'),$password);
     containment_check($parentLogin === 200 && $principalLogin === 200, 'synthetic Parent and Principal authenticated');
     [$wrongRole] = containment_request($principal, 'parent/profile.php');
     containment_check($wrongRole === 302, 'wrong role denied from Parent profile');

@@ -140,9 +140,17 @@ function auth_deny(string $error, string $mode): never
         exit;
     }
 
-    if ($error === 'forbidden' && str_starts_with(strtolower(auth_portal_script() ?? ''),'v2/')) {
+    if ($error === 'forbidden' && preg_match('#^v2/(admin|principal|teacher|parent|student)/#i', auth_portal_script() ?? '', $area)) {
         http_response_code(403);
-        echo 'Access denied.';
+        if (!defined('BS2_TEMPLATE')) {
+            define('BS2_TEMPLATE', true);
+        }
+        require_once __DIR__ . '/../../templates/shell/app.php';
+        shell_start(['title'=>'Access unavailable','portal'=>strtolower($area[1]),'nav'=>[]]);
+        shell_state(['kind'=>'denied','title'=>'You cannot open this page',
+            'text'=>'Sign in with an account authorized for this portal.',
+            'action'=>['href'=>bs2_url('portal/index.php'),'label'=>'Sign in']]);
+        shell_end();
         exit;
     }
     header('Location: ' . auth_portal_location('index.php'), true, 302);

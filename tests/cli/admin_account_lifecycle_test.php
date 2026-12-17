@@ -12,13 +12,14 @@ require_once __DIR__ . '/../../portal/lib/admin_accounts.php';
 require_once __DIR__ . '/../../portal/lib/db.php';
 require_once __DIR__ . '/../../portal/lib/staff_recovery.php';
 require_once __DIR__ . '/../../portal/lib/staff_credential_authority.php';
+require_once __DIR__ . '/../../portal/lib/teacher_invitation_request.php';
 
 $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null;
+$fixture = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -136,6 +137,17 @@ try {
         throw new RuntimeException('Restored Student could not sign in.');
     }
     $messages[] = 'PASS scoped Student disabled and restored without changing verified placement';
+    $liveEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
+    try {
+        principal_change_school_student_status($db,$principal,$liveEpoch+1,$student,true,'approved_hold');
+        throw new RuntimeException('Stale Principal session could change Student access.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS stale Principal session denied at the P-10 service boundary';
+    }
+    principal_change_school_student_status($db,$principal,$liveEpoch,$student,true,'approved_hold');
+    principal_change_school_student_status($db,$principal,$liveEpoch,$student,false,'approved_restore');
+    $messages[] = 'PASS verified Principal can close and restore the Student account at the same school';
+
     if (!admin_edit_school_contact($db,$actor,$school,$student,'Edited','Student',null)) {
         throw new RuntimeException('Authorized Student name update failed.');
     }
@@ -170,13 +182,28 @@ try {
         throw new RuntimeException('A synthetic witness is required.');
     }
     $teacherEmail = 'b107-teacher-' . bin2hex(random_bytes(8)) . '@example.test';
+    $principalEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
+    $request = teacher_invitation_request($db,$principal,'Fixture','Teacher',$teacherEmail,$principalEpoch);
+    if (school_query($db,'SELECT 1 FROM usertable WHERE email=?',[$teacherEmail])->fetchColumn()
+        || !in_array($request,array_map('intval',array_column(teacher_invitation_pending($db,$actor,$school),'request_id')),true)
+        || teacher_invitation_pending($db,$fixture,$school)) {
+        throw new RuntimeException('The request created an account or breached school queue permissions.');
+    }
+    $messages[] = 'PASS Principal request creates no account and is visible only to a scoped Administrator';
+    try {
+        teacher_invitation_request($db,$principal,'Fixture','Teacher',$teacherEmail,$principalEpoch);
+        throw new RuntimeException('Duplicate pending request accepted.');
+    } catch (SchoolStateConflict) {
+        $messages[] = 'PASS duplicate pending request rejected';
+    }
+
     school_query($db, "INSERT INTO staff_credential_authority(organization_id,officer_id,witness_id,staff_role,purpose,
         email,first_name,last_name,identity_ref,assignment_ref,channel_ref,confirmed_at,expires_at)
         VALUES (?,?,?,3,'activate',?,'Fixture','Teacher','qa-identity','qa-assignment','qa-simulated-channel',
         UTC_TIMESTAMP(6),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 DAY))", [(int)$grant['organization_id'],$actor,$witness,$teacherEmail]);
     $ticket = (int)$db->lastInsertId();
     try {
-        staff_issue_authorized_code($db,$actor,$ticket,null,0);
+        staff_issue_authorized_code($db,$actor,$ticket,null,0,$request);
         throw new RuntimeException('Unscoped Teacher invitation accepted.');
     } catch (SchoolScopeDenied) {
         $messages[] = 'PASS Teacher invitation denied for an unauthorized school';
@@ -184,12 +211,26 @@ try {
     $activation = staff_issue_authorized_code($db,$actor,$ticket,
         static function (string $code) use ($db,$replacement): void {
             staff_redeem_authorized_code($db,$code,$replacement,'activate');
-        },$school);
-    if ($activation['state'] !== 'simulated' || !auth_sign_in($db,$teacherEmail,$replacement)) {
+        },$school,$request);
+    if ($activation['state'] !== 'simulated' || !auth_sign_in($db,$teacherEmail,$replacement)
+        || school_query($db,'SELECT state FROM teacher_invitation_request WHERE request_id=?',[$request])->fetchColumn() !== 'issued') {
         throw new RuntimeException('Authorized Teacher invitation or activation failed.');
     }
     $messages[] = 'PASS two-officer Teacher invitation issued, activated, and signed in with simulated delivery';
+    $declined = teacher_invitation_request($db,$principal,'Fixture','Decline','decline-' . bin2hex(random_bytes(8)) . '@example.test',$principalEpoch);
+    teacher_invitation_decline($db,$actor,$school,$declined);
+    if (school_query($db,'SELECT state FROM teacher_invitation_request WHERE request_id=?',[$declined])->fetchColumn() !== 'declined') {
+        throw new RuntimeException('Administrator decline was not recorded.');
+    }
+    $messages[] = 'PASS scoped Administrator decline is audited';
+
 } finally {
+    if ($declined !== null) {
+        school_query($db,'DELETE FROM teacher_invitation_request WHERE request_id=?',[$declined]);
+    }
+    if ($request !== null) {
+        school_query($db,'DELETE FROM teacher_invitation_request WHERE request_id=?',[$request]);
+    }
     if ($ticket !== null) {
         school_query($db,'DELETE FROM staff_credential_authority WHERE authority_id=?',[$ticket]);
     }
