@@ -9,6 +9,8 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/fixtures/dev_database_lock.php';
 require __DIR__ . '/../../portal/lib/db.php';
 require __DIR__ . '/../../portal/lib/academic_setup.php';
+require_once __DIR__ . '/../../portal/lib/attendance_session.php';
+require_once __DIR__ . '/../../portal/lib/academic_enrollment.php';
 
 $db = db();
 $pair = $db->query('SELECT g.administrator_id,d.administrator_id AS issuer
@@ -79,8 +81,10 @@ try {
     $yearData = ['name'=>'Fictional first year','begins'=>'2080-08-01','ends'=>'2081-06-30'];
     setup_denies(fn()=>$change('year-add',$yearData),SchoolScopeDenied::class,'partial district grants cannot alter district calendar');
     setup_denies(fn()=>academic_setup_change($db,$actor,$other,'contact-confirm',[]),SchoolScopeDenied::class,'outside-school contact change denied');
-    $change('school-details-save',['name'=>'Updated fictional school','address'=>'Fictional district','website'=>'https://example.test']);
-    setup_expect(academic_scope($db,$actor,$school)['schoolName']==='Updated fictional school','scoped school details saved');
+    setup_denies(fn()=>$change('school-details-save',['name'=>'Updated fictional school','website'=>'https://example.test']),
+        SchoolScopeDenied::class,'a school grant cannot rename the verified school');
+    $change('school-details-save',['website'=>'https://example.test']);
+    setup_expect(academic_scope($db,$actor,$school)['website']==='https://example.test','scoped website saved');
     $change('contact-confirm',['email'=>'fixture@example.test','phone'=>'410-555-0101','hours'=>'09:00 to 15:00','confirmed_on'=>'2025-12-01']);
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_school_contact WHERE school_id=? AND confirmed_by=?',[$school,$actor])->fetchColumn()===1,'authorized contact confirmed with actor');
     $grant(1);
@@ -103,9 +107,9 @@ try {
     school_query($db,'DELETE FROM attendance_session_revision WHERE session_id=?',[$lesson]);
     setup_denies(fn()=>$change('closed-day-add',['year'=>$year,'name'=>'Unallowed closure','begins'=>'2080-12-01','ends'=>'2080-12-01']),
         SchoolStateConflict::class,'an unmarked verified lesson also blocks a district closure');
-    $change('closed-day-add',['year'=>$year,'name'=>'District closure','begins'=>'2080-11-01','ends'=>'2080-11-01']);
+    $change('closed-day-add',['year'=>$year,'name'=>'District closure','begins'=>'2080-11-01','ends'=>'2080-11-02']);
     setup_denies(fn()=>$change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open']),InvalidArgumentException::class,'unapproved school exception denied');
-    $change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open','approval'=>'Synthetic decision','reason'=>'Approved teaching day']);
+    $change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open','approval'=>'SYNTHETIC:DAY-1','reason'=>'Approved teaching day']);
     $change('grade-add',['name'=>'Fictional Grade A','order'=>'1']);
     $grade = (int)school_query($db,'SELECT grade_id FROM academic_grade WHERE organization_id=?',[$org])->fetchColumn();
     $change('class-add',['year'=>$year,'grade'=>$grade,'name'=>'Fictional class']);
@@ -114,10 +118,12 @@ try {
     $change('class-archive',['class'=>$class,'confirm'=>'1']);
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_class WHERE class_id=? AND archived_at IS NOT NULL',[$class])->fetchColumn()===1,'class archives and retains history');
     $change('district-scale-save',['year'=>$year,'bands'=>"A: 90\nB: 80\nF: 0"]);
-    $change('district-scale-approve',['year'=>$year,'approval'=>'Synthetic approval','effective_on'=>'2080-08-01']);
+    setup_denies(fn()=>$change('district-scale-approve',['year'=>$year,'approval'=>'unstructured ref','effective_on'=>'2080-08-01']),
+        InvalidArgumentException::class,'unstructured approval reference denied');
+    $change('district-scale-approve',['year'=>$year,'approval'=>'SYNTHETIC:SCALE-1','effective_on'=>'2080-08-01']);
     setup_denies(fn()=>$change('district-scale-save',['year'=>$year,'bands'=>"A: 80\nF: 0"]),SchoolStateConflict::class,'approved grading bands immutable');
     $change('school-scale-save',['year'=>$year,'bands'=>"A: 92\nF: 0",'reason'=>'Approved local exception']);
-    $change('school-scale-approve',['year'=>$year,'approval'=>'School approval','effective_on'=>'2080-08-03']);
+    $change('school-scale-approve',['year'=>$year,'approval'=>'SYNTHETIC:SCHOOL-1','effective_on'=>'2080-08-03']);
     setup_expect(json_decode(academic_effective_scale($db,$actor,$school,$year,'2080-08-02')['bands'],true)['A']===90,
         'district approval applies before the school exception takes effect');
     setup_expect(json_decode(academic_effective_scale($db,$actor,$school,$year,'2080-08-03')['bands'],true)['A']===92,
@@ -126,6 +132,15 @@ try {
     setup_expect(academic_day_status($db,$school,'2080-11-01') === 'open'
         && academic_day_status($db,$other,'2080-11-01') === 'closed'
         && academic_day_status($db,$school,'2079-11-01') === 'unknown','school opening overrides the district closure and missing calendar is unknown');
+    school_query($db,"UPDATE verified_class_session SET school_day='2080-11-02' WHERE session_id=?",[$lesson]);
+    setup_denies(fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'draft',0,[],null),
+        SchoolStateConflict::class,'closed school day refuses attendance revision before writing');
+    setup_expect((int)school_query($db,'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?',[$lesson])->fetchColumn()===0,
+        'closed-day denial left no attendance revision');
+    setup_expect(academic_class_roster_on($db,$school,$class,'2080-11-01',
+        new DateTimeImmutable('2080-11-01 09:00:00 UTC')) === [],'an archived class or missing enrollment cannot generate a roster');
+    setup_expect(!academic_timetable_grade_matches($db,$school,$class,0),
+        'an archived class or unverified subject mapping cannot qualify for a timetable');
     $change('year-add',['name'=>'Fictional second year','begins'=>'2081-08-01','ends'=>'2082-06-30']);
     $next = (int)school_query($db,"SELECT year_id FROM academic_year WHERE organization_id=? AND status='planned'",[$org])->fetchColumn();
     setup_denies(fn()=>academic_setup_change($db,$actor,$school,'year-current',['year'=>$next,'confirm'=>'1'],

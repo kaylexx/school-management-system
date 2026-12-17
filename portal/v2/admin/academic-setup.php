@@ -113,7 +113,7 @@ if (!$scope) {
   </form>
 </section>
 <?php
-$years = school_query($db, 'SELECT * FROM academic_year WHERE organization_id=? ORDER BY begins DESC', [$org])->fetchAll(PDO::FETCH_ASSOC);
+$years = school_query($db, 'SELECT y.*,(SELECT COUNT(*) FROM academic_term t WHERE t.year_id=y.year_id) AS term_count FROM academic_year y WHERE organization_id=? ORDER BY begins DESC', [$org])->fetchAll(PDO::FETCH_ASSOC);
 $selectedYear = auth_positive_id($_GET['year'] ?? $_POST['year'] ?? null);
 $year = null;
 foreach ($years as $entry) {
@@ -124,7 +124,8 @@ foreach ($years as $entry) {
 if ($view === 'schools') {
     academic_school_view($db,$school,$scope,$years,$year,$district,$url);
 } elseif ($view === 'years') {
-    academic_calendar_view($db,$school,$years,$year,$district,$url);
+    $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
+    academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
 } else {
     academic_classes_view($db,$org,$school,$years,$district,$url);
 }

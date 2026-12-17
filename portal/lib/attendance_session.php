@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/record_authority.php';
 require_once __DIR__.'/attendance_reporting.php';
+require_once __DIR__.'/academic_setup.php';
 
 function verified_attendance_session(PDO $db, int $sessionId, int $actor, int $role): array
 {
@@ -112,6 +113,12 @@ function write_attendance_revision(PDO $db, array $session, int $actor, int $rol
     if (($kind === 'correction' && $role !== ROLE_PRINCIPAL)
         || (in_array($kind,['draft','finalized'],true) && $role !== ROLE_TEACHER)) {
         throw new SchoolScopeDenied();
+    }
+    $scope = school_query($db, 'SELECT s.school_id,v.school_day FROM verified_class_session v
+        JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id
+        WHERE v.session_id=? AND v.revoked_at IS NULL FOR UPDATE', [$session['session_id']])->fetch(PDO::FETCH_ASSOC);
+    if (!$scope || academic_day_status($db,(int)$scope['school_id'],$scope['school_day']) === 'closed') {
+        throw new SchoolStateConflict('Attendance is unavailable on a closed school day.');
     }
     if (!$session['started'] || $session['revision'] !== $expected || $session['roster'] === []
         || ($session['state']==='finalized') !== ($kind==='correction')) {

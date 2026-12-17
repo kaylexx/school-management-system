@@ -41,8 +41,11 @@ function academic_options(string $form, string $key, string $label, array $optio
 function academic_dates(string $form): void
 {
     echo '<div class="ui-field-row">';
-    academic_field($form,'begins','First day',['placeholder'=>'YYYY-MM-DD']);
-    academic_field($form,'ends','Last day',['placeholder'=>'YYYY-MM-DD']);
+    foreach (['begins'=>'First day','ends'=>'Last day'] as $key=>$label) {
+        $id = bs2_e($form . '-' . $key);
+        echo '<div class="ui-field"><label class="ui-field__label" for="' . $id . '">' . bs2_e($label)
+            . '</label><input class="ui-field__control" id="' . $id . '" name="' . $key . '" type="date" required></div>';
+    }
     echo '</div>';
 }
 
@@ -74,7 +77,13 @@ function academic_table(array $headings, array $rows): void
                 }
                 echo '</th>';
             } else {
-                echo '<td role="cell" data-label="' . bs2_e($headings[$index]) . '">' . bs2_e((string)$value) . '</td>';
+                echo '<td role="cell" data-label="' . bs2_e($headings[$index]) . '">';
+                if (is_array($value)) {
+                    ui_status($value);
+                } else {
+                    echo bs2_e((string)$value);
+                }
+                echo '</td>';
             }
         }
         echo '</tr>';
@@ -97,11 +106,9 @@ function academic_school_view(PDO $db, int $school, array $scope, array $years, 
         echo '<p>Contact details confirmed on ' . bs2_e($contact['confirmed_on']) . '.</p>';
     }
     echo '</section>';
-    academic_form($url,$school,'school-details-save','School details');
-    academic_field('school-details','name','School name',['value'=>$scope['schoolName']]);
-    academic_field('school-details','address','Address',['value'=>$scope['location']]);
+    academic_form($url,$school,'school-details-save','School website');
     academic_field('school-details','website','Website',['type'=>'url','required'=>false,'value'=>$scope['website']]);
-    academic_submit('Save school details');
+    academic_submit('Save website');
     academic_form($url,$school,'contact-confirm','Confirm contact details');
     academic_field('contact','phone','Phone',['type'=>'tel','required'=>false,'value'=>$contact['phone'] ?? '']);
     academic_field('contact','email','Email',['type'=>'email','required'=>false,'value'=>$contact['email'] ?? '']);
@@ -159,58 +166,82 @@ function academic_school_view(PDO $db, int $school, array $scope, array $years, 
     }
 }
 
-function academic_calendar_view(PDO $db, int $school, array $years, ?array $year, bool $district, string $url): void
+function academic_display_date(string $value): string
 {
-    echo '<section class="academic-panel"><h2>District school years</h2>';
-    academic_year_links($years,$url);
-    if (!$district) {
-        echo '<p>District changes require a current grant covering every school in the district.</p>';
-    }
-    echo '</section>';
-    if ($district) {
-        academic_form($url,$school,'year-add','Add school year');
-        academic_field('year','name','Name');
-        academic_dates('year');
-        academic_submit('Add school year');
-    }
+    return (new DateTimeImmutable($value))->format('M j, Y');
+}
+
+function academic_calendar_view(PDO $db, int $school, array $years, ?array $year, bool $district, string $url, ?string $panel): void
+{
+    $details = $year ? $url . '&year=' . (int)$year['year_id'] : $url;
+    $actions = [];
     if (!$year) {
-        return;
-    }
-    $id = $year['year_id'];
-    echo '<section class="academic-panel"><h2>' . bs2_e($year['year_name']) . '</h2><h3>Terms</h3>';
-    $terms = school_query($db, 'SELECT term_name,begins,ends FROM academic_term WHERE year_id=? ORDER BY begins', [$id])->fetchAll(PDO::FETCH_NUM);
-    academic_table(['Term','First day','Last day'],$terms);
-    echo '<h3>Days and school exceptions</h3>';
-    $days = school_query($db, "SELECT event_name,begins,ends,kind,IF(school_id IS NULL,'District','Selected school')
-        FROM academic_calendar_day WHERE year_id=? AND (school_id IS NULL OR school_id=?) ORDER BY begins,day_id", [$id,$school])->fetchAll(PDO::FETCH_NUM);
-    academic_table(['Entry','First day','Last day','Kind','Applies to'],$days);
-    echo '</section>';
-    if ($year['status'] === 'closed') {
-        return;
-    }
-    $actions = ['calendar-exception-add'=>'Add school exception'];
-    if ($district) {
-        $actions += ['term-add'=>'Add term','closed-day-add'=>'Add days without lessons'];
-    }
-    foreach ($actions as $action=>$title) {
-        academic_form($url,$school,$action,$title,['year'=>$id]);
-        academic_field($action,'name','Name');
-        academic_dates($action);
-        if ($action === 'calendar-exception-add') {
-            academic_options($action,'kind','Exception type',['closed'=>'Day without lessons','open'=>'School day']);
-            academic_field($action,'approval','Approval document');
-            academic_field($action,'reason','Reason');
+        echo '<section class="academic-panel"><h2>District school years</h2>';
+        academic_table(['School year','First day','Last day','Terms','Status'],array_map(static fn(array $entry): array => [
+            [$entry['year_name'],$url.'&year='.$entry['year_id']],
+            academic_display_date($entry['begins']),academic_display_date($entry['ends']),$entry['term_count'],
+            ['label'=>ucfirst($entry['status']),'kind'=>$entry['status'] === 'current' ? 'success' : 'neutral'],
+        ],$years));
+        if ($district) {
+            $actions['year-add'] = 'Add school year';
+        } else {
+            echo '<p>District changes require a current grant covering every school in the district.</p>';
         }
-        academic_submit($title);
+        echo '</section>';
+    } else {
+        $id = (int)$year['year_id'];
+        ui_link_button(['href'=>$url,'label'=>'Back to school years','variant'=>'secondary']);
+        echo '<section class="academic-panel"><h2>' . bs2_e($year['year_name']) . '</h2><h3>Terms</h3>';
+        $terms = school_query($db,'SELECT term_name,begins,ends FROM academic_term WHERE year_id=? ORDER BY begins',[$id])->fetchAll(PDO::FETCH_NUM);
+        academic_table(['Term','First day','Last day'],array_map(static fn(array $t): array => [$t[0],academic_display_date($t[1]),academic_display_date($t[2])],$terms));
+        echo '<h3>Days without lessons and school exceptions</h3>';
+        $days = school_query($db,"SELECT event_name,begins,ends,kind,IF(school_id IS NULL,'District','Selected school')
+            FROM academic_calendar_day WHERE year_id=? AND (school_id IS NULL OR school_id=?) ORDER BY begins,day_id",[$id,$school])->fetchAll(PDO::FETCH_NUM);
+        academic_table(['Entry','First day','Last day','Status','Applies to'],array_map(static fn(array $d): array =>
+            [$d[0],academic_display_date($d[1]),academic_display_date($d[2]),ucfirst($d[3]),$d[4]],$days));
+        echo '<h3>Where this is used</h3><p>School calendars set dates for terms, classes and scheduled lessons.</p></section>';
+        if ($year['status'] !== 'closed') {
+            $actions['calendar-exception-add'] = 'Add school exception';
+            if ($district) {
+                $actions += ['term-add'=>'Add term','closed-day-add'=>'Add days without lessons'];
+                if ($year['status'] === 'planned') {
+                    $actions += ['year-current'=>'Make current','year-delete'=>'Delete planned year'];
+                }
+            }
+        }
     }
-    if ($district && $year['status'] === 'planned') {
-        academic_form($url,$school,'year-current','Make current',['year'=>$id]);
-        academic_confirm('year-current','Close the old current year and make this year current.');
-        academic_submit('Make current');
-        academic_form($url,$school,'year-delete','Delete unused planned year',['year'=>$id]);
-        academic_confirm('year-delete','Delete this planned year if it has no records.');
-        academic_submit('Delete planned year');
+    if ($actions) {
+        echo '<div class="academic-toolbar">';
+        foreach ($actions as $action=>$label) {
+            ui_link_button(['href'=>$details.'&panel='.$action,'label'=>$label,'variant'=>'secondary']);
+        }
+        echo '</div>';
     }
+    if (!isset($actions[$panel])) {
+        return;
+    }
+    $title = $panel === 'year-current' ? 'Make ' . $year['year_name'] . ' the current year?' : $actions[$panel];
+    echo '<dialog open class="academic-panel academic-editor academic-dialog" aria-labelledby="academic-calendar-dialog-title" data-academic-dialog-dismiss="'
+        . bs2_e($details) . '"><h2 id="academic-calendar-dialog-title">' . bs2_e($title) . '</h2><form method="post" action="'
+        . bs2_e($details.'&panel='.$panel) . '">';
+    ui_csrf_input('csrf',account_csrf_token('academic-setup'));
+    foreach (['school'=>$school,'action'=>$panel] + ($year ? ['year'=>$year['year_id']] : []) as $key=>$value) {
+        echo '<input type="hidden" name="' . bs2_e($key) . '" value="' . bs2_e((string)$value) . '">';
+    }
+    if ($panel === 'year-current' || $panel === 'year-delete') {
+        academic_confirm($panel,$panel === 'year-current' ? 'Confirm closing the previous year.' : 'Confirm deleting this unused year.');
+    } else {
+        academic_field($panel,'name','Name');
+        academic_dates($panel);
+        if ($panel === 'calendar-exception-add') {
+            academic_options($panel,'kind','Exception type',['closed'=>'Day without lessons','open'=>'School day']);
+            academic_field($panel,'approval','Approval reference');
+            academic_field($panel,'reason','Reason');
+        }
+    }
+    ui_link_button(['href'=>$details,'label'=>'Cancel','variant'=>'secondary']);
+    ui_button(['label'=>$actions[$panel],'type'=>'submit','variant'=>$panel === 'year-delete' ? 'danger' : 'primary']);
+    echo '</form></dialog><script defer src="' . bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) . '"></script>';
 }
 
 function academic_classes_view(PDO $db, int $org, int $school, array $years, bool $district, string $url): void

@@ -40,6 +40,15 @@ function academic_value(array $input, string $key, int $length, bool $required =
     return $value === '' ? null : $value;
 }
 
+function academic_approval_reference(array $input): string
+{
+    $reference = academic_value($input,'approval',96);
+    if (!preg_match('/\A[A-Za-z0-9._:-]{1,96}\z/',$reference)) {
+        throw new InvalidArgumentException('Enter the approval reference using letters, numbers, dots, underscores, colons or hyphens.');
+    }
+    return $reference;
+}
+
 function academic_date(array $input, string $key): string
 {
     $value = academic_value($input, $key, 10);
@@ -136,16 +145,18 @@ function academic_setup_change(PDO $db, int $actor, int $school, string $action,
 
 function academic_school_details_write(PDO $db, array $school, array $input): array
 {
-    $name = academic_value($input, 'name', 255);
-    $address = academic_value($input, 'address', 255);
+    foreach (['name'=>'schoolName','address'=>'location'] as $field=>$column) {
+        if (array_key_exists($field,$input) && $input[$field] !== $school[$column]) {
+            throw new SchoolScopeDenied();
+        }
+    }
     $site = academic_value($input, 'website', 255, false);
     if ($site !== null && (!filter_var($site, FILTER_VALIDATE_URL) || parse_url($site, PHP_URL_SCHEME) !== 'https')) {
         throw new InvalidArgumentException('Enter an HTTPS website address.');
     }
     $id = (int)$school['schoolID'];
-    school_query($db, 'UPDATE schooltable SET schoolName=?,location=?,website=? WHERE schoolID=?', [$name,$address,$site ?? '',$id]);
-    return [$id, ['previous'=>['name'=>$school['schoolName'],'address'=>$school['location'],'website'=>$school['website']],
-        'current'=>['name'=>$name,'address'=>$address,'website'=>$site]]];
+    school_query($db, 'UPDATE schooltable SET website=? WHERE schoolID=?', [$site ?? '',$id]);
+    return [$id, ['previous_website'=>$school['website'],'website'=>$site]];
 }
 
 function academic_contact_write(PDO $db, int $school, int $actor, array $input): array
@@ -165,13 +176,13 @@ function academic_contact_write(PDO $db, int $school, int $actor, array $input):
     return [(int)$db->lastInsertId(), ['confirmed_on' => $date]];
 }
 
-/** The verified current calendar, with a school exception taking precedence over a district entry. */
+/** Resolve a dated verified calendar; school exceptions take precedence over district entries. */
 function academic_day_status(PDO $db, int $school, string $day): string
 {
     academic_date(['day'=>$day],'day');
     $result = school_query($db, "SELECT COALESCE(school_day.kind,district_day.kind,'open')
         FROM organization_school_scope s
-        JOIN academic_year y ON y.organization_id=s.organization_id AND y.status='current' AND ? BETWEEN y.begins AND y.ends
+        JOIN academic_year y ON y.organization_id=s.organization_id AND y.status IN ('current','closed') AND ? BETWEEN y.begins AND y.ends
         LEFT JOIN academic_calendar_day school_day ON school_day.year_id=y.year_id AND school_day.school_id=s.school_id
             AND ? BETWEEN school_day.begins AND school_day.ends
         LEFT JOIN academic_calendar_day district_day ON district_day.year_id=y.year_id AND district_day.school_id IS NULL
@@ -239,7 +250,7 @@ function academic_calendar_write(PDO $db, int $org, int $school, string $action,
         throw new InvalidArgumentException('Choose a calendar exception type.');
     }
     $target = $isException ? $school : null;
-    $approval = $isException ? academic_value($input, 'approval', 96) : null;
+    $approval = $isException ? academic_approval_reference($input) : null;
     $reason = $isException ? academic_value($input, 'reason', 240) : null;
     if (school_query($db, 'SELECT 1 FROM academic_calendar_day WHERE year_id=? AND school_id <=> ? AND begins<=? AND ends>=?',
         [$id,$target,$end,$start])->fetchColumn()) {
@@ -324,7 +335,7 @@ function academic_scale_write(PDO $db, int $org, ?int $school, string $action, a
         if ($date < $year['begins'] || $date > $year['ends']) {
             throw new InvalidArgumentException('The first day must be inside the school year.');
         }
-        $approval = academic_value($input, 'approval', 96);
+        $approval = academic_approval_reference($input);
         school_query($db, 'UPDATE academic_grading_scale SET approval_ref=?,effective_on=?,approved_at=UTC_TIMESTAMP(6) WHERE scale_id=?',
             [$approval,$date,$scale['scale_id']]);
         return [(int)$scale['scale_id'], ['year'=>$id,'effective_on'=>$date,'approval'=>$approval]];
