@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../lib/admin_accounts.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
 require_once __DIR__ . '/../../lib/staff_recovery.php';
+require_once __DIR__ . '/../../lib/staff_credential_authority.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
@@ -39,7 +40,38 @@ $error = null;
 if (isset($_GET['school']) && !$scope) {
     http_response_code(403);
 }
-if ($method === 'POST' && ($_POST['action'] ?? null) === 'invite-principal') {
+if ($method === 'POST' && ($_POST['action'] ?? null) === 'invite-teacher') {
+    $authority = auth_positive_id($_POST['authority'] ?? null);
+    if ($view !== 'users' || !$scope || $authority === null || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        $error = 'Open an authorized school and enter an approved invitation reference.';
+    } else {
+        try {
+            if (!notify_is_simulated()) {
+                throw new SchoolScopeDenied();
+            }
+            if (!recovery_budget($db,'invitation-issuer:' . $actor,20)) {
+                http_response_code(429);
+                $error = 'Too many invitations. Try again later.';
+            } else {
+                $result = staff_issue_authorized_code($db,$actor,$authority,null,(int)$school);
+                if ($result['state'] !== 'simulated') {
+                    throw new RuntimeException('Simulated delivery unavailable.');
+                }
+                $_SESSION['admin_account_notice'] = 'Teacher invitation created. Test email delivery was simulated.';
+                header('Location: accounts.php?view=users&school=' . $school,true,303);
+                exit;
+            }
+        } catch (SchoolScopeDenied) {
+            http_response_code(403);
+            $error = 'This approved invitation reference is unavailable.';
+        } catch (Throwable) {
+            error_log('[admin accounts] Teacher invitation could not be completed.');
+            http_response_code(503);
+            $error = 'The invitation could not be completed. Try again later.';
+        }
+    }
+} else if ($method === 'POST' && ($_POST['action'] ?? null) === 'invite-principal') {
     $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
     $first = is_string($_POST['first_name'] ?? null) ? trim($_POST['first_name']) : '';
     $last = is_string($_POST['last_name'] ?? null) ? trim($_POST['last_name']) : '';
@@ -131,7 +163,7 @@ shell_start([
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null],
     'nav'=>[['label'=>'Administration','items'=>[
         ['label'=>'Dashboard','href'=>$base.'?view=dashboard'.$schoolQuery,'icon'=>'home','current'=>$view==='dashboard'],
-        ['label'=>'Users','href'=>$base.'?view=users'.$schoolQuery,'icon'=>'users','current'=>$view==='users'],
+        ['label'=>'Users','href'=>$base.'?view=users'.$schoolQuery,'icon'=>'people','current'=>$view==='users'],
         ['label'=>'Schools','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=schools'),'icon'=>'school'],
         ['label'=>'Change password','href'=>bs2_url('portal/v2/admin/change-password.php'),'icon'=>'lock'],
     ]]],
@@ -193,6 +225,16 @@ shell_start([
     <?php } else { ?>
       <h2>Verified school accounts</h2>
       <?php if (notify_is_simulated()) { ?>
+        <details>
+          <summary>Invite a Teacher</summary>
+          <form method="post" action="<?= bs2_e($url) ?>">
+            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+            <input type="hidden" name="action" value="invite-teacher">
+            <p>Use the activation reference approved by two district officers. School assignment is handled separately.</p>
+            <?php ui_field(['id'=>'authority','label'=>'Approved activation reference','type'=>'text','inputmode'=>'numeric','required'=>true]); ?>
+            <?php ui_button(['label'=>'Send teacher invitation','type'=>'submit']); ?>
+          </form>
+        </details>
         <details>
           <summary>Invite a Principal</summary>
           <form method="post" action="<?= bs2_e($url) ?>">

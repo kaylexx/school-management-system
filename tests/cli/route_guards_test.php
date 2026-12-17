@@ -107,8 +107,7 @@ try {
             assert_route($exit === 0 && $ok, "$path denied role " . ($role ?? 'anonymous') . " ($status)");
         }
     }
-    foreach (['portal/admin/index.php' => 1, 'portal/admin/user.php' => 1,
-        'portal/principal/analytics.php' => 2, 'portal/principal/attendance.php' => 2,
+    foreach (['portal/principal/analytics.php' => 2, 'portal/principal/attendance.php' => 2,
         'portal/principal/administration.php' => 2, 'portal/principal/communications.php' => 2,
         'portal/principal/reports.php' => 2] as $path => $role) {
         [$status, , $body, $exit] = request_route($path, $role, '');
@@ -118,6 +117,7 @@ try {
     foreach ([
         'school'=>'academic-setup.php?view=schools','session'=>'academic-setup.php?view=years',
         'level'=>'academic-setup.php?view=classes','course'=>'subjects.php',
+        'index'=>'accounts.php','user'=>'accounts.php?view=users','changepassword'=>'change-password.php',
     ] as $legacy=>$target) {
         $route = 'portal/admin/' . $legacy . '.php';
         [$status,$headers,$body,$exit] = request_route($route,1,'');

@@ -17,7 +17,7 @@ function staff_authorization(PDO $db, int $id): array
     return $row;
 }
 
-function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null): array
+function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null): array
 {
     $token = bin2hex(random_bytes(32));
     $candidate = school_query($db, 'SELECT witness_id,target_id FROM staff_credential_authority
@@ -29,13 +29,22 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
     if ($candidate['target_id'] !== null) {
         $locks[] = (int)$candidate['target_id'];
     }
-    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token): array {
+    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool): array {
         $a = staff_authorization($db,$id);
         if ((int)$a['officer_id'] !== $officer || $a['issued_at'] !== null
             || $candidate['witness_id'] !== $a['witness_id'] || $candidate['target_id'] !== $a['target_id']) {
             throw new SchoolScopeDenied();
         }
         $activation = $a['purpose'] === 'activate';
+        if ($teacherSchool !== null) {
+            $grant = school_query($db, 'SELECT grant_id FROM active_verified_school_grant
+                WHERE administrator_id=? AND school_id=? AND organization_id=? LIMIT 1 FOR UPDATE',
+                [$officer,$teacherSchool,$a['organization_id']])->fetchColumn();
+            if (!$grant || !$activation || (int)$a['staff_role'] !== ROLE_TEACHER
+                || !notify_is_simulated() || !str_ends_with($a['email'],'@example.test')) {
+                throw new SchoolScopeDenied();
+            }
+        }
         if ($a['target_id'] === null) {
             if (!$activation || school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$a['email']])->fetchColumn()) {
                 throw new SchoolScopeDenied();

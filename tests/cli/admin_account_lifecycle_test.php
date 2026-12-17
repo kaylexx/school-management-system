@@ -11,13 +11,14 @@ require_once __DIR__ . '/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../../portal/lib/admin_accounts.php';
 require_once __DIR__ . '/../../portal/lib/db.php';
 require_once __DIR__ . '/../../portal/lib/staff_recovery.php';
+require_once __DIR__ . '/../../portal/lib/staff_credential_authority.php';
 
 $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $principal = 0; $inviteEmail = null;
+$fixture = 0; $principal = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -54,7 +55,7 @@ try {
     } catch (SchoolScopeDenied) {
         $messages[] = 'PASS account list denied without verified grant';
     }
-    $grant = $db->query('SELECT administrator_id,school_id FROM active_verified_school_grant ORDER BY grant_id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    $grant = $db->query('SELECT administrator_id,school_id,organization_id FROM active_verified_school_grant ORDER BY grant_id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
     if (!$grant) {
         throw new RuntimeException('A verified synthetic school grant is required.');
     }
@@ -108,7 +109,39 @@ try {
         throw new RuntimeException('Activation did not permit sign-in.');
     }
     $messages[] = 'PASS simulated invitation and one-time activation enable sign-in';
+
+    $witness = (int)school_query($db, 'SELECT userID FROM usertable WHERE categoryID=1 AND email_verified=1
+        AND userID<>? AND email LIKE ? ORDER BY userID LIMIT 1',[$actor,'%@example.test'])->fetchColumn();
+    if (!$witness) {
+        throw new RuntimeException('A synthetic witness is required.');
+    }
+    $teacherEmail = 'b107-teacher-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db, "INSERT INTO staff_credential_authority(organization_id,officer_id,witness_id,staff_role,purpose,
+        email,first_name,last_name,identity_ref,assignment_ref,channel_ref,confirmed_at,expires_at)
+        VALUES (?,?,?,3,'activate',?,'Fixture','Teacher','qa-identity','qa-assignment','qa-simulated-channel',
+        UTC_TIMESTAMP(6),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 DAY))", [(int)$grant['organization_id'],$actor,$witness,$teacherEmail]);
+    $ticket = (int)$db->lastInsertId();
+    try {
+        staff_issue_authorized_code($db,$actor,$ticket,null,0);
+        throw new RuntimeException('Unscoped Teacher invitation accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS Teacher invitation denied for an unauthorized school';
+    }
+    $activation = staff_issue_authorized_code($db,$actor,$ticket,
+        static function (string $code) use ($db,$replacement): void {
+            staff_redeem_authorized_code($db,$code,$replacement,'activate');
+        },$school);
+    if ($activation['state'] !== 'simulated' || !auth_sign_in($db,$teacherEmail,$replacement)) {
+        throw new RuntimeException('Authorized Teacher invitation or activation failed.');
+    }
+    $messages[] = 'PASS two-officer Teacher invitation issued, activated, and signed in with simulated delivery';
 } finally {
+    if ($ticket !== null) {
+        school_query($db,'DELETE FROM staff_credential_authority WHERE authority_id=?',[$ticket]);
+    }
+    if ($teacherEmail !== null) {
+        school_query($db,'DELETE FROM usertable WHERE email=?',[$teacherEmail]);
+    }
     if ($inviteEmail !== null) {
         school_query($db,'DELETE i FROM staff_activation_invitation i JOIN usertable u ON u.userID=i.target_id WHERE u.email=?',[$inviteEmail]);
         school_query($db,'DELETE FROM usertable WHERE email=?',[$inviteEmail]);

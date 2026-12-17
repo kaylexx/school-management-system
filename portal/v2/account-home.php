@@ -34,7 +34,7 @@ if ($actor['categoryID'] === ROLE_ADMIN) {
     if (academic_subject_schools(db(), $actor['userID']) !== []) {
         $navigation = [['label' => 'Academic setup', 'items' => [
             ['label'=>'Administrator dashboard','href'=>bs2_url('portal/v2/admin/accounts.php'),'icon'=>'home'],
-            ['label'=>'Users','href'=>bs2_url('portal/v2/admin/accounts.php?view=users'),'icon'=>'users'],
+            ['label'=>'Users','href'=>bs2_url('portal/v2/admin/accounts.php?view=users'),'icon'=>'people'],
             ['label'=>'Change password','href'=>bs2_url('portal/v2/admin/change-password.php'),'icon'=>'lock'],
             ['label'=>'Schools','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=schools'),'icon'=>'school'],
             ['label'=>'School years','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=years'),'icon'=>'calendar'],

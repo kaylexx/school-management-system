@@ -20,3 +20,11 @@
 - The lifecycle test passed nine checks. Login regression passed 12 checks and the route-guard suite passed 174 checks. Authenticated HTTP smoke verification returned 200 for all three Admin preview routes after CSRF-protected synthetic sign-in.
 - The shared dataset suite reported 37 passed and four failed. Its exact ledger and table count also include Claude's migration 040. The other failures were stale 30-day attendance fixtures and missing upcoming ungraded assignments.
 - Broader status actions require agreed authority rules for accounts that can span schools. P-10 rooms remain Claude-owned. No integration or publication is authorized for this checkpoint.
+
+## Follow-up review and browser verification
+
+- Teacher invitations now require an already approved two-officer activation reference. The issuer and the selected school's organization are checked under lock. Delivery is simulated. Issuance does not create a timetable or a school assignment.
+- A-01, A-02 and A-04 passed authenticated Chromium checks at 1440 and 390 pixels after correcting a shared icon name. [Desktop and mobile screenshots](evidence/v2-07/) document the current build. These checks established route rendering, labels, a single H1 and no horizontal overflow. Full Figma visual parity remains open.
+- A-07 S-1 to S-5 changes are already present in the stacked Academic Setup revision. The count omits a teacher-assignment subtotal until verified assignment data is available. S-6 is in Claude's shell branch.
+- The shared schema has 76 expected tables when using `--with-principal-040`. The two age-sensitive fixture assertions remain open. The Teacher invitation regression covers an unauthorized school and success using simulated delivery.
+- Wider deactivation remains unavailable for accounts whose complete institutional scope cannot be established. Administrator/last-Administrator policy, user edit workflows, and P-10 remain open. A-08 follows the prerequisites in the approved roadmap.

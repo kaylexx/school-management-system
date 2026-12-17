@@ -519,3 +519,5 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - On `v2/codex/07-account-management`, delivered verified school dashboard totals, account directory and detail views, Principal lifecycle controls, simulated Principal invitation and Administrator password rotation. V2-07 remains in progress.
 - Migration 031 applied to the synthetic development database. Claude's migration 040 remains intact in the shared database. Use the canonical fixture lock for database writes.
 - Focused review and test evidence: [V2-07 account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md). No integration, push or deployment.
+
+- Follow-up: [Independent V2-05 review](V2_05_PRINCIPAL_INDEPENDENT_REVIEW.md) records the nested-route and legacy correction fixes on the Codex branch and the outstanding Principal service findings. Teacher invitation issuance and Administrator browser evidence are included in [V2-07](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md).
