@@ -32,13 +32,19 @@ function admin_own_password_change(PDO $db, int $actor, string $current, string 
         admin_account_event($db,$actor,$actor,'password_changed');
         return (int)$candidate['auth_epoch'] + 1;
     });
-}function admin_managed_accounts(PDO $db, int $actor, int $school, string $search = '', ?int $role = null, bool $totals = false, ?int $account = null): array
+}
+
+const ADMIN_USERS_PAGE_SIZE = 8;
+
+function admin_managed_accounts(PDO $db, int $actor, int $school, string $search = '', ?int $role = null, bool $totals = false, ?int $account = null, ?int $page = null): array
 {
     if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=?', [$actor,$school])->fetchColumn()) {
         throw new SchoolScopeDenied();
     }
-    $columns = $totals ? 'u.categoryID,COUNT(*) AS total' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled';
-    $order = $totals ? 'GROUP BY u.categoryID' : 'ORDER BY u.surName,u.firstName,u.userID LIMIT 100';
+    $columns = $totals ? 'u.categoryID,COUNT(*) AS total,SUM(u.account_disabled=0) AS active' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled,CASE WHEN u.categoryID=2 AND u.userID=? THEN u.phone ELSE NULL END AS contact_phone';
+    $values = $totals ? [] : [$account];
+    $order = $totals ? 'GROUP BY u.categoryID' : 'ORDER BY u.surName,u.firstName,u.userID LIMIT '
+        . ($page === null ? '100' : ADMIN_USERS_PAGE_SIZE . ' OFFSET ' . (max(1,min($page,1000000))-1)*ADMIN_USERS_PAGE_SIZE);
     return school_query($db, "SELECT $columns
         FROM usertable u
         WHERE (u.categoryID=1 AND EXISTS(SELECT 1 FROM active_verified_school_grant g
@@ -74,10 +80,10 @@ function admin_own_password_change(PDO $db, int $actor, string $current, string 
         AND (? IS NULL OR u.userID=?)
         AND (? IS NULL OR u.categoryID=?)
         AND LOCATE(?, CONCAT_WS(' ',u.firstName,u.surName,u.email))>0
-        $order", [$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$search])->fetchAll(PDO::FETCH_ASSOC);
+        $order", [...$values,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$search])->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function admin_change_principal_status(PDO $db, int $actor, int $school, int $target, bool $disable, string $reason): void
+function admin_change_school_account_status(PDO $db, int $actor, int $school, int $target, bool $disable, string $reason): void
 {
     $reasons = $disable ? ['left_school','duty_ended','approved_hold'] : ['approved_restore'];
     if ($actor === $target || !in_array($reason,$reasons,true)) {
@@ -86,19 +92,66 @@ function admin_change_principal_status(PDO $db, int $actor, int $school, int $ta
     school_transaction($db, [$actor,$target], static function () use ($db,$actor,$school,$target,$disable,$reason): void {
         $grant = school_query($db, 'SELECT 1 FROM active_verified_school_grant g JOIN usertable u ON u.userID=g.administrator_id
             WHERE g.administrator_id=? AND g.school_id=? AND u.account_disabled=0 FOR UPDATE', [$actor,$school])->fetchColumn();
-        $period = school_current_period($db,'principal',$target);
+        $role = (int)school_query($db,'SELECT categoryID FROM usertable WHERE userID=?', [$target])->fetchColumn();
+        $kind = match ($role) {
+            ROLE_PRINCIPAL => 'principal',
+            ROLE_STUDENT => 'student',
+            default => throw new SchoolScopeDenied(),
+        };
+        if ($role === ROLE_STUDENT && $reason === 'duty_ended') {
+            throw new SchoolScopeDenied();
+        }
+        $period = school_current_period($db,$kind,$target);
         if (!$grant || !$period || (int)$period['school_id'] !== $school) {
             throw new SchoolScopeDenied();
         }
         $changed = school_query($db, 'UPDATE usertable SET account_disabled=?,auth_epoch=auth_epoch+1
-            WHERE userID=? AND categoryID=? AND account_disabled=?', [(int)$disable,$target,ROLE_PRINCIPAL,(int)!$disable])->rowCount();
+            WHERE userID=? AND categoryID=? AND account_disabled=?', [(int)$disable,$target,$role,(int)!$disable])->rowCount();
         if ($changed !== 1) {
             throw new SchoolStateConflict('The account status changed. Refresh the page and try again.');
         }
-        if ($disable) {
+        if ($disable && $role === ROLE_PRINCIPAL) {
             school_query($db, 'UPDATE staff_activation_invitation SET superseded_at=UTC_TIMESTAMP(6)
                 WHERE target_id=? AND consumed_at IS NULL AND superseded_at IS NULL', [$target]);
         }
         admin_account_event($db,$actor,$target,$disable ? 'disabled' : 'enabled',$reason);
+    });
+}
+
+/** Update names and the supported contact fields within one current verified school. */
+function admin_edit_school_contact(PDO $db, int $actor, int $school, int $target, mixed $first, mixed $last, mixed $phone): bool
+{
+    foreach ([$first,$last] as $name) {
+        if (!is_string($name) || !mb_check_encoding($name,'UTF-8') || trim($name)===''
+            || mb_strlen(trim($name))>50 || preg_match('/[\p{C}<>]/u',$name)) {
+            throw new InvalidArgumentException('Enter a valid first and last name, each no longer than 50 characters.');
+        }
+    }
+    return school_transaction($db, [$actor,$target], static function () use ($db,$actor,$school,$target,$first,$last,$phone): bool {
+        $grant = school_query($db, 'SELECT 1 FROM active_verified_school_grant g JOIN usertable u ON u.userID=g.administrator_id
+            WHERE g.administrator_id=? AND g.school_id=? AND u.account_disabled=0 FOR UPDATE', [$actor,$school])->fetchColumn();
+        $role = (int)school_query($db,'SELECT categoryID FROM usertable WHERE userID=?',[$target])->fetchColumn();
+        $kind = match ($role) {
+            ROLE_PRINCIPAL => 'principal',
+            ROLE_STUDENT => 'student',
+            default => throw new SchoolScopeDenied(),
+        };
+        $period = school_current_period($db,$kind,$target);
+        if (!$grant || !$period || (int)$period['school_id'] !== $school) {
+            throw new SchoolScopeDenied();
+        }
+        if ($role === ROLE_PRINCIPAL && (!is_string($phone)
+            || (trim($phone)!=='' && !preg_match('/\A(?:410|443|667)-555-01[0-9]{2}\z/',trim($phone))))) {
+            throw new InvalidArgumentException('Use a fictional number such as 410-555-0142, or leave it blank.');
+        }
+        if ($role === ROLE_STUDENT && $phone !== null) {
+            throw new SchoolScopeDenied();
+        }
+        $changed = school_query($db, 'UPDATE usertable SET firstName=?,surName=?,phone=COALESCE(?,phone)
+            WHERE userID=? AND categoryID=?', [trim($first),trim($last),$phone === null ? null : trim($phone),$target,$role])->rowCount() > 0;
+        if ($changed) {
+            admin_account_event($db,$actor,$target,'profile_changed','contact_details');
+        }
+        return $changed;
     });
 }

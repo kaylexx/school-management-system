@@ -18,7 +18,7 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $principal = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null;
+$fixture = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -61,6 +61,12 @@ try {
     }
     $actor = (int)$grant['administrator_id'];
     $school = (int)$grant['school_id'];
+    $qaParent = (int)school_query($db,'SELECT userID FROM usertable WHERE email=?',['qa-parent@example.test'])->fetchColumn();
+    if (!$qaParent || !school_parent_children($db,$qaParent,null,$school) || school_parent_children($db,$qaParent,null,0)) {
+        throw new RuntimeException('School filter for a verified fictional family failed.');
+    }
+    $messages[] = 'PASS linked student records stay within the requested verified school';
+
     $principalEmail = 'b107-principal-' . bin2hex(random_bytes(8)) . '@example.test';
     school_query($db, "INSERT INTO usertable
         (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
@@ -74,25 +80,73 @@ try {
     }
     $messages[] = 'PASS verified Principal found and excluded by a mismatching role filter';
     try {
-        admin_change_principal_status($db,$actor,0,$principal,true,'approved_hold');
+        admin_change_school_account_status($db,$actor,0,$principal,true,'approved_hold');
         throw new RuntimeException('Out-of-scope status change accepted.');
     } catch (SchoolScopeDenied) {
         $messages[] = 'PASS out-of-scope status change denied';
     }
     $epoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
-    admin_change_principal_status($db,$actor,$school,$principal,true,'approved_hold');
+    admin_change_school_account_status($db,$actor,$school,$principal,true,'approved_hold');
     if (auth_sign_in($db,$principalEmail,$original) !== null || recoverable_staff($db,$principalEmail) !== null
         || (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn() !== $epoch+1) {
         throw new RuntimeException('Deactivation did not revoke entry points or advance the epoch.');
     }
     $messages[] = 'PASS disabled Principal denied login and recovery and previous epoch revoked';
-    admin_change_principal_status($db,$actor,$school,$principal,false,'approved_restore');
+    admin_change_school_account_status($db,$actor,$school,$principal,false,'approved_restore');
     if (!auth_sign_in($db,$principalEmail,$original)
         || (int)school_query($db,'SELECT COUNT(*) FROM account_security_event WHERE account_id=? AND actor_id=?',
             [$principal,$actor])->fetchColumn() !== 2) {
         throw new RuntimeException('Reactivation or lifecycle audit failed.');
     }
     $messages[] = 'PASS restored Principal can sign in and both status events are audited';
+    try {
+        admin_edit_school_contact($db,$actor,$school,$principal,'Fixture','Principal','invalid');
+        throw new RuntimeException('Invalid development phone accepted.');
+    } catch (InvalidArgumentException) {
+        $messages[] = 'PASS invalid Principal contact detail denied';
+    }
+    if (!admin_edit_school_contact($db,$actor,$school,$principal,'Updated','Principal','410-555-0142')
+        || admin_edit_school_contact($db,$actor,$school,$principal,'Updated','Principal','410-555-0142')
+        || (int)school_query($db,"SELECT COUNT(*) FROM account_security_event WHERE account_id=? AND event_kind='profile_changed'",
+            [$principal])->fetchColumn() !== 1) {
+        throw new RuntimeException('Contact edit or audit failed.');
+    }
+    $messages[] = 'PASS Principal contact edit persisted and unchanged edit did not duplicate the audit event';
+    try {
+        admin_edit_school_contact($db,$actor,0,$principal,'Denied','Principal','');
+        throw new RuntimeException('Out-of-scope edit accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS contact edit denied outside the school grant';
+    }
+
+    $studentEmail = 'b107-student-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db, "INSERT INTO usertable
+        (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,5,'Fixture','Student','','','','',?)", [$studentEmail,hash_password($original),$school]);
+    $student = (int)$db->lastInsertId();
+    school_query($db,"INSERT INTO student(studentID,email,address,classID,gradeID,schoolyear)
+        VALUES (?,?,'Fictional address',0,0,YEAR(CURDATE()))",[$student,$studentEmail]);
+    school_certify($db,'student',$principal,$student,$school,'synthetic-v2-07-student');
+    admin_change_school_account_status($db,$actor,$school,$student,true,'approved_hold');
+    if (auth_sign_in($db,$studentEmail,$original) !== null || !school_current_period($db,'student',$student)) {
+        throw new RuntimeException('Disabled Student could sign in or lost their placement.');
+    }
+    admin_change_school_account_status($db,$actor,$school,$student,false,'approved_restore');
+    if (!auth_sign_in($db,$studentEmail,$original)) {
+        throw new RuntimeException('Restored Student could not sign in.');
+    }
+    $messages[] = 'PASS scoped Student disabled and restored without changing verified placement';
+    if (!admin_edit_school_contact($db,$actor,$school,$student,'Edited','Student',null)) {
+        throw new RuntimeException('Authorized Student name update failed.');
+    }
+    try {
+        admin_edit_school_contact($db,$actor,$school,$student,'Edited','Student','410-555-0142');
+        throw new RuntimeException('Student edit accepted a phone number.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS Student name edit allowed and phone collection denied';
+    }
+
+
     if (!notify_is_simulated()) {
         throw new RuntimeException('Synthetic invitation requires simulated notifications.');
     }
@@ -145,6 +199,12 @@ try {
     if ($inviteEmail !== null) {
         school_query($db,'DELETE i FROM staff_activation_invitation i JOIN usertable u ON u.userID=i.target_id WHERE u.email=?',[$inviteEmail]);
         school_query($db,'DELETE FROM usertable WHERE email=?',[$inviteEmail]);
+    }
+    if ($student !== 0) {
+        school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$student]);
+        school_query($db,'DELETE FROM student_school_placement WHERE student_id=?',[$student]);
+        school_query($db,'DELETE FROM student WHERE studentID=?',[$student]);
+        school_query($db,'DELETE FROM usertable WHERE userID=?',[$student]);
     }
     if ($principal !== 0) {
         school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$principal]);

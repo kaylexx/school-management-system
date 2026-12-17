@@ -81,3 +81,24 @@
 @media (max-width: 600px) {
   .academic-table .academic-number { text-align: start; }
 }
+.admin-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+.admin-metric-grid .admin-metric {
+  margin: 0;
+}
+.admin-metric h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.admin-metric p {
+  margin-block: 8px 0;
+}
+.admin-metric__value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

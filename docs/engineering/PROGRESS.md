@@ -521,3 +521,6 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Focused review and test evidence: [V2-07 account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md). No integration, push or deployment.
 
 - Follow-up: [Independent V2-05 review](V2_05_PRINCIPAL_INDEPENDENT_REVIEW.md) records the nested-route and legacy correction fixes on the Codex branch and the outstanding Principal service findings. Teacher invitation issuance and Administrator browser evidence are included in [V2-07](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md).
+
+
+- V2-07 follow-up: verified Student account status and name editing, Principal contact editing and audited profile events, scoped Parent linked students, paginated Users, dashboard metrics, and accessible staff invitation/status dialogs. The deterministic dataset checks now cover the original seed windows; the shared fixture still has one phone-format assertion failure. See the [V2-07 review package](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md) for test evidence, role boundaries and A-08 dependencies.
