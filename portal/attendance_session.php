@@ -32,6 +32,9 @@ try {
             || !is_array($input['marks']??null) || (isset($input['reason']) && !is_string($input['reason']))) {
             throw new InvalidArgumentException('Invalid attendance payload.');
         }
+        if ($input['kind'] === 'correction') {
+            throw new SchoolScopeDenied();
+        }
     }
     $db = db();
     $actor = $viewer['userID'];

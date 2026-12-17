@@ -39,10 +39,15 @@ function one(string $sql, array $params = [])
 check('connected to the development database', one('SELECT DATABASE()') === DEV_DATABASE_NAME);
 $expectedMigrations = array_map(static fn(string $path): string => basename($path, '.sql'), glob(__DIR__ . '/../../database/migrations/*.sql'));
 $appliedMigrations = $pdo->query('SELECT id FROM schema_migrations ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+$sharedPrincipal = in_array('--with-principal-040', $argv, true);
+if ($sharedPrincipal && !in_array('040_attendance_corrections', $expectedMigrations, true)) {
+    $expectedMigrations[] = '040_attendance_corrections';
+}
 sort($expectedMigrations);
 check('migration ledger matches this checkout', $appliedMigrations === $expectedMigrations);
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
-check('75 base tables including account lifecycle tables', $tables === 75
+$expectedTables = in_array('040_attendance_corrections', $expectedMigrations, true) ? 76 : 75;
+check("$expectedTables expected base tables including account lifecycle", $tables === $expectedTables
     && (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='account_email_challenges'") === 1, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
 check('foreign keys in place', $fks >= 25, "$fks constraints");

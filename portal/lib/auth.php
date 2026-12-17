@@ -110,15 +110,24 @@ function current_user(): ?array
     return auth_session_identity()['user'];
 }
 
-function auth_is_scoped_academic_route(): bool
+/** Executing script below portal/, resolved from the server's filesystem path. */
+function auth_portal_script(): ?string
 {
+    $portal = realpath(dirname(__DIR__));
     $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
-    return $script !== false && in_array($script, [
-        realpath(__DIR__ . '/../v2/admin/subjects.php'),
-        realpath(__DIR__ . '/../v2/admin/academic-setup.php'),
-        realpath(__DIR__ . '/../v2/admin/change-password.php'),
-        realpath(__DIR__ . '/../v2/admin/accounts.php'),
-    ], true);
+    if ($portal === false || $script === false) {
+        return null;
+    }
+    $prefix = rtrim(str_replace('\\','/',$portal),'/') . '/';
+    $path = str_replace('\\','/',$script);
+    $matches = PHP_OS_FAMILY === 'Windows' ? stripos($path,$prefix) === 0 : str_starts_with($path,$prefix);
+    return $matches ? substr($path,strlen($prefix)) : null;
+}
+
+function auth_portal_location(string $target): string
+{
+    $script = auth_portal_script();
+    return ($script === null ? '../' : str_repeat('../',substr_count($script,'/'))) . $target;
 }
 
 function auth_deny(string $error, string $mode): never
@@ -131,16 +140,12 @@ function auth_deny(string $error, string $mode): never
         exit;
     }
 
-    if (auth_is_scoped_academic_route()) {
-        if ($error === 'forbidden') {
-            http_response_code(403);
-            echo 'Access denied.';
-            exit;
-        }
-        header('Location: ../../index.php', true, 302);
+    if ($error === 'forbidden' && str_starts_with(strtolower(auth_portal_script() ?? ''),'v2/')) {
+        http_response_code(403);
+        echo 'Access denied.';
         exit;
     }
-    header('Location: ../index.php', true, 302);
+    header('Location: ' . auth_portal_location('index.php'), true, 302);
     exit;
 }
 
@@ -186,13 +191,14 @@ function auth_require(string $mode, array $roles): array
             auth_deny('session_expired',$mode);
         }
     }
-    $routeDirectory = strtolower(basename(dirname(str_replace('\\','/',$_SERVER['SCRIPT_FILENAME'] ?? ''))));
-    if (!auth_is_scoped_academic_route() && !empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
-        && basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'logout.php') {
+    $script = auth_portal_script() ?? '';
+    $area = strtolower(explode('/',$script,2)[0]);
+    if (!empty($_SESSION['scoped_staff_only']) && in_array($area,['admin','principal','teacher'],true)
+        && basename($script) !== 'logout.php') {
         if ($mode === 'json') {
             auth_deny('forbidden',$mode);
         }
-        header('Location: ../staff_account.php',true,302);
+        header('Location: ' . auth_portal_location('staff_account.php'),true,302);
         exit;
     }
 
