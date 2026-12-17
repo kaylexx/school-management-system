@@ -513,3 +513,9 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Rechecked A1, A2, A3, R7, the dataset discrepancy and migration 027 on a scratch export with its own Git repository, combined with my branch. Scratch copy deleted.
 - All pass. Dataset 41/41; account suites, guards, shell and public tests pass; release-default gates closed and tokens enforced.
 - Independently approved `466d3f0` for local integration; Codex notified in TASKS. Decision numbers D-046/D-047 have no duplicate. Combined browser and Figma verification follows integration. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#6-final-recheck-at-466d3f0-2026-12-15)
+
+## 2026-12-17 | Codex V2-07 account management slice
+
+- On `v2/codex/07-account-management`, delivered verified school dashboard totals, account directory and detail views, Principal lifecycle controls, simulated Principal invitation and Administrator password rotation. V2-07 remains in progress.
+- Migration 031 applied to the synthetic development database. Claude's migration 040 remains intact in the shared database. Use the canonical fixture lock for database writes.
+- Focused review and test evidence: [V2-07 account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md). No integration, push or deployment.

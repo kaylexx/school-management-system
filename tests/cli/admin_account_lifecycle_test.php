@@ -17,7 +17,7 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $principal = 0;
+$fixture = 0; $principal = 0; $inviteEmail = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -92,7 +92,27 @@ try {
         throw new RuntimeException('Reactivation or lifecycle audit failed.');
     }
     $messages[] = 'PASS restored Principal can sign in and both status events are audited';
+    if (!notify_is_simulated()) {
+        throw new RuntimeException('Synthetic invitation requires simulated notifications.');
+    }
+    $inviteEmail = 'b107-invite-' . bin2hex(random_bytes(8)) . '@example.test';
+    $token = '';
+    staff_invite_principal($db,$actor,$school,$inviteEmail,'Fixture','Invited',static function (string $issued) use (&$token): void {
+        $token = $issued;
+    });
+    if ($token === '' || auth_sign_in($db,$inviteEmail,$replacement) !== null) {
+        throw new RuntimeException('Invitation did not keep the account inactive.');
+    }
+    staff_activate($db,$token,$replacement);
+    if (!auth_sign_in($db,$inviteEmail,$replacement)) {
+        throw new RuntimeException('Activation did not permit sign-in.');
+    }
+    $messages[] = 'PASS simulated invitation and one-time activation enable sign-in';
 } finally {
+    if ($inviteEmail !== null) {
+        school_query($db,'DELETE i FROM staff_activation_invitation i JOIN usertable u ON u.userID=i.target_id WHERE u.email=?',[$inviteEmail]);
+        school_query($db,'DELETE FROM usertable WHERE email=?',[$inviteEmail]);
+    }
     if ($principal !== 0) {
         school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$principal]);
         school_query($db,'DELETE FROM principal_school_review_assignment WHERE principal_id=?',[$principal]);

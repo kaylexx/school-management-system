@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../lib/admin_accounts.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
+require_once __DIR__ . '/../../lib/staff_recovery.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
@@ -38,7 +39,41 @@ $error = null;
 if (isset($_GET['school']) && !$scope) {
     http_response_code(403);
 }
-if ($method === 'POST') {
+if ($method === 'POST' && ($_POST['action'] ?? null) === 'invite-principal') {
+    $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+    $first = is_string($_POST['first_name'] ?? null) ? trim($_POST['first_name']) : '';
+    $last = is_string($_POST['last_name'] ?? null) ? trim($_POST['last_name']) : '';
+    if ($view !== 'users' || !$scope || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        $error = 'Open an authorized school and try again.';
+    } elseif (!notify_is_simulated()) {
+        http_response_code(503);
+        $error = 'Invitations are unavailable in this environment.';
+    } elseif (!str_ends_with($email,'@example.test') || strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL)
+        || $first==='' || $last==='' || mb_strlen($first)>50 || mb_strlen($last)>50) {
+        http_response_code(422);
+        $error = 'Enter a valid fictional email address and both names.';
+    } else {
+        try {
+            if (!recovery_budget($db,'invitation-issuer:' . $actor,20)) {
+                http_response_code(429);
+                $error = 'Too many invitations. Try again later.';
+            } else {
+                staff_invite_principal($db,$actor,(int)$school,$email,$first,$last);
+                $_SESSION['admin_account_notice'] = 'Invitation created. Test email delivery was simulated.';
+                header('Location: accounts.php?view=users&school=' . $school,true,303);
+                exit;
+            }
+        } catch (SchoolScopeDenied) {
+            http_response_code(403);
+            $error = 'An invitation cannot be created for this address and school.';
+        } catch (Throwable) {
+            error_log('[admin accounts] Invitation could not be completed.');
+            http_response_code(503);
+            $error = 'The invitation could not be completed. Try again later.';
+        }
+    }
+} elseif ($method === 'POST') {
     $target = auth_positive_id($_POST['target'] ?? null);
     $action = $_POST['action'] ?? null;
     $reason = $_POST['reason'] ?? null;
@@ -65,7 +100,7 @@ if ($method === 'POST') {
         }
     }
 }
-$rows = [];
+$rows = []; $loadFailed = false;
 if ($scope) {
     try {
         $rows = $view === 'users'
@@ -74,9 +109,13 @@ if ($scope) {
     } catch (SchoolScopeDenied) {
         http_response_code(403);
         $scope = false;
+    } catch (PDOException) {
+        http_response_code(503);
+        $loadFailed = true;
+        error_log('[admin accounts] School directory unavailable.');
     }
 }
-if ($account !== null && !$rows && $scope && $error === null) {
+if ($account !== null && !$rows && $scope && !$loadFailed && $error === null) {
     http_response_code(404);
 }
 define('BS2_TEMPLATE',true);
@@ -135,7 +174,7 @@ shell_start([
     <dl>
       <?php foreach ($roleLabels as $id=>$label) { ?>
         <dt><?= bs2_e($label) ?></dt>
-        <dd><?= (int)($rows[$id] ?? 0) ?></dd>
+        <dd><?= $loadFailed ? 'Not available' : (int)($rows[$id] ?? 0) ?></dd>
       <?php } ?>
     </dl>
     <h3>School workflows</h3>
@@ -153,9 +192,23 @@ shell_start([
       <h2>Verified account</h2>
     <?php } else { ?>
       <h2>Verified school accounts</h2>
+      <?php if (notify_is_simulated()) { ?>
+        <details>
+          <summary>Invite a Principal</summary>
+          <form method="post" action="<?= bs2_e($url) ?>">
+            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+            <input type="hidden" name="action" value="invite-principal">
+            <p>School: <?= bs2_e($schools[$school]) ?>. Use a fictional email address.</p>
+            <?php ui_field(['id'=>'first_name','label'=>'First name','type'=>'text','autocomplete'=>'given-name','required'=>true]); ?>
+            <?php ui_field(['id'=>'last_name','label'=>'Last name','type'=>'text','autocomplete'=>'family-name','required'=>true]); ?>
+            <?php ui_field(['id'=>'email','label'=>'Email address','type'=>'email','autocomplete'=>'email','required'=>true]); ?>
+            <?php ui_button(['label'=>'Send invitation','type'=>'submit']); ?>
+          </form>
+        </details>
+      <?php } ?>
     <?php } ?>
     <?php if ($account === null) { ?><p>Showing up to 100 matches. Use search to find a specific account.</p><?php } ?>
-    <?php if (!$rows) { ?><p>No matching accounts.</p><?php } ?>
+    <?php if ($loadFailed) { ?><p>User list not available. Try again later.</p><?php } elseif (!$rows) { ?><p>No matching accounts.</p><?php } ?>
     <?php foreach ($rows as $row) {
         $principal = (int)$row['categoryID'] === ROLE_PRINCIPAL;
         $disabled = (bool)$row['account_disabled'];
