@@ -41,6 +41,7 @@
   }
 
   var save = form.querySelector('[data-save]');
+  var finalLink = document.querySelector('[data-final-link]');
   var spinner = save.querySelector('.ui-btn__spinner');
   var revision = form.querySelector('[data-revision]');
   var dirtyText = form.querySelector('[data-dirty-count]');
@@ -84,6 +85,8 @@
     unmarkedText.textContent = counts.unmarked === 0 ? 'Every student has a mark' : plural(counts.unmarked, 'student without a mark', 'students without a mark');
     if (fillNote) fillNote.textContent = 'Mark all present fills the ' + plural(counts.unmarked, 'unmarked student', 'unmarked students') + '. Marks already chosen stay.';
     save.disabled = locked || dirty === 0;
+    // "Make attendance final" confirms the saved draft only: hidden while any mark is unsaved.
+    if (finalLink) finalLink.hidden = locked || dirty > 0;
     if (!quiet) {
       clearTimeout(timer);
       timer = setTimeout(function () {
@@ -240,7 +243,7 @@
           var mark = body.saved[id];
           row.setAttribute('data-saved', mark ? mark : '');
         });
-        if (body.state === 'finalized' || body.code === 'not_today') lock();
+        if (body.state === 'finalized' || body.code === 'not_today' || body.code === 'closed') lock();
         showFeedback(body.code === 'changed' ? 'warning' : 'info', body.title, body.text);
       } else {
         showFeedback('error', body.title || 'Attendance not saved', body.text || 'Your marks are still on this page. Check the connection and save again.');

@@ -203,7 +203,7 @@
     {
       "name": "with the connection lost, \"Attendance not saved\" is announced and the marks stay",
       "ok": true,
-      "detail": "{\"url\":\"http://localhost:8091/portal/v2/teacher/attendance.php?session=138\",\"alert\":\"Attendance not saved\",\"role\":\"alert\",\"unmarked\":0,\"dirty\":\"3 unsaved changes\"}"
+      "detail": "{\"url\":\"http://localhost:8091/portal/v2/teacher/attendance.php?session=212\",\"alert\":\"Attendance not saved\",\"role\":\"alert\",\"unmarked\":0,\"dirty\":\"3 unsaved changes\"}"
     },
     {
       "name": "another window saves a draft first",
@@ -216,12 +216,30 @@
       "detail": "{\"title\":\"Someone saved this class first\",\"unmarked\":0,\"revision\":\"2\"}"
     },
     {
-      "name": "saving again succeeds: \"Attendance saved\", no message sent",
+      "name": "saving again succeeds as a draft, no message sent",
       "ok": true,
-      "detail": "Attendance saved 28 students at 9:58 AM. No message was sent. Attendance was already taken Saved by Alex Rivera at 9:58 AM. Ask the principal to correct a mark."
+      "detail": "Attendance saved as a draft 28 students marked at 10:45 AM. Every student has a mark: make attendance final when it is right. No message was sent."
     },
     {
-      "name": "every student had a mark, so the lesson is final and read only",
+      "name": "every student has a mark: \"Make attendance final?\" opens as a modal dialog with the counts; the lesson is still a draft",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true,\"title\":\"Make attendance final?\",\"text\":\"Class 7B · Period 2: 25 Present, 2 Late, 1 Absent. After this you cannot change a mark; the principal corrects mistakes.\",\"marks\":true}"
+    },
+    {
+      "name": "\"Keep as draft\" closes it; the save bar offers \"Make attendance final\" again",
+      "ok": true
+    },
+    {
+      "name": "an unsaved change hides \"Make attendance final\" (only saved marks can be confirmed)",
+      "ok": true
+    },
+    {
+      "name": "confirming makes it final: \"Attendance is final\", no message sent",
+      "ok": true,
+      "detail": "Attendance is final 28 students at 10:45 AM: 25 Present, 2 Late, 1 Absent. Only the principal can change a mark now. No message was sent. Attendance was already taken Saved by Alex Rivera at 10:45 AM. Ask the principal to correct a mark."
+    },
+    {
+      "name": "the final lesson is read only, with \"Ask for a correction\"",
       "ok": true
     },
     {

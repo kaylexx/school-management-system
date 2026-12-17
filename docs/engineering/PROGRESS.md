@@ -551,3 +551,10 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Codex's `ff464c4` also fixes the containment rule that blocked scoped teachers (V2-04 T-R2), pending integration.
 - Tests: `principal_portal_test` 64/64, `teacher_portal_test` 36/36, `cdp_principal` 47/47, `cdp_teacher` 59/59. Not independently reviewed. Committed locally, not pushed.
 - V2-08: [data-model proposal](V2_08_TIMETABLE_DATA_MODEL_PROPOSAL.md) sent to Codex before any code. It found that no verified class membership exists and that subject and class grades reference different tables. P-08 Invite teacher stays out: Codex's teacher invitation needs Administrator authority; interface requested.
+
+## 2026-12-17 [Claude] Owner attendance policy applied to T-02
+
+- Every save is a draft. A complete draft becomes final only through "Make attendance final?" (approved dialog component, works without JavaScript); the save-bar button is hidden while marks are unsaved.
+- Closed school days refuse every write through `teacher_day_status()`, which uses Codex's `academic_day_status()` once V2-06 is integrated; tested against a stub of its contract. The `unknown` policy is an open question.
+- Preview fixtures removed from the shared dev database before shared verification.
+- Tests: `teacher_portal_test` 41/41, `cdp_teacher` 63/63. Not independently reviewed. Committed locally, not pushed.

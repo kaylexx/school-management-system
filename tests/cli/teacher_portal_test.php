@@ -152,16 +152,47 @@ try {
     $fresh = teacher_lesson($db, $context, $now);
     $check($fresh['revision'] === 1 && array_column($fresh['roster'], 'mark', 'student_id')[$s1] === 'late',
         'after the conflict the newer saved marks are loaded (the page keeps the unsaved ones)');
-    $final = teacher_save_attendance($db, $context, $now, 1, [$s0 => 'present', $s1 => 'late', $s2 => 'absent']);
-    $check($final['state'] === 'finalized' && $final['revision'] === 2, 'when every student has a mark the save is final');
-    $check($conflict(static fn() => teacher_save_attendance($db, $context, $now, 2, [$s0 => 'absent', $s1 => 'late', $s2 => 'absent'])) === 'finalized'
-        && $revisions($now) === 2, 'a final mark cannot be changed by the teacher (DR-18)');
+    // Owner policy (2026-12-17): a complete save stays a draft; only the explicit confirmation makes it final.
+    $check($throws(static fn() => teacher_finalize_attendance($db, $context, $now, 1), InvalidArgumentException::class)
+        && $revisions($now) === 1, 'a draft with a student unmarked cannot be made final');
+    $complete = teacher_save_attendance($db, $context, $now, 1, [$s0 => 'present', $s1 => 'late', $s2 => 'absent']);
+    $check($complete === ['revision' => 2, 'state' => 'draft', 'marked' => 3, 'unmarked' => 0] && teacher_lesson($db, $context, $now)['complete'],
+        'when every student has a mark the save is still a draft, ready to be made final');
+    $check($conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 1)) === 'changed' && $revisions($now) === 2,
+        'confirming an older version is refused as "changed"');
+    $final = teacher_finalize_attendance($db, $context, $now, 2);
+    $finalMarks = school_query($db, 'SELECT m.student_id, m.mark FROM attendance_session_mark m JOIN attendance_session_revision r ON r.revision_id=m.revision_id
+        WHERE r.session_id=? AND r.revision_no=3 AND r.change_kind=\'finalized\'', [$now])->fetchAll(PDO::FETCH_KEY_PAIR);
+    $check($final['state'] === 'finalized' && $final['revision'] === 3 && [$final['present'], $final['late'], $final['absent']] === [1, 1, 1]
+        && $finalMarks == [$s0 => 'present', $s1 => 'late', $s2 => 'absent'], '"Make attendance final" makes the saved draft final with the same marks');
+    $check($conflict(static fn() => teacher_save_attendance($db, $context, $now, 3, [$s0 => 'absent', $s1 => 'late', $s2 => 'absent'])) === 'finalized'
+        && $conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 3)) === 'finalized'
+        && $revisions($now) === 3, 'a final mark cannot be changed by the teacher (DR-18)');
 
     // Time rules.
     $check($conflict(static fn() => teacher_save_attendance($db, $context, $later, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_started'
         && $revisions($later) === 0, 'a lesson that has not started cannot be saved');
     $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_today'
         && $revisions($earlier) === 0, 'attendance of an earlier day is not taken from this page');
+
+    // School closures (owner policy, 2026-12-17) through teacher_day_status(). Until Codex's V2-06 is
+    // integrated, academic_day_status() is not in this checkout: a stub stands in for its contract
+    // ('open' | 'closed' | 'unknown'); with V2-06 present the real calendar answers and this part is skipped.
+    if (!function_exists('academic_day_status') && !is_file(app_root() . '/portal/lib/academic_setup.php')) {
+        $GLOBALS['bs2_closed_day'] = $context['today'];
+        function academic_day_status(PDO $db, int $school, string $day): string
+        {
+            return ($GLOBALS['bs2_closed_day'] ?? null) === $day ? 'closed' : 'unknown';
+        }
+        $check($conflict(static fn() => teacher_save_attendance($db, $context, $later, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'closed'
+            && $conflict(static fn() => teacher_finalize_attendance($db, $context, $later, 0)) === 'closed'
+            && teacher_lesson($db, $context, $later)['day_status'] === 'closed' && $revisions($later) === 0,
+            'on a day the calendar closes nothing can be saved or made final (stub of academic_day_status)');
+        $GLOBALS['bs2_closed_day'] = null;
+        $check(teacher_day_status($db, $school, $context['today']) === 'unknown', 'a day without a verified calendar is "unknown", not closed');
+    } else {
+        echo 'SKIP closed-day checks: V2-06 is present; add a calendar fixture (follow-up after integration)' . PHP_EOL;
+    }
 
     // Correction requests (IB-36, DR-18) through the V2-05 service.
     $request = teacher_request_correction($db, $teacher, $now, $s2, 'late', 'Arrived late with a note.');

@@ -365,6 +365,9 @@ form[data-bs2-autosubmit-ready].ui-lesson-pick__form > .ui-btn { display: none; 
 /* IB-02: the save bar stays in view and never covers the focused row. */
 .ui-savebar--sticky { position: sticky; bottom: var(--bs2-space-inset-m); z-index: 5; }
 html:has(.ui-savebar--sticky) { scroll-padding-bottom: calc(var(--bs2-size-save-bar) + var(--bs2-space-section-l)); }
+/* The explicit "Make attendance final" step sits beside Save (owner policy, 2026-12-17). */
+.ui-savebar__actions { display: flex; flex-wrap: wrap; gap: var(--bs2-space-inline-s); }
+.ui-savebar__actions [hidden] { display: none; }
 .ui-feedback:not(:empty) { margin-top: var(--bs2-layout-grid-gutter); }
 .ui-btn__spinner[hidden] { display: none; }
 
@@ -427,6 +430,7 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
   .ui-roster__row .ui-roster__source { order: 2; }
   .ui-savebar--sticky { bottom: var(--bs2-space-inset-s); }
   .ui-savebar--sticky .ui-btn { width: 100%; }
+  .ui-savebar--sticky .ui-savebar__actions { width: 100%; flex-direction: column; }
   .ui-wide-only { display: none; }
   .ui-narrow-block { display: block; }
   .ui-lesson__link { grid-template-columns: minmax(80px, 96px) minmax(0, 1fr); }

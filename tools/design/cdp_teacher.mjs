@@ -151,8 +151,22 @@ try {
   check('"Someone saved this class first": their marks load, the unsaved ones stay chosen', clash.title === 'Someone saved this class first' && clash.unmarked === 0, JSON.stringify(clash));
   await capture('T-02-conflict-1440.png', 1440);
   await b.navigating(`document.querySelector('[data-save]').click()`);
-  check('saving again succeeds: "Attendance saved", no message sent', (await text('.bs2-alerts .ui-alert__title')).startsWith('Attendance saved') && (await text('.bs2-alerts')).includes('No message was sent'), await text('.bs2-alerts'));
-  check('every student had a mark, so the lesson is final and read only', await b.evalJs(`!document.querySelector('.ui-markset') && !!document.querySelector('a[href*="ask="]')`));
+  check('saving again succeeds as a draft, no message sent', (await text('.bs2-alerts .ui-alert__title')) === 'Attendance saved as a draft' && (await text('.bs2-alerts')).includes('No message was sent'), await text('.bs2-alerts'));
+  // Owner policy (2026-12-17): a complete draft becomes final only through an explicit confirmation.
+  const confirm = await b.evalJs(`(() => { const d = document.querySelector('#final-dialog'); return { open: !!d?.open, focus: d?.contains(document.activeElement), title: d?.querySelector('h2')?.textContent, text: d?.querySelector('.ui-dialog__text')?.textContent, marks: !!document.querySelector('.ui-markset') }; })()`);
+  check('every student has a mark: "Make attendance final?" opens as a modal dialog with the counts; the lesson is still a draft', confirm.open && confirm.focus && confirm.title === 'Make attendance final?' && /Present, \d+ Late, \d+ Absent/.test(confirm.text || '') && confirm.marks, JSON.stringify(confirm));
+  await capture('T-02-final-dialog-1440.png', 1440);
+  await capture('T-02-final-dialog-390.png', 390);
+  await b.navigating(`[...document.querySelectorAll('#final-dialog a')].find((a) => a.textContent.trim() === 'Keep as draft').click()`);
+  check('"Keep as draft" closes it; the save bar offers "Make attendance final" again', await b.evalJs(`!document.querySelector('#final-dialog') && !!document.querySelector('.ui-markset') && !!document.querySelector('[data-final-link]') && !document.querySelector('[data-final-link]').hidden`));
+  await b.evalJs(`(() => { const r = document.querySelector('[data-roster-row] input[value="late"]'); r.click(); })()`);
+  check('an unsaved change hides "Make attendance final" (only saved marks can be confirmed)', await b.evalJs(`document.querySelector('[data-final-link]').hidden`));
+  await b.evalJs(`document.querySelector('[data-reset]').click()`);
+  await b.evalJs(`document.querySelector('[data-confirm-reset]').click()`);
+  await b.navigating(`document.querySelector('[data-final-link]').click()`);
+  await b.navigating(`document.querySelector('#final-dialog form').requestSubmit()`);
+  check('confirming makes it final: "Attendance is final", no message sent', (await text('.bs2-alerts .ui-alert__title')).startsWith('Attendance is final') && (await text('.bs2-alerts')).includes('No message was sent'), await text('.bs2-alerts'));
+  check('the final lesson is read only, with "Ask for a correction"', await b.evalJs(`!document.querySelector('.ui-markset') && !!document.querySelector('a[href*="ask="]')`));
   await capture('T-02-saved-1440.png', 1440);
 
   // Correction request on the final lesson (IB-36).

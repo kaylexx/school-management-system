@@ -21,7 +21,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/principal_portal.php';
 
-const TEACHER_CSRF_ACTIONS = ['save-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password'];
+const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password'];
 const TEACHER_PAGES = [
     'overview' => 'portal/v2/teacher/index.php',
     'attendance' => 'portal/v2/teacher/attendance.php',

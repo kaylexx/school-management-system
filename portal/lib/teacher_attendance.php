@@ -7,10 +7,11 @@ declare(strict_types=1);
  * Sources: only reviewed lessons of this teacher (verified_class_session, teacher_lesson_sql()) and
  * their verified rosters. Marks are written only through write_attendance_revision(): one complete
  * roster snapshot per save, so all marks are saved or none, and a student without a mark stays
- * without one (never Absent). "Save attendance" writes a final revision when every student has a
- * mark and a draft otherwise; a teacher cannot change a final mark (DR-18) and asks the principal
- * instead (teacher_request_correction(), V2-05). Attendance is taken on the day of the lesson only
- * (T-07 notes). Closed school days are not known to these services yet (V2-06 review, R-1).
+ * without one (never Absent). Owner policy of 2026-12-17: "Save attendance" always writes a draft;
+ * a complete draft becomes final only through the explicit confirmation "Make attendance final"
+ * (teacher_finalize_attendance()). A teacher cannot change a final mark (DR-18) and asks the
+ * principal instead (teacher_request_correction(), V2-05). Attendance is taken on the day of the
+ * lesson only (T-07 notes) and never on a day the verified calendar closes (teacher_day_status()).
  */
 
 require_once __DIR__ . '/teacher_portal.php';
@@ -18,8 +19,43 @@ require_once __DIR__ . '/principal_attendance.php';
 require_once __DIR__ . '/principal_directory.php';
 
 const TEACHER_LIST_PAGE = 20;
-/** Conflict codes of teacher_save_attendance(), carried as the exception message. */
-const TEACHER_SAVE_CONFLICTS = ['changed', 'finalized', 'not_started', 'not_today'];
+/** Conflict codes of teacher_save_attendance() and teacher_finalize_attendance(), carried as the exception message. */
+const TEACHER_SAVE_CONFLICTS = ['changed', 'finalized', 'not_started', 'not_today', 'closed'];
+
+/**
+ * Calendar status of a school day: 'open', 'closed' or 'unknown', from Codex's academic_day_status()
+ * (V2-06, contract of bcad3e8: a school's approved exception takes precedence over a district entry).
+ * Until V2-06 is integrated with this branch the function is absent and the answer is 'unknown'.
+ * Only 'closed' stops attendance; 'unknown' (no verified current calendar) is reported in the
+ * handoff as an open policy question rather than silently treated as closed or open forever.
+ */
+function teacher_day_status(PDO $db, int $school, string $day): string
+{
+    if (!function_exists('academic_day_status') && is_file(__DIR__ . '/academic_setup.php')) {
+        require_once __DIR__ . '/academic_setup.php';
+    }
+    return function_exists('academic_day_status') ? academic_day_status($db, $school, $day) : 'unknown';
+}
+
+/** The checks every attendance write shares, in a fixed order; throws one of TEACHER_SAVE_CONFLICTS. */
+function teacher_assert_writable(PDO $db, array $context, array $facts, array $lesson, int $expected): void
+{
+    if ($lesson['state'] === 'finalized') {
+        throw new SchoolStateConflict('finalized');
+    }
+    if ($lesson['revision'] !== $expected) {
+        throw new SchoolStateConflict('changed');
+    }
+    if ($facts['school_day'] !== $context['today']) {
+        throw new SchoolStateConflict('not_today');
+    }
+    if (teacher_day_status($db, (int) $context['school'], $facts['school_day']) === 'closed') {
+        throw new SchoolStateConflict('closed');
+    }
+    if (!$lesson['started']) {
+        throw new SchoolStateConflict('not_started');
+    }
+}
 
 /** Reviewed lessons of the teacher between two school days (inclusive), in time order. */
 function teacher_lessons(PDO $db, array $context, string $from, string $to): array
@@ -135,15 +171,17 @@ function teacher_lesson(PDO $db, array $context, int $sessionId): array
             'waiting' => $waiting,
             'no_sms' => teacher_no_sms($db, array_column($lesson['roster'], 'student_id')),
             'today' => $facts['school_day'] === $context['today'],
+            'day_status' => teacher_day_status($db, (int) $context['school'], $facts['school_day']),
+            'complete' => $lesson['roster'] !== [] && !in_array(null, array_column($lesson['roster'], 'mark'), true),
         ];
     });
 }
 
 /**
  * One whole-class save. $posted: [student_id => 'present'|'late'|'absent'|''] for exactly the
- * students of the roster ('' keeps a student without a mark). Final when every student has a mark,
- * draft otherwise. SchoolStateConflict carries one of TEACHER_SAVE_CONFLICTS; nothing is written then.
- * Returns ['revision', 'state', 'marked', 'unmarked'].
+ * students of the roster ('' keeps a student without a mark). Always a draft, even when every
+ * student has a mark: only teacher_finalize_attendance() makes it final. SchoolStateConflict carries
+ * one of TEACHER_SAVE_CONFLICTS; nothing is written then. Returns ['revision', 'state', 'marked', 'unmarked'].
  */
 function teacher_save_attendance(PDO $db, array $context, int $sessionId, int $expected, array $posted): array
 {
@@ -163,22 +201,36 @@ function teacher_save_attendance(PDO $db, array $context, int $sessionId, int $e
         if (count($posted) !== count($marks)) {
             throw new InvalidArgumentException('The marks do not match the class.');
         }
-        if ($lesson['state'] === 'finalized') {
-            throw new SchoolStateConflict('finalized');
-        }
-        if ($lesson['revision'] !== $expected) {
+        teacher_assert_writable($db, $context, $facts, $lesson, $expected);
+        $unmarked = count(array_filter($marks, static fn(?string $m): bool => $m === null));
+        $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'draft', $expected, $marks, null);
+        return ['revision' => $revision, 'state' => 'draft', 'marked' => count($marks) - $unmarked, 'unmarked' => $unmarked];
+    });
+}
+
+/**
+ * The explicit confirmation "Make attendance final": the saved draft at revision $expected becomes the
+ * final revision with exactly the same marks. Refused while any student has no mark
+ * (InvalidArgumentException) or when a save happened in between ('changed'). Returns the mark counts.
+ */
+function teacher_finalize_attendance(PDO $db, array $context, int $sessionId, int $expected): array
+{
+    $teacher = (int) $context['viewer']['userID'];
+    return school_transaction($db, [$teacher], static function () use ($db, $context, $teacher, $sessionId, $expected): array {
+        $facts = teacher_lesson_facts($db, $context, $sessionId);
+        $lesson = verified_attendance_session($db, $sessionId, $teacher, ROLE_TEACHER);
+        teacher_assert_writable($db, $context, $facts, $lesson, $expected);
+        if ($lesson['state'] !== 'draft') {
             throw new SchoolStateConflict('changed');
         }
-        if ($facts['school_day'] !== $context['today']) {
-            throw new SchoolStateConflict('not_today');
+        $marks = array_column($lesson['roster'], 'mark', 'student_id');
+        if ($marks === [] || in_array(null, $marks, true)) {
+            throw new InvalidArgumentException('Every student needs a mark before attendance is final.');
         }
-        if (!$lesson['started']) {
-            throw new SchoolStateConflict('not_started');
-        }
-        $unmarked = count(array_filter($marks, static fn(?string $m): bool => $m === null));
-        $kind = $unmarked === 0 ? 'finalized' : 'draft';
-        $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, $kind, $expected, $marks, null);
-        return ['revision' => $revision, 'state' => $kind, 'marked' => count($marks) - $unmarked, 'unmarked' => $unmarked];
+        $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', $expected, $marks, null);
+        $counts = array_count_values($marks);
+        return ['revision' => $revision, 'state' => 'finalized', 'marked' => count($marks),
+            'present' => $counts['present'] ?? 0, 'late' => $counts['late'] ?? 0, 'absent' => $counts['absent'] ?? 0];
     });
 }
 

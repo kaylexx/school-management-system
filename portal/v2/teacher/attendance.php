@@ -4,8 +4,11 @@ declare(strict_types=1);
 /*
  * T-02 Take attendance (frames 120:13105 at 1440, 120:15703 at 390; notes 120:16495).
  * One save for the whole class through write_attendance_revision(): all marks are saved or none, and
- * a student without a mark stays without one. Final when every student has a mark, a draft otherwise.
+ * a student without a mark stays without one. Owner policy of 2026-12-17: every save is a draft; once
+ * every student has a mark the page asks "Make attendance final?" (the approved dialog component, as
+ * ?final=1 so it works without JavaScript too), and only that confirmation makes the lesson final.
  * A final lesson is read only (DR-18): each row offers "Ask for a correction" (IB-36, V2-05 service).
+ * A day the verified calendar closes is read only (teacher_day_status(), Codex's academic_day_status()).
  *
  * Without JavaScript the page is a plain form (Post/Redirect/Get). bs2-attendance.js adds search,
  * Mark all present (unmarked rows only), Reset, the unsaved-change counts and a save that keeps the
@@ -45,6 +48,8 @@ $conflictText = static function (string $code, ?array $lesson) use ($context): a
             'text' => 'Their marks are loaded. Your unsaved marks are still on this page: check them and save again.'],
         'not_started' => ['kind' => 'info', 'title' => 'This lesson has not started',
             'text' => 'You can take attendance once it has started. Nothing was saved.'],
+        'closed' => ['kind' => 'info', 'title' => 'The school is closed on this day',
+            'text' => 'Attendance is not taken on a closed day. Nothing was saved.'],
         default => ['kind' => 'info', 'title' => 'Attendance is taken on the day of the lesson',
             'text' => 'Nothing was saved. Ask the principal to correct a mark of an earlier day.'],
     };
@@ -62,7 +67,7 @@ function teacher_saved_by(array $lesson): string
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if (!in_array($action, ['save-attendance', 'ask-correction', 'withdraw-correction'], true)
+    if (!in_array($action, ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction'], true)
         || !teacher_csrf_valid($action, $_POST['csrf'] ?? null) || $sessionId === null) {
         if ($fetch) {
             $answer(400, ['ok' => false, 'title' => 'This page has expired', 'text' => 'Your marks are still on this page. Copy them down, open the page again and repeat the change.']);
@@ -79,17 +84,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'save-attendance') {
             $posted = is_array($_POST['mark'] ?? null) ? $_POST['mark'] : [];
             $result = teacher_save_attendance($db, $context, $sessionId, (int) ($_POST['revision'] ?? -1), $posted);
-            $title = $result['state'] === 'finalized' ? 'Attendance saved' : 'Attendance saved, not finished';
-            $text = $result['marked'] . ' ' . ($result['marked'] === 1 ? 'student' : 'students') . ' at '
+            $text = $result['marked'] . ' ' . ($result['marked'] === 1 ? 'student' : 'students') . ' marked at '
                 . teacher_clock(gmdate('Y-m-d H:i:s'), $context['timezone']) . '. '
-                . ($result['unmarked'] > 0 ? $result['unmarked'] . ' still ' . ($result['unmarked'] === 1 ? 'has' : 'have') . ' no mark. ' : '')
+                . ($result['unmarked'] > 0
+                    ? $result['unmarked'] . ' still ' . ($result['unmarked'] === 1 ? 'has' : 'have') . ' no mark. '
+                    : 'Every student has a mark: make attendance final when it is right. ')
                 . 'No message was sent.';
-            teacher_flash($title, $text);
+            teacher_flash('Attendance saved as a draft', $text);
+            // A complete draft opens the confirmation at once; it can also be opened later from the save bar.
+            $next = $result['unmarked'] === 0 ? teacher_url('attendance', ['session' => $sessionId, 'final' => 1]) . '#final-dialog' : $back;
             if ($fetch) {
-                $answer(200, ['ok' => true, 'redirect' => $back]);
+                $answer(200, ['ok' => true, 'redirect' => $next]);
             }
-            header('Location: ' . $back, true, 303);
+            header('Location: ' . $next, true, 303);
             exit;
+        }
+        if ($action === 'finalize-attendance') {
+            $result = teacher_finalize_attendance($db, $context, $sessionId, (int) ($_POST['revision'] ?? -1));
+            teacher_redirect($back, 'Attendance is final', $result['marked'] . ' students at '
+                . teacher_clock(gmdate('Y-m-d H:i:s'), $context['timezone']) . ': ' . $result['present'] . ' Present, ' . $result['late'] . ' Late, '
+                . $result['absent'] . ' Absent. Only the principal can change a mark now. No message was sent.');
         }
         if ($action === 'ask-correction') {
             $student = auth_positive_id($_POST['student'] ?? null) ?? throw new SchoolScopeDenied();
@@ -111,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (SchoolStateConflict $error) {
         http_response_code(409);
         $code = $error->getMessage();
-        if ($action === 'save-attendance' && in_array($code, TEACHER_SAVE_CONFLICTS, true)) {
+        if (in_array($action, ['save-attendance', 'finalize-attendance'], true) && in_array($code, TEACHER_SAVE_CONFLICTS, true)) {
             try {
                 $fresh = teacher_lesson($db, $context, $sessionId);
             } catch (Throwable) {
@@ -209,7 +223,11 @@ try {
 }
 
 $final = $lesson['state'] === 'finalized';
-$editable = !$final && $lesson['today'] && $lesson['started'];
+$closed = $lesson['day_status'] === 'closed';
+$editable = !$final && $lesson['today'] && $lesson['started'] && !$closed;
+// A complete saved draft can be made final; the confirmation opens with ?final=1 (or again after a refused attempt).
+$finalizable = $editable && $lesson['state'] === 'draft' && $lesson['complete'];
+$askFinal = $finalizable && $posted === null && (($_GET['final'] ?? null) === '1' || ($_POST['action'] ?? null) === 'finalize-attendance');
 $here = teacher_url('attendance', ['session' => $sessionId]);
 $byStudent = array_column($lesson['roster'], null, 'student_id');
 // The marks on the page: what was sent with a save that did not go through, else the saved ones.
@@ -242,6 +260,9 @@ if ($conflict !== null) {
     $alerts[] = $conflict;
 } elseif ($final) {
     $alerts[] = ['kind' => 'info', 'title' => 'Attendance was already taken', 'text' => trim(teacher_saved_by($lesson) . ' Ask the principal to correct a mark.')];
+} elseif ($closed) {
+    $alerts[] = $conflictText('closed', null);
+    $alerts[count($alerts) - 1]['text'] = 'Attendance is not taken on a closed day. The calendar is kept by the district office.';
 } elseif (!$lesson['today']) {
     $alerts[] = ['kind' => 'info', 'title' => 'Attendance is taken on the day of the lesson',
         'text' => 'This lesson was on ' . principal_day_label($lesson['school_day'], 'long') . ' and was not finished. Ask the principal about missing marks.'];
@@ -353,7 +374,12 @@ ui_card_end();
   <template data-alert-icons><span data-kind="error"><?= bs2_icon_svg('alert-triangle') ?></span><span data-kind="warning"><?= bs2_icon_svg('alert-triangle') ?></span><span data-kind="info"><?= bs2_icon_svg('info') ?></span></template>
   <div class="ui-savebar ui-savebar--sticky" data-savebar>
     <p id="attendance-status" data-status><strong data-dirty-count><?= $dirty === 0 ? 'No unsaved changes' : $dirty . ($dirty === 1 ? ' unsaved change' : ' unsaved changes') ?></strong><small data-unmarked-count><?= $counts['unmarked'] === 0 ? 'Every student has a mark' : $counts['unmarked'] . ($counts['unmarked'] === 1 ? ' student without a mark' : ' students without a mark') ?></small></p>
-    <button class="ui-btn ui-btn--primary" type="submit" data-save><span class="ui-btn__spinner" aria-hidden="true" hidden></span><span class="ui-btn__label">Save attendance</span></button>
+    <div class="ui-savebar__actions">
+<?php if ($finalizable): ?>
+      <a class="ui-btn ui-btn--secondary" href="<?= bs2_e(teacher_url('attendance', ['session' => $sessionId, 'final' => 1])) ?>#final-dialog" data-final-link<?= $dirty > 0 ? ' hidden' : '' ?>>Make attendance final</a>
+<?php endif; ?>
+      <button class="ui-btn ui-btn--primary" type="submit" data-save><span class="ui-btn__spinner" aria-hidden="true" hidden></span><span class="ui-btn__label">Save attendance</span></button>
+    </div>
   </div>
 <?php elseif ($final || !$editable): ?>
   <div class="ui-savebar">
@@ -424,6 +450,26 @@ if ($final && $ask !== null && isset($byStudent[$ask]) && !isset($lesson['waitin
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => $here, 'label' => 'Cancel', 'variant' => 'secondary']);
     ui_button(['label' => 'Send request']);
+    echo '</div></form>';
+    ui_dialog_end();
+}
+
+// "Make attendance final?": the explicit confirmation (owner policy, 2026-12-17). Counts are the saved marks.
+if ($askFinal) {
+    $saved = array_count_values(array_map('strval', array_column($lesson['roster'], 'mark')));
+    ui_dialog_start(['id' => 'final-dialog', 'title' => 'Make attendance final?', 'return' => $here,
+        'text' => $context_line . ': ' . ($saved['present'] ?? 0) . ' Present, ' . ($saved['late'] ?? 0) . ' Late, ' . ($saved['absent'] ?? 0)
+            . ' Absent. After this you cannot change a mark; the principal corrects mistakes.']);
+    if (isset($errors['form'])) {
+        ui_alert(['kind' => 'error', 'title' => $errors['form']]);
+    }
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
+    ui_csrf_input('csrf', teacher_csrf_token('finalize-attendance'));
+    echo '<input type="hidden" name="action" value="finalize-attendance"><input type="hidden" name="session" value="' . (int) $sessionId . '">'
+        . '<input type="hidden" name="revision" value="' . (int) $lesson['revision'] . '">';
+    echo '<div class="ui-dialog__actions">';
+    ui_link_button(['href' => $here, 'label' => 'Keep as draft', 'variant' => 'secondary']);
+    ui_button(['label' => 'Make attendance final']);
     echo '</div></form>';
     ui_dialog_end();
 }

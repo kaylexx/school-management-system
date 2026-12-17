@@ -31,15 +31,22 @@
 - **No SMS.** `teacher_no_sms()` answers only "this student has no verified family phone". No number or family name reaches the teacher's pages; the roster shows "Phone on file" or "No phone number".
 - **No messages.** Saving sends nothing. The success message says "No message was sent".
 
-## 3. The save rule (my interpretation: please confirm)
+## 3. The save rule (owner policy of 2026-12-17)
 
-The frames show one button, "Save attendance", and the Unmarked draft state (D-030). I read them as follows:
+The owner set the policy: incomplete attendance stays a draft; complete attendance becomes final only through an explicit, clearly labelled confirmation; final attendance is read only for teachers; corrections go through the Principal workflow; recording respects school closures and approved exceptions.
 
 1. Posted marks must match the class roster exactly. Each is Present, Late, Absent or none. Anything else, including Excused, is refused and nothing is written.
-2. Checks, in order: the lesson is already final (`finalized`); someone saved since the page loaded (`changed`); not the lesson's day (`not_today`); not started yet (`not_started`).
-3. **Every student marked: the revision is final** and the lesson becomes read only (DR-18). **Any student without a mark: the revision is a draft.** A draft never records Absent for an unmarked student.
-4. After a final save, the teacher asks the principal for a correction (IB-36), using the V2-05 correction service. One waiting request per student and lesson; the teacher may take it back.
-5. Attendance is taken only for today (T-07 note). Earlier days are shown, not edited.
+2. **"Save attendance" always writes a draft**, complete or not. A draft never records Absent for an unmarked student.
+3. **"Make attendance final"** (`teacher_finalize_attendance()`) turns the saved draft into the final revision with exactly the same marks. It is refused while a student has no mark, or when someone saved in between (`changed`).
+   - After a save that leaves every student marked, the page opens the dialog "Make attendance final?" with the counts and the buttons **Make attendance final** and **Keep as draft**. It is the approved dialog component, opened by `?final=1`, so it works without JavaScript.
+   - The save bar also offers "Make attendance final" while the saved draft is complete and nothing is unsaved. An unsaved change hides it: only saved marks can be confirmed.
+4. Checks before every write, in order: already final (`finalized`); someone saved since the page loaded (`changed`); not the lesson's day (`not_today`); **the calendar closes the day (`closed`)**; not started (`not_started`).
+5. **Closures.** `teacher_day_status()` asks Codex's `academic_day_status()` (V2-06, `bcad3e8`): a school's approved exception takes precedence over a district closure. A closed day is read only, with "The school is closed on this day".
+   - Until V2-06 is integrated with this branch, the function is absent and every day is `unknown`. The tests check the closed path against a stub of the contract.
+   - **Open question for the owner and Codex:** a day with no verified current calendar is `unknown`. It is not treated as closed today, because that would stop all attendance until each school's calendar is confirmed (DR-19). Should `unknown` block recording once V2-06 is live?
+6. After the lesson is final, the teacher asks the principal for a correction (IB-36), using the V2-05 correction service. One waiting request per student and lesson; the teacher may take it back.
+7. Attendance is taken only for today (T-07 note). Earlier days are shown, not edited.
+8. **Deviation (owner-directed):** the "Make attendance final?" dialog and the save-bar button are not in the frozen T-02 frames. They reuse the approved dialog and button components without new tokens.
 
 ## 4. Deviations from the frames (for the owner and your review)
 
@@ -55,7 +62,7 @@ The frames show one button, "Save attendance", and the Unmarked draft state (D-0
 
 1. **T-R1: teacher password change.** `staff_change_password()` accepts principals only (`categoryID=2`). `teacher_change_password()` repeats its pattern for teachers: verify the current password, compare-and-swap the hash, increment `auth_epoch`. Please review it, or widen your function and I will switch to it.
 2. **T-R2: scoped teachers are shut out (fixed by Codex in `ff464c4`, not yet integrated).** On this branch, `auth_require()` (`portal/lib/auth.php`, lines 159–165) redirects scoped staff from any folder named `teacher` to `../staff_account.php`, which does not exist under `portal/v2/`. So every teacher activated through the staff credential authority, including `qa-teacher`, is sent to a missing page. I did not change `auth.php` or rename folders. The preview uses a separate non-scoped synthetic teacher. Your `ff464c4` now matches the first folder under `portal/` only, which leaves `portal/v2/teacher/` open to the page's own role checks. Please confirm with an activated teacher after integration.
-3. **Closed days.** Saving does not yet check school closures. It needs the day-status function requested in review finding R-1.
+3. **Closed days.** Your `academic_day_status()` (`bcad3e8`) is used through `teacher_day_status()` once V2-06 is integrated with this branch. After integration, please run `teacher_portal_test` with a calendar fixture, since the stubbed checks are then skipped. The `unknown` policy is in §3.5.
 4. **Landing.** After review, please send teachers to `portal/v2/teacher/index.php` from `account_landing()`.
 5. **Dataset test.** Unchanged from V2-05 §5.6: the shared database now holds 76 tables from both branches.
 
@@ -63,8 +70,8 @@ The frames show one button, "Save attendance", and the Unmarked draft state (D-0
 
 | Check | Result |
 |---|---|
-| `tests/cli/teacher_portal_test.php` (new), with `BS2_TEACHER_BASE=http://127.0.0.1:8091` | 36/36. Run without preview data; fixtures removed, none left. |
-| `tools/design/cdp_teacher.mjs` (new, Chromium over CDP) | 59/59: every screen at 1440 and 390 (status 200, one h1, no overflow, labelled controls, no console or CSP error); denied states; counts; Mark all present fills unmarked rows only; the focused row never sits under the save bar; Reset and Leave dialogs; offline save keeps the marks; "Someone saved this class first" loads their marks and keeps the chosen ones; final save makes the lesson read only; correction request (browser and server refuse an empty reason), take back; a principal's correction is shown to the teacher; later lesson locked; T-10 field errors. |
+| `tests/cli/teacher_portal_test.php` (new), with `BS2_TEACHER_BASE=http://127.0.0.1:8091` | 41/41 (after the 2026-12-17 policy change: draft, explicit final, closed day). Run without preview data; fixtures removed, none left. |
+| `tools/design/cdp_teacher.mjs` (new, Chromium over CDP) | 63/63, including the "Make attendance final?" confirmation, Keep as draft, and the button hidden while marks are unsaved: every screen at 1440 and 390 (status 200, one h1, no overflow, labelled controls, no console or CSP error); denied states; counts; Mark all present fills unmarked rows only; the focused row never sits under the save bar; Reset and Leave dialogs; offline save keeps the marks; "Someone saved this class first" loads their marks and keeps the chosen ones; final save makes the lesson read only; correction request (browser and server refuse an empty reason), take back; a principal's correction is shown to the teacher; later lesson locked; T-10 field errors. |
 | `principal_portal_test` / `cdp_principal` | 64/64, 47/47 (after the V2-05 review fixes, which also changed the T-10 profile save: see the [V2-05 handoff](V2_05_PRINCIPAL_HANDOFF.md) §9) |
 | `shell_test` / `public_site_test` | 142/142, 345/345 |
 | `route_guards_test` / guard inventory | 163/163; NONE 0, the six new pages SHARED |
