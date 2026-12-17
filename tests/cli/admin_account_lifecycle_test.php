@@ -62,6 +62,15 @@ try {
     }
     $actor = (int)$grant['administrator_id'];
     $school = (int)$grant['school_id'];
+    foreach ([$actor,$fixture] as $protected) {
+        try {
+            admin_change_school_account_status($db,$actor,$school,$protected,false,'approved_restore');
+            throw new RuntimeException('Self action or an Administrator without a verified school was accepted.');
+        } catch (SchoolScopeDenied) {
+            $messages[] = 'PASS Administrator status change denied for self or an unverified target';
+        }
+    }
+
     $qaParent = (int)school_query($db,'SELECT userID FROM usertable WHERE email=?',['qa-parent@example.test'])->fetchColumn();
     if (!$qaParent || !school_parent_children($db,$qaParent,null,$school) || school_parent_children($db,$qaParent,null,0)) {
         throw new RuntimeException('School filter for a verified fictional family failed.');

@@ -93,17 +93,39 @@ function admin_change_school_account_status(PDO $db, int $actor, int $school, in
         $grant = school_query($db, 'SELECT 1 FROM active_verified_school_grant g JOIN usertable u ON u.userID=g.administrator_id
             WHERE g.administrator_id=? AND g.school_id=? AND u.account_disabled=0 FOR UPDATE', [$actor,$school])->fetchColumn();
         $role = (int)school_query($db,'SELECT categoryID FROM usertable WHERE userID=?', [$target])->fetchColumn();
-        $kind = match ($role) {
-            ROLE_PRINCIPAL => 'principal',
-            ROLE_STUDENT => 'student',
-            default => throw new SchoolScopeDenied(),
-        };
-        if ($role === ROLE_STUDENT && $reason === 'duty_ended') {
+        if (!$grant) {
             throw new SchoolScopeDenied();
         }
-        $period = school_current_period($db,$kind,$target);
-        if (!$grant || !$period || (int)$period['school_id'] !== $school) {
-            throw new SchoolScopeDenied();
+        if ($role === ROLE_ADMIN) {
+            // The acting Administrator must stay active and cover every current school of the target.
+            // Organizational issuers and officers with outstanding credential approvals need separate review.
+            $targetGrant = school_query($db,"SELECT 1 FROM active_verified_school_grant t WHERE t.administrator_id=? AND t.school_id=?
+                AND NOT EXISTS(SELECT 1 FROM active_verified_school_grant other
+                    WHERE other.administrator_id=t.administrator_id AND NOT EXISTS(
+                        SELECT 1 FROM active_verified_school_grant a
+                        WHERE a.administrator_id=? AND a.school_id=other.school_id AND a.organization_id=other.organization_id))
+                AND NOT EXISTS(SELECT 1 FROM organization_grant_issuer i
+                    WHERE i.administrator_id=t.administrator_id AND i.revoked_at IS NULL AND i.expires_at>UTC_TIMESTAMP(6))
+                AND NOT EXISTS(SELECT 1 FROM staff_credential_authority a
+                    WHERE (a.officer_id=t.administrator_id OR a.witness_id=t.administrator_id)
+                      AND a.revoked_at IS NULL AND a.superseded_at IS NULL AND a.consumed_at IS NULL
+                      AND a.expires_at>UTC_TIMESTAMP(6))",[$target,$school,$actor])->fetchColumn();
+            if (!$targetGrant) {
+                throw new SchoolScopeDenied();
+            }
+        } else {
+            $kind = match ($role) {
+                ROLE_PRINCIPAL => 'principal',
+                ROLE_STUDENT => 'student',
+                default => throw new SchoolScopeDenied(),
+            };
+            if ($role === ROLE_STUDENT && $reason === 'duty_ended') {
+                throw new SchoolScopeDenied();
+            }
+            $period = school_current_period($db,$kind,$target);
+            if (!$period || (int)$period['school_id'] !== $school) {
+                throw new SchoolScopeDenied();
+            }
         }
         $changed = school_query($db, 'UPDATE usertable SET account_disabled=?,auth_epoch=auth_epoch+1
             WHERE userID=? AND categoryID=? AND account_disabled=?', [(int)$disable,$target,$role,(int)!$disable])->rowCount();

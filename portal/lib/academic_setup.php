@@ -9,7 +9,7 @@ function academic_scope(PDO $db, int $actor, int $school, bool $lock = false): ?
 {
     $row = school_query($db, 'SELECT s.schoolID,s.schoolName,s.location,s.website,g.organization_id
         FROM active_verified_school_grant g JOIN schooltable s ON s.schoolID=g.school_id
-        WHERE g.administrator_id=? AND g.school_id=? ORDER BY g.grant_id LIMIT 1' . ($lock ? ' FOR UPDATE' : ''),
+        WHERE g.administrator_id=? AND g.school_id=? AND EXISTS(SELECT 1 FROM usertable u WHERE u.userID=g.administrator_id AND u.account_disabled=0) ORDER BY g.grant_id LIMIT 1' . ($lock ? ' FOR UPDATE' : ''),
         [$actor, $school])->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
 }
@@ -135,6 +135,7 @@ function academic_setup_change(PDO $db, int $actor, int $school, string $action,
             'year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'
                 => academic_calendar_write($db, $org, $school, $action, $input, $now),
             'grade-add','class-add','class-save','class-archive' => academic_class_write($db, $org, $school, $action, $input),
+            'room-add','room-save','room-archive' => academic_room_write($db,$school,$actor,$action,$input),
             'district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'
                 => academic_scale_write($db, $org, $district ? null : $school, $action, $input),
             default => throw new InvalidArgumentException('Choose a valid academic setup action.'),
@@ -364,4 +365,56 @@ function academic_effective_scale(PDO $db, int $actor, int $school, int $year, s
         ORDER BY g.school_id IS NOT NULL DESC LIMIT 1',
         [$year,$scope['organization_id'],$day,$school,$day])->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
+}
+
+/** School-scoped room reads for the Administrator and Principal portals. */
+function academic_rooms(PDO $db, int $school, int $actor, int $role): array
+{
+    $active = school_query($db,'SELECT 1 FROM usertable WHERE userID=? AND categoryID=? AND account_disabled=0',
+        [$actor,$role])->fetchColumn();
+    $allowed = match ($role) {
+        ROLE_ADMIN => academic_scope($db,$actor,$school) !== null,
+        ROLE_PRINCIPAL => (int)(school_current_period($db,'principal',$actor)['school_id'] ?? 0) === $school,
+        default => false,
+    };
+    if (!$active || !$allowed) {
+        throw new SchoolScopeDenied();
+    }
+    return school_query($db,'SELECT room_id,room_name,places,confirmation_ref,archived_at
+        FROM school_room WHERE school_id=? ORDER BY archived_at,room_name,room_id',[$school])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Called inside the verified academic setup transaction, which also records the audit event. */
+function academic_room_write(PDO $db, int $school, int $actor, string $action, array $input): array
+{
+    $existing = null;
+    if ($action !== 'room-add') {
+        $existing = school_query($db,'SELECT room_id,room_name,places FROM school_room
+            WHERE school_id=? AND room_id=? AND archived_at IS NULL FOR UPDATE',
+            [$school,academic_id($input,'room')])->fetch(PDO::FETCH_ASSOC);
+        if (!$existing) {
+            throw new SchoolScopeDenied();
+        }
+    }
+    if ($action === 'room-archive') {
+        if (($input['confirm'] ?? null) !== '1') {
+            throw new InvalidArgumentException('Confirm archiving this room.');
+        }
+        school_query($db,'UPDATE school_room SET archived_at=UTC_TIMESTAMP(6) WHERE room_id=?',[$existing['room_id']]);
+        return [(int)$existing['room_id'],['room_name'=>$existing['room_name']]];
+    }
+    $name = academic_value($input,'name',80);
+    $places = academic_id($input,'places');
+    if ($places > 10000) {
+        throw new InvalidArgumentException('Enter a capacity from 1 to 10,000.');
+    }
+    $evidence = academic_approval_reference($input);
+    if ($existing) {
+        school_query($db,'UPDATE school_room SET room_name=?,places=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
+            WHERE room_id=?',[$name,$places,$evidence,$actor,$existing['room_id']]);
+    } else {
+        school_query($db,'INSERT INTO school_room(school_id,room_name,places,confirmation_ref,confirmed_by,confirmed_at)
+            VALUES (?,?,?,?,?,UTC_TIMESTAMP(6))',[$school,$name,$places,$evidence,$actor]);
+    }
+    return [(int)($existing['room_id'] ?? $db->lastInsertId()),['name'=>$name,'places'=>$places,'confirmation_ref'=>$evidence]];
 }

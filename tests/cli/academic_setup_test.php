@@ -135,6 +135,13 @@ try {
     school_query($db,"UPDATE verified_class_session SET school_day='2080-11-02' WHERE session_id=?",[$lesson]);
     setup_denies(fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'draft',0,[],null),
         SchoolStateConflict::class,'closed school day refuses attendance revision before writing');
+    attendance_check_day_status('open','finalized');
+    attendance_check_day_status('unknown','draft');
+    setup_denies(fn()=>attendance_check_day_status('closed','draft'),SchoolStateConflict::class,'closed day refuses draft recording');
+    setup_denies(fn()=>attendance_check_day_status('unknown','finalized'),SchoolStateConflict::class,'unknown calendar refuses finalization');
+    school_query($db,"UPDATE verified_class_session SET school_day='2079-11-01' WHERE session_id=?",[$lesson]);
+    setup_denies(fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'finalized',0,[],null),
+        SchoolStateConflict::class,'the shared writer refuses to finalize on an unconfirmed day');
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?',[$lesson])->fetchColumn()===0,
         'closed-day denial left no attendance revision');
     setup_expect(academic_class_roster_on($db,$school,$class,'2080-11-01',
@@ -150,7 +157,17 @@ try {
     setup_expect(school_query($db,'SELECT status FROM academic_year WHERE year_id=?',[$year])->fetchColumn()==='closed','previous year preserved as closed');
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_grading_scale WHERE year_id=? AND approved_at IS NOT NULL',[$year])->fetchColumn()===2,'prior grading versions retained');
     setup_denies(fn()=>$change('term-add',['year'=>$year,'name'=>'Closed edit','begins'=>'2081-01-01','ends'=>'2081-02-01']),SchoolStateConflict::class,'closed year is read only');
-    setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_setup_audit WHERE organization_id=? AND actor_id=?',[$org,$actor])->fetchColumn()===17,'successful writes audited with actor and district');
+    $change('room-add',['name'=>'Fixture science room','places'=>'24','approval'=>'SYNTHETIC:ROOM-1']);
+    $room = academic_rooms($db,$school,$actor,ROLE_ADMIN)[0];
+    setup_expect((int)$room['places']===24 && $room['archived_at']===null,'reviewed room capacity saved');
+    setup_denies(fn()=>academic_rooms($db,0,$actor,ROLE_ADMIN),SchoolScopeDenied::class,'room listing requires a school grant');
+    setup_denies(fn()=>$change('room-save',['room'=>$room['room_id'],'name'=>'Fixture science room','places'=>'0','approval'=>'SYNTHETIC:ROOM-2']),
+        InvalidArgumentException::class,'zero room capacity denied');
+    $change('room-save',['room'=>$room['room_id'],'name'=>'Fixture science room','places'=>'26','approval'=>'SYNTHETIC:ROOM-2']);
+    $change('room-archive',['room'=>$room['room_id'],'confirm'=>'1']);
+    $archived = academic_rooms($db,$school,$actor,ROLE_ADMIN)[0];
+    setup_expect((int)$archived['places']===26 && $archived['archived_at']!==null,'room archives without losing capacity history');
+    setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_setup_audit WHERE organization_id=? AND actor_id=?',[$org,$actor])->fetchColumn()===20,'successful writes audited with actor and district');
 } finally {
     if ($lesson !== null) {
         school_query($db,'DELETE FROM attendance_session_revision WHERE session_id=?',[$lesson]);
@@ -172,6 +189,7 @@ try {
         school_query($db,'DELETE FROM organization_school_scope WHERE scope_id=?',[$id]);
     }
     foreach ($schools as $id) {
+        school_query($db,'DELETE FROM school_room WHERE school_id=?',[$id]);
         school_query($db,'DELETE FROM academic_school_contact WHERE school_id=?',[$id]);
         school_query($db,'DELETE FROM schooltable WHERE schoolID=?',[$id]);
     }
