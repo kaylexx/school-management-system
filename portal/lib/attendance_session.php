@@ -108,6 +108,17 @@ function reviewed_session_period_report(PDO $db, int $school, ?int $periodId, in
     return attendance_report($opportunities)+['period'=>$period];
 }
 
+/** Calendar decisions apply to every route that writes a verified attendance revision. */
+function attendance_check_day_status(string $status, string $kind): void
+{
+    if ($status === 'closed') {
+        throw new SchoolStateConflict('closed');
+    }
+    if ($status !== 'open' && $kind === 'finalized') {
+        throw new SchoolStateConflict('calendar_unconfirmed');
+    }
+}
+
 function write_attendance_revision(PDO $db, array $session, int $actor, int $role, string $kind, int $expected, array $marks, ?string $reason): int
 {
     if (($kind === 'correction' && $role !== ROLE_PRINCIPAL)
@@ -117,9 +128,10 @@ function write_attendance_revision(PDO $db, array $session, int $actor, int $rol
     $scope = school_query($db, 'SELECT s.school_id,v.school_day FROM verified_class_session v
         JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id
         WHERE v.session_id=? AND v.revoked_at IS NULL FOR UPDATE', [$session['session_id']])->fetch(PDO::FETCH_ASSOC);
-    if (!$scope || academic_day_status($db,(int)$scope['school_id'],$scope['school_day']) === 'closed') {
-        throw new SchoolStateConflict('Attendance is unavailable on a closed school day.');
+    if (!$scope) {
+        throw new SchoolScopeDenied();
     }
+    attendance_check_day_status(academic_day_status($db,(int)$scope['school_id'],$scope['school_day']),$kind);
     if (!$session['started'] || $session['revision'] !== $expected || $session['roster'] === []
         || ($session['state']==='finalized') !== ($kind==='correction')) {
         throw new SchoolStateConflict();

@@ -16,11 +16,12 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
     exit;
 }
 
-$pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes'];
+$pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms'];
 $actions = [
     'schools'=>['school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
+    'rooms'=>['room-add','room-save','room-archive'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -126,6 +127,8 @@ if ($view === 'schools') {
 } elseif ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
+} elseif ($view === 'rooms') {
+    academic_rooms_view($db,$school,$actor,$url);
 } else {
     academic_classes_view($db,$org,$school,$years,$district,$url);
 }

@@ -378,7 +378,8 @@ shell_start([
         } ?>
       </nav>
     <?php } else { foreach ($rows as $row) {
-        $canManageStatus = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT],true);
+        $canEditContact = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT],true);
+        $canManageStatus = $canEditContact || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
         $disabled = (bool)$row['account_disabled'];
         $name = trim($row['firstName'].' '.$row['surName']);
         $target = (int)$row['userID'];
@@ -397,7 +398,7 @@ shell_start([
             </ul>
           </section>
         <?php } ?>
-        <?php if ($account !== null && $canManageStatus) { ?>
+        <?php if ($account !== null && $canEditContact) { ?>
           <section aria-labelledby="principal-contact">
             <h4 id="principal-contact">Edit contact details</h4>
             <form method="post" action="<?= bs2_e($url . '&account=' . $account) ?>">

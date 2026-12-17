@@ -48,7 +48,8 @@ check('migration ledger matches this checkout', $appliedMigrations === $expected
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
 $expectedTables = 75 + (int)in_array('040_attendance_corrections',$expectedMigrations,true)
     + (int)in_array('033_teacher_invitation_requests',$expectedMigrations,true)
-    + (int)in_array('034_verified_class_enrollment',$expectedMigrations,true);
+    + (int)in_array('034_verified_class_enrollment',$expectedMigrations,true)
+    + (int)in_array('035_school_rooms',$expectedMigrations,true);
 check("$expectedTables expected base tables including account lifecycle", $tables === $expectedTables
     && (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='account_email_challenges'") === 1, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");
