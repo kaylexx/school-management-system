@@ -112,20 +112,30 @@ check('no duplicate attendance (student, date, period)', (int) one(
     'SELECT COUNT(*) FROM (SELECT studentID, date, period FROM attendance GROUP BY studentID, date, period HAVING COUNT(*) > 1) x'
 ) === 0);
 check('no attendance on weekends', (int) one('SELECT COUNT(*) FROM attendance WHERE DAYOFWEEK(date) IN (1, 7)') === 0);
-check('no future attendance', (int) one('SELECT COUNT(*) FROM attendance WHERE date > CURDATE()') === 0);
-check('attendance covers the last 30 days', (int) one('SELECT COUNT(DISTINCT date) FROM attendance WHERE date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)') >= 20);
-$isWeekday = !in_array((int) date('N'), [6, 7], true);
-$seedManifest = app_root().'/storage/dev/seed_accounts.md';
-$seedTime = is_file($seedManifest) ? filemtime($seedManifest) : false;
-if ($isWeekday && $seedTime !== false && date('Y-m-d',$seedTime) === date('Y-m-d')) {
-    check("today's attendance is partial (periods 1st-2nd only)", (int) one(
-        "SELECT COUNT(*) FROM attendance WHERE date = CURDATE() AND period NOT IN ('1st','2nd')"
-    ) === 0 && (int) one('SELECT COUNT(*) FROM attendance WHERE date = CURDATE()') > 0);
-    check("teacher1 has not marked today (open workflow)", (int) one(
-        'SELECT COUNT(*) FROM attendance WHERE date = CURDATE() AND teacherID = ?', [$t1]
+// Read the seed run's recorded business date. The shared QA dataset can outlive its seed run.
+$seedManifest = dirname($devFixtureLockPath) . '/seed_accounts.md';
+$manifest = is_file($seedManifest) ? file($seedManifest, FILE_IGNORE_NEW_LINES) : false;
+if (!is_array($manifest) || !preg_match('/^# Synthetic seed accounts \(generated (\d{4}-\d{2}-\d{2}) /', $manifest[0] ?? '', $match)) {
+    throw new RuntimeException('The synthetic seed manifest is missing its generation date.');
+}
+$anchor = DateTimeImmutable::createFromFormat('!Y-m-d', $match[1]);
+if (!$anchor || $anchor->format('Y-m-d') !== $match[1]) {
+    throw new RuntimeException('Invalid synthetic seed date.');
+}
+$seedDay = $anchor->format('Y-m-d');
+$pastMonth = $anchor->modify('-30 days')->format('Y-m-d');
+$pastWeek = $anchor->modify('-7 days')->format('Y-m-d');
+check('no attendance after the seed business date', (int) one('SELECT COUNT(*) FROM attendance WHERE date > ?', [$seedDay]) === 0);
+check('attendance covers the 30 days before the seed date', (int) one(
+    'SELECT COUNT(DISTINCT date) FROM attendance WHERE date BETWEEN ? AND ?', [$pastMonth,$seedDay]
+) >= 20);
+if ((int)$anchor->format('N') <= 5) {
+    check("seed-day attendance is partial (periods 1st-2nd only)", (int) one(
+        "SELECT COUNT(*) FROM attendance WHERE date = ? AND period NOT IN ('1st','2nd')", [$seedDay]
+    ) === 0 && (int) one('SELECT COUNT(*) FROM attendance WHERE date = ?', [$seedDay]) > 0);
+    check('teacher1 has not marked on the seed day', (int) one(
+        'SELECT COUNT(*) FROM attendance WHERE date = ? AND teacherID = ?', [$seedDay,$t1]
     ) === 0);
-} else {
-    echo "SKIP  two same-day attendance assertions require a seed generated today on a weekday.".PHP_EOL;
 }
 $statuses = $pdo->query('SELECT status, COUNT(*) FROM attendance GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
 check('all three attendance statuses occur', count($statuses) === 3, json_encode($statuses));
@@ -133,13 +143,13 @@ check('all three attendance statuses occur', count($statuses) === 3, json_encode
 // --- Principal dashboard metrics (same SQL as principal/index.php) ------------------------------
 $chronic = (int) one("SELECT COUNT(DISTINCT studentID) FROM (
     SELECT studentID, (COUNT(CASE WHEN status = 'absent' THEN 1 END) / COUNT(*)) * 100 AS absentRate
-    FROM attendance WHERE date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY studentID HAVING absentRate > 20) c");
+    FROM attendance WHERE date BETWEEN ? AND ? GROUP BY studentID HAVING absentRate > 20) c", [$pastMonth,$seedDay]);
 check('dashboard: chronic-absence alert has data', $chronic > 0, "$chronic students");
 $failing = (int) one('SELECT COUNT(*) FROM (SELECT studentID, AVG(percentage) a FROM student_grades GROUP BY studentID HAVING a < 70) x');
 check('dashboard: at-risk (average < 70%) has data', $failing > 0, "$failing students");
-$recent = (int) one('SELECT COUNT(*) FROM student_grades WHERE gradedDate >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)');
+$recent = (int) one('SELECT COUNT(*) FROM student_grades WHERE gradedDate BETWEEN ? AND ?', [$pastWeek,$seedDay]);
 check('dashboard: recent grade activity in the last 7 days', $recent > 0, "$recent grades");
-$upcoming = (int) one('SELECT COUNT(*) FROM assignments WHERE dueDate > CURDATE()');
+$upcoming = (int) one('SELECT COUNT(*) FROM assignments a WHERE a.dueDate > ? AND NOT EXISTS (SELECT 1 FROM student_grades g WHERE g.assignmentID=a.assignmentID)', [$seedDay]);
 check('upcoming (ungraded) assignments exist', $upcoming > 0, "$upcoming");
 
 // --- Seed credentials stay out of version control ----------------------------------------------
