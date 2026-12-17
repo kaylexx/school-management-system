@@ -5,6 +5,7 @@
  * 1. Dialogs marked data-bs2-modal become modal: focus moves into them, Escape or Close leaves the
  *    dialog by following its data-bs2-return link (the page without the dialog), so the URL stays honest.
  * 2. Forms marked data-bs2-autosubmit apply a changed select at once; their submit button is hidden.
+ *    A form also marked data-bs2-guard is applied by its page script, which asks before unsaved work is lost.
  * 3. Forms marked data-bs2-dirty count their unsaved changes in a status line.
  */
 (function () {
@@ -28,6 +29,7 @@
   var forms = document.querySelectorAll('form[data-bs2-autosubmit]');
   Array.prototype.forEach.call(forms, function (form) {
     form.setAttribute('data-bs2-autosubmit-ready', '');
+    if (form.hasAttribute('data-bs2-guard')) return;
     Array.prototype.forEach.call(form.querySelectorAll('select'), function (select) {
       select.addEventListener('change', function () { form.submit(); });
     });

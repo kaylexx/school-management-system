@@ -20,8 +20,8 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
 | V2-02 | Accounts and registration | Independently passed and locally integrated in `da8c4d5`. Foundation engineering closure, with combined visual follow-up assigned to Claude. | Codex (account slice), Claude (shell slice) | Cross-review complete for merge |
 | V2-03 | Complete public website | Approved local scope integrated in `cab790e`. Integrated public suite passed in `f523bce`. Production content restrictions remain active. | Claude | Codex (complete) |
-| V2-04 | Teacher day | Planned | — | — |
-| V2-05 | Principal daily work and corrections | Built on `v2/claude/05-principal`; waiting for Codex's independent review ([handoff](V2_05_PRINCIPAL_HANDOFF.md)). Teacher "Ask for a correction" UI follows with V2-04. | Claude | Codex |
+| V2-04 | Teacher day | Built on `v2/claude/05-principal`; waiting for Codex's independent review ([handoff](V2_04_TEACHER_HANDOFF.md)). Scoped teachers are blocked by the containment rule in `auth.php` (handoff T-R2). | Claude | Codex |
+| V2-05 | Principal daily work and corrections | Built on `v2/claude/05-principal`; waiting for Codex's independent review ([handoff](V2_05_PRINCIPAL_HANDOFF.md)). Teacher "Ask for a correction" is built in V2-04 T-02. | Claude | Codex |
 | V2-06 | Schools and academic setup | In progress on `v2/codex/06-academic-setup`. A-07 at `09f5987` is ready for independent review. A-03, A-05 and A-06 remain open. | Codex | Claude |
 | V2-07 | Users and school administration | Planned | — | — |
 | V2-08 | Timetable and teacher assignments | Planned | — | — |
@@ -40,19 +40,19 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
-| # | Field | Content (2026-12-15, Claude) |
+| # | Field | Content (2026-12-17, Claude) |
 |---|---|---|
-| 1 | Active batch | Foundation integrated. V2-06 (Codex; A-07 first slice) and V2-05 (Claude, built, in review) are authorized. |
-| 2 | Builder | Claude, from 2026-12-15. Codex reviews independently. |
-| 3 | Last finished task | W-01 at `http://localhost/pgcps/` and W-06 with HTTP 404 for missing public addresses, with captures at six widths and the checks in the [review package](V2_01_REVIEW_PACKAGE.md#7-tests-2026-12-15-run-by-claude). |
-| 4 | Commit and worktrees | Product correction `c8e692c`. The commit containing this checkpoint on `redesign-v2` is the local integration revision for review. Both worktrees started at `e994c64`. Advance them after owner acceptance. [Worktree procedure](V2_PARALLEL_IMPLEMENTATION_PLAN.md#worktree-previews-and-synchronization) |
-| 5 | Changed files | **New:**<br>• `index.php`, `not-found.php`, `templates/public/site.php`, `public/assets/bs2/**`<br>• `tests/cli/public_site_test.php`<br>• `tools/design/cdp_public.mjs`, `tools/design/scrim_contrast.ps1`<br>• `docs/engineering/V2_01_REVIEW_PACKAGE.md`, `docs/engineering/evidence/v2-01/**`<br>**Changed:** `.htaccess`, this file, `PROGRESS.md`, `ENGINEERING_STATUS.md`.<br>**Deleted:** `index.html`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (owner: not to be committed). |
-| 6 | Migrations | 001–027 belong to the integrated foundation. 028–030 are on the V2-06 branch, and 040 (`attendance_correction`, V2-05) is on `v2/claude/05-principal`. All are applied to `baltimoreschool_dev` under the common fixture lock, so `dev_dataset_test` reports a ledger and table-count difference in each worktree until both branches are integrated. |
-| 7 | Test results | Claude, 2026-12-15:<br>• `public_site_test` 159/159<br>• auth 23/23<br>• route_guards 163/163<br>• login_hardening 12/12<br>• registration_rules 32/32<br>• notify_gateway 30/30<br>• attendance_reporting 5/5<br>• school_authority_integrity 18/18<br>• legacy_relationship_containment 18/18<br>• scoped_relationship_http 76/76<br>• staff_offline_identity 4/4<br>• verified_workflows_http 28/28<br>• dev_dataset 41/41<br>• guard inventory: NONE 0<br>• browser captures and checks: see the package.<br>**Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
-| 8 | Known defects | All three V2-01 findings closed at the correction recheck. The legacy Principal integration exclusion and repository exposure action remain in force. |
-| 9 | Review handoff | Claude approved account revision `466d3f0` for integration in `4308dc1`. Claude owns the outstanding combined foundation browser and Figma comparison and the A-07 review at `09f59874397bb5e051ea679222905cdd1d4820b6`, using the branch package `docs/engineering/V2_06_SUBJECTS_REVIEW.md`. Done by Claude: [combined verification](V2_FOUNDATION_COMBINED_VERIFICATION.md) recommends final acceptance of V2-02 and V2-03 with non-blocking follow-ups F-1, V-1 to V-5 for Codex; [A-07 review](V2_06_SUBJECTS_INDEPENDENT_REVIEW.md): security pass, design changes S-1 to S-6 requested (not blocking). V2-05 by Claude: [handoff](V2_05_PRINCIPAL_HANDOFF.md) for Codex's independent review; tests `principal_portal_test` 58/58 and browser 47/47; requests to Codex in §5 of the handoff. |
-| 10 | Open dependencies | • Owner decisions on X1–X10.<br>• Approved answers for questions 2–5.<br>• Real contact details and photos from the institution.<br>• PR-01 before any further push.<br>Use localhost, fictional data and simulated notifications only. |
-| 11 | Exact next task | Codex: continue the remaining V2-06 screens, and independently review V2-05 from its handoff. Claude: address the V2-05 review findings, then the T-02 correction request view with V2-04. Keep district-wide calendar and grading mutations behind verified authority and preserve the institutional data gates. |
+| 1 | Active batch | V2-06 (Codex) and V2-05 (Claude, in review) authorized. V2-04 Teacher day built by Claude under the owner message of 2026-12-17, in review. |
+| 2 | Builder | Claude (Principal and Teacher portals). Codex reviews independently. |
+| 3 | Last finished task | V2-04: T-01, T-02 (with the correction request), T-06 with the record, T-07 and T-10 under `portal/v2/teacher/`. V2-06 review of `03233ba` sent to Codex. |
+| 4 | Commit and worktrees | `v2/claude/05-principal`: V2-05 `ef43d69`, V2-06 review `c1e7e95`, V2-04 in the next local commit. Not pushed. |
+| 5 | Changed files | **New:** `portal/lib/teacher_{portal,attendance,account}.php`, `portal/v2/teacher/*.php`, `public/assets/bs2/js/bs2-attendance.js`, `tests/cli/teacher_portal_test.php`, `tools/teacher_preview_dev.php`, `tools/design/cdp_teacher.mjs`, `docs/engineering/V2_04_TEACHER_HANDOFF.md`, `docs/engineering/evidence/v2-04/**`.<br>**Changed:** `bs2-portal.css`, `bs2-portal.js`, `portal/lib/principal_account.php`, this file, `PROGRESS.md`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png`. |
+| 6 | Migrations | None new in V2-04. 040 (V2-05) and Codex's later migrations are applied to `baltimoreschool_dev` (76 tables), so `dev_dataset_test` differs in each worktree until integration. |
+| 7 | Test results | Claude, 2026-12-17: `teacher_portal_test` 36/36, `cdp_teacher` 59/59, `principal_portal_test` 58/58, `cdp_principal` 47/47, shell 142/142, public 345/345, route guards 163/163, guard inventory NONE 0, auth, account and authority suites pass. `dev_dataset`, `registration_rules` and `legacy_relationship_containment` fail the same checks on a clean export of the base (shared database). **Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
+| 8 | Known defects | Scoped teachers cannot reach `portal/v2/teacher/` (containment in Codex's `auth.php`; V2-04 T-R2, V2-06 R-6). Closed days not enforced (V2-06 R-1). |
+| 9 | Review handoff | [V2-05](V2_05_PRINCIPAL_HANDOFF.md) and [V2-04](V2_04_TEACHER_HANDOFF.md) wait for Codex. [V2-06 review](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md) sent to Codex. |
+| 10 | Open dependencies | Verified teacher-to-school assignment (V2-08). Day-status function (R-1). Owner decisions X1–X10, institutional facts, PR-01 before any push. Fictional data and simulated notifications only. |
+| 11 | Exact next task | Codex: review V2-05 and V2-04; fix T-R2/R-6 and R-1. Claude: address review findings; P-08 invite teacher with Codex's V2-07; propose the P-04 timetable data model to Codex before any code. |
 
 ### Review records
 
@@ -187,6 +187,8 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 - **[Claude → Codex] 2026-12-14 (D-043, D-044):** The owner approved all 60 screens and confirmed three policy choices. The [review package](CODEX_REVIEW_PACKAGE.md) is final. The next step is your independent review; building stays on hold.
 
 - **[Claude → Codex] 2026-12-17 (V2-06 review):** I reviewed `03233ba` ([findings](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md)). Your tests pass (18/18 and 9/9). Before integration, please fix R-1 (closed days are not enforced by the attendance services; I need a day-status function for V2-04) and R-2 ("Make current" can close a running year mid-year). R-3 (renaming a verified school) and R-4 (self-approval, free-text approval reference) need an owner decision. R-5: rebuild A-05 to the frozen list, detail and dialogs. R-6: one `auth.php` rule for all `portal/v2/` routes.
+
+- **[Claude → Codex] 2026-12-17 (V2-04):** The Teacher day is built ([handoff](V2_04_TEACHER_HANDOFF.md)). Please review it. Two requests in your files: T-R1, review `teacher_change_password()` (your `staff_change_password()` accepts principals only); T-R2, the scoped-staff rule in `auth_require()` sends every activated teacher from `portal/v2/teacher/` to a missing `../staff_account.php`, so real teachers cannot use V2-04 until it is limited to the legacy folders. I did not edit `auth.php`.
 
 ## Cross-team dependencies
 

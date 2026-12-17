@@ -534,3 +534,11 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Tests: `principal_portal_test` 58/58 (fixtures removed), `cdp_principal.mjs` 47/47 at 1440 and 390, shell 142/142, public 345/345, route guards 163/163, guard inventory NONE 0, account and authority suites pass; `dev_dataset_test` 39/41 because of the cross-branch ledger difference.
 - Found and fixed in my own work before handoff: inline styles blocked by the CSP (meters and charts) and a signed-out redirect to a missing page (`auth_deny()` uses a relative address; reported to Codex).
 - Requests to Codex in the [handoff](V2_05_PRINCIPAL_HANDOFF.md) §5. Not independently reviewed. Committed locally, not pushed.
+
+## 2026-12-17 [Claude] V2-06 review and V2-04 Teacher day built
+
+- V2-06 academic setup review of `03233ba`: not ready to integrate; R-1 to R-6 sent to Codex ([review](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md)).
+- V2-04: T-01, T-02 with the correction request (V2-05 services), T-06 with the record, T-07 and T-10 under `portal/v2/teacher/`. Save writes a final revision when every student has a mark, a draft otherwise; today only; final marks read only (DR-18).
+- Only verified sources: the teacher's reviewed lessons, current placements, verified family phones (a yes-or-no sign only). No messages sent. Deviations in the [handoff](V2_04_TEACHER_HANDOFF.md) §4.
+- Blocker for Codex: the scoped-staff rule in `auth.php` keeps activated teachers out of `portal/v2/teacher/` (T-R2). Not bypassed; the preview uses a non-scoped synthetic teacher.
+- Tests: `teacher_portal_test` 36/36, `cdp_teacher` 59/59 at 1440 and 390, Principal 58/58 and 47/47, shell, public, guards (NONE 0) and account suites pass. Three dataset-dependent suites fail identically on the clean base. Not independently reviewed. Committed locally, not pushed.

@@ -296,3 +296,142 @@ form[data-bs2-autosubmit-ready] > .ui-btn { display: none; }
   .ui-table .ui-narrow-only { display: table-cell; }
   .ui-table span.ui-narrow-only { display: inline; }
 }
+
+/* ---------- Teacher day (V2-04: T-01, T-02, T-06, T-07) ---------- */
+.ui-card__count { margin: 0; font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+
+/* T-02 class and period choice */
+.ui-lesson-pick__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bs2-space-inline-m); align-items: end; }
+.ui-lesson-pick__form .ui-field { margin: 0; }
+form[data-bs2-autosubmit-ready].ui-lesson-pick__form > .ui-btn { display: none; }
+.ui-lesson-pick__note { display: flex; align-items: center; gap: var(--bs2-space-inline-xs); margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-lesson-pick__note .ui-icon { color: var(--bs2-icon-subdued); }
+
+/* Mark counts (T-02, T-06 record): the label carries the mark word, the colour only repeats it. */
+.ui-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--bs2-space-inline-s); margin-top: var(--bs2-layout-grid-gutter); }
+.ui-card .ui-counts { margin-top: 0; margin-bottom: var(--bs2-space-stack-s); }
+.ui-counts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ui-count { padding: var(--bs2-space-inset-s) var(--bs2-space-inset-m); background: var(--bs2-surface-raised); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); }
+.ui-count__value { margin: 0; font: var(--bs2-type-metric-standard); color: var(--bs2-text-primary); }
+.ui-count__label { margin: 0; font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-count--present .ui-count__label { color: var(--bs2-attendance-present-ink); }
+.ui-count--late .ui-count__label { color: var(--bs2-attendance-late-ink); }
+.ui-count--absent .ui-count__label { color: var(--bs2-attendance-absent-ink); }
+.ui-counts + form, .ui-counts + .ui-card { margin-top: var(--bs2-layout-grid-gutter); display: block; }
+
+/* T-02 roster tools: search, Mark all present, Reset (IB-03: 44 px on phones) */
+.ui-roster-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--bs2-space-inline-s); }
+.ui-roster-tools__search { margin: 0; flex: 0 1 320px; }
+.ui-roster-tools__actions { display: flex; gap: var(--bs2-space-inline-xs); }
+.ui-search { position: relative; }
+.ui-search > .ui-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--bs2-icon-subdued); pointer-events: none; }
+.ui-search > .ui-field__control { padding-left: 36px; width: 100%; }
+.ui-roster-note { margin: var(--bs2-space-stack-xs) 0 0; font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+
+/* T-02 roster: each student is one row and one radio group named after the student (IB-04). */
+.ui-roster { display: grid; gap: var(--bs2-space-stack-xs); margin-top: var(--bs2-space-stack-s); }
+.ui-roster__head, .ui-roster__row {
+  display: grid; align-items: center; gap: var(--bs2-space-inline-s);
+  grid-template-columns: minmax(var(--bs2-component-roster-row-student-column-small), var(--bs2-component-roster-row-student-column)) minmax(0, var(--bs2-component-roster-row-mark-column)) minmax(var(--bs2-component-roster-row-status-column), 1fr);
+}
+.ui-roster__head { padding: var(--bs2-space-inset-xs) var(--bs2-space-inset-s); background: var(--bs2-surface-nested); border-radius: var(--bs2-radius-small); font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+.ui-roster__row { min-height: var(--bs2-size-row-l); padding: var(--bs2-space-inset-xs) var(--bs2-space-inset-s); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); background: var(--bs2-surface-raised); }
+.ui-roster__row[hidden] { display: none; }
+.ui-roster__row--dirty { background: var(--bs2-surface-nested); }
+.ui-roster__row--dirty .ui-roster__source { color: var(--bs2-feedback-success-ink); }
+.ui-roster__student { display: grid; gap: 2px; min-width: 0; }
+.ui-roster__student strong { font: var(--bs2-type-body-strong); overflow-wrap: anywhere; }
+.ui-roster__source { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); display: flex; align-items: center; flex-wrap: wrap; gap: var(--bs2-space-inline-xs); }
+.ui-roster__empty { margin: var(--bs2-space-stack-s) 0 0; color: var(--bs2-text-secondary); }
+.ui-nosms { display: inline-flex; align-items: center; gap: 4px; width: fit-content; font: var(--bs2-type-caption-default); color: var(--bs2-attendance-no-sms-ink); }
+
+.ui-markset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--bs2-space-inline-xs); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ui-markset__option { position: relative; display: block; }
+.ui-markset__option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.ui-markset__option span {
+  display: flex; align-items: center; justify-content: center; gap: var(--bs2-component-attendance-mark-icon-gap);
+  min-height: var(--bs2-control-touch-target); padding: 0 var(--bs2-space-inset-xs);
+  border: 1px solid var(--bs2-border-control); border-radius: var(--bs2-radius-control);
+  background: var(--bs2-surface-raised); font: var(--bs2-type-body-supporting); color: var(--bs2-text-primary); white-space: nowrap;
+}
+.ui-markset__option input:focus-visible + span { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-markset__option input:checked + span { font: var(--bs2-type-label-strong); }
+.ui-markset__option--present input:checked + span { background: var(--bs2-attendance-present-surface); color: var(--bs2-attendance-present-ink); border-color: currentColor; }
+.ui-markset__option--late input:checked + span { background: var(--bs2-attendance-late-surface); color: var(--bs2-attendance-late-ink); border-color: currentColor; }
+.ui-markset__option--absent input:checked + span { background: var(--bs2-attendance-absent-surface); color: var(--bs2-attendance-absent-ink); border-color: currentColor; }
+.ui-markset__option--unmarked input:checked + span { background: var(--bs2-attendance-unmarked-surface); color: var(--bs2-attendance-unmarked-ink); border-color: var(--bs2-attendance-unmarked-border); }
+.ui-markset__option input:disabled + span { color: var(--bs2-text-disabled); background: var(--bs2-surface-disabled); }
+
+/* IB-02: the save bar stays in view and never covers the focused row. */
+.ui-savebar--sticky { position: sticky; bottom: var(--bs2-space-inset-m); z-index: 5; }
+html:has(.ui-savebar--sticky) { scroll-padding-bottom: calc(var(--bs2-size-save-bar) + var(--bs2-space-section-l)); }
+.ui-feedback:not(:empty) { margin-top: var(--bs2-layout-grid-gutter); }
+.ui-btn__spinner[hidden] { display: none; }
+
+/* T-01 and T-07 lesson lists */
+.ui-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--bs2-space-stack-xs); }
+.ui-lesson__link {
+  display: grid; grid-template-columns: minmax(88px, 120px) minmax(0, 1fr) auto; align-items: center; gap: var(--bs2-space-inline-s);
+  min-height: var(--bs2-component-lesson-min-height); padding: var(--bs2-space-inset-s) var(--bs2-space-inset-m);
+  border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); color: inherit; text-decoration: none; background: var(--bs2-surface-raised);
+}
+a.ui-lesson__link:hover { background: var(--bs2-surface-hover); }
+a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-lesson__when, .ui-lesson__what { display: grid; gap: 2px; min-width: 0; }
+.ui-lesson__when strong, .ui-lesson__what strong { font: var(--bs2-type-body-strong); }
+.ui-lesson__when small, .ui-lesson__what small { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-lesson--now .ui-lesson__link { background: var(--bs2-surface-selected); border-color: var(--bs2-border-selected); }
+.ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-nested); }
+.ui-lesson__now { display: inline-flex; align-items: center; gap: 4px; font: var(--bs2-type-caption-default); color: var(--bs2-text-primary); }
+
+/* T-07 week: one real table with day and period headers */
+.ui-timetable { overflow-x: auto; }
+.ui-timetable__table { table-layout: fixed; min-width: 760px; border-collapse: separate; border-spacing: var(--bs2-space-inline-xs); }
+.ui-timetable__table th, .ui-timetable__table td { vertical-align: top; padding: 0; border: 0; height: auto; }
+.ui-timetable__table thead th, .ui-timetable__table tbody th { padding: var(--bs2-space-inset-xs) var(--bs2-space-inset-s); background: var(--bs2-surface-nested); border-radius: var(--bs2-radius-small); text-align: left; font: var(--bs2-type-body-strong); }
+.ui-timetable__table thead th:first-child, .ui-timetable__table tbody th { width: var(--bs2-component-timetable-period-column); }
+.ui-timetable__table small { display: block; font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-timetable__table .ui-timetable__today { background: var(--bs2-surface-selected); }
+.ui-slot { display: grid; align-content: start; gap: 2px; min-height: var(--bs2-component-lesson-min-height); padding: var(--bs2-space-inset-xs) var(--bs2-space-inset-s); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-small); background: var(--bs2-surface-raised); }
+.ui-slot + .ui-slot { margin-top: var(--bs2-space-stack-2xs); }
+.ui-slot a, .ui-slot strong { font: var(--bs2-type-body-strong); }
+.ui-slot a { color: var(--bs2-text-link); text-underline-offset: 2px; }
+.ui-slot a:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-slot small { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-slot--now { background: var(--bs2-surface-selected); border-color: var(--bs2-border-selected); }
+.ui-slot--free { background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); font: var(--bs2-type-body-supporting); }
+.ui-lesson .ui-slot { min-height: 0; padding: 0; border: 0; background: none; }
+.ui-narrow-block { display: none; }
+.ui-day__title { margin: var(--bs2-space-stack-s) 0 0; font: var(--bs2-type-heading-section); }
+.ui-day__sub { margin: 2px 0 var(--bs2-space-stack-s); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+
+.ui-identity--large { display: flex; align-items: center; gap: var(--bs2-space-inline-s); }
+
+@media (max-width: 1279.98px) {
+  .ui-roster__head, .ui-roster__row { grid-template-columns: minmax(0, 1fr) minmax(0, var(--bs2-component-roster-row-mark-column-small)); }
+  .ui-roster__head span:last-child { display: none; }
+  .ui-roster__source { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 767.98px) {
+  .ui-lesson-pick__form { grid-template-columns: minmax(0, 1fr); }
+  .ui-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-counts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ui-roster-tools { display: grid; }
+  .ui-roster-tools__search { flex: none; }
+  .ui-roster-tools__actions { display: grid; grid-template-columns: 1fr auto; }
+  .ui-roster-tools__actions .ui-btn { min-height: var(--bs2-control-touch-target); }
+  .ui-roster__head { display: none; }
+  .ui-roster__row { grid-template-columns: minmax(0, 1fr); padding: var(--bs2-component-roster-row-mobile-inset); }
+  .ui-roster__source { grid-row: auto; }
+  .ui-roster__row .ui-markset { grid-template-columns: repeat(2, minmax(0, 1fr)); order: 3; }
+  .ui-roster__row .ui-roster__source { order: 2; }
+  .ui-savebar--sticky { bottom: var(--bs2-space-inset-s); }
+  .ui-savebar--sticky .ui-btn { width: 100%; }
+  .ui-wide-only { display: none; }
+  .ui-narrow-block { display: block; }
+  .ui-lesson__link { grid-template-columns: minmax(80px, 96px) minmax(0, 1fr); }
+  .ui-lesson__link > .ui-status { grid-column: 2; }
+}
+@media (forced-colors: active) {
+  .ui-markset__option input:checked + span { outline: 2px solid CanvasText; forced-color-adjust: none; }
+}
