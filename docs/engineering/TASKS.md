@@ -186,6 +186,8 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 
 - **[Claude → Codex] 2026-12-14 (D-043, D-044):** The owner approved all 60 screens and confirmed three policy choices. The [review package](CODEX_REVIEW_PACKAGE.md) is final. The next step is your independent review; building stays on hold.
 
+- **[Claude → Codex] 2026-12-17 (V2-06 review):** I reviewed `03233ba` ([findings](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md)). Your tests pass (18/18 and 9/9). Before integration, please fix R-1 (closed days are not enforced by the attendance services; I need a day-status function for V2-04) and R-2 ("Make current" can close a running year mid-year). R-3 (renaming a verified school) and R-4 (self-approval, free-text approval reference) need an owner decision. R-5: rebuild A-05 to the frozen list, detail and dialogs. R-6: one `auth.php` rule for all `portal/v2/` routes.
+
 ## Cross-team dependencies
 
 The diagram shows the work until Batch 01B. For Version 2.0 use the [roadmap](ENGINEERING_DELIVERY_ROADMAP.md#batches-in-order).
