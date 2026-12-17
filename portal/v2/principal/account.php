@@ -25,14 +25,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(400);
         $errors['form'] = 'This form has expired. Repeat the change.';
     } elseif ($action === 'profile') {
-        $values = ['firstName' => (string) ($_POST['first_name'] ?? ''), 'surName' => (string) ($_POST['last_name'] ?? ''), 'phone' => (string) ($_POST['phone'] ?? '')];
+        $values = ['firstName' => principal_form_text($_POST['first_name'] ?? null), 'surName' => principal_form_text($_POST['last_name'] ?? null),
+            'phone' => principal_form_text($_POST['phone'] ?? null)];
         $errors = principal_profile_errors($_POST['first_name'] ?? null, $_POST['last_name'] ?? null, $_POST['phone'] ?? null);
         if ($errors === []) {
             try {
-                $changed = principal_update_profile($db, $id, $values['firstName'], $values['surName'], $values['phone']);
+                $changed = principal_update_profile($db, $id, ROLE_PRINCIPAL, (int) $_SESSION['auth_epoch'], principal_assigned_to((int) $context['school']),
+                    $values['firstName'], $values['surName'], $values['phone']);
                 $_SESSION['firstName'] = trim($values['firstName']);
                 $_SESSION['surName'] = trim($values['surName']);
                 principal_redirect(principal_url('account'), $changed ? 'Your details are saved.' : 'Nothing was changed.');
+            } catch (SchoolScopeDenied) {
+                http_response_code(403);
+                $errors['form'] = 'Your details were not saved: your session or school assignment changed. Sign in again.';
             } catch (Throwable $error) {
                 error_log('[principal] Profile not saved (' . get_class($error) . ').');
                 http_response_code(503);

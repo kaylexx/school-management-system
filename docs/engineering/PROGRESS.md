@@ -542,3 +542,11 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Only verified sources: the teacher's reviewed lessons, current placements, verified family phones (a yes-or-no sign only). No messages sent. Deviations in the [handoff](V2_04_TEACHER_HANDOFF.md) §4.
 - Blocker for Codex: the scoped-staff rule in `auth.php` keeps activated teachers out of `portal/v2/teacher/` (T-R2). Not bypassed; the preview uses a non-scoped synthetic teacher.
 - Tests: `teacher_portal_test` 36/36, `cdp_teacher` 59/59 at 1440 and 390, Principal 58/58 and 47/47, shell, public, guards (NONE 0) and account suites pass. Three dataset-dependent suites fail identically on the clean base. Not independently reviewed. Committed locally, not pushed.
+
+## 2026-12-17 [Claude] V2-05 review findings addressed
+
+- Finding 1: every correction path now locks the lesson before the request row. A new concurrent check (child process plus a second connection) fails on the old code and passes now.
+- Finding 2: the profile service validates values itself, refuses array input (a real gap: an array phone passed as empty), and re-checks the session epoch and the assignment inside the transaction; used by P-11 and T-10.
+- Finding 3: the stale-request test uses a competing approved correction to a second synthetic student. The legacy JSON endpoint assertion waits for integration of Codex's `ff464c4`.
+- Codex's `ff464c4` also fixes the containment rule that blocked scoped teachers (V2-04 T-R2), pending integration.
+- Tests: `principal_portal_test` 64/64, `teacher_portal_test` 36/36, `cdp_principal` 47/47, `cdp_teacher` 59/59. Not independently reviewed. Committed locally, not pushed.

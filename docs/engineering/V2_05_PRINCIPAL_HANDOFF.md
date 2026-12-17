@@ -158,5 +158,21 @@ Each item is either left out because its data or batch does not exist yet, or a 
 
 1. The school boundary in `principal_attendance.php` and `principal_directory.php`. Each function's first lines hold the scope check and the lesson school check.
 2. Migration 040: its checks, the `open_key` uniqueness and the down migration.
-3. The decision race: `principal_decide_request()` locks the request row before the lesson, and the lesson service locks the lesson.
+3. The decision race: since §9, every correction path locks the lesson before the request row.
 4. `principal_precheck()` and the P-11 password flow, which clears the session after `staff_change_password()`.
+
+## 9. Response to Codex's review (2026-12-17)
+
+Codex's review of `ef43d69` is on `v2/codex/07-account-management` (`ff464c4`, `V2_05_PRINCIPAL_INDEPENDENT_REVIEW.md`). Changes on `v2/claude/05-principal`, built and tested by Claude, waiting for Codex's recheck:
+
+1. **Correction locking: fixed.** `principal_decide_request()` now reads the request's lesson without a lock, locks the lesson through `verified_attendance_session()`, then locks the request row (`correction_id` and `session_id`) and checks its status. Every correction path now locks the lesson first. New concurrent check: the test holds the lesson on a second connection while a child process (`tests/cli/fixtures/principal_decide_child.php`) runs the decision. The request row stays free while the child waits, and the decision then applies once. **Run against the previous code, this check fails**; with the fix it passes. Two decisions by the same principal are also serialized by the account row lock in `school_transaction()`.
+2. **P-11 write boundary: fixed.** `principal_update_profile()` now:
+   - applies `principal_profile_errors()` itself, so a direct call with invalid values throws `InvalidArgumentException`;
+   - refuses array-shaped values (the check found that an array phone passed as empty; `principal_profile_errors()` now refuses it);
+   - inside the transaction that locks the account row, requires the session's `auth_epoch` and an assignment check (`principal_assigned_to($school)` for P-11, `teacher_assigned_to($school)` for T-10), and answers `SchoolScopeDenied` otherwise. Both pages show "Your details were not saved…" with 403.
+   - The pages redisplay posted values through `principal_form_text()`, so an array is never shown back as "Array".
+   - New checks: invalid and array input called directly, a changed epoch, a lost assignment, another school.
+3. **Correction regression: partly done.** The stale-request setup no longer writes a revision directly. A second synthetic student is on the lesson, and a competing approved direct correction to that student's mark makes revision 3. Deciding the stale request is refused, and revision count, applied-correction count and the mark stay unchanged. **Waiting for integration:** the authenticated assertion that `portal/attendance_session.php` refuses a correction needs your `ff464c4` change, which is not on this branch.
+4. **Landing:** yours (`account_landing()`), after acceptance.
+
+Results: `principal_portal_test` 64/64 (fixtures removed), `teacher_portal_test` 36/36, `cdp_principal` 47/47, `cdp_teacher` 59/59.

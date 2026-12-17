@@ -88,6 +88,12 @@ function teacher_lesson_sql(): string
         WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)";
 }
 
+/** The T-10 assignment check: the teacher still has a reviewed lesson at $school (the only verified link). */
+function teacher_assigned_to(int $school): callable
+{
+    return static fn(PDO $db, int $id): bool => (bool) school_query($db, 'SELECT 1 ' . teacher_lesson_sql() . ' LIMIT 1', [$id, $school])->fetchColumn();
+}
+
 /**
  * The signed-in teacher, their school and its day. Keys: viewer, db, school, school_name, timezone,
  * today (Y-m-d in the school's time zone), now (UTC). 403 without a reviewed lesson, 503 on error.

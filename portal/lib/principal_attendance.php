@@ -313,13 +313,19 @@ function principal_decide_request(PDO $db, array $context, int $correctionId, st
         throw new InvalidArgumentException('Say why the request is declined, so the teacher knows.');
     }
     school_transaction($db, [$actor], static function () use ($db, $actor, $school, $correctionId, $decision, $note): void {
-        $row = school_query($db, 'SELECT * FROM attendance_correction WHERE correction_id=? FOR UPDATE', [$correctionId])->fetch(PDO::FETCH_ASSOC);
+        // Lock order, the same in every correction path: the lesson first, then the request row.
+        // The lesson of a request never changes, so it is read before any lock is taken.
+        $sessionId = (int) school_query($db, 'SELECT session_id FROM attendance_correction WHERE correction_id=?', [$correctionId])->fetchColumn();
+        if ($sessionId === 0) {
+            throw new SchoolScopeDenied();
+        }
+        $lesson = verified_attendance_session($db, $sessionId, $actor, ROLE_PRINCIPAL);
+        principal_assert_lesson_school($db, $sessionId, $school);
+        $row = school_query($db, 'SELECT * FROM attendance_correction WHERE correction_id=? AND session_id=? FOR UPDATE',
+            [$correctionId, $sessionId])->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
             throw new SchoolScopeDenied();
         }
-        $sessionId = (int) $row['session_id'];
-        $lesson = verified_attendance_session($db, $sessionId, $actor, ROLE_PRINCIPAL);
-        principal_assert_lesson_school($db, $sessionId, $school);
         if ($row['status'] !== 'waiting') {
             throw new SchoolStateConflict('This request was already decided or taken back.');
         }

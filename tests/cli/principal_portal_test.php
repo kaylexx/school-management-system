@@ -55,7 +55,7 @@ $throws = static function (callable $fn, string $class): bool {
 $id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
 
 $sessions = [];
-$period = $historical = null;
+$period = $historical = $historicalClassmate = null;
 $accessFloor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn();
 $exit = 0;
 $phoneBefore = null;
@@ -89,18 +89,42 @@ try {
         VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial',?,?,?,?,'superseded')",
         [$student, $school, $from, $from, $principal, $prefix, $prefix, $end->modify('+3 hours')->format('Y-m-d H:i:s'), $principal, $prefix, $prefix]);
     $historical = (int) $db->lastInsertId();
+    // A second synthetic student without a placement, in the same closed window, for competing corrections.
+    $classmate = (int) $db->query("SELECT u.userID FROM usertable u JOIN student s ON s.studentID=u.userID
+        WHERE u.categoryID=5 AND u.email LIKE '%@example.test' AND u.email<>'qa-student@example.test'
+          AND NOT EXISTS (SELECT 1 FROM student_school_placement p WHERE p.student_id=u.userID)
+          AND NOT EXISTS (SELECT 1 FROM school_authority_reconciliation c WHERE c.open_subject_id=u.userID)
+        ORDER BY u.userID DESC LIMIT 1")->fetchColumn();
+    if (!$classmate) {
+        throw new RuntimeException('A synthetic student without a placement is needed.');
+    }
+    school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
+        confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason,effective_to,closed_by,closure_scope_ref,closure_ref,closure_reason)
+        VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial',?,?,?,?,'superseded')",
+        [$classmate, $school, $from, $from, $principal, $prefix, $prefix, $end->modify('+3 hours')->format('Y-m-d H:i:s'), $principal, $prefix, $prefix]);
+    $historicalClassmate = (int) $db->lastInsertId();
     $manifest = ['school_id' => $school, 'teacher_id' => $teacher, 'class_ref' => $prefix . '-7B', 'subject_ref' => 'qa-science',
         'lesson_label' => 'Fictional science', 'period_label' => 'Period 2', 'timezone' => 'America/New_York',
         'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
         'calendar_ref' => 'qa-fake-calendar', 'timetable_ref' => 'qa-fake-slot', 'assignment_ref' => 'qa-attested-assignment',
-        'roster' => [['student_id' => $student, 'placement_period_id' => $historical, 'enrollment_ref' => $prefix]]];
+        'roster' => [['student_id' => $student, 'placement_period_id' => $historical, 'enrollment_ref' => $prefix],
+            ['student_id' => $classmate, 'placement_period_id' => $historicalClassmate, 'enrollment_ref' => $prefix]]];
     $sessions[] = $saved = intake_verified_session($db, $principal, $manifest);
     $sessions[] = $unsaved = intake_verified_session($db, $principal, array_replace($manifest, ['teacher_id' => $otherTeacher, 'class_ref' => $prefix . '-7C',
-        'lesson_label' => 'Fictional history', 'starts_at' => $start->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->modify('+2 hours')->format('Y-m-d\TH:i:s\Z')]));
-    school_transaction($db, [$teacher], static function () use ($db, $saved, $teacher, $student): void {
+        'lesson_label' => 'Fictional history', 'starts_at' => $start->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'),
+        'roster' => [$manifest['roster'][0]]]));
+    school_transaction($db, [$teacher], static function () use ($db, $saved, $teacher, $student, $classmate): void {
         $lesson = verified_attendance_session($db, $saved, $teacher, ROLE_TEACHER);
-        write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', 0, [$student => 'late'], null);
+        write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', 0, [$student => 'late', $classmate => 'present'], null);
     });
+    $markOf = static function (array $lesson, int $id): ?string {
+        foreach ($lesson['roster'] as $row) {
+            if ((int) $row['student_id'] === $id) {
+                return $row['mark'];
+            }
+        }
+        return null;
+    };
     $period = intake_reviewed_period($db, $principal, ['school_id' => $school, 'timezone' => 'America/New_York', 'start_day' => $day,
         'end_day' => $day, 'calendar_ref' => 'qa-fake-calendar', 'opportunity_source_ref' => $prefix, 'session_ids' => [$saved, $unsaved]]);
     $periodRow = ['period_id' => $period, 'start_day' => $day, 'end_day' => $day];
@@ -112,8 +136,8 @@ try {
         'an unknown period falls back to the newest reviewed one');
     $view = principal_period_view($db, $context, $periodRow);
     $totals = $view['report']['totals'] ?? [];
-    $check($view['state'] === 'ready' && $totals['expected'] === 2 && $totals['recorded'] === 1 && $totals['attended'] === 1 && $totals['missing'] === 1,
-        'the dashboard reads the reviewed report: 2 expected, 1 recorded, Late counts as attending, 1 missing');
+    $check($view['state'] === 'ready' && $totals['expected'] === 3 && $totals['recorded'] === 2 && $totals['attended'] === 2 && $totals['missing'] === 1,
+        'the dashboard reads the reviewed report: 3 expected, 2 recorded, Late counts as attending, 1 missing');
     $breakdown = principal_period_breakdown($view);
     $check($breakdown['late'] === 1 && $breakdown['absent'] === 0 && count($breakdown['classes']) === 2
         && count($breakdown['missing']) === 1 && $breakdown['missing'][0]['lesson']['session_id'] === $unsaved,
@@ -168,46 +192,79 @@ try {
         && $row['reason'] === 'Arrived on time; the late mark was a slip.',
         'the applied request keeps the old mark, the new mark, the reason, both people and the time');
     $check($revision['change_kind'] === 'correction' && (int) $revision['revision_no'] === 2 && $revision['reason_ref'] === 'correction:' . $request
-        && (int) $revision['changed_by'] === $principal && $lesson['roster'][0]['mark'] === 'present'
+        && (int) $revision['changed_by'] === $principal && $markOf($lesson, $student) === 'present' && $markOf($lesson, $classmate) === 'present'
         && (int) school_query($db, 'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?', [$saved])->fetchColumn() === 2,
         'the correction is a new revision; the first revision is kept');
     $check($throws(fn() => principal_decide_request($db, $context, $request, 'apply', null), SchoolStateConflict::class)
         && $throws(fn() => principal_decide_request($db, $context, $request, 'decline', 'Late again'), SchoolStateConflict::class),
         'a decided request cannot be decided again');
 
-    // A request made on an older revision is refused when the mark changed in between.
+    // A request made on an older revision is refused once a competing approved correction (to another
+    // student's mark) has saved a newer revision.
     $stale = teacher_request_correction($db, $teacher, $saved, $student, 'absent', 'Left before the register.');
-    school_transaction($db, [$principal], static function () use ($db, $saved, $principal, $student, $prefix): void {
-        $lesson = verified_attendance_session($db, $saved, $principal, ROLE_PRINCIPAL);
-        write_attendance_revision($db, $lesson, $principal, ROLE_PRINCIPAL, 'correction', 2, [$student => 'late'], $prefix);
-    });
+    $competing = principal_correct_mark($db, $context, $saved, $classmate, 'late', 'Arrived after the bell.', 2);
+    $counts = static fn(): array => [
+        (int) school_query($db, 'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?', [$saved])->fetchColumn(),
+        (int) school_query($db, "SELECT COUNT(*) FROM attendance_correction WHERE session_id=? AND status='applied'", [$saved])->fetchColumn(),
+    ];
+    $check(school_query($db, 'SELECT status FROM attendance_correction WHERE correction_id=?', [$competing])->fetchColumn() === 'applied'
+        && $counts() === [3, 2], 'a competing correction to another mark is applied as revision 3 while the request waits');
     $check($throws(fn() => principal_decide_request($db, $context, $stale, 'apply', null), SchoolStateConflict::class)
-        && (int) school_query($db, 'SELECT revision_no FROM attendance_session_revision WHERE session_id=? ORDER BY revision_no DESC LIMIT 1', [$saved])->fetchColumn() === 3,
-        'a request on an old revision is refused and writes nothing');
+        && $counts() === [3, 2] && $markOf(principal_lesson($db, $context, $saved), $student) === 'present',
+        'a request on an old revision is refused and writes no revision, correction or mark');
     $check($throws(fn() => principal_decide_request($db, $context, $stale, 'decline', ''), InvalidArgumentException::class),
         'declining needs a note for the teacher');
     principal_decide_request($db, $context, $stale, 'decline', 'The mark was corrected after your request. Look again.');
     $check(school_query($db, 'SELECT status FROM attendance_correction WHERE correction_id=?', [$stale])->fetchColumn() === 'declined', 'the stale request is declined with a note');
 
     // Withdrawal by the requester only.
-    $taken = teacher_request_correction($db, $teacher, $saved, $student, 'present', 'Checking the register again.');
+    $taken = teacher_request_correction($db, $teacher, $saved, $student, 'late', 'Checking the register again.');
     $check($throws(fn() => teacher_withdraw_correction($db, $otherTeacher, $taken), SchoolScopeDenied::class), 'only the requester can take a request back');
     teacher_withdraw_correction($db, $teacher, $taken);
     $check(school_query($db, 'SELECT status FROM attendance_correction WHERE correction_id=?', [$taken])->fetchColumn() === 'withdrawn'
         && $throws(fn() => teacher_withdraw_correction($db, $teacher, $taken), SchoolStateConflict::class), 'a request is taken back once');
 
+    // Concurrency: every correction path locks the lesson before the request row. While this test holds
+    // the lesson, a decision running in another process waits for it without holding the request row,
+    // so a competing direct correction (which locks the lesson, then the request) cannot deadlock with it.
+    $raced = teacher_request_correction($db, $teacher, $saved, $classmate, 'present', 'The bell rang early today.');
+    $holder = new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', config('db.host'), (int) config('db.port', 3306), config('db.name')),
+        (string) config('db.user', ''), (string) config('db.pass', ''), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $holder->exec('SET SESSION innodb_lock_wait_timeout=2');
+    $holder->beginTransaction();
+    $holder->prepare('SELECT session_id FROM verified_class_session WHERE session_id=? FOR UPDATE')->execute([$saved]);
+    $child = proc_open([PHP_BINARY, __DIR__ . '/fixtures/principal_decide_child.php', (string) $principal, (string) $school, (string) $raced],
+        [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $ready = trim((string) fgets($pipes[1]));
+    usleep(800000); // the child takes the account lock and reads the request, then waits for the lesson
+    $waiting = $ready === 'ready' && proc_get_status($child)['running'];
+    try {
+        $holder->prepare('SELECT status FROM attendance_correction WHERE correction_id=? FOR UPDATE')->execute([$raced]);
+        $requestFree = true;
+    } catch (PDOException) {
+        $requestFree = false;
+    }
+    $holder->commit();
+    $outcome = trim((string) stream_get_contents($pipes[1]));
+    $childErrors = trim((string) stream_get_contents($pipes[2]));
+    proc_close($child);
+    $check($waiting && $requestFree, 'a decision waiting for the lesson holds no lock on the request row');
+    $check($outcome === 'applied' && $childErrors === '' && $counts() === [4, 3]
+        && $markOf(principal_lesson($db, $context, $saved), $classmate) === 'present',
+        'after the lesson is released the decision applies once, as revision 4' . ($outcome !== 'applied' ? " ($outcome $childErrors)" : ''));
+
     // Direct correction by the principal.
-    $check($throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', 'Old view', 2), SchoolStateConflict::class),
+    $check($throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', 'Old view', 3), SchoolStateConflict::class),
         'a direct correction made from an old view is refused');
-    $check($throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'late', 'Same', 3), InvalidArgumentException::class)
-        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'excused', 'No such mark', 3), InvalidArgumentException::class)
-        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', str_repeat('x', 501), 3), InvalidArgumentException::class)
-        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', '   ', 3), InvalidArgumentException::class),
+    $check($throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'present', 'Same', 4), InvalidArgumentException::class)
+        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'excused', 'No such mark', 4), InvalidArgumentException::class)
+        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', str_repeat('x', 501), 4), InvalidArgumentException::class)
+        && $throws(fn() => principal_correct_mark($db, $context, $saved, $student, 'absent', '   ', 4), InvalidArgumentException::class),
         'unchanged marks, unknown marks (no Excused) and empty or long reasons are refused');
-    $direct = principal_correct_mark($db, $context, $saved, $student, 'absent', 'Seen leaving before the lesson.', 3);
+    $direct = principal_correct_mark($db, $context, $saved, $student, 'absent', 'Seen leaving before the lesson.', 4);
     $row = school_query($db, 'SELECT * FROM attendance_correction WHERE correction_id=?', [$direct])->fetch(PDO::FETCH_ASSOC);
-    $check($row['status'] === 'applied' && (int) $row['requested_by'] === $principal && $row['previous_mark'] === 'late' && $row['requested_mark'] === 'absent'
-        && (int) $row['base_revision_no'] === 3 && $row['applied_revision_id'] !== null && $row['reason'] === 'Seen leaving before the lesson.',
+    $check($row['status'] === 'applied' && (int) $row['requested_by'] === $principal && $row['previous_mark'] === 'present' && $row['requested_mark'] === 'absent'
+        && (int) $row['base_revision_no'] === 4 && $row['applied_revision_id'] !== null && $row['reason'] === 'Seen leaving before the lesson.',
         'a direct correction is kept with its reason, person, time and revision');
     $check($throws(fn() => principal_correct_mark($db, $context, $unsaved, $student, 'present', 'Unsaved', 0), SchoolStateConflict::class),
         'the principal cannot correct marks that were never saved');
@@ -243,11 +300,29 @@ try {
     $check(isset(principal_profile_errors('<b>', 'Example', '')['first']), 'markup in a name is refused');
     $profile = principal_profile($db, $principal);
     $phoneBefore = $profile['phone'];
-    $check(principal_update_profile($db, $principal, $profile['firstName'], $profile['surName'], '410-555-0199') === true
+    $epoch = (int) school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=?', [$principal])->fetchColumn();
+    $here = principal_assigned_to($school);
+    $save = static fn(mixed $first, mixed $last, mixed $phone, int $at = -1, ?callable $assigned = null, int $who = 0, int $role = ROLE_PRINCIPAL): bool
+        => principal_update_profile($db, $who ?: $principal, $role, $at < 0 ? $epoch : $at, $assigned ?? $here, $first, $last, $phone);
+    $check($save($profile['firstName'], $profile['surName'], '410-555-0199') === true
         && principal_profile($db, $principal)['phone'] === '410-555-0199'
-        && principal_update_profile($db, $principal, $profile['firstName'], $profile['surName'], '410-555-0199') === false,
+        && $save($profile['firstName'], $profile['surName'], '410-555-0199') === false,
         'the principal saves their own phone number; an unchanged form writes nothing');
-    $check($throws(fn() => principal_update_profile($db, $teacher, 'A', 'B', ''), SchoolScopeDenied::class), 'the profile service is for principals only');
+    $check($throws(fn() => $save('', 'Example', ''), InvalidArgumentException::class)
+        && $throws(fn() => $save('<b>', 'Example', ''), InvalidArgumentException::class)
+        && $throws(fn() => $save($profile['firstName'], $profile['surName'], '555-01'), InvalidArgumentException::class)
+        && $throws(fn() => $save(['Ada'], $profile['surName'], ''), InvalidArgumentException::class)
+        && $throws(fn() => $save($profile['firstName'], $profile['surName'], ['410-555-0142']), InvalidArgumentException::class)
+        && principal_profile($db, $principal)['phone'] === '410-555-0199',
+        'the service itself refuses invalid and array-shaped values, called directly; nothing is written');
+    $check(principal_form_text(['Ada']) === '' && principal_form_text(null) === '' && principal_form_text(' Ada ') === ' Ada ',
+        'a posted array is shown back as an empty field, never as "Array"');
+    $check($throws(fn() => $save($profile['firstName'], $profile['surName'], '410-555-0142', $epoch + 1), SchoolScopeDenied::class)
+        && $throws(fn() => $save($profile['firstName'], $profile['surName'], '410-555-0142', -1, principal_assigned_to($otherSchool)), SchoolScopeDenied::class)
+        && $throws(fn() => $save($profile['firstName'], $profile['surName'], '410-555-0142', -1, static fn(): bool => false), SchoolScopeDenied::class)
+        && principal_profile($db, $principal)['phone'] === '410-555-0199',
+        'a session epoch or school assignment that changed after the page loaded refuses the save; nothing is written');
+    $check($throws(fn() => $save('A', 'B', '', -1, null, $teacher), SchoolScopeDenied::class), 'the profile service is for principals only');
 
     // HTTP checks against a server of this checkout.
     $base = getenv('BS2_PRINCIPAL_BASE');
@@ -291,6 +366,9 @@ try {
     }
     if ($historical !== null) {
         school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$historical]);
+    }
+    if ($historicalClassmate !== null) {
+        school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$historicalClassmate]);
     }
     school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id=?', [$accessFloor, $principal ?? 0]);
 }
