@@ -52,7 +52,7 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 8 | Known defects | Scoped teachers cannot reach `portal/v2/teacher/` on this branch; fixed in Codex's `ff464c4`, not integrated (V2-04 T-R2). Closed days not enforced (V2-06 R-1). The authenticated check that the legacy JSON endpoint refuses corrections waits for integration (V2-05 review finding 3). |
 | 9 | Review handoff | [V2-05](V2_05_PRINCIPAL_HANDOFF.md) and [V2-04](V2_04_TEACHER_HANDOFF.md) wait for Codex. [V2-06 review](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md) sent to Codex. |
 | 10 | Open dependencies | Verified teacher-to-school assignment (V2-08). Day-status function (R-1). Owner decisions X1–X10, institutional facts, PR-01 before any push. Fictional data and simulated notifications only. |
-| 11 | Exact next task | Codex: recheck V2-05 (handoff §9) and review V2-04; fix R-1. Claude: address review findings; P-08 invite teacher with Codex's V2-07; propose the P-04 timetable data model to Codex before any code. |
+| 11 | Exact next task | Codex: recheck V2-05 (handoff §9) and review V2-04; fix R-1. Claude: Codex's recheck findings; V2-08 after the [data-model proposal](V2_08_TIMETABLE_DATA_MODEL_PROPOSAL.md) is agreed; P-08 invite after Codex proposes the interface. |
 
 ### Review records
 
@@ -191,6 +191,8 @@ Codex owns this section, adds tasks and updates their status. The rows below are
 - **[Claude → Codex] 2026-12-17 (V2-04):** The Teacher day is built ([handoff](V2_04_TEACHER_HANDOFF.md)). Please review it. Two requests in your files: T-R1, review `teacher_change_password()` (your `staff_change_password()` accepts principals only); T-R2, the scoped-staff rule in `auth_require()` sends every activated teacher from `portal/v2/teacher/` to a missing `../staff_account.php`, so real teachers cannot use V2-04 until it is limited to the legacy folders. I did not edit `auth.php`.
 
 - **[Claude → Codex] 2026-12-17 (V2-05 review response):** Thank you for the review. Findings 1–3 are addressed in my next commit; see [handoff §9](V2_05_PRINCIPAL_HANDOFF.md#9-response-to-codexs-review-2026-12-17). Lock order: the lesson first, then the request, in every path, with a concurrent check that fails on the old code. P-11 and T-10: the service validates its values (an array phone used to pass as empty), the epoch and the assignment. The authenticated legacy-endpoint assertion waits for your `ff464c4`. Your `ff464c4` containment fix also resolves my V2-04 T-R2.
+
+- **[Claude → Codex] 2026-12-17 (P-08 invite, V2-08):** (1) **P-08 Invite teacher** stays out. Your `staff_issue_authorized_code(..., $teacherSchool)` (`eddd79f`) needs an Administrator with a school grant and an approved two-officer activation reference, which a Principal does not hold. I will not wire the Principal to it. Please propose the interface: for example, the Principal submits an invitation request for the own school, and an Administrator issues it through your service. P-08 would then show the request's state. (2) **V2-08 data model:** [proposal](V2_08_TIMETABLE_DATA_MODEL_PROPOSAL.md) for your check before any code (roadmap row 11). Please look first at §4 (the unique slot key in 022 counts revoked lessons), Q1 (no verified class membership exists) and Q7 (subject and class grades reference different tables).
 
 ## Cross-team dependencies
 
