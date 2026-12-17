@@ -10,15 +10,26 @@ function staff_password_valid(mixed $password): bool
     return is_string($password) && strlen($password) >= 8 && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
-function staff_change_password(PDO $db, int $id, string $current, string $replacement): void
+function staff_change_password(PDO $db, int $id, string $current, string $replacement,
+    int $role = ROLE_PRINCIPAL, ?int $expectedEpoch = null): void
 {
-    $account = school_query($db, 'SELECT password FROM usertable WHERE userID=? AND categoryID=2 AND account_disabled=0 AND email_verified=1', [$id])->fetch(PDO::FETCH_ASSOC);
-    if (!$account || !verify_password_and_upgrade($account, $current)['verified']) {
+    if (!in_array($role,[ROLE_PRINCIPAL,ROLE_TEACHER],true) || ($role === ROLE_TEACHER && $expectedEpoch === null)) {
+        throw new SchoolScopeDenied();
+    }
+    if (!staff_password_valid($replacement)) {
+        throw new InvalidArgumentException('Use 8 to 72 bytes.');
+    }
+    $account = school_query($db, 'SELECT password,auth_epoch FROM usertable
+        WHERE userID=? AND categoryID=? AND account_disabled=0 AND email_verified=1', [$id,$role])->fetch(PDO::FETCH_ASSOC);
+    if (!$account || ($expectedEpoch !== null && (int)$account['auth_epoch'] !== $expectedEpoch)
+        || !verify_password_and_upgrade($account,$current)['verified']) {
         throw new SchoolScopeDenied();
     }
     $hash = hash_password($replacement);
-    if (school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1 WHERE userID=? AND categoryID=2 AND account_disabled=0 AND email_verified=1 AND BINARY password=?',
-        [$hash, $id, $account['password']])->rowCount() !== 1) {
+    if (school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1
+        WHERE userID=? AND categoryID=? AND account_disabled=0 AND email_verified=1
+          AND auth_epoch=? AND BINARY password=?',
+        [$hash,$id,$role,$account['auth_epoch'],$account['password']])->rowCount() !== 1) {
         throw new SchoolStateConflict();
     }
 }

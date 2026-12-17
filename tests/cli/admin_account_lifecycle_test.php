@@ -217,6 +217,21 @@ try {
         throw new RuntimeException('Authorized Teacher invitation or activation failed.');
     }
     $messages[] = 'PASS two-officer Teacher invitation issued, activated, and signed in with simulated delivery';
+    $teacherAccount = school_query($db,'SELECT userID,auth_epoch FROM usertable WHERE email=?',[$teacherEmail])->fetch(PDO::FETCH_ASSOC);
+    $teacherId = (int)$teacherAccount['userID'];
+    $teacherEpoch = (int)$teacherAccount['auth_epoch'];
+    try {
+        staff_change_password($db,$teacherId,$replacement,$original,ROLE_TEACHER,$teacherEpoch+1);
+        throw new RuntimeException('Stale Teacher session could rotate the password.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS shared staff rotation denies a stale Teacher session';
+    }
+    staff_change_password($db,$teacherId,$replacement,$original,ROLE_TEACHER,$teacherEpoch);
+    if (auth_sign_in($db,$teacherEmail,$replacement) || !auth_sign_in($db,$teacherEmail,$original)) {
+        throw new RuntimeException('Shared Teacher password rotation failed.');
+    }
+    $messages[] = 'PASS shared staff rotation revokes the prior Teacher credential';
+
     $declined = teacher_invitation_request($db,$principal,'Fixture','Decline','decline-' . bin2hex(random_bytes(8)) . '@example.test',$principalEpoch);
     teacher_invitation_decline($db,$actor,$school,$declined);
     if (school_query($db,'SELECT state FROM teacher_invitation_request WHERE request_id=?',[$declined])->fetchColumn() !== 'declined') {
