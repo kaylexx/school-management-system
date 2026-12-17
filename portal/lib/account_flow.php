@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/config.php';
 
 const ACCOUNT_PARENT_RELATIONSHIPS = ['Parent' => 'Parent', 'Guardian' => 'Guardian', 'Other' => 'Other'];
-const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff'];
+const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff', 'academic-subject', 'academic-setup', 'admin-own-password', 'admin-account-status', 'admin-staff-invite', 'admin-contact-edit', 'teacher-invitation-request'];
 
 function account_csrf_token(string $action): string
 {
@@ -39,10 +40,36 @@ function account_new_password_valid(mixed $password): bool
 }
 
 /** Until a reviewed V2 portal is activated, show the protected account or unavailable state. */
-function account_landing(array $identity): string
+function account_landing(array $identity, ?PDO $db = null): string
 {
     $role = $identity['categoryID'] ?? null;
     $scopedStaff = ($identity['scoped_staff_only'] ?? false) === true;
+    $portal = match ($role) {
+        ROLE_PRINCIPAL => 'principal',
+        ROLE_TEACHER => 'teacher',
+        default => null,
+    };
+    $id = auth_positive_id($identity['userID'] ?? null);
+    if ($portal !== null && $db !== null && $id !== null && app_env()==='local'
+        && config('portal.' . $portal . '_landing',false) === true
+        && is_file(__DIR__ . '/../v2/' . $portal . '/index.php')) {
+        require_once __DIR__ . '/school_authority.php';
+        try {
+            $verified = $role === ROLE_PRINCIPAL
+                ? school_current_period($db,'principal',$id) !== null
+                : (bool)school_query($db,"SELECT 1 FROM verified_class_session v
+                    JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id
+                    JOIN usertable u ON u.userID=v.teacher_id AND u.categoryID=3 AND u.email_verified=1 AND u.account_disabled=0
+                    WHERE v.teacher_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+                      AND s.confirmed_at<=v.reviewed_at LIMIT 1",[$id])->fetchColumn();
+            if ($verified) {
+                return 'v2/' . $portal . '/index.php';
+            }
+        } catch (Throwable) {
+            error_log('[account] Portal landing authority unavailable.');
+        }
+    }
+
     if ($scopedStaff && in_array($role, [ROLE_ADMIN, ROLE_PRINCIPAL, ROLE_TEACHER], true)) {
         return 'staff_account.php';
     }

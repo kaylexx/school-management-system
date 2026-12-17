@@ -635,7 +635,7 @@ final class Seeder
             mkdir(dirname($path), 0700, true);
         }
         $lines = [
-            '# Synthetic seed accounts (generated ' . date('Y-m-d H:i') . ')',
+            '# Synthetic seed accounts (generated ' . $this->anchor->format('Y-m-d') . ' ' . date('H:i') . ')',
             '',
             'All accounts use the password in `dev.seed_password` (config/app.local.php). Fictional data only.',
             '',

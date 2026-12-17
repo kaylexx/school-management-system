@@ -27,6 +27,7 @@ if (!function_exists('app_config')) {
                 'twilio' => ['account_sid' => '', 'auth_token' => '', 'from_number' => ''],
                 'mail'   => ['from_address' => '', 'from_name' => 'Baltimore Schools 2.0', 'reply_to' => ''],
             ],
+            'portal' => ['principal_landing'=>false,'teacher_landing'=>false],
             'dev'    => ['seed_password' => ''],
         ];
     }

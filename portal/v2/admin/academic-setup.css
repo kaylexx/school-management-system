@@ -1,0 +1,104 @@
+.academic-panel {
+  background: var(--bs2-surface-raised);
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-radius-12);
+  padding: 20px;
+  margin-block: 16px;
+}
+.academic-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.academic-table-wrap {
+  overflow-x: auto;
+}
+.academic-table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+}
+.academic-table th,
+.academic-table td {
+  text-align: start;
+  padding: 12px;
+  border-bottom: 1px solid var(--bs2-border-divider);
+}
+.academic-table a,
+.academic-archive summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.academic-editor {
+  max-width: 48rem;
+}
+@media (max-width: 600px) {
+  .academic-panel { padding: 12px; }
+  .academic-toolbar { align-items: stretch; flex-direction: column; }
+  .academic-table, .academic-table tbody { display: block; min-width: 0; }
+  .academic-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .academic-table tbody tr { display: block; border-bottom: 1px solid var(--bs2-border-divider); padding-block: 8px; }
+  .academic-table th, .academic-table td { padding: 4px; border: 0; }
+  .academic-table th { display: block; }
+  .academic-table td { display: grid; grid-template-columns: minmax(6rem, 35%) 1fr; gap: 8px; overflow-wrap: anywhere; }
+  .academic-table td::before { content: attr(data-label); font-weight: 600; }
+}
+.academic-editor textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: var(--bs2-radius-8);
+  border: 1px solid var(--bs2-border-control);
+  color: inherit;
+  background: var(--bs2-surface-raised);
+}
+.academic-editor form {
+  display: grid;
+  gap: 12px;
+}
+.academic-panel h3 {
+  margin-top: 20px;
+}
+
+.academic-table a { color: var(--bs2-text-link); }
+.academic-table th small {
+  display: block;
+  font-weight: 400;
+}
+.academic-table .academic-number { text-align: end; }
+.academic-dialog {
+  width: min(100% - 24px, 640px);
+  max-height: min(720px, calc(100dvh - 24px));
+  margin: auto;
+  color: var(--bs2-text-primary);
+  overflow: auto;
+}
+.academic-dialog::backdrop { background: var(--bs2-surface-scrim); }
+@media (max-width: 600px) {
+  .academic-table .academic-number { text-align: start; }
+}
+.admin-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+.admin-metric-grid .admin-metric {
+  margin: 0;
+}
+.admin-metric h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.admin-metric p {
+  margin-block: 8px 0;
+}
+.admin-metric__value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

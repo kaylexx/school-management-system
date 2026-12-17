@@ -23,7 +23,7 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-04 | Teacher day | Built on `v2/claude/05-principal`; waiting for Codex's independent review ([handoff](V2_04_TEACHER_HANDOFF.md)). Scoped teachers stay blocked on this branch until Codex's `ff464c4` containment fix is integrated (handoff T-R2). | Claude | Codex |
 | V2-05 | Principal daily work and corrections | Built on `v2/claude/05-principal`; Codex's review findings 1–3 addressed on 2026-12-17, waiting for Codex's recheck ([handoff §9](V2_05_PRINCIPAL_HANDOFF.md#9-response-to-codexs-review-2026-12-17)). Teacher "Ask for a correction" is built in V2-04 T-02. | Claude | Codex |
 | V2-06 | Schools and academic setup | In progress on `v2/codex/06-academic-setup`. A-07 at `09f5987` is ready for independent review. A-03, A-05 and A-06 remain open. | Codex | Claude |
-| V2-07 | Users and school administration | Planned | — | — |
+| V2-07 | Users and school administration | In progress | Codex (A-01, A-02, A-04); Claude (P-10) | [Account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md) |
 | V2-08 | Timetable and teacher assignments | Planned | — | — |
 | V2-09 | Family links and Parent portal | Planned | — | — |
 | V2-10 | Student portal | Planned | — | — |

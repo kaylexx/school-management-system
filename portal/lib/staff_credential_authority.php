@@ -17,7 +17,7 @@ function staff_authorization(PDO $db, int $id): array
     return $row;
 }
 
-function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null): array
+function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null, ?int $teacherRequest = null): array
 {
     $token = bin2hex(random_bytes(32));
     $candidate = school_query($db, 'SELECT witness_id,target_id FROM staff_credential_authority
@@ -29,13 +29,28 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
     if ($candidate['target_id'] !== null) {
         $locks[] = (int)$candidate['target_id'];
     }
-    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token): array {
+    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool,$teacherRequest): array {
         $a = staff_authorization($db,$id);
         if ((int)$a['officer_id'] !== $officer || $a['issued_at'] !== null
             || $candidate['witness_id'] !== $a['witness_id'] || $candidate['target_id'] !== $a['target_id']) {
             throw new SchoolScopeDenied();
         }
         $activation = $a['purpose'] === 'activate';
+        if ($teacherSchool !== null) {
+            $grant = school_query($db, 'SELECT grant_id FROM active_verified_school_grant
+                WHERE administrator_id=? AND school_id=? AND organization_id=? LIMIT 1 FOR UPDATE',
+                [$officer,$teacherSchool,$a['organization_id']])->fetchColumn();
+            if (!$grant || !$activation || (int)$a['staff_role'] !== ROLE_TEACHER
+                || !notify_is_simulated() || !str_ends_with($a['email'],'@example.test')) {
+                throw new SchoolScopeDenied();
+            }
+        }
+        if ($teacherRequest !== null && ($teacherSchool === null || !school_query($db,
+            "SELECT 1 FROM teacher_invitation_request WHERE request_id=? AND school_id=? AND state='pending'
+                AND BINARY email=BINARY ? AND BINARY first_name=BINARY ? AND BINARY last_name=BINARY ? FOR UPDATE",
+            [$teacherRequest,$teacherSchool,$a['email'],$a['first_name'],$a['last_name']])->fetchColumn())) {
+            throw new SchoolScopeDenied();
+        }
         if ($a['target_id'] === null) {
             if (!$activation || school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$a['email']])->fetchColumn()) {
                 throw new SchoolScopeDenied();
@@ -46,7 +61,7 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
             $a['target_id'] = (int)$db->lastInsertId();
         }
         $epoch = school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=? AND categoryID=?
-            AND BINARY email=BINARY ? AND (?=0 OR email_verified=0)',
+            AND BINARY email=BINARY ? AND account_disabled=0 AND (?=0 OR email_verified=0)',
             [$a['target_id'],$a['staff_role'],$a['email'],(int)$activation])->fetchColumn();
         if ($epoch === false) {
             throw new SchoolScopeDenied();
@@ -64,6 +79,10 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
         school_query($db, 'UPDATE staff_credential_authority SET target_id=?,digest=UNHEX(?),
             issued_at=UTC_TIMESTAMP(6),token_expires_at=LEAST(expires_at,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 15 MINUTE)),
             issued_epoch=? WHERE authority_id=?', [$a['target_id'],hash('sha256',$token),$epoch,$id]);
+        if ($teacherRequest !== null) {
+            school_query($db,"UPDATE teacher_invitation_request SET state='issued',decided_by=?,decided_at=UTC_TIMESTAMP(6),authority_id=?
+                WHERE request_id=?",[$officer,$id,$teacherRequest]);
+        }
         return $a;
     });
 
@@ -99,7 +118,7 @@ function staff_redeem_authorized_code(PDO $db, string $token, string $password, 
             if ($changed !== 1 || school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1,
                 email_verified=IF(?=1,1,email_verified),verification_token=NULL,verification_expiry=NULL
                 WHERE userID=? AND categoryID=? AND BINARY email=BINARY ? AND auth_epoch=?
-                AND (?=0 OR email_verified=0)',
+                AND account_disabled=0 AND (?=0 OR email_verified=0)',
                 [$hash,(int)$activation,$a['target_id'],$a['staff_role'],$a['email'],$a['issued_epoch'],(int)$activation])->rowCount() !== 1) {
                 throw new SchoolScopeDenied();
             }

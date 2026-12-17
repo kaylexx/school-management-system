@@ -74,12 +74,15 @@ function intake_verified_session(PDO $db, int $reviewer, array $input): int
         $people[$student] = [intake_id($member,'placement_period_id'),intake_ref($member,'enrollment_ref')];
     }
     return school_transaction($db,[$reviewer,$teacher,...array_keys($people)],
-        static function () use ($db,$reviewer,$school,$teacher,$args,$people,$start,$end): int {
+        static function () use ($db,$reviewer,$school,$teacher,$args,$people,$start,$end,$day): int {
             verified_record_scope($db,$reviewer,ROLE_PRINCIPAL,$school);
             $scope = school_query($db,'SELECT scope_id FROM organization_school_scope
                 WHERE current_school_id=? AND confirmed_at<=UTC_TIMESTAMP(6) FOR UPDATE',[$school])->fetchColumn();
             if (!$scope || !school_query($db,'SELECT 1 FROM usertable WHERE userID=? AND categoryID=3 AND email_verified=1',[$teacher])->fetchColumn()) {
                 throw new SchoolScopeDenied();
+            }
+            if (academic_day_status($db,$school,$day) === 'closed') {
+                throw new SchoolStateConflict('A lesson cannot be scheduled on a closed school day.');
             }
             $from=$start->format('Y-m-d H:i:s');
             $to=$end->format('Y-m-d H:i:s');

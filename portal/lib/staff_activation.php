@@ -10,15 +10,26 @@ function staff_password_valid(mixed $password): bool
     return is_string($password) && strlen($password) >= 8 && strlen($password) <= 72 && !str_contains($password, "\0");
 }
 
-function staff_change_password(PDO $db, int $id, string $current, string $replacement): void
+function staff_change_password(PDO $db, int $id, string $current, string $replacement,
+    int $role = ROLE_PRINCIPAL, ?int $expectedEpoch = null): void
 {
-    $account = school_query($db, 'SELECT password FROM usertable WHERE userID=? AND categoryID=2 AND email_verified=1', [$id])->fetch(PDO::FETCH_ASSOC);
-    if (!$account || !verify_password_and_upgrade($account, $current)['verified']) {
+    if (!in_array($role,[ROLE_PRINCIPAL,ROLE_TEACHER],true) || ($role === ROLE_TEACHER && $expectedEpoch === null)) {
+        throw new SchoolScopeDenied();
+    }
+    if (!staff_password_valid($replacement)) {
+        throw new InvalidArgumentException('Use 8 to 72 bytes.');
+    }
+    $account = school_query($db, 'SELECT password,auth_epoch FROM usertable
+        WHERE userID=? AND categoryID=? AND account_disabled=0 AND email_verified=1', [$id,$role])->fetch(PDO::FETCH_ASSOC);
+    if (!$account || ($expectedEpoch !== null && (int)$account['auth_epoch'] !== $expectedEpoch)
+        || !verify_password_and_upgrade($account,$current)['verified']) {
         throw new SchoolScopeDenied();
     }
     $hash = hash_password($replacement);
-    if (school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1 WHERE userID=? AND categoryID=2 AND email_verified=1 AND BINARY password=?',
-        [$hash, $id, $account['password']])->rowCount() !== 1) {
+    if (school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1
+        WHERE userID=? AND categoryID=? AND account_disabled=0 AND email_verified=1
+          AND auth_epoch=? AND BINARY password=?',
+        [$hash,$id,$role,$account['auth_epoch'],$account['password']])->rowCount() !== 1) {
         throw new SchoolStateConflict();
     }
 }
@@ -52,7 +63,7 @@ function staff_invite_principal(PDO $db, int $issuer, int $school, string $email
                 VALUES (?,?,2,?,?,'','0','',0,?)", [$email,hash_password(bin2hex(random_bytes(32))),$first,$last,$school]);
             $target = (int) $db->lastInsertId();
         } else {
-            $account = school_query($db, 'SELECT email FROM usertable WHERE userID=? AND email=? AND categoryID=2 AND email_verified=0',
+            $account = school_query($db, 'SELECT email FROM usertable WHERE userID=? AND email=? AND categoryID=2 AND account_disabled=0 AND email_verified=0',
                 [$existing,$email])->fetchColumn();
             $previous = school_query($db, 'SELECT 1 FROM staff_activation_invitation WHERE target_id=? AND school_id=? AND email=? LIMIT 1',
                 [$existing,$school,$email])->fetchColumn();
@@ -109,7 +120,7 @@ function staff_activate(PDO $db, string $token, string $password): void
                     AND g.administrator_id=i.issuer_id AND g.school_id=i.school_id
                 JOIN usertable issuer ON issuer.userID=g.administrator_id AND issuer.categoryID=1 AND issuer.email_verified=1
                 JOIN usertable target ON target.userID=i.target_id AND target.categoryID=2
-                    AND target.email_verified=0 AND BINARY target.email=BINARY i.email
+                    AND target.account_disabled=0 AND target.email_verified=0 AND BINARY target.email=BINARY i.email
                 WHERE i.token_digest=UNHEX(?) AND i.target_id=? AND i.issuer_id=?
                     AND i.consumed_at IS NULL AND i.superseded_at IS NULL
                     AND i.issued_at<=UTC_TIMESTAMP(6) AND i.expires_at>UTC_TIMESTAMP(6)
