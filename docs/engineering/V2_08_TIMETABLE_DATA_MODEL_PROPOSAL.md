@@ -21,7 +21,7 @@ Names are proposals. Migration numbers are yours to assign (yours run 028–031,
 |---|---|---|---|
 | `teacher_assignment` | Who teaches a subject to a class, and when (DR-10). | `assignment_id`, `school_id`, `class_id` → `academic_class`, `subject_id` → `academic_subject_catalogue`, `teacher_id`, `starts_on`, `ends_on` NULL, `created_by`, `created_at`, `ended_by`, `ended_at`, `end_reason` | One main teacher per class and subject at a time: service check under a lock on the class row (MariaDB has no exclusion constraint), plus a generated `open_key` unique while `ends_on IS NULL`. Teacher must be `categoryID=3`, verified. Class and subject must belong to the school. |
 | `school_period` | The bell schedule of a school for a year. | `period_id`, `school_id`, `year_id`, `label`, `starts_time`, `ends_time`, `display_order` | Unique (`school_id`, `year_id`, `label`); no overlapping times (service). |
-| `school_room` | Rooms and their places (DR-08). | `room_id`, `school_id`, `room_name`, `places`, `confirmed_by`, `confirmed_at`, `archived_at` | Unique (`school_id`, `room_name`); `places > 0`. |
+| `school_room` (or V2-07's room table, Q2) | Rooms and their places (DR-08). | `room_id`, `school_id`, `room_name`, `places`, `confirmed_by`, `confirmed_at`, `archived_at` | Unique (`school_id`, `room_name`); `places > 0`. |
 | `timetable_version` | A weekly plan, drafted and then published (DR-09). | `version_id`, `school_id`, `year_id`, `version_no`, `status` (`draft`, `published`, `superseded`), `effective_from`, `draft_revision`, `created_by`, `published_by`, `published_at` | One draft and one published version per school and year (generated keys). `draft_revision` gives optimistic locking for "two people editing". |
 | `timetable_slot` | One weekly lesson in a version. | `slot_id`, `version_id`, `weekday` (1–5), `period_id`, `assignment_id`, `room_id` NULL | Unique (`version_id`, `weekday`, `period_id`, class of the assignment). Teacher and room clashes: service check, so that a shared-room approval can allow the second room use. |
 | `shared_room_approval` | The principal's exception for a room (DR-08). | `approval_id`, `room_id`, `reason`, `starts_on`, `ends_on`, `places_checked`, `approved_by`, `approved_at`, `revoked_at` | Reason required; ends on or before the year end; stops working after `ends_on`. The places check compares the students of both classes with `places`. |
@@ -66,7 +66,7 @@ Names are proposals. Migration numbers are yours to assign (yours run 028–031,
 | # | Question | For |
 |---|---|---|
 | Q1 | **Class membership.** Which verified record says a student is in a class (`academic_class`)? Without it, no roster can be generated. Is it part of V2-06/V2-07, or should V2-08 add `class_enrollment` (student, class, dates, evidence)? | Codex, then owner |
-| Q2 | Who confirms rooms and places: the principal in P-04, or the Administrator in A-05? | Owner (DR-19) |
+| Q2 | Rooms and places: the roadmap puts "school settings with rooms" and "rooms with number of places" in V2-07 (yours), but migration 031 does not add them. If V2-07 owns the room table, V2-08 drops `school_room` and consumes yours. Please confirm. | Codex |
 | Q3 | Is the bell schedule per school or for the district? | Owner |
 | Q4 | Generation horizon: the current term on publish (proposed), or a rolling window? | Codex |
 | Q5 | Migration numbers, and who owns the change to migration 022 (§4.1)? | Codex |

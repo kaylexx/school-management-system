@@ -558,3 +558,4 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Closed school days refuse every write through `teacher_day_status()`, which uses Codex's `academic_day_status()` once V2-06 is integrated; tested against a stub of its contract. The `unknown` policy is an open question.
 - Preview fixtures removed from the shared dev database before shared verification.
 - Tests: `teacher_portal_test` 41/41, `cdp_teacher` 63/63. Not independently reviewed. Committed locally, not pushed.
+- P-10 needs a principal-scoped entry in Codex's V2-07 account service; requested in TASKS. V2-08 proposal Q2 updated: the roadmap puts rooms in V2-07.
