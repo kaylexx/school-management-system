@@ -23,7 +23,7 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-04 | Teacher day | Planned | — | — |
 | V2-05 | Principal daily work and corrections | Planned | — | — |
 | V2-06 | Schools and academic setup | Planned | — | — |
-| V2-07 | Users and school administration | Planned | — | — |
+| V2-07 | Users and school administration | In progress | Codex (A-01, A-02, A-04); Claude (P-10) | [Account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md) |
 | V2-08 | Timetable and teacher assignments | Planned | — | — |
 | V2-09 | Family links and Parent portal | Planned | — | — |
 | V2-10 | Student portal | Planned | — | — |

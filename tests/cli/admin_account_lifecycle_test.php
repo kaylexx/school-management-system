@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/fixtures/dev_database_lock.php';
+require_once __DIR__ . '/../../portal/lib/admin_accounts.php';
+require_once __DIR__ . '/../../portal/lib/db.php';
+require_once __DIR__ . '/../../portal/lib/staff_recovery.php';
+
+$db = db();
+if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
+    throw new RuntimeException('Expected synthetic development database.');
+}
+session_start();
+$fixture = 0; $principal = 0;
+$messages = [];
+try {
+    $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
+    $original = bin2hex(random_bytes(16));
+    $replacement = bin2hex(random_bytes(16));
+    school_query($db, "INSERT INTO usertable
+        (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,1,'Fixture','Lifecycle','','','','',(SELECT MIN(schoolID) FROM schooltable))", [$email,hash_password($original)]);
+    $fixture = (int)$db->lastInsertId();
+    try {
+        admin_own_password_change($db,$fixture,'incorrect-' . $original,$replacement);
+        throw new RuntimeException('Wrong password accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS wrong current password denied';
+    }
+    $epoch = admin_own_password_change($db,$fixture,$original,$replacement);
+    if (auth_sign_in($db,$email,$original) !== null
+        || !auth_sign_in($db,$email,$replacement)
+        || $epoch !== (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$fixture])->fetchColumn()
+        || (int)school_query($db,"SELECT COUNT(*) FROM account_security_event WHERE actor_id=? AND account_id=?
+             AND event_kind='password_changed' AND reason_code IS NULL",[$fixture,$fixture])->fetchColumn() !== 1) {
+        throw new RuntimeException('Password rotation or audit failed.');
+    }
+    $messages[] = 'PASS new credential active, previous credential denied, auth epoch and audit updated';
+    school_query($db,'UPDATE usertable SET account_disabled=1 WHERE userID=?',[$fixture]);
+    if (auth_sign_in($db,$email,$replacement) !== null) {
+        throw new RuntimeException('Disabled account accepted at sign-in.');
+    }
+    $messages[] = 'PASS disabled account denied at sign-in';
+    $school = (int)$db->query('SELECT MIN(schoolID) FROM schooltable')->fetchColumn();
+    try {
+        admin_managed_accounts($db,$fixture,$school);
+        throw new RuntimeException('An Administrator without a verified grant could list accounts.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS account list denied without verified grant';
+    }
+    $grant = $db->query('SELECT administrator_id,school_id FROM active_verified_school_grant ORDER BY grant_id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    if (!$grant) {
+        throw new RuntimeException('A verified synthetic school grant is required.');
+    }
+    $actor = (int)$grant['administrator_id'];
+    $school = (int)$grant['school_id'];
+    $principalEmail = 'b107-principal-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db, "INSERT INTO usertable
+        (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,2,'Fixture','Principal','','','','',?)", [$principalEmail,hash_password($original),$school]);
+    $principal = (int)$db->lastInsertId();
+    school_certify($db,'principal',$actor,$principal,$school,'synthetic-v2-07-fixture');
+    $matches = admin_managed_accounts($db,$actor,$school,$principalEmail,ROLE_PRINCIPAL);
+    if (count($matches) !== 1 || (int)$matches[0]['userID'] !== $principal
+        || admin_managed_accounts($db,$actor,$school,$principalEmail,ROLE_STUDENT)) {
+        throw new RuntimeException('Directory relationship or role filter failed.');
+    }
+    $messages[] = 'PASS verified Principal found and excluded by a mismatching role filter';
+    try {
+        admin_change_principal_status($db,$actor,0,$principal,true,'approved_hold');
+        throw new RuntimeException('Out-of-scope status change accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS out-of-scope status change denied';
+    }
+    $epoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
+    admin_change_principal_status($db,$actor,$school,$principal,true,'approved_hold');
+    if (auth_sign_in($db,$principalEmail,$original) !== null || recoverable_staff($db,$principalEmail) !== null
+        || (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn() !== $epoch+1) {
+        throw new RuntimeException('Deactivation did not revoke entry points or advance the epoch.');
+    }
+    $messages[] = 'PASS disabled Principal denied login and recovery and previous epoch revoked';
+    admin_change_principal_status($db,$actor,$school,$principal,false,'approved_restore');
+    if (!auth_sign_in($db,$principalEmail,$original)
+        || (int)school_query($db,'SELECT COUNT(*) FROM account_security_event WHERE account_id=? AND actor_id=?',
+            [$principal,$actor])->fetchColumn() !== 2) {
+        throw new RuntimeException('Reactivation or lifecycle audit failed.');
+    }
+    $messages[] = 'PASS restored Principal can sign in and both status events are audited';
+} finally {
+    if ($principal !== 0) {
+        school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$principal]);
+        school_query($db,'DELETE FROM principal_school_review_assignment WHERE principal_id=?',[$principal]);
+        school_query($db,'DELETE FROM usertable WHERE userID=?',[$principal]);
+    }
+    if ($fixture !== 0) {
+        school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$fixture]);
+        school_query($db,'DELETE FROM usertable WHERE userID=?',[$fixture]);
+    }
+}
+echo implode(PHP_EOL,$messages),PHP_EOL;

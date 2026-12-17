@@ -116,6 +116,8 @@ function auth_is_scoped_academic_route(): bool
     return $script !== false && in_array($script, [
         realpath(__DIR__ . '/../v2/admin/subjects.php'),
         realpath(__DIR__ . '/../v2/admin/academic-setup.php'),
+        realpath(__DIR__ . '/../v2/admin/change-password.php'),
+        realpath(__DIR__ . '/../v2/admin/accounts.php'),
     ], true);
 }
 
@@ -164,13 +166,24 @@ function auth_require(string $mode, array $roles): array
         require_once __DIR__ . '/db.php';
         $offline = !empty($_SESSION['offline_identity_only']);
         $proof = $offline ? ' AND '.AUTH_OFFLINE_IDENTITY_SQL : '';
-        $identity = db()->prepare('SELECT auth_epoch, categoryID FROM usertable WHERE userID=?'.$proof);
+        $identity = db()->prepare('SELECT auth_epoch, categoryID FROM usertable WHERE userID=? AND account_disabled=0'.$proof);
         $identity->execute([$user['userID']]);
         $live = $identity->fetch(PDO::FETCH_ASSOC);
         if (!$live || (int)$live['auth_epoch'] !== $_SESSION['auth_epoch']
             || (int)$live['categoryID'] !== $user['categoryID']) {
             auth_clear_session();
             auth_deny('session_expired', $mode);
+        }
+    }
+    // A timestamp-free legacy session cannot establish its validity after an account closure.
+    if (!array_key_exists('auth_epoch', $_SESSION) && $user['categoryID'] === ROLE_PRINCIPAL) {
+        require_once __DIR__ . '/db.php';
+        $closure = db()->prepare("SELECT 1 FROM account_security_event
+            WHERE account_id=? AND event_kind='disabled' LIMIT 1");
+        $closure->execute([$user['userID']]);
+        if ($closure->fetchColumn()) {
+            auth_clear_session();
+            auth_deny('session_expired',$mode);
         }
     }
     $routeDirectory = strtolower(basename(dirname(str_replace('\\','/',$_SERVER['SCRIPT_FILENAME'] ?? ''))));
@@ -245,8 +258,8 @@ function verify_password_and_upgrade(array $user, string $plain): array
 /** The verification rollout must preserve accounts that could already sign in using MD5. */
 function auth_login_eligible(array $account): bool
 {
-    return (string) $account['email_verified'] === '1' || !empty($account['offline_identity_verified'])
-        || auth_is_legacy_hash($account['password']);
+    return empty($account['account_disabled']) && ((string) $account['email_verified'] === '1'
+        || !empty($account['offline_identity_verified']) || auth_is_legacy_hash($account['password']));
 }
 
 /**
@@ -255,7 +268,7 @@ function auth_login_eligible(array $account): bool
  */
 function auth_sign_in(PDO $pdo, string $email, string $password): ?array
 {
-    $fields = 'userID, email, password, categoryID, firstName, surName, schoolID, email_verified, auth_epoch, '
+    $fields = 'userID, email, password, categoryID, firstName, surName, schoolID, email_verified, auth_epoch, account_disabled, '
         .AUTH_OFFLINE_IDENTITY_SQL.' AS offline_identity_verified';
     $lookup = $pdo->prepare("SELECT $fields FROM usertable WHERE email = ?");
     $lookup->execute([$email]);

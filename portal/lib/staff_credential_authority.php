@@ -46,7 +46,7 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
             $a['target_id'] = (int)$db->lastInsertId();
         }
         $epoch = school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=? AND categoryID=?
-            AND BINARY email=BINARY ? AND (?=0 OR email_verified=0)',
+            AND BINARY email=BINARY ? AND account_disabled=0 AND (?=0 OR email_verified=0)',
             [$a['target_id'],$a['staff_role'],$a['email'],(int)$activation])->fetchColumn();
         if ($epoch === false) {
             throw new SchoolScopeDenied();
@@ -99,7 +99,7 @@ function staff_redeem_authorized_code(PDO $db, string $token, string $password, 
             if ($changed !== 1 || school_query($db, 'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1,
                 email_verified=IF(?=1,1,email_verified),verification_token=NULL,verification_expiry=NULL
                 WHERE userID=? AND categoryID=? AND BINARY email=BINARY ? AND auth_epoch=?
-                AND (?=0 OR email_verified=0)',
+                AND account_disabled=0 AND (?=0 OR email_verified=0)',
                 [$hash,(int)$activation,$a['target_id'],$a['staff_role'],$a['email'],$a['issued_epoch'],(int)$activation])->rowCount() !== 1) {
                 throw new SchoolScopeDenied();
             }
