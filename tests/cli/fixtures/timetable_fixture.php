@@ -146,6 +146,12 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
             school_query($db, 'DELETE FROM timetable_room_share WHERE slot_id=?', [$slot]);
             school_query($db, 'DELETE FROM timetable_slot WHERE slot_id=?', [$slot]);
         }
+        // Grade work (044) of the fixture classes, with its revisions, scores and events.
+        foreach (['grade_work_event', 'grade_score'] as $table) {
+            school_query($db, "DELETE t FROM $table t JOIN grade_work w ON w.work_id=t.work_id WHERE w.class_id IN ($marks)", $classIds);
+        }
+        school_query($db, "DELETE r FROM grade_score_revision r JOIN grade_work w ON w.work_id=r.work_id WHERE w.class_id IN ($marks)", $classIds);
+        school_query($db, "DELETE FROM grade_work WHERE class_id IN ($marks)", $classIds);
         school_query($db, "DELETE FROM teacher_assignment WHERE class_id IN ($marks)", $classIds);
         school_query($db, "DELETE FROM verified_class_enrollment WHERE class_id IN ($marks)", $classIds);
     }
