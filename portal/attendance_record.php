@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/record_authority.php';
 require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/family_attendance.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -23,19 +24,25 @@ try {
         throw new SchoolScopeDenied();
     }
     $db = db();
+    if (in_array($role,[ROLE_PARENT,ROLE_STUDENT],true)) {
+        $student = auth_positive_id(school_query($db,'SELECT student_id FROM attendance_record_provenance WHERE attendance_id=?',
+            [$record])->fetchColumn());
+        if ($student === null) throw new SchoolScopeDenied();
+        $rows = family_released_attendance($db,$id,$role,$student,(int)$_SESSION['auth_epoch'],$record);
+        if (!$rows) throw new SchoolScopeDenied();
+        $entry = $rows[0];
+        $entry['attendanceID'] = $entry['record_id'];
+        unset($entry['record_id']);
+        echo json_encode(['attendance'=>$entry]);
+        exit;
+    }
+
     $result = school_transaction($db, [$id], static function () use ($db,$record,$id,$role): array {
         $boundaries = [
             ROLE_ADMIN => 'p.school_id=?',
             ROLE_PRINCIPAL => 'p.school_id=?',
             ROLE_TEACHER => 'p.school_id=?',
-            ROLE_STUDENT => 'p.student_id=? AND p.family_released_at<=UTC_TIMESTAMP(6)',
-            ROLE_PARENT => "p.family_released_at<=UTC_TIMESTAMP(6) AND EXISTS(
-              SELECT 1 FROM parent_link_requests r
-              JOIN parent_relationship_verification v ON v.request_id=r.requestID AND v.decision='approved' AND v.revoked_at IS NULL
-              JOIN studentparenttable l ON l.parentid=r.parentID AND l.studentID=r.studentID
-              WHERE r.parentID=? AND r.studentID=p.student_id AND r.status='approved')
-              AND NOT EXISTS(SELECT 1 FROM school_authority_reconciliation c
-                WHERE c.open_subject_id=p.student_id AND c.authority_kind='student_placement')",
+
         ];
         $scope = $id;
         $scopeRef = $role === ROLE_PARENT ? 'verified-parent-pair' : 'student-self';

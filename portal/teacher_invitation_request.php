@@ -37,7 +37,14 @@ try {
         }
         $input[] = $_POST[$field];
     }
-    $request = teacher_invitation_request($db,$actor['userID'],$input[0],$input[1],$input[2],(int)$_SESSION['auth_epoch']);
+    $subject = $_POST['subject'] ?? '';
+    $employee = $_POST['employee_reference'] ?? '';
+    $subjectId = $subject === '' ? null : auth_positive_id($subject);
+    if (($subject !== '' && $subjectId === null) || !is_string($employee)) {
+        throw new InvalidArgumentException('Check the optional metadata.');
+    }
+    $request = teacher_invitation_request($db,$actor['userID'],$input[0],$input[1],$input[2],
+        (int)$_SESSION['auth_epoch'],$subjectId,trim($employee) === '' ? null : $employee);
     account_response(['state'=>'pending','request_id'=>$request],201);
 } catch (SchoolScopeDenied) {
     auth_deny('forbidden','json');

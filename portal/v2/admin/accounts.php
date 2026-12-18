@@ -379,7 +379,7 @@ shell_start([
       </nav>
     <?php } else { foreach ($rows as $row) {
         $canEditContact = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT],true);
-        $canManageStatus = $canEditContact || (int)$row['categoryID'] === ROLE_PARENT || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
+        $canManageStatus = $canEditContact || in_array((int)$row['categoryID'],[ROLE_PARENT,ROLE_TEACHER],true) || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
         $disabled = (bool)$row['account_disabled'];
         $name = trim($row['firstName'].' '.$row['surName']);
         $target = (int)$row['userID'];

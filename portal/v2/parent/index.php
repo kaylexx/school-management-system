@@ -46,7 +46,10 @@ shell_start([
     'title'=>$name === null ? 'Welcome' : $name . "’s week",
     'portal'=>'parent',
     'person'=>['name'=>trim($parent['firstName'].' '.$parent['surName']),'role_label'=>'Parent','school_label'=>$selected['schoolName'] ?? null],
-    'nav'=>[['label'=>'Family','items'=>[['label'=>'Overview','href'=>$address,'icon'=>'home','current'=>true]]]],
+    'nav'=>[['label'=>'Family','items'=>array_values(array_filter([
+        ['label'=>'Overview','href'=>$address,'icon'=>'home','current'=>true],
+        $selected !== null ? ['label'=>'Attendance','href'=>bs2_url('portal/v2/parent/attendance.php') . '?child=' . (int)$selected['studentID'],'icon'=>'calendar'] : null,
+    ]))]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 if ($state === 'not_found') {

@@ -257,20 +257,35 @@ function academic_calendar_write(PDO $db, int $org, int $school, string $action,
         [$id,$target,$end,$start])->fetchColumn()) {
         throw new SchoolStateConflict('A calendar entry already overlaps those dates.');
     }
-    if ($kind === 'closed' && school_query($db, "SELECT 1 FROM verified_class_session c
-        JOIN organization_school_scope s ON s.scope_id=c.scope_id
-        WHERE s.organization_id=? AND (? IS NULL OR s.school_id=?) AND c.school_day BETWEEN ? AND ?
-          AND (c.revoked_at IS NULL OR EXISTS(
-            SELECT 1 FROM attendance_session_revision r WHERE r.session_id=c.session_id))
-          AND (? IS NOT NULL OR NOT EXISTS(
-            SELECT 1 FROM academic_calendar_day d WHERE d.year_id=? AND d.school_id=s.school_id
-              AND d.kind='open' AND c.school_day BETWEEN d.begins AND d.ends))
-        LIMIT 1", [$org,$target,$target,$start,$end,$target,$id])->fetchColumn()) {
-        throw new SchoolStateConflict('A day with verified lessons or saved attendance cannot be closed.');
+    $revoked = [];
+    if ($kind === 'closed') {
+        $lessons = school_query($db, "SELECT c.session_id,c.starts_at<=UTC_TIMESTAMP(6) AS started,
+            EXISTS(SELECT 1 FROM attendance_session_revision r WHERE r.session_id=c.session_id) AS recorded
+            FROM verified_class_session c
+            JOIN organization_school_scope s ON s.scope_id=c.scope_id
+            WHERE s.organization_id=? AND s.current_school_id=s.school_id
+              AND (? IS NULL OR s.school_id=?) AND c.school_day BETWEEN ? AND ?
+              AND (c.revoked_at IS NULL OR EXISTS(SELECT 1 FROM attendance_session_revision r WHERE r.session_id=c.session_id))
+              AND (? IS NOT NULL OR NOT EXISTS(
+                SELECT 1 FROM academic_calendar_day d WHERE d.year_id=? AND d.school_id=s.school_id
+                  AND d.kind='open' AND c.school_day BETWEEN d.begins AND d.ends))
+            ORDER BY c.session_id FOR UPDATE",[$org,$target,$target,$start,$end,$target,$id])->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($lessons as $lesson) {
+            if ((int)$lesson['started'] || (int)$lesson['recorded']) {
+                throw new SchoolStateConflict('A day with a started lesson or saved attendance cannot be closed.');
+            }
+        }
+        foreach ($lessons as $lesson) {
+            if (school_query($db,'UPDATE verified_class_session SET revoked_at=UTC_TIMESTAMP(6)
+                WHERE session_id=? AND revoked_at IS NULL AND starts_at>UTC_TIMESTAMP(6)',[$lesson['session_id']])->rowCount() !== 1) {
+                throw new SchoolStateConflict('A scheduled lesson changed during calendar reconciliation.');
+            }
+            $revoked[] = (int)$lesson['session_id'];
+        }
     }
     school_query($db, 'INSERT INTO academic_calendar_day (year_id,school_id,event_name,begins,ends,kind,approval_ref,reason)
         VALUES (?,?,?,?,?,?,?,?)', [$id,$target,$name,$start,$end,$kind,$approval,$reason]);
-    return [(int)$db->lastInsertId(), ['year'=>$id,'kind'=>$kind,'begins'=>$start,'ends'=>$end]];
+    return [(int)$db->lastInsertId(), ['year'=>$id,'kind'=>$kind,'begins'=>$start,'ends'=>$end,'revoked_session_ids'=>$revoked]];
 }
 
 function academic_class_write(PDO $db, int $org, int $school, string $action, array $input): array
@@ -358,12 +373,36 @@ function academic_effective_scale(PDO $db, int $actor, int $school, int $year, s
     if ($scope === null) {
         return null;
     }
+    return academic_scale_for_scope($db,(int)$scope['organization_id'],$school,$year,$day);
+}
+
+/** Principal school and academic year are resolved from current verified authority. */
+function principal_effective_grading_scale(PDO $db, int $principal, int $epoch, string $day): ?array
+{
+    academic_date(['day'=>$day],'day');
+    return school_transaction($db,[$principal],static function () use ($db,$principal,$epoch,$day): ?array {
+        $period = school_current_period($db,'principal',$principal);
+        if (!$period || !school_query($db,'SELECT 1 FROM usertable WHERE userID=? AND categoryID=? AND account_disabled=0 AND auth_epoch=?',
+            [$principal,ROLE_PRINCIPAL,$epoch])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+        $school = (int)$period['school_id'];
+        $year = school_query($db,"SELECT y.year_id,y.organization_id FROM academic_year y
+            JOIN organization_school_scope s ON s.organization_id=y.organization_id AND s.current_school_id=?
+            WHERE y.status='current' AND ? BETWEEN y.begins AND y.ends AND s.confirmed_at<=UTC_TIMESTAMP(6)",
+            [$school,$day])->fetch(PDO::FETCH_ASSOC);
+        return $year ? academic_scale_for_scope($db,(int)$year['organization_id'],$school,(int)$year['year_id'],$day) : null;
+    });
+}
+
+function academic_scale_for_scope(PDO $db, int $organization, int $school, int $year, string $day): ?array
+{
     $row = school_query($db, 'SELECT g.scale_id,g.bands,g.effective_on FROM academic_grading_scale g
         JOIN academic_year y ON y.year_id=g.year_id
         WHERE g.year_id=? AND y.organization_id=? AND ? BETWEEN y.begins AND y.ends
         AND (g.school_id=? OR g.school_id IS NULL) AND g.approved_at IS NOT NULL AND g.effective_on<=?
         ORDER BY g.school_id IS NOT NULL DESC LIMIT 1',
-        [$year,$scope['organization_id'],$day,$school,$day])->fetch(PDO::FETCH_ASSOC);
+        [$year,$organization,$day,$school,$day])->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
 }
 
