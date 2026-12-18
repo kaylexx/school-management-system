@@ -14,13 +14,15 @@ require_once __DIR__ . '/../../portal/lib/staff_recovery.php';
 require_once __DIR__ . '/../../portal/lib/staff_credential_authority.php';
 require_once __DIR__ . '/../../portal/lib/teacher_invitation_request.php';
 require_once __DIR__ . '/../../portal/lib/academic_setup.php';
+require_once __DIR__ . '/../../portal/lib/family_attendance.php';
+require_once __DIR__ . '/../../portal/lib/staff_school.php';
 
 $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $roomId = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
+$fixture = 0; $attendanceFixture = 0; $staffMembership = 0; $family = 0; $familyLink = 0; $roomId = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -147,6 +149,69 @@ try {
         throw new RuntimeException('Restored Student could not sign in.');
     }
     $messages[] = 'PASS scoped Student disabled and restored without changing verified placement';
+    $familyEmail = 'qa-lifecycle-parent-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db,"INSERT INTO usertable
+        (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,4,'Fixture','Parent','','','','',?)",[$familyEmail,hash_password($original),$school]);
+    $family = (int)$db->lastInsertId();
+    school_query($db,"INSERT INTO parent_link_requests(parentID,studentID,relationship) VALUES (?,?,'Parent')",[$family,$student]);
+    $familyLink = (int)$db->lastInsertId();
+    school_review($db,$principal,$familyLink,'approved','school_record','qa-lifecycle-family');
+    school_query($db,"INSERT INTO pending_student_references(parent_id,student_reference,relationship) VALUES (?,'QA-00042','Parent')",[$family]);
+    try {
+        admin_change_school_account_status($db,$actor,$school,$family,true,'approved_hold');
+        throw new RuntimeException('An unresolved family scope was accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS Parent closure rejects unresolved family scope';
+    }
+    school_query($db,'DELETE FROM pending_student_references WHERE parent_id=?',[$family]);
+    admin_change_school_account_status($db,$actor,$school,$family,true,'approved_hold');
+    if (auth_sign_in($db,$familyEmail,$original)!==null || !school_parent_children($db,$family,$student)) {
+        throw new RuntimeException('Parent closure allowed sign-in or removed the approved link.');
+    }
+    admin_change_school_account_status($db,$actor,$school,$family,false,'approved_restore');
+    if (!auth_sign_in($db,$familyEmail,$original)) {
+        throw new RuntimeException('Parent restoration failed.');
+    }
+    $messages[] = 'PASS verified Parent can be disabled and restored while the child link remains intact';
+    $familyEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$family])->fetchColumn();
+    $studentEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$student])->fetchColumn();
+    $staffFixture = (int)school_query($db,'SELECT userID FROM usertable WHERE email=?',['qa-teacher@example.test'])->fetchColumn();
+    $day = '2026-12-01';
+    school_query($db,"INSERT INTO attendance(studentID,classID,teacherID,status,date,period,notes)
+        VALUES (?,(SELECT MIN(classID) FROM classtable),?,'present',?,'1','private fixture note')",[$student,$staffFixture,$day]);
+    $attendanceFixture = (int)$db->lastInsertId();
+    school_query($db,"INSERT INTO attendance_record_provenance
+        (attendance_id,school_id,student_id,attendance_day,recorded_period,recorded_status,verified_by,verified_at,evidence_ref)
+        VALUES (?,?,?,?,'1','present',?,UTC_TIMESTAMP(6),'qa-family-release')",[$attendanceFixture,$school,$student,$day,$principal]);
+    if (family_released_attendance($db,$family,ROLE_PARENT,$student,$familyEpoch)
+        || family_released_attendance($db,$student,ROLE_STUDENT,$student,$studentEpoch)) {
+        throw new RuntimeException('Unreleased attendance escaped the projection.');
+    }
+    $messages[] = 'PASS unreleased attendance withheld from Parent and Student';
+    school_query($db,"UPDATE attendance_record_provenance SET family_released_at=UTC_TIMESTAMP(6),
+        family_released_by=?,family_release_ref='qa-family-release' WHERE attendance_id=?",[$principal,$attendanceFixture]);
+    $parentRows = family_released_attendance($db,$family,ROLE_PARENT,$student,$familyEpoch);
+    $studentRows = family_released_attendance($db,$student,ROLE_STUDENT,$student,$studentEpoch);
+    if (count($parentRows)!==1 || $parentRows!==$studentRows || array_key_exists('notes',$parentRows[0])) {
+        throw new RuntimeException('Released attendance projection did not match the family contract.');
+    }
+    $messages[] = 'PASS only released fields reach the verified Parent and Student';
+    try {
+        family_released_attendance($db,$qaParent,ROLE_PARENT,$student,$familyEpoch);
+        throw new RuntimeException('Unrelated family read was accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS unrelated Parent cannot open released attendance';
+    }
+    school_review($db,$principal,$familyLink,'revoked','school_record','qa-family-link-ended');
+    try {
+        family_released_attendance($db,$family,ROLE_PARENT,$student,$familyEpoch);
+        throw new RuntimeException('Revoked family read was accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS revoking the verified link immediately blocks released attendance';
+    }
+
+
     $liveEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
     try {
         principal_change_school_student_status($db,$principal,$liveEpoch+1,$student,true,'approved_hold');
@@ -165,6 +230,12 @@ try {
         throw new RuntimeException('Stale Principal session could update a room.');
     } catch (SchoolScopeDenied) {
         $messages[] = 'PASS stale Principal session denied at the room write';
+    }
+    try {
+        principal_effective_grading_scale($db,$principal,$liveEpoch+1,'2026-12-01');
+        throw new RuntimeException('A stale Principal session could read the scale.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS stale Principal session denied at the grading scale reader';
     }
     principal_update_school_room($db,$principal,$liveEpoch,$roomId,24,true,'QA:ROOM-2');
     $room = school_query($db,'SELECT places,shared_use_allowed,confirmed_by FROM school_room WHERE room_id=?',[$roomId])->fetch(PDO::FETCH_ASSOC);
@@ -209,7 +280,7 @@ try {
     }
     $teacherEmail = 'b107-teacher-' . bin2hex(random_bytes(8)) . '@example.test';
     $principalEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
-    $request = teacher_invitation_request($db,$principal,'Fixture','Teacher',$teacherEmail,$principalEpoch);
+    $request = teacher_invitation_request($db,$principal,'Fixture','Teacher',$teacherEmail,$principalEpoch,null,'EMP-00017');
     if (school_query($db,'SELECT 1 FROM usertable WHERE email=?',[$teacherEmail])->fetchColumn()
         || !in_array($request,array_map('intval',array_column(teacher_invitation_pending($db,$actor,$school),'request_id')),true)
         || teacher_invitation_pending($db,$fixture,$school)) {
@@ -257,6 +328,31 @@ try {
         throw new RuntimeException('Shared Teacher password rotation failed.');
     }
     $messages[] = 'PASS shared staff rotation revokes the prior Teacher credential';
+    if (verified_teacher_schools($db,$teacherId,'2026-12-01')) {
+        throw new RuntimeException('Invitation alone became verified school membership.');
+    }
+    $staffMembership = confirm_teacher_school_membership($db,$actor,$school,$teacherId,'2026-12-01',null,'QA:STAFF-1');
+    $staff = principal_verified_staff($db,$principal,$principalEpoch,'2026-12-01');
+    if (verified_teacher_schools($db,$teacherId,'2026-12-01')!==[$school]
+        || !in_array($teacherId,array_map('intval',array_column($staff,'userID')),true)
+        || verified_teacher_schools($db,$teacherId,'2026-11-30')) {
+        throw new RuntimeException('Dated authoritative membership was not enforced.');
+    }
+    $messages[] = 'PASS staff only appear after verified school membership begins';
+    if (!in_array($teacherId,array_map('intval',array_column(admin_managed_accounts($db,$actor,$school,$teacherEmail),'userID')),true)) {
+        throw new RuntimeException('A verified Teacher without lessons is missing from its school directory.');
+    }
+    admin_change_school_account_status($db,$actor,$school,$teacherId,true,'approved_hold');
+    if (auth_sign_in($db,$teacherEmail,$original)!==null) throw new RuntimeException('Disabled Teacher signed in.');
+    admin_change_school_account_status($db,$actor,$school,$teacherId,false,'approved_restore');
+    if (!auth_sign_in($db,$teacherEmail,$original)) throw new RuntimeException('Restored Teacher could not sign in.');
+    $messages[] = 'PASS Administrator can disable and restore a Teacher with verified school coverage';
+    principal_change_school_teacher_status($db,$principal,$principalEpoch,$teacherId,true,'approved_hold');
+    if (auth_sign_in($db,$teacherEmail,$original)!==null) throw new RuntimeException('Teacher signed in after Principal disable.');
+    principal_change_school_teacher_status($db,$principal,$principalEpoch,$teacherId,false,'approved_restore');
+    $messages[] = 'PASS Principal manages a Teacher confirmed exclusively at the same school';
+
+
 
     $declined = teacher_invitation_request($db,$principal,'Fixture','Decline','decline-' . bin2hex(random_bytes(8)) . '@example.test',$principalEpoch);
     teacher_invitation_decline($db,$actor,$school,$declined);
@@ -266,6 +362,24 @@ try {
     $messages[] = 'PASS scoped Administrator decline is audited';
 
 } finally {
+    if ($staffMembership !== 0) {
+        school_query($db,"DELETE FROM academic_setup_audit WHERE action_code='staff-membership-confirm' AND entity_id=?",[$staffMembership]);
+        school_query($db,'DELETE FROM verified_staff_school WHERE membership_id=?',[$staffMembership]);
+    }
+    if ($attendanceFixture !== 0) {
+        school_query($db,'DELETE FROM attendance_record_access WHERE attendance_id=?',[$attendanceFixture]);
+        school_query($db,'DELETE FROM attendance_record_provenance WHERE attendance_id=?',[$attendanceFixture]);
+        school_query($db,'DELETE FROM attendance WHERE attendanceID=?',[$attendanceFixture]);
+    }
+    if ($familyLink !== 0) {
+        school_query($db,'DELETE FROM studentparenttable WHERE parentid=?',[$family]);
+        school_query($db,'DELETE FROM parent_relationship_verification WHERE request_id=?',[$familyLink]);
+        school_query($db,'DELETE FROM parent_link_requests WHERE requestID=?',[$familyLink]);
+    }
+    if ($family !== 0) {
+        school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$family]);
+        school_query($db,'DELETE FROM usertable WHERE userID=?',[$family]);
+    }
     if ($roomId !== 0) {
         school_query($db,"DELETE FROM academic_setup_audit WHERE entity_id=? AND action_code IN ('room-add','room-save')",[$roomId]);
         school_query($db,'DELETE FROM school_room WHERE room_id=?',[$roomId]);
@@ -280,6 +394,7 @@ try {
         school_query($db,'DELETE FROM staff_credential_authority WHERE authority_id=?',[$ticket]);
     }
     if ($teacherEmail !== null) {
+        school_query($db,'DELETE e FROM account_security_event e JOIN usertable u ON u.userID=e.account_id WHERE u.email=?',[$teacherEmail]);
         school_query($db,'DELETE FROM usertable WHERE email=?',[$teacherEmail]);
     }
     if ($inviteEmail !== null) {

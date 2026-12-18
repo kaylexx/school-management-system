@@ -43,13 +43,18 @@ $sharedPrincipal = in_array('--with-principal-040', $argv, true);
 if ($sharedPrincipal && !in_array('040_attendance_corrections', $expectedMigrations, true)) {
     $expectedMigrations[] = '040_attendance_corrections';
 }
+if (in_array('--with-peer-timetable-041',$argv,true) && !in_array('041_school_timetable',$expectedMigrations,true)) {
+    $expectedMigrations[] = '041_school_timetable';
+}
 sort($expectedMigrations);
 check('migration ledger matches this checkout', $appliedMigrations === $expectedMigrations);
 $tables = (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE='BASE TABLE'");
 $expectedTables = 75 + (int)in_array('040_attendance_corrections',$expectedMigrations,true)
     + (int)in_array('033_teacher_invitation_requests',$expectedMigrations,true)
     + (int)in_array('034_verified_class_enrollment',$expectedMigrations,true)
-    + (int)in_array('035_school_rooms',$expectedMigrations,true);
+    + (int)in_array('035_school_rooms',$expectedMigrations,true)
+    + (int)in_array('037_verified_staff_school',$expectedMigrations,true)
+    + 5 * (int)in_array('041_school_timetable',$expectedMigrations,true);
 check("$expectedTables expected base tables including account lifecycle", $tables === $expectedTables
     && (int) one("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='account_email_challenges'") === 1, "found $tables");
 $fks = (int) one("SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()");

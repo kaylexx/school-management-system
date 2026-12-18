@@ -105,8 +105,11 @@ try {
     setup_denies(fn()=>$change('closed-day-add',['year'=>$year,'name'=>'Unallowed closure','begins'=>'2080-12-01','ends'=>'2080-12-01']),
         SchoolStateConflict::class,'saved attendance blocks a district closure');
     school_query($db,'DELETE FROM attendance_session_revision WHERE session_id=?',[$lesson]);
-    setup_denies(fn()=>$change('closed-day-add',['year'=>$year,'name'=>'Unallowed closure','begins'=>'2080-12-01','ends'=>'2080-12-01']),
-        SchoolStateConflict::class,'an unmarked verified lesson also blocks a district closure');
+    $change('closed-day-add',['year'=>$year,'name'=>'Future closure','begins'=>'2080-12-01','ends'=>'2080-12-01']);
+    setup_expect((bool)school_query($db,'SELECT revoked_at FROM verified_class_session WHERE session_id=?',[$lesson])->fetchColumn(),
+        'an approved closure revokes only the future unrecorded lesson');
+    // An independent leftover lesson tests the shared write guard rather than the published calendar reconciliation.
+    school_query($db,'UPDATE verified_class_session SET revoked_at=NULL WHERE session_id=?',[$lesson]);
     $change('closed-day-add',['year'=>$year,'name'=>'District closure','begins'=>'2080-11-01','ends'=>'2080-11-02']);
     setup_denies(fn()=>$change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open']),InvalidArgumentException::class,'unapproved school exception denied');
     $change('calendar-exception-add',['year'=>$year,'name'=>'School exception','begins'=>'2080-11-01','ends'=>'2080-11-01','kind'=>'open','approval'=>'SYNTHETIC:DAY-1','reason'=>'Approved teaching day']);
@@ -167,7 +170,7 @@ try {
     $change('room-archive',['room'=>$room['room_id'],'confirm'=>'1']);
     $archived = academic_rooms($db,$school,$actor,ROLE_ADMIN)[0];
     setup_expect((int)$archived['places']===26 && $archived['archived_at']!==null,'room archives without losing capacity history');
-    setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_setup_audit WHERE organization_id=? AND actor_id=?',[$org,$actor])->fetchColumn()===20,'successful writes audited with actor and district');
+    setup_expect((int)school_query($db,'SELECT COUNT(*) FROM academic_setup_audit WHERE organization_id=? AND actor_id=?',[$org,$actor])->fetchColumn()===21,'successful writes audited with actor and district');
 } finally {
     if ($lesson !== null) {
         school_query($db,'DELETE FROM attendance_session_revision WHERE session_id=?',[$lesson]);

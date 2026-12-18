@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/school_authority.php';
+require_once __DIR__ . '/staff_school.php';
 require_once __DIR__ . '/account_flow.php';
 
 function admin_account_event(PDO $db, int $actor, int $target, string $kind, ?string $reason = null): void
@@ -59,9 +60,14 @@ function admin_managed_accounts(PDO $db, int $actor, int $school, string $search
             AND (p.expires_at IS NULL OR p.expires_at>UTC_TIMESTAMP(6)) AND scope.confirmed_at<=UTC_TIMESTAMP(6)
             AND NOT EXISTS(SELECT 1 FROM school_authority_reconciliation r
                 WHERE r.open_subject_id=u.userID AND r.authority_kind='principal_review'))
-          OR u.categoryID=3 AND EXISTS(SELECT 1 FROM verified_class_session lesson
+          OR u.categoryID=3 AND (EXISTS(SELECT 1 FROM verified_class_session lesson
             JOIN organization_school_scope s ON s.scope_id=lesson.scope_id AND s.current_school_id=?
             WHERE lesson.teacher_id=u.userID AND lesson.reviewed_at<=UTC_TIMESTAMP(6) AND lesson.revoked_at IS NULL)
+            OR EXISTS(SELECT 1 FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id AND s.current_school_id=?
+              JOIN usertable reviewer ON reviewer.userID=m.confirmed_by AND reviewer.categoryID=1
+              WHERE m.teacher_id=u.userID AND u.email_verified=1 AND m.revoked_at IS NULL
+                AND s.confirmed_at<=m.confirmed_at AND m.confirmed_at<=UTC_TIMESTAMP(6)
+                AND m.starts_on<=CURDATE() AND (m.ends_before IS NULL OR m.ends_before>CURDATE())))
           OR u.categoryID=5 AND EXISTS(SELECT 1 FROM student_school_placement p
             WHERE p.current_subject_id=u.userID AND p.school_id=? AND p.effective_from<=UTC_TIMESTAMP(6)
             AND (p.expires_at IS NULL OR p.expires_at>UTC_TIMESTAMP(6))
@@ -80,7 +86,16 @@ function admin_managed_accounts(PDO $db, int $actor, int $school, string $search
         AND (? IS NULL OR u.userID=?)
         AND (? IS NULL OR u.categoryID=?)
         AND LOCATE(?, CONCAT_WS(' ',u.firstName,u.surName,u.email))>0
-        $order", [...$values,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$search])->fetchAll(PDO::FETCH_ASSOC);
+        $order", [...$values,$school,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$search])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Include unreconciled legacy projections in the lock set, never as proof of authority. */
+function admin_parent_scope_candidates(PDO $db, int $parent): array
+{
+    return array_map('intval',school_query($db,"SELECT studentID FROM studentparenttable WHERE parentid=?
+        UNION SELECT r.studentID FROM parent_link_requests r WHERE r.parentID=? AND r.status='approved'
+            AND NOT EXISTS(SELECT 1 FROM parent_relationship_verification v WHERE v.request_id=r.requestID AND v.revoked_at IS NOT NULL)
+        ORDER BY studentID",[$parent,$parent])->fetchAll(PDO::FETCH_COLUMN));
 }
 
 function admin_change_school_account_status(PDO $db, int $actor, int $school, int $target, bool $disable, string $reason): void
@@ -89,7 +104,8 @@ function admin_change_school_account_status(PDO $db, int $actor, int $school, in
     if ($actor === $target || !in_array($reason,$reasons,true)) {
         throw new SchoolScopeDenied();
     }
-    school_transaction($db, [$actor,$target], static function () use ($db,$actor,$school,$target,$disable,$reason): void {
+    $parentChildren = admin_parent_scope_candidates($db,$target);
+    school_transaction($db, [$actor,$target,...$parentChildren], static function () use ($db,$actor,$school,$target,$disable,$reason,$parentChildren): void {
         $grant = school_query($db, 'SELECT 1 FROM active_verified_school_grant g JOIN usertable u ON u.userID=g.administrator_id
             WHERE g.administrator_id=? AND g.school_id=? AND u.account_disabled=0 FOR UPDATE', [$actor,$school])->fetchColumn();
         $role = (int)school_query($db,'SELECT categoryID FROM usertable WHERE userID=?', [$target])->fetchColumn();
@@ -111,6 +127,42 @@ function admin_change_school_account_status(PDO $db, int $actor, int $school, in
                       AND a.revoked_at IS NULL AND a.superseded_at IS NULL AND a.consumed_at IS NULL
                       AND a.expires_at>UTC_TIMESTAMP(6))",[$target,$school,$actor])->fetchColumn();
             if (!$targetGrant) {
+                throw new SchoolScopeDenied();
+            }
+        } elseif ($role === ROLE_TEACHER) {
+            $today = date('Y-m-d');
+            $schools = verified_teacher_schools($db,$target,$today);
+            if (!in_array($school,$schools,true)) {
+                throw new SchoolScopeDenied();
+            }
+            foreach ($schools as $staffSchool) {
+                if (!school_query($db,'SELECT grant_id FROM active_verified_school_grant
+                    WHERE administrator_id=? AND school_id=? LIMIT 1 FOR UPDATE',[$actor,$staffSchool])->fetchColumn()) {
+                    throw new SchoolScopeDenied();
+                }
+            }
+            // An outstanding future lesson at another school signals an incomplete staffing footprint.
+            if (teacher_has_future_lesson_outside_schools($db,$target,$schools)) {
+                throw new SchoolScopeDenied();
+            }
+        } elseif ($role === ROLE_PARENT) {
+            if ($reason === 'duty_ended' || !$parentChildren || $parentChildren !== admin_parent_scope_candidates($db,$target)
+                || school_query($db,"SELECT 1 FROM parent_link_requests WHERE parentID=? AND status='pending' LIMIT 1",[$target])->fetchColumn()
+                || school_query($db,'SELECT 1 FROM pending_student_references WHERE parent_id=?',[$target])->fetchColumn()) {
+                throw new SchoolScopeDenied();
+            }
+            $selected = false;
+            foreach ($parentChildren as $student) {
+                $period = school_current_period($db,'student',$student);
+                $childSchool = (int)($period['school_id'] ?? 0);
+                if (!$childSchool || !school_parent_children($db,$target,$student,$childSchool)
+                    || !school_query($db,'SELECT grant_id FROM active_verified_school_grant
+                        WHERE administrator_id=? AND school_id=? LIMIT 1 FOR UPDATE',[$actor,$childSchool])->fetchColumn()) {
+                    throw new SchoolScopeDenied();
+                }
+                $selected = $selected || $childSchool === $school;
+            }
+            if (!$selected) {
                 throw new SchoolScopeDenied();
             }
         } else {
@@ -200,5 +252,28 @@ function principal_change_school_student_status(PDO $db, int $principal, int $ep
             throw new SchoolStateConflict('The account status changed. Refresh the page and try again.');
         }
         admin_account_event($db,$principal,$student,$disable ? 'disabled' : 'enabled',$reason);
+    });
+}
+
+/** P-10 may manage a Teacher account only when verified staffing is exclusive to this school. */
+function principal_change_school_teacher_status(PDO $db, int $principal, int $epoch, int $teacher, bool $disable, string $reason): void
+{
+    if ($principal === $teacher || !in_array($reason,$disable ? ['left_school','duty_ended','approved_hold'] : ['approved_restore'],true)) {
+        throw new SchoolScopeDenied();
+    }
+    school_transaction($db,[$principal,$teacher],static function () use ($db,$principal,$epoch,$teacher,$disable,$reason): void {
+        $placement = school_current_period($db,'principal',$principal);
+        $schools = verified_teacher_schools($db,$teacher,date('Y-m-d'));
+        if (!$placement || $schools !== [(int)$placement['school_id']]
+            || !school_query($db,'SELECT 1 FROM usertable WHERE userID=? AND categoryID=? AND account_disabled=0 AND auth_epoch=?',
+                [$principal,ROLE_PRINCIPAL,$epoch])->fetchColumn()
+            || teacher_has_future_lesson_outside_schools($db,$teacher,$schools)) {
+            throw new SchoolScopeDenied();
+        }
+        if (school_query($db,'UPDATE usertable SET account_disabled=?,auth_epoch=auth_epoch+1 WHERE userID=? AND categoryID=? AND account_disabled=?',
+            [(int)$disable,$teacher,ROLE_TEACHER,(int)!$disable])->rowCount() !== 1) {
+            throw new SchoolStateConflict('The account status changed. Refresh the page and try again.');
+        }
+        admin_account_event($db,$principal,$teacher,$disable ? 'disabled' : 'enabled',$reason);
     });
 }

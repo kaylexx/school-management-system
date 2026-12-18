@@ -189,7 +189,7 @@ function auth_require(string $mode, array $roles): array
         }
     }
     // A timestamp-free legacy session cannot establish its validity after an account closure.
-    if (!array_key_exists('auth_epoch', $_SESSION) && in_array($user['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_STUDENT],true)) {
+    if (!array_key_exists('auth_epoch', $_SESSION) && in_array($user['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER,ROLE_PARENT,ROLE_STUDENT],true)) {
         require_once __DIR__ . '/db.php';
         $closure = db()->prepare("SELECT 1 FROM account_security_event
             WHERE account_id=? AND event_kind='disabled' LIMIT 1");
