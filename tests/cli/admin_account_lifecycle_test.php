@@ -20,7 +20,7 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $roomId = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
+$fixture = 0; $family = 0; $familyLink = 0; $roomId = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -147,6 +147,32 @@ try {
         throw new RuntimeException('Restored Student could not sign in.');
     }
     $messages[] = 'PASS scoped Student disabled and restored without changing verified placement';
+    $familyEmail = 'qa-lifecycle-parent-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db,"INSERT INTO usertable
+        (email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,4,'Fixture','Parent','','','','',?)",[$familyEmail,hash_password($original),$school]);
+    $family = (int)$db->lastInsertId();
+    school_query($db,"INSERT INTO parent_link_requests(parentID,studentID,relationship) VALUES (?,?,'Parent')",[$family,$student]);
+    $familyLink = (int)$db->lastInsertId();
+    school_review($db,$principal,$familyLink,'approved','school_record','qa-lifecycle-family');
+    school_query($db,"INSERT INTO pending_student_references(parent_id,student_reference,relationship) VALUES (?,'QA-00042','Parent')",[$family]);
+    try {
+        admin_change_school_account_status($db,$actor,$school,$family,true,'approved_hold');
+        throw new RuntimeException('An unresolved family scope was accepted.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS Parent closure rejects unresolved family scope';
+    }
+    school_query($db,'DELETE FROM pending_student_references WHERE parent_id=?',[$family]);
+    admin_change_school_account_status($db,$actor,$school,$family,true,'approved_hold');
+    if (auth_sign_in($db,$familyEmail,$original)!==null || !school_parent_children($db,$family,$student)) {
+        throw new RuntimeException('Parent closure allowed sign-in or removed the approved link.');
+    }
+    admin_change_school_account_status($db,$actor,$school,$family,false,'approved_restore');
+    if (!auth_sign_in($db,$familyEmail,$original)) {
+        throw new RuntimeException('Parent restoration failed.');
+    }
+    $messages[] = 'PASS verified Parent can be disabled and restored while the child link remains intact';
+
     $liveEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
     try {
         principal_change_school_student_status($db,$principal,$liveEpoch+1,$student,true,'approved_hold');
@@ -266,6 +292,15 @@ try {
     $messages[] = 'PASS scoped Administrator decline is audited';
 
 } finally {
+    if ($familyLink !== 0) {
+        school_query($db,'DELETE FROM studentparenttable WHERE parentid=?',[$family]);
+        school_query($db,'DELETE FROM parent_relationship_verification WHERE request_id=?',[$familyLink]);
+        school_query($db,'DELETE FROM parent_link_requests WHERE requestID=?',[$familyLink]);
+    }
+    if ($family !== 0) {
+        school_query($db,'DELETE FROM account_security_event WHERE account_id=?',[$family]);
+        school_query($db,'DELETE FROM usertable WHERE userID=?',[$family]);
+    }
     if ($roomId !== 0) {
         school_query($db,"DELETE FROM academic_setup_audit WHERE entity_id=? AND action_code IN ('room-add','room-save')",[$roomId]);
         school_query($db,'DELETE FROM school_room WHERE room_id=?',[$roomId]);
