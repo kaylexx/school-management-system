@@ -59,3 +59,25 @@ function principal_rooms(PDO $db, array $context): array
     return array_values(array_filter(academic_rooms($db, (int) $context['school'], (int) $context['viewer']['userID'], ROLE_PRINCIPAL),
         static fn(array $r): bool => $r['archived_at'] === null));
 }
+
+/**
+ * P-10 Bell periods (043): the schedule in force today with its periods and breaks, and planned changes
+ * of the school or the district. Read inside the principal's school scope.
+ */
+function principal_bell_view(PDO $db, array $context): array
+{
+    $actor = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$actor], static function () use ($db, $actor, $school): array {
+        verified_record_scope($db, $actor, ROLE_PRINCIPAL, $school);
+        $today = timetable_today();
+        $current = bell_schedule_on($db, $school, $today);
+        return [
+            'today' => $today,
+            'year' => timetable_year($db, $school, $today),
+            'current' => $current,
+            'periods' => $current === null ? [] : bell_periods($db, (int) $current['schedule_id']),
+            'planned' => array_map(static fn(array $b): array => $b + ['periods' => bell_periods($db, (int) $b['schedule_id'])], bell_planned($db, $school, $today)),
+        ];
+    });
+}

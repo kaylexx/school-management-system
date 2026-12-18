@@ -189,6 +189,57 @@ try {
   check('allowing shared use adds the lesson', (await text('.ui-alert__title')).startsWith('Lesson added: Science, Class 7B, Period 2 on Thursday'), await text('.ui-alert__title'));
   await b.shot(join(outDir, 'P-04-shared-1440.png'));
 
+  // Bell periods on P-10 (authorized design extension, owner decision 2026-12-18).
+  await b.load(`${P}/administration.php`, 1440);
+  const bellRows = await b.evalJs(`[...document.querySelectorAll('[aria-labelledby=bell-title] tbody th')].map((t) => t.textContent.trim())`);
+  check('P-10 shows the bell periods in force, with their source', bellRows.length === 6 && bellRows[0] === 'Period 1'
+    && (await text('[aria-labelledby=bell-title] .ui-status')) === 'School periods', JSON.stringify(bellRows));
+  for (const width of [1440, 390]) {
+    await b.load(`${P}/administration.php?bell=edit`, width);
+    const a = await audit();
+    check(`Plan school bell periods at ${width}: 200, one h1, no overflow, labelled controls, no console error`, (await status()) === 200 && a.h1.length === 1 && !a.over && !a.unlabeled.length && clean(),
+      JSON.stringify({ ...a, log: [...b.log.console, ...b.log.errors, ...b.log.csp] }));
+    await b.shot(join(outDir, `P-10-bell-edit-${width}.png`));
+    result.screens.push({ name: 'P-10-bell-edit', width, file: `P-10-bell-edit-${width}.png` });
+  }
+  await b.load(`${P}/administration.php?bell=edit`, 1440);
+  check('the editor starts from the periods in force, plus an empty row', (await b.evalJs(`document.querySelectorAll('.ui-bell-row').length`)) === 7
+    && (await b.evalJs(`document.querySelector('#period_1_name').value`)) === 'Period 2');
+  await b.navigating(`document.querySelector('button[value=bell-more]').click()`);
+  check('"Add two rows" adds two rows and saves nothing', (await status()) === 200 && (await b.evalJs(`document.querySelectorAll('.ui-bell-row').length`)) === 9);
+  await b.navigating(`document.querySelector('button[value=bell-save]').click()`);
+  check('saving without a name is refused, tied to the field', (await status()) === 422 && (await b.evalJs(`document.querySelector('#schedule_name').getAttribute('aria-invalid') === 'true'`)),
+    await text('#schedule_name-error'));
+  const first = await b.evalJs(`(() => { const d = new Date(Date.now() + 7 * 864e5); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear(); })()`);
+  await b.setValue('#schedule_name', 'Winter bell periods');
+  await b.setValue('#effective_from', first);
+  await b.setValue('#approval_ref', 'qa-district-approval-browser');
+  await b.setValue('#reason', 'Later start in winter (fictional).');
+  await b.setValue('#period_1_name', '');
+  await b.setValue('#period_1_starts', '');
+  await b.setValue('#period_1_ends', '');
+  await b.navigating(`document.querySelector('button[value=bell-save]').click()`);
+  check('leaving out a period that weekly lessons use is refused and names them', (await status()) === 409 && (await text('[aria-labelledby=bell-form-title] .ui-alert')).includes('Period 2 on'),
+    await text('[aria-labelledby=bell-form-title] .ui-alert'));
+  await b.setValue('#period_1_name', 'Period 2');
+  await b.setValue('#period_1_starts', '09:10');
+  await b.setValue('#period_1_ends', '10:00');
+  await b.setValue('#period_6_name', 'Morning break');
+  await b.evalJs(`document.querySelector('#period_6_kind').value = 'break'`);
+  await b.setValue('#period_6_starts', '08:50');
+  await b.setValue('#period_6_ends', '09:10');
+  await b.navigating(`document.querySelector('button[value=bell-save]').click()`);
+  check('a valid plan is saved: "Bell periods planned from …"', (await text('.ui-alert__title')).startsWith('Bell periods planned from'), await text('.ui-alert__title'));
+  check('the card lists the planned change and offers to cancel it', (await text('[aria-labelledby=bell-title] .ui-list')).includes('Winter bell periods')
+    && (await b.evalJs(`!!document.querySelector('[aria-labelledby=bell-title] input[value=bell-cancel]')`)), await text('[aria-labelledby=bell-title] .ui-list'));
+  await b.shot(join(outDir, 'P-10-bell-planned-1440.png'));
+  await b.load(`${P}/administration.php`, 390);
+  await b.shot(join(outDir, 'P-10-bell-planned-390.png'));
+  const pa = await audit();
+  check('P-10 with a planned change at 390: no overflow, labelled controls', !pa.over && !pa.unlabeled.length, JSON.stringify(pa));
+  await b.navigating(`document.querySelector('[aria-labelledby=bell-title] input[value=bell-cancel]').form.querySelector('button').click()`);
+  check('the planned change can be cancelled; the current periods continue', (await text('.ui-alert__title')).startsWith('The planned change of bell periods was cancelled')
+    && !(await b.evalJs(`!!document.querySelector('[aria-labelledby=bell-title] .ui-list')`)), await text('.ui-alert__title'));
   // Forms need their token; a stale editor is refused.
   const form = await b.evalJs(`(async () => { const r = await fetch('schedule.php', { method: 'POST', body: new URLSearchParams({ action: 'save-lesson', csrf: 'x'.repeat(64) }) }); return r.status; })()`);
   check('a form without its token is refused with 400', form === 400, String(form));

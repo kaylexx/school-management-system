@@ -244,9 +244,94 @@ try {
     $check(array_intersect($mine, $visible($teacher)) === [], 'after the last day the teacher no longer reaches those lessons');
     $check((bool) school_query($db, 'SELECT 1 FROM attendance_session_revision WHERE session_id=?', [$kept['session_id']])->fetchColumn(), 'saved records stay');
 
+    // Bell schedules (043, owner decision 2026-12-18): school-specific with an authorization, district defaults, planned changes.
+    $bell = timetable_save_lesson($db, $context, null, $lesson($math, $other, $c7b, 4, $p['Period 2']), $version());
+    $from = (new DateTimeImmutable($today))->modify('+7 days')->format('Y-m-d');
+    $us = (new DateTimeImmutable($from))->format('m/d/Y');
+    $row = static fn(string $name, string $s, string $e, string $kind = 'lesson', array $d = [1, 2, 3, 4, 5]): array => ['name' => $name, 'kind' => $kind, 'starts' => $s, 'ends' => $e, 'days' => $d];
+    $full = [$row('Period 1', '08:10', '09:00'), $row('Morning break', '09:00', '09:15', 'break'), $row('Period 2', '09:15', '10:05'),
+        $row('Period 3', '10:10', '11:00'), $row('Period 4', '11:05', '11:55'), $row('Period 5', '13:00', '13:50'), $row('Period 6', '14:00', '14:50'),
+        $row('Clubs', '15:00', '15:50', 'lesson', [3])];
+    $form = static fn(array $periods, array $extra = []): array => $extra + ['schedule_name' => 'Winter bell periods', 'effective_from' => $us,
+        'approval_ref' => 'qa-district-approval-' . $tag, 'reason' => 'Later start in winter (fictional).', 'periods' => $periods];
+    $invalid = static function (callable $fn): string {
+        try {
+            $fn();
+        } catch (BellScheduleInvalid $e) {
+            return $e->field;
+        } catch (Throwable $e) {
+            return get_class($e) . ': ' . $e->getMessage();
+        }
+        return 'none';
+    };
+    $schedules = static fn(): int => (int) school_query($db, 'SELECT COUNT(*) FROM bell_schedule WHERE schedule_id>? AND schedule_id<>?', [$f['schedule_floor'], $f['schedule']])->fetchColumn();
+    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['approval_ref' => '']))) === 'approval_ref'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['effective_from' => date('m/d/Y', strtotime($today))]))) === 'effective_from'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '09:00'), $row('Period 2', '08:30', '09:30')]))) === 'period_1_starts'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '09:00'), $row('period 1', '10:00', '11:00')]))) === 'period_1_name'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Lunch', '12:00', '12:30', 'break')]))) === 'periods'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '09:00', '08:00')]))) === 'period_0_ends'
+        && $schedules() === 0, 'a school schedule needs an authorization, a later first day, named periods that do not overlap, and a lesson; nothing is written otherwise');
+    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '08:50'), $row('Period 2', '08:30', '09:30', 'lesson', [2])]))) === 'period_1_starts'
+        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '08:50', 'lesson', [1]), $row('Period 2', '08:30', '09:30', 'lesson', [2])]))) !== 'period_1_starts',
+        'periods overlap only when they share a weekday');
+    $without3 = array_values(array_filter($full, static fn(array $x): bool => $x['name'] !== 'Period 3'));
+    $refused = $message(static fn() => bell_save_school_schedule($db, $context, $form($without3)));
+    $check(str_contains($refused, 'Period 3 on Tuesday') && $schedules() === 0,
+        'a schedule that drops a period that weekly lessons use is refused and names them');
+    $check($raises(static fn() => bell_save_school_schedule($db, ['viewer' => ['userID' => $teacher], 'school' => $school], $form($full))) === SchoolScopeDenied::class,
+        'a teacher cannot set bell periods');
+    $saved = bell_save_school_schedule($db, $context, $form($full));
+    $planned = bell_planned($db, $school, $today);
+    $check($saved['from'] === $from && $saved['moved'] >= 3 && count($planned) === 1 && $planned[0]['schedule_name'] === 'Winter bell periods'
+        && bell_schedule_on($db, $school, $today)['schedule_id'] == $f['schedule'] && bell_schedule_on($db, $school, $from)['source'] === 'school',
+        'the school schedule is planned from its first day; until then the current periods stay');
+    $check(count(timetable_periods($db, $school, $today)) === 6 && count(timetable_periods($db, $school, $from)) === 7,
+        'the lesson periods of a day come from the schedule in force (breaks are not lesson periods)');
+    $copy = school_query($db, 'SELECT slot_id, first_day, period_id FROM timetable_slot WHERE moved_from=? AND ended_at IS NULL', [$bell['slot']])->fetch(PDO::FETCH_ASSOC);
+    $localStart = static fn(array $s): string => (new DateTimeImmutable((string) school_query($db, 'SELECT starts_at FROM verified_class_session WHERE session_id=?', [$s['session_id']])->fetchColumn(),
+        new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('H:i');
+    $oldLive = $active($sessionsOf($bell['slot']));
+    $check($copy !== false && $copy['first_day'] === $from && array_filter($oldLive, static fn(array $s): bool => $s['school_day'] >= $from) === []
+        && array_filter($oldLive, static fn(array $s): bool => $localStart($s) !== '09:00') === [],
+        'the weekly lesson moves to Period 2 of the new schedule from its first day; earlier lessons keep their times');
+    $newLive = $copy ? $active($sessionsOf((int) $copy['slot_id'])) : [];
+    if ($newLive !== []) {
+        $check(array_filter($newLive, static fn(array $s): bool => $s['school_day'] < $from || $localStart($s) !== '09:15') === [],
+            'from the first day its lessons are made with the new times');
+    } else {
+        echo 'SKIP new-time lessons: the current term ends before the first day of the new schedule' . PHP_EOL;
+    }
+    $check($raises(static fn() => bell_save_school_schedule($db, $context, $form($full, ['effective_from' => (new DateTimeImmutable($from))->modify('+7 days')->format('m/d/Y')]))) === 'bell_planned',
+        'only one planned change at a time');
+    // A lesson changed while a change is planned takes its planned copy with it.
+    $changed = timetable_save_lesson($db, $context, $bell['slot'], $lesson($math, $other, $c7b, 4, $p['Period 6']), $version());
+    $copies = school_query($db, 'SELECT moved_from FROM timetable_slot t WHERE ended_at IS NULL AND first_day=? AND moved_from IN (?,?)', [$from, $bell['slot'], $changed['slot']])->fetchAll(PDO::FETCH_COLUMN);
+    $check(array_map('intval', $copies) === [$changed['slot']], 'changing a lesson ends its planned copy and plans the changed lesson in the new schedule');
+    // Cancel: the current schedule continues and the lessons move back.
+    $check($raises(static fn() => bell_cancel_school_schedule($db, $context, (int) $f['schedule'])) === 'bell_started', 'a schedule in force cannot be cancelled');
+    bell_cancel_school_schedule($db, $context, $saved['schedule']);
+    $onOld = (int) school_query($db, 'SELECT COUNT(*) FROM timetable_slot t JOIN school_period p ON p.period_id=t.period_id
+        WHERE t.school_id=? AND t.ended_at IS NULL AND p.schedule_id=?', [$school, $saved['schedule']])->fetchColumn();
+    $check(bell_planned($db, $school, $today) === [] && bell_schedule_on($db, $school, $from)['schedule_id'] == $f['schedule'] && $onOld === 0,
+        'cancelling the planned change keeps the current periods; no weekly lesson stays on the cancelled schedule');
+    // District default (Codex's Administrator portal calls this service).
+    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    $check($raises(static fn() => bell_save_district_schedule($db, $principal, (int) $f['year']['org'], $form($full))) === SchoolScopeDenied::class,
+        'only an administrator sets the district default');
+    $district = bell_save_district_schedule($db, $admin, (int) $f['year']['org'], ['schedule_name' => 'District bell periods', 'effective_from' => $us, 'periods' => $full]);
+    $check(bell_schedule_on($db, $school, $from)['source'] === 'school' && $district['moved'] === 0,
+        "a school with its own schedule keeps it when the district default changes; none of its lessons move");
+    school_query($db, 'UPDATE bell_schedule SET cancelled_by=?, cancelled_at=UTC_TIMESTAMP(6) WHERE schedule_id=?', [$principal, $f['schedule']]);
+    $fallback = bell_schedule_on($db, $school, $from);
+    school_query($db, 'UPDATE bell_schedule SET cancelled_by=NULL, cancelled_at=NULL WHERE schedule_id=?', [$f['schedule']]);
+    $check($fallback !== null && $fallback['source'] === 'district' && (int) $fallback['schedule_id'] === $district['schedule'],
+        'without its own schedule a school follows the district default');
+    bell_cancel_district_schedule($db, $admin, (int) $f['year']['org'], $district['schedule']);
+
     // Audit trail.
     $actions = school_query($db, 'SELECT DISTINCT action FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']])->fetchAll(PDO::FETCH_COLUMN);
-    $check(array_diff(['assign', 'add_lesson', 'change_lesson', 'remove_lesson', 'share_room', 'end_share', 'end_assignment'], $actions) === [], 'every change is in the audit trail');
+    $check(array_diff(['assign', 'add_lesson', 'change_lesson', 'remove_lesson', 'share_room', 'end_share', 'end_assignment', 'bell_schedule', 'move_lesson', 'cancel_bell_schedule'], $actions) === [], 'every change is in the audit trail');
 
     // P-10 Administration: rooms through Codex's principal service, and the read-only facts.
     require_once __DIR__ . '/../../portal/lib/principal_administration.php';

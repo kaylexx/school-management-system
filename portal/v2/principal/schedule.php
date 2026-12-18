@@ -13,7 +13,8 @@ declare(strict_types=1);
  *    161:18901: reason, first and last day, places) only when the room is confirmed for shared use (P-10)
  *    and both classes fit; otherwise the clash is refused with the reason. Teacher, class and student
  *    clashes are never shareable.
- *  - Bell periods have no screen; without confirmed periods the page says so and adds nothing.
+ *  - Bell periods come from the schedule in force today (P-10, bell_schedule.php); without one the page says so
+ *    and adds nothing. A period that does not run on a weekday shows "No period" there.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
@@ -98,7 +99,7 @@ if ($view['state'] !== 'ready') {
     shell_state($view['state'] === 'no_year'
         ? ['kind' => 'unavailable', 'title' => 'Timetable not available', 'text' => 'The school year is not set up yet. The district office sets up the year and its terms.']
         : ['kind' => 'unavailable', 'title' => 'The school\'s periods are not confirmed yet',
-            'text' => 'Lessons are planned in the school\'s periods. When the periods and their times are confirmed for ' . $view['year']['year_name'] . ', you can add lessons here.']);
+            'text' => 'Lessons are planned in the school\'s bell periods. When the district default or your school\'s own periods for ' . $view['year']['year_name'] . ' are set (Administration, Bell periods), you can add lessons here.']);
     principal_page_end();
     exit;
 }
@@ -208,7 +209,7 @@ if ($entity === null) {
         <tr>
           <th scope="row"><?= bs2_e($p['period_label']) ?><small><?= bs2_e($time($p)) ?></small></th>
 <?php foreach (TIMETABLE_DAYS as $n => $name): ?>
-          <td><?php if (isset($grid[(int) $p['period_id']][$n])) { $cell($grid[(int) $p['period_id']][$n]); } else { echo '<span class="ui-slot ui-slot--free">No class</span>'; } ?></td>
+          <td><?php if (isset($grid[(int) $p['period_id']][$n])) { $cell($grid[(int) $p['period_id']][$n]); } elseif (!bell_has_day((int) $p['weekdays'], $n)) { echo '<span class="ui-slot ui-slot--free">No period</span>'; } else { echo '<span class="ui-slot ui-slot--free">No class</span>'; } ?></td>
 <?php endforeach; ?>
         </tr>
 <?php endforeach; ?>
@@ -225,7 +226,7 @@ if ($entity === null) {
     <h3 class="ui-day__title"><?= bs2_e(TIMETABLE_DAYS[$day]) ?></h3>
     <p class="ui-day__sub"><?= $onDay === 1 ? '1 lesson' : $onDay . ' lessons' ?></p>
     <ol class="ui-lessons">
-<?php foreach ($view['periods'] as $p): $list = $grid[(int) $p['period_id']][$day] ?? []; ?>
+<?php foreach ($view['periods'] as $p): $list = $grid[(int) $p['period_id']][$day] ?? []; if ($list === [] && !bell_has_day((int) $p['weekdays'], $day)) { continue; } ?>
       <li class="ui-lesson<?= $list === [] ? ' ui-lesson--free' : '' ?>">
         <div class="ui-lesson__link">
           <span class="ui-lesson__when"><strong><?= bs2_e($p['period_label']) ?></strong><small><?= bs2_e($time($p)) ?></small></span>

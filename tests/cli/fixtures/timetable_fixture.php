@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * Synthetic V2-08 timetable setting for tests and the local preview, in baltimoreschool_dev only.
  * Builds, with the tag in every name and reference: a current year and term (when none covers today),
- * a grade, classes, subjects of that grade, confirmed bell periods, a room, current placements for
+ * a grade, classes, subjects of that grade, a school bell schedule with six periods (043), a room, current placements for
  * synthetic students who have none, verified class enrollments, and one far-future reviewed lesson per
  * teacher so that each is a teacher of the school (no verified teacher-to-school link exists yet).
  * bs2_fixture_timetable_drop() removes all of it, and every lesson and record generated from it.
@@ -28,7 +28,8 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
         return null;
     }
     $f = ['year' => $year, 'school' => $school, 'tag' => $tag, 'grade' => null, 'classes' => [], 'subjects' => [], 'periods' => [],
-        'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0, 'memberships' => []];
+        'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0, 'memberships' => [], 'schedule_floor' => 0, 'schedule' => null];
+    $f['schedule_floor'] = (int) $db->query('SELECT COALESCE(MAX(schedule_id),0) FROM bell_schedule')->fetchColumn();
     $f['audit_floor'] = (int) $db->query('SELECT COALESCE(MAX(audit_id),0) FROM timetable_audit')->fetchColumn();
     $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
     school_query($db, 'INSERT INTO academic_grade(organization_id,grade_name,display_order) VALUES (?,?,?)', [$year['org'], substr('QA Grade ' . $tag, 0, 40), $order]);
@@ -39,10 +40,14 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
             [$school, $name, $letter . $code, $f['grade']]);
         $f['subjects'][$name] = (int) $db->lastInsertId();
     }
+    $begins = (string) school_query($db, 'SELECT begins FROM academic_year WHERE year_id=?', [$year['year_id']])->fetchColumn();
+    school_query($db, 'INSERT INTO bell_schedule(organization_id,school_id,year_id,schedule_name,effective_from,approval_ref,reason,created_by,created_at)
+        VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))', [$year['org'], $school, $year['year_id'], 'QA bell periods', $begins, 'qa-bell:' . $tag, 'Synthetic test schedule', $principal]);
+    $f['schedule'] = (int) $db->lastInsertId();
     foreach ([['Period 1', '08:00', '08:50'], ['Period 2', '09:00', '09:50'], ['Period 3', '10:00', '10:50'], ['Period 4', '11:00', '11:50'],
         ['Period 5', '13:00', '13:50'], ['Period 6', '14:00', '14:50']] as [$label, $from, $to]) {
-        school_query($db, 'INSERT INTO school_period(school_id,year_id,period_label,starts_time,ends_time,confirmed_by,confirmed_at,evidence_ref)
-            VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6),?)', [$school, $year['year_id'], $label, $from, $to, $principal, 'qa-bell:' . $tag]);
+        school_query($db, 'INSERT INTO school_period(schedule_id,school_id,year_id,period_label,starts_time,ends_time,confirmed_by,confirmed_at,evidence_ref)
+            VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6),?)', [$f['schedule'], $school, $year['year_id'], $label, $from, $to, $principal, 'qa-bell:' . $tag]);
         $f['periods'][$label] = (int) $db->lastInsertId();
     }
     foreach ($roomPlaces as $room => $places) {
@@ -135,6 +140,9 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         $marks = implode(',', array_fill(0, count($classIds), '?'));
         $slots = school_query($db, "SELECT t.slot_id FROM timetable_slot t JOIN teacher_assignment a ON a.assignment_id=t.assignment_id WHERE a.class_id IN ($marks)", $classIds)->fetchAll(PDO::FETCH_COLUMN);
         foreach ($slots as $slot) {
+            school_query($db, 'UPDATE timetable_slot SET moved_from=NULL WHERE moved_from=?', [$slot]);
+        }
+        foreach ($slots as $slot) {
             school_query($db, 'DELETE FROM timetable_room_share WHERE slot_id=?', [$slot]);
             school_query($db, 'DELETE FROM timetable_slot WHERE slot_id=?', [$slot]);
         }
@@ -144,6 +152,15 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
     school_query($db, 'DELETE FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']]);
     foreach ($f['periods'] as $period) {
         school_query($db, 'DELETE FROM school_period WHERE period_id=?', [$period]);
+    }
+    // Every bell schedule made during the run for this school or its district in the fixture's year (tests add some).
+    $made = school_query($db, 'SELECT schedule_id FROM bell_schedule WHERE schedule_id>? AND year_id=? AND (school_id=? OR school_id IS NULL)',
+        [$f['schedule_floor'], $f['year']['year_id'], $school])->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($made as $schedule) {
+        // A district schedule is audited for every school of the organization.
+        school_query($db, "DELETE FROM timetable_audit WHERE action IN ('bell_schedule','cancel_bell_schedule') AND entity_id=?", [$schedule]);
+        school_query($db, 'DELETE FROM school_period WHERE schedule_id=?', [$schedule]);
+        school_query($db, 'DELETE FROM bell_schedule WHERE schedule_id=?', [$schedule]);
     }
     foreach ($f['rooms'] as $room) {
         // Room changes made through P-10 (principal_update_school_room) are audited by Codex's service.

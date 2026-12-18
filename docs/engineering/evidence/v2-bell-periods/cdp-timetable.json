@@ -1,0 +1,370 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "QA principal signs in",
+      "ok": true,
+      "detail": "/portal/v2/account-home.php"
+    },
+    {
+      "name": "Schedule is in the navigation, under School operations",
+      "ok": true
+    },
+    {
+      "name": "P-04-teacher at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-teacher at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-teacher at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-teacher at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-class at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-class at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-class at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-class at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-room at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-room at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-room at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-room at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-add at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-add at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-add at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-add at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "the week is a table with day and period headers and a caption",
+      "ok": true,
+      "detail": "{\"cols\":6,\"rows\":6,\"caption\":true}"
+    },
+    {
+      "name": "the card says how many lessons a week",
+      "ok": true,
+      "detail": "8 lessons a week"
+    },
+    {
+      "name": "phones list Monday by period",
+      "ok": true
+    },
+    {
+      "name": "Add lesson opens as a modal panel with focus inside",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true}"
+    },
+    {
+      "name": "adding a lesson returns with \"Lesson added\"",
+      "ok": true,
+      "detail": "Lesson added: Science, Class 7A, Period 6 on Friday. 8 lessons are planned to the end of the term."
+    },
+    {
+      "name": "the new lesson is in the week",
+      "ok": true
+    },
+    {
+      "name": "a teacher clash answers 409 and keeps the panel open with the reason",
+      "ok": true,
+      "detail": "Fictional Teacher already teaches Class 7A in Period 1 on Monday. Choose another period."
+    },
+    {
+      "name": "the panel keeps what was chosen",
+      "ok": true
+    },
+    {
+      "name": "a room clash is announced in the panel: \"Lab 2 is already in use\"",
+      "ok": true,
+      "detail": "Lab 2 is already in use in Period 2 on Thursday by Class 7A. Lab 2 is not confirmed for shared use. Choose another room."
+    },
+    {
+      "name": "a room not confirmed for shared use is refused with the reason, and no shared step",
+      "ok": true,
+      "detail": "Lab 2 is already in use in Period 2 on Thursday by Class 7A. Lab 2 is not confirmed for shared use. Choose another room."
+    },
+    {
+      "name": "opening a lesson shows the panel with Change and Remove",
+      "ok": true
+    },
+    {
+      "name": "Remove asks first",
+      "ok": true
+    },
+    {
+      "name": "removing returns with the count and keeps saved attendance",
+      "ok": true,
+      "detail": "Lesson removed. 8 planned lessons were taken off the timetable. Saved attendance stays."
+    },
+    {
+      "name": "labLesson link exists in room view",
+      "ok": true,
+      "detail": "/portal/v2/principal/schedule.php?view=room&id=132&lesson=597#lesson-dialog"
+    },
+    {
+      "name": "P-08 record at 1440: 200, one h1, no overflow, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Teacher\"],\"title\":\"Fictional Teacher: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08 record at 390: 200, one h1, no overflow, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Teacher\"],\"title\":\"Fictional Teacher: Baltimore Schools\"}"
+    },
+    {
+      "name": "the card lists the assignments",
+      "ok": true
+    },
+    {
+      "name": "the panel shows the classes of the subject's grade, assigned ones checked",
+      "ok": true
+    },
+    {
+      "name": "clearing a class asks for the last day first",
+      "ok": true,
+      "detail": "End Science in Class 7B? / 5 lessons a week need another teacher"
+    },
+    {
+      "name": "ending saves and says what the teacher teaches now",
+      "ok": true,
+      "detail": "Assignments saved. Fictional Teacher teaches Science in 1 class."
+    },
+    {
+      "name": "P-10 at 1440: 200, one h1, no overflow, labelled controls, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Administration\"],\"title\":\"Administration: Baltimore Schools\",\"log\":[]}"
+    },
+    {
+      "name": "P-10 at 390: 200, one h1, no overflow, labelled controls, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Administration\"],\"title\":\"Administration: Baltimore Schools\",\"log\":[]}"
+    },
+    {
+      "name": "Administration is in the navigation, under Management",
+      "ok": true
+    },
+    {
+      "name": "the grading scale is read only and shows percentages until one is approved",
+      "ok": true,
+      "detail": "Grading scaleRead onlyIn usePercentages onlySet byDistrict administrationNo approved scale is in force yet, so grades show as percentages only. You can read the scale here, but not change it."
+    },
+    {
+      "name": "Rooms lists Lab 2 with its places",
+      "ok": true,
+      "detail": "/portal/v2/principal/administration.php?room=132#room-dialog"
+    },
+    {
+      "name": "a room opens \"Change Lab 2\" with places, shared use and the reference",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"Change Lab 2\",\"fields\":[\"Places\",\"Shared use allowed\",\"Confirmation reference\"]}"
+    },
+    {
+      "name": "saving without a reference is refused, tied to the field",
+      "ok": true,
+      "detail": "Enter the reference using letters, numbers, dots, underscores, colons or hyphens."
+    },
+    {
+      "name": "fewer places while lessons are ahead answers 409 with the reason",
+      "ok": true,
+      "detail": "The room was not saved Review scheduled room use before reducing capacity or removing shared use. Lessons in this room are on the Schedule."
+    },
+    {
+      "name": "more places are saved: \"Room saved: Lab 2 now has …\"",
+      "ok": true,
+      "detail": "Room saved: Lab 2 now has 60 places and may be shared."
+    },
+    {
+      "name": "Lab 2 now shows \"Shared use allowed\"",
+      "ok": true
+    },
+    {
+      "name": "a clash in a shareable room asks \"Allow a shared room?\" with the students and places",
+      "ok": true,
+      "detail": "{\"title\":\"Allow a shared room?\",\"facts\":\"Lab 2, Thursday, Period 2Also used by Math, Class 7AStudents54 students, 60 places\",\"fields\":[\"Reason\",\"First day\",\"Last day\"]}"
+    },
+    {
+      "name": "a shared use past the school year is refused in the same step",
+      "ok": true,
+      "detail": "Shared use not allowed The last day must be inside the school year, which ends on 08/15/2027."
+    },
+    {
+      "name": "allowing shared use adds the lesson",
+      "ok": true,
+      "detail": "Lesson added: Science, Class 7B, Period 2 on Thursday. 0 lessons are planned to the end of the term."
+    },
+    {
+      "name": "P-10 shows the bell periods in force, with their source",
+      "ok": true,
+      "detail": "[\"Period 1\",\"Period 2\",\"Period 3\",\"Period 4\",\"Period 5\",\"Period 6\"]"
+    },
+    {
+      "name": "Plan school bell periods at 1440: 200, one h1, no overflow, labelled controls, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Administration\"],\"title\":\"Administration: Baltimore Schools\",\"log\":[]}"
+    },
+    {
+      "name": "Plan school bell periods at 390: 200, one h1, no overflow, labelled controls, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Administration\"],\"title\":\"Administration: Baltimore Schools\",\"log\":[]}"
+    },
+    {
+      "name": "the editor starts from the periods in force, plus an empty row",
+      "ok": true
+    },
+    {
+      "name": "\"Add two rows\" adds two rows and saves nothing",
+      "ok": true
+    },
+    {
+      "name": "saving without a name is refused, tied to the field",
+      "ok": true,
+      "detail": "Give the bell schedule a name of up to 60 characters."
+    },
+    {
+      "name": "leaving out a period that weekly lessons use is refused and names them",
+      "ok": true,
+      "detail": "The bell periods were not saved Some weekly lessons use periods that the new bell periods do not have on that day: Period 2 on Monday (1 weekly lesson); Period 2 on Thursday (2 weekly lessons). Keep those periods, or move the lessons in the timetable first."
+    },
+    {
+      "name": "a valid plan is saved: \"Bell periods planned from …\"",
+      "ok": true,
+      "detail": "Bell periods planned from Friday, 25 December 2026. 11 weekly lessons move to the new times."
+    },
+    {
+      "name": "the card lists the planned change and offers to cancel it",
+      "ok": true,
+      "detail": "From Friday, 25 December 2026: Winter bell periodsYour school's own periods · 6 lesson periodsPlanned"
+    },
+    {
+      "name": "P-10 with a planned change at 390: no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Administration\"],\"title\":\"Administration: Baltimore Schools\"}"
+    },
+    {
+      "name": "the planned change can be cancelled; the current periods continue",
+      "ok": true,
+      "detail": "The planned change of bell periods was cancelled. The current periods continue."
+    },
+    {
+      "name": "a form without its token is refused with 400",
+      "ok": true,
+      "detail": "400"
+    }
+  ],
+  "screens": [
+    {
+      "name": "P-04-teacher",
+      "width": 1440,
+      "file": "P-04-teacher-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-teacher",
+      "width": 390,
+      "file": "P-04-teacher-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-class",
+      "width": 1440,
+      "file": "P-04-class-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-class",
+      "width": 390,
+      "file": "P-04-class-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-room",
+      "width": 1440,
+      "file": "P-04-room-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-room",
+      "width": 390,
+      "file": "P-04-room-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-add",
+      "width": 1440,
+      "file": "P-04-add-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-add",
+      "width": 390,
+      "file": "P-04-add-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-10",
+      "width": 1440,
+      "file": "P-10-1440.png"
+    },
+    {
+      "name": "P-10",
+      "width": 390,
+      "file": "P-10-390.png"
+    },
+    {
+      "name": "P-10-bell-edit",
+      "width": 1440,
+      "file": "P-10-bell-edit-1440.png"
+    },
+    {
+      "name": "P-10-bell-edit",
+      "width": 390,
+      "file": "P-10-bell-edit-390.png"
+    }
+  ]
+}

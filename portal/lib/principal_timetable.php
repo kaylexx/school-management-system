@@ -11,7 +11,8 @@ declare(strict_types=1);
  *  - rosters: the verified class enrollment only (034, academic_class_roster_on());
  *  - rooms: Codex's confirmed room catalogue (035, academic_rooms()).
  * Claude's tables (041): school_period (confirmed bell periods), teacher_assignment, timetable_slot,
- * timetable_room_share and timetable_audit.
+ * timetable_room_share and timetable_audit. Since 043 the periods belong to bell schedules (bell_schedule.php):
+ * the school's own schedule or the district default in force on a day, with weekdays per period.
  *
  * A weekly slot generates verified_class_session rows from today through the end of the current term,
  * on every day that is not closed, and only when the class has a verified roster that day. A change
@@ -23,6 +24,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/academic_enrollment.php';
 require_once __DIR__ . '/school_teachers.php';
+require_once __DIR__ . '/bell_schedule.php';
 
 const TIMETABLE_DAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday'];
 
@@ -72,12 +74,10 @@ function timetable_year(PDO $db, int $school, string $day): ?array
     return $year + ['term' => $term ?: null];
 }
 
-/** Confirmed bell periods of the school year, in time order. */
-function timetable_periods(PDO $db, int $school, int $year): array
+/** Lesson periods of the bell schedule in force on $day (school's own or district default), in time order. */
+function timetable_periods(PDO $db, int $school, string $day): array
 {
-    return school_query($db, 'SELECT period_id, period_label, starts_time, ends_time FROM school_period
-        WHERE school_id=? AND year_id=? AND retired_at IS NULL AND confirmed_at<=UTC_TIMESTAMP(6)
-        ORDER BY starts_time, period_id', [$school, $year])->fetchAll(PDO::FETCH_ASSOC);
+    return bell_lesson_periods_on($db, $school, $day);
 }
 
 /**
@@ -149,8 +149,8 @@ function timetable_slots(PDO $db, int $school, string $day): array
         JOIN academic_subject_catalogue s ON s.subject_id=a.subject_id JOIN academic_class c ON c.class_id=a.class_id
         JOIN usertable u ON u.userID=a.teacher_id JOIN school_period p ON p.period_id=t.period_id
         LEFT JOIN school_room r ON r.school_id=t.school_id AND r.room_id=t.room_id
-        WHERE t.school_id=? AND (t.ends_before IS NULL OR t.ends_before>?) AND (a.last_day IS NULL OR a.last_day>=?)
-        ORDER BY t.weekday, p.starts_time, c.class_name", [$day, $school, $day, $day])->fetchAll(PDO::FETCH_ASSOC);
+        WHERE t.school_id=? AND t.first_day<=? AND (t.ends_before IS NULL OR t.ends_before>?) AND (a.last_day IS NULL OR a.last_day>=?)
+        ORDER BY t.weekday, p.starts_time, c.class_name", [$day, $school, $day, $day, $day])->fetchAll(PDO::FETCH_ASSOC);
     return array_map(static fn(array $r): array => $r + ['teacher_name' => timetable_teacher_name($r)], $rows);
 }
 
@@ -273,9 +273,9 @@ function timetable_revoke_future(PDO $db, int $slot, string $from, ?string $only
 function timetable_generate(PDO $db, array $scope, array $year, int $slotId, int $actor, string $from, array $skipDays = []): int
 {
     $slot = school_query($db, 'SELECT t.*, a.teacher_id, a.class_id, a.subject_id, a.last_day AS assignment_last_day,
-            p.period_label, p.starts_time, p.ends_time, s.subject_name, c.class_name
+            p.period_label, p.starts_time, p.ends_time, p.weekdays, b.ends_before AS schedule_ends_before, s.subject_name, c.class_name
         FROM timetable_slot t JOIN teacher_assignment a ON a.assignment_id=t.assignment_id
-        JOIN school_period p ON p.period_id=t.period_id JOIN academic_subject_catalogue s ON s.subject_id=a.subject_id
+        JOIN school_period p ON p.period_id=t.period_id JOIN bell_schedule b ON b.schedule_id=p.schedule_id JOIN academic_subject_catalogue s ON s.subject_id=a.subject_id
         JOIN academic_class c ON c.class_id=a.class_id WHERE t.slot_id=?', [$slotId])->fetch(PDO::FETCH_ASSOC);
     if (!$slot) {
         throw new SchoolScopeDenied();
@@ -290,6 +290,9 @@ function timetable_generate(PDO $db, array $scope, array $year, int $slotId, int
     if ($slot['assignment_last_day'] !== null) {
         $ends[] = $slot['assignment_last_day'];
     }
+    if ($slot['schedule_ends_before'] !== null) {
+        $ends[] = (new DateTimeImmutable($slot['schedule_ends_before']))->modify('-1 day')->format('Y-m-d');
+    }
     $last = min($ends);
     $start = max($from, $slot['first_day']);
     $zone = timetable_zone();
@@ -300,7 +303,7 @@ function timetable_generate(PDO $db, array $scope, array $year, int $slotId, int
     $created = 0;
     for ($d = new DateTimeImmutable($start); $d->format('Y-m-d') <= $last; $d = $d->modify('+1 day')) {
         $day = $d->format('Y-m-d');
-        if ((int) $d->format('N') !== (int) $slot['weekday'] || in_array($day, $skipDays, true) || academic_day_status($db, $school, $day) === 'closed') {
+        if ((int) $d->format('N') !== (int) $slot['weekday'] || !bell_has_day((int) $slot['weekdays'], (int) $slot['weekday']) || in_array($day, $skipDays, true) || academic_day_status($db, $school, $day) === 'closed') {
             continue;
         }
         if (school_query($db, 'SELECT 1 FROM verified_class_session WHERE timetable_ref=? AND school_day=? AND revoked_at IS NULL',
@@ -379,10 +382,17 @@ function timetable_lesson_input(PDO $db, int $school, array $year, string $today
             throw new InvalidArgumentException('Choose a room from the list.');
         }
     }
-    $periodRow = school_query($db, 'SELECT period_id, period_label, starts_time, ends_time FROM school_period WHERE period_id=? AND school_id=?
-        AND year_id=? AND retired_at IS NULL AND confirmed_at<=UTC_TIMESTAMP(6)', [$period, $school, $year['year_id']])->fetch(PDO::FETCH_ASSOC);
-    if (!$periodRow) {
+    $periodRow = null;
+    foreach (timetable_periods($db, $school, $today) as $p) {
+        if ((int) $p['period_id'] === $period) {
+            $periodRow = $p;
+        }
+    }
+    if ($periodRow === null) {
         throw new InvalidArgumentException('Choose a period from the list.');
+    }
+    if (!bell_has_day((int) $periodRow['weekdays'], $weekday)) {
+        throw new InvalidArgumentException($periodRow['period_label'] . ' is not on ' . TIMETABLE_DAYS[$weekday] . ' in the bell periods. Choose another period or day.');
     }
     if (!school_query($db, 'SELECT 1 FROM academic_class WHERE class_id=? AND school_id=? AND year_id=? AND archived_at IS NULL',
         [$class, $school, $year['year_id']])->fetchColumn()) {
@@ -494,6 +504,7 @@ function timetable_save_lesson(PDO $db, array $context, ?int $slot, array $input
             school_query($db, 'UPDATE timetable_slot SET ends_before=?, ended_by=?, ended_at=UTC_TIMESTAMP(6) WHERE slot_id=?',
                 [max($today, $old['first_day']), $actor, $slot]);
             timetable_revoke_future($db, $slot, $today);
+            bell_end_moved_copies($db, $slot, $actor);
             // A day whose old lesson stays (started, or holding a record) keeps it instead of a second one.
             $keptDays = school_query($db, 'SELECT school_day FROM verified_class_session WHERE timetable_ref=? AND school_day>=? AND revoked_at IS NULL',
                 ['timetable-slot:' . $slot, $today])->fetchAll(PDO::FETCH_COLUMN);
@@ -510,6 +521,11 @@ function timetable_save_lesson(PDO $db, array $context, ?int $slot, array $input
                 'first_day' => $first, 'last_day' => $last]);
         }
         $created = timetable_generate($db, $scope, $year, $new, $actor, $today, $keptDays ?? []);
+        $scheduleEnds = school_query($db, 'SELECT b.ends_before FROM school_period p JOIN bell_schedule b ON b.schedule_id=p.schedule_id WHERE p.period_id=?',
+            [$period['period_id']])->fetchColumn();
+        if (is_string($scheduleEnds)) {
+            bell_move_lessons($db, $school, $scheduleEnds, $actor);
+        }
         timetable_audit($db, $school, $actor, $old === null ? 'add_lesson' : 'change_lesson', $new, ['previous' => $slot,
             'assignment' => (int) $assignment['assignment_id'], 'weekday' => $weekday, 'period' => (int) $period['period_id'],
             'room' => $room !== null ? (int) $room['room_id'] : null, 'lessons' => $created]);
@@ -531,6 +547,7 @@ function timetable_remove_lesson(PDO $db, array $context, int $slot, int $versio
             [max($today, $old['first_day']), $actor, $slot]);
         school_query($db, 'UPDATE timetable_room_share SET ended_by=?, ended_at=UTC_TIMESTAMP(6) WHERE slot_id=? AND ended_at IS NULL', [$actor, $slot]);
         $revoked = timetable_revoke_future($db, $slot, $today);
+        bell_end_moved_copies($db, $slot, $actor);
         timetable_audit($db, $scope['school'], $actor, 'remove_lesson', $slot, ['revoked' => $revoked]);
         return $revoked;
     });
@@ -692,7 +709,7 @@ function timetable_view(PDO $db, array $context): array
         if ($year === null) {
             return ['state' => 'no_year', 'today' => $today];
         }
-        $periods = timetable_periods($db, $school, (int) $year['year_id']);
+        $periods = timetable_periods($db, $school, $today);
         $slots = timetable_slots($db, $school, $today);
         return [
             'state' => $periods === [] ? 'no_periods' : 'ready',
