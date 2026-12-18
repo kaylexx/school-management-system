@@ -380,7 +380,7 @@ function academic_rooms(PDO $db, int $school, int $actor, int $role): array
     if (!$active || !$allowed) {
         throw new SchoolScopeDenied();
     }
-    return school_query($db,'SELECT room_id,room_name,places,confirmation_ref,archived_at
+    return school_query($db,'SELECT room_id,room_name,places,shared_use_allowed,confirmation_ref,archived_at
         FROM school_room WHERE school_id=? ORDER BY archived_at,room_name,room_id',[$school])->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -409,12 +409,51 @@ function academic_room_write(PDO $db, int $school, int $actor, string $action, a
         throw new InvalidArgumentException('Enter a capacity from 1 to 10,000.');
     }
     $evidence = academic_approval_reference($input);
+    $shared = (int)(($input['shared_use_allowed'] ?? null) === '1');
     if ($existing) {
-        school_query($db,'UPDATE school_room SET room_name=?,places=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
-            WHERE room_id=?',[$name,$places,$evidence,$actor,$existing['room_id']]);
+        school_query($db,'UPDATE school_room SET room_name=?,places=?,shared_use_allowed=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
+            WHERE room_id=?',[$name,$places,$shared,$evidence,$actor,$existing['room_id']]);
     } else {
-        school_query($db,'INSERT INTO school_room(school_id,room_name,places,confirmation_ref,confirmed_by,confirmed_at)
-            VALUES (?,?,?,?,?,UTC_TIMESTAMP(6))',[$school,$name,$places,$evidence,$actor]);
+        school_query($db,'INSERT INTO school_room(school_id,room_name,places,shared_use_allowed,confirmation_ref,confirmed_by,confirmed_at)
+            VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))',[$school,$name,$places,$shared,$evidence,$actor]);
     }
-    return [(int)($existing['room_id'] ?? $db->lastInsertId()),['name'=>$name,'places'=>$places,'confirmation_ref'=>$evidence]];
+    return [(int)($existing['room_id'] ?? $db->lastInsertId()),[
+        'name'=>$name,'places'=>$places,'shared_use_allowed'=>$shared,'confirmation_ref'=>$evidence,
+    ]];
+}
+
+/** P-10 changes an existing confirmed room only, without issuing a timetable sharing exception. */
+function principal_update_school_room(PDO $db, int $principal, int $epoch, int $room, int $places, bool $shared, string $reference): void
+{
+    $reference = academic_approval_reference(['approval'=>$reference]);
+    if ($places < 1 || $places > 10000) {
+        throw new InvalidArgumentException('Enter a capacity from 1 to 10,000.');
+    }
+    school_transaction($db,[$principal],static function () use ($db,$principal,$epoch,$room,$places,$shared,$reference): void {
+        $live = school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=? AND categoryID=? AND account_disabled=0',
+            [$principal,ROLE_PRINCIPAL])->fetchColumn();
+        $period = school_current_period($db,'principal',$principal);
+        if ($live === false || (int)$live !== $epoch || !$period) {
+            throw new SchoolScopeDenied();
+        }
+        $school = (int)$period['school_id'];
+        $org = school_query($db,'SELECT organization_id FROM organization_school_scope WHERE current_school_id=?',[$school])->fetchColumn();
+        if ($org === false) {
+            throw new SchoolScopeDenied();
+        }
+        school_query($db,'SELECT organization_id FROM authority_organization WHERE organization_id=? FOR UPDATE',[$org]);
+        if (!school_query($db,'SELECT scope_id FROM organization_school_scope WHERE current_school_id=? AND organization_id=? FOR UPDATE',
+            [$school,$org])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+        if (!school_query($db,'SELECT room_id FROM school_room WHERE room_id=? AND school_id=? AND archived_at IS NULL FOR UPDATE',
+            [$room,$school])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+        school_query($db,'UPDATE school_room SET places=?,shared_use_allowed=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
+            WHERE room_id=?',[$places,(int)$shared,$reference,$principal,$room]);
+        academic_audit($db,(int)$org,$school,$principal,'room-save',$room,[
+            'places'=>$places,'shared_use_allowed'=>$shared,'confirmation_ref'=>$reference,
+        ]);
+    });
 }

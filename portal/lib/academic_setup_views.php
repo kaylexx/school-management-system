@@ -307,15 +307,16 @@ function academic_rooms_view(PDO $db, int $school, int $actor, string $url): voi
         }
     }
     echo '<section class="academic-panel"><h2>Rooms at this school</h2>';
-    academic_table(['Room','Places','Status'],array_map(static fn(array $room): array => [
+    academic_table(['Room','Places','Shared use','Status'],array_map(static fn(array $room): array => [
         $room['archived_at'] === null ? [$room['room_name'],$url.'&room='.$room['room_id']] : $room['room_name'],
-        $room['places'],$room['archived_at'] === null ? 'Confirmed' : 'Archived',
+        $room['places'],(int)$room['shared_use_allowed'] ? 'Eligible' : 'Single use',$room['archived_at'] === null ? 'Confirmed' : 'Archived',
     ],$rooms));
     echo '</section>';
     academic_form($url,$school,$selected ? 'room-save' : 'room-add',$selected ? 'Edit room' : 'Add room',
         $selected ? ['room'=>$selected['room_id']] : []);
     academic_field('room','name','Room name',['value'=>$selected['room_name'] ?? '','maxlength'=>80]);
     academic_field('room','places','Places',['value'=>$selected['places'] ?? '','inputmode'=>'numeric']);
+    ui_checkbox(['id'=>'room-sharing','name'=>'shared_use_allowed','label'=>'Eligible for shared use','checked'=>(bool)($selected['shared_use_allowed'] ?? false)]);
     academic_field('room','approval','Confirmation reference',['hint'=>'Use the independently verified room record reference.']);
     academic_submit($selected ? 'Save room' : 'Add room');
     if ($selected) {
