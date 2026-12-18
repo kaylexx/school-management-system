@@ -368,3 +368,97 @@ function principal_mark_label(?string $mark): string
 {
     return $mark !== null && isset(BS2_MARKS[$mark]) ? BS2_MARKS[$mark][0] : 'Not marked';
 }
+
+/*
+ * Late finalization (owner policy of 2026-12-18, migration 042). Attendance of a previous day that the
+ * school calendar confirms as open can be completed and made final by the lesson teacher only while a
+ * Principal's permission is open: given with a reason, valid for ATTENDANCE_LATE_DAYS days, used once by
+ * the final revision, or withdrawn. The permission row is the audit record.
+ */
+const ATTENDANCE_LATE_DAYS = 7;
+
+/** The school day "today" in the lesson's time zone. */
+function attendance_lesson_today(string $timezone): string
+{
+    return (new DateTimeImmutable('now', new DateTimeZone($timezone)))->format('Y-m-d');
+}
+
+/** The open permission of a lesson that is still valid on $today, with the name of who gave it, or null. */
+function attendance_late_permission(PDO $db, int $sessionId, string $today, bool $lock = false): ?array
+{
+    $row = school_query($db, 'SELECT p.permission_id, p.teacher_id, p.granted_by, p.reason, p.granted_at, p.valid_until,
+            g.firstName AS granted_first, g.surName AS granted_last
+        FROM attendance_late_permission p JOIN usertable g ON g.userID=p.granted_by
+        WHERE p.session_id=? AND p.open_permission=1 AND p.valid_until>=?' . ($lock ? ' FOR UPDATE' : ''), [$sessionId, $today])->fetch(PDO::FETCH_ASSOC);
+    return $row ?: null;
+}
+
+/**
+ * The Principal allows the lesson teacher to complete and finalize attendance of a previous confirmed
+ * open day. Refused (SchoolStateConflict) for a final lesson, today or a later day, a day that is not
+ * confirmed open, or a permission that is already open. Returns ['permission', 'valid_until'].
+ */
+function principal_allow_late_finalization(PDO $db, array $context, int $sessionId, mixed $reason): array
+{
+    $actor = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    $reason = attendance_reason($reason);
+    if (mb_strlen($reason, 'UTF-8') > 240) {
+        throw new InvalidArgumentException('Give a reason of up to 240 characters.');
+    }
+    return school_transaction($db, [$actor], static function () use ($db, $actor, $school, $sessionId, $reason): array {
+        $lesson = verified_attendance_session($db, $sessionId, $actor, ROLE_PRINCIPAL);
+        principal_assert_lesson_school($db, $sessionId, $school);
+        $teacher = (int) principal_lesson_facts($db, $sessionId)['teacher_id'];
+        school_query($db, 'SELECT session_id FROM verified_class_session WHERE session_id=? FOR UPDATE', [$sessionId]);
+        $today = attendance_lesson_today($lesson['timezone']);
+        if ($lesson['state'] === 'finalized') {
+            throw new SchoolStateConflict('This attendance is already final. Use a correction to change a mark.');
+        }
+        if ($lesson['school_day'] >= $today) {
+            throw new SchoolStateConflict('Attendance of today is made final by the teacher on the day; a later lesson cannot be recorded yet.');
+        }
+        require_once __DIR__ . '/academic_setup.php';
+        if (academic_day_status($db, $school, $lesson['school_day']) !== 'open') {
+            throw new SchoolStateConflict('Only a day that the school calendar confirms as open can be made final late.');
+        }
+        // An expired permission that was never used is closed first, so a new one can be given.
+        school_query($db, 'UPDATE attendance_late_permission SET withdrawn_by=?, withdrawn_at=UTC_TIMESTAMP(6)
+            WHERE session_id=? AND open_permission=1 AND valid_until<?', [$actor, $sessionId, $today]);
+        if (attendance_late_permission($db, $sessionId, $today, true) !== null) {
+            throw new SchoolStateConflict('Late finalization is already allowed for this lesson.');
+        }
+        if ($teacher === $actor) {
+            throw new SchoolScopeDenied();
+        }
+        $until = (new DateTimeImmutable($today))->modify('+' . ATTENDANCE_LATE_DAYS . ' days')->format('Y-m-d');
+        school_query($db, 'INSERT INTO attendance_late_permission(session_id,school_id,teacher_id,granted_by,reason,granted_at,valid_until)
+            VALUES (?,?,?,?,?,UTC_TIMESTAMP(6),?)', [$sessionId, $school, $teacher, $actor, $reason, $until]);
+        return ['permission' => (int) $db->lastInsertId(), 'valid_until' => $until];
+    });
+}
+
+/** The Principal withdraws an open permission; marks saved under it stay a draft. */
+function principal_withdraw_late_finalization(PDO $db, array $context, int $sessionId): void
+{
+    $actor = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    school_transaction($db, [$actor], static function () use ($db, $actor, $school, $sessionId): void {
+        verified_attendance_session($db, $sessionId, $actor, ROLE_PRINCIPAL);
+        principal_assert_lesson_school($db, $sessionId, $school);
+        school_query($db, 'SELECT session_id FROM verified_class_session WHERE session_id=? FOR UPDATE', [$sessionId]);
+        $done = school_query($db, 'UPDATE attendance_late_permission SET withdrawn_by=?, withdrawn_at=UTC_TIMESTAMP(6)
+            WHERE session_id=? AND school_id=? AND open_permission=1', [$actor, $sessionId, $school])->rowCount();
+        if ($done !== 1) {
+            throw new SchoolStateConflict('There is no open permission for this lesson.');
+        }
+    });
+}
+
+/** Every permission of a lesson, newest first, for the lesson pages. */
+function attendance_late_history(PDO $db, int $sessionId): array
+{
+    return school_query($db, 'SELECT p.*, g.firstName AS granted_first, g.surName AS granted_last, w.firstName AS withdrawn_first, w.surName AS withdrawn_last
+        FROM attendance_late_permission p JOIN usertable g ON g.userID=p.granted_by LEFT JOIN usertable w ON w.userID=p.withdrawn_by
+        WHERE p.session_id=? ORDER BY p.granted_at DESC, p.permission_id DESC', [$sessionId])->fetchAll(PDO::FETCH_ASSOC);
+}

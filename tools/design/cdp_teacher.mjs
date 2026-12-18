@@ -6,6 +6,8 @@
 //   node tools/design/cdp_teacher.mjs <base> <outDir>
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { openBrowser } from './cdp_lib.mjs';
 
 const [baseArg = 'http://localhost:8091', outDir = '.'] = process.argv.slice(2);
@@ -193,6 +195,25 @@ try {
   // A lesson that has not started cannot be marked.
   await b.load(`${T}/attendance.php?session=${later}`, 1440);
   check('a later lesson is read only and says when it starts', !(await b.evalJs(`!!document.querySelector('.ui-markset')`)) && (await text('.bs2-alerts .ui-alert__title')).startsWith('This lesson starts at'));
+
+  // Late finalization (owner policy 2026-12-18): an earlier unfinished day stays read only until the
+  // principal allows it (here through the preview tool's "allow-late", which calls the same service).
+  if (state.late_demo) {
+    await b.load(`${T}/attendance.php?session=${state.late_demo}`, 1440);
+    check('an earlier unfinished lesson is read only and says only the principal can allow it',
+      !(await b.evalJs(`!!document.querySelector('.ui-markset')`)) && (await text('.bs2-alerts')).includes('Only your principal'), await text('.bs2-alerts'));
+    execFileSync('C:/xampp/php/php.exe', ['tools/teacher_preview_dev.php', 'allow-late'], { cwd: fileURLToPath(new URL('../..', import.meta.url)), stdio: 'ignore' });
+    await b.load(`${T}/attendance.php?session=${state.late_demo}`, 1440);
+    check('after the principal allows it, the teacher can complete the earlier lesson and sees until when',
+      (await b.evalJs(`!!document.querySelector('.ui-markset')`)) && (await text('.bs2-alerts .ui-alert__title')).startsWith('Late finalization allowed until'), await text('.bs2-alerts'));
+    await capture('T-02-late-1440.png', 1440);
+    await b.load(`${T}/attendance.php?session=${state.late_demo}`, 390);
+    const a = await audit();
+    check('the late lesson at 390: one h1, no overflow, labelled controls', a.h1.length === 1 && !a.over && !a.unlabeled.length && !a.groups, JSON.stringify(a));
+    await capture('T-02-late-390.png', 390);
+  } else {
+    check('late finalization preview (needs a day after Wednesday)', true, 'skipped: no earlier unfinished lesson this week');
+  }
 
   // Schedule on a phone: one day at a time.
   await b.load(`${T}/schedule.php`, 390);

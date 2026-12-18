@@ -44,7 +44,13 @@ function teacher_assert_writable(PDO $db, array $context, array $facts, array $l
     if ($lesson['revision'] !== $expected) {
         throw new SchoolStateConflict('changed');
     }
-    if ($facts['school_day'] !== $context['today']) {
+    // Future lessons cannot be recorded. A previous day needs the Principal's open late-finalization
+    // permission and a day the calendar confirms as open (owner policy of 2026-12-18, migration 042).
+    if ($facts['school_day'] > $context['today']) {
+        throw new SchoolStateConflict('not_started');
+    }
+    if ($facts['school_day'] < $context['today'] && (teacher_day_status($db, (int) $context['school'], $facts['school_day']) !== 'open'
+        || attendance_late_permission($db, (int) $facts['session_id'], $context['today'], true) === null)) {
         throw new SchoolStateConflict('not_today');
     }
     if (teacher_day_status($db, (int) $context['school'], $facts['school_day']) === 'closed') {
@@ -169,6 +175,7 @@ function teacher_lesson(PDO $db, array $context, int $sessionId): array
             'waiting' => $waiting,
             'no_sms' => teacher_no_sms($db, array_column($lesson['roster'], 'student_id')),
             'today' => $facts['school_day'] === $context['today'],
+            'late' => $facts['school_day'] < $context['today'] ? attendance_late_permission($db, $sessionId, $context['today']) : null,
             'day_status' => teacher_day_status($db, (int) $context['school'], $facts['school_day']),
             'complete' => $lesson['roster'] !== [] && !in_array(null, array_column($lesson['roster'], 'mark'), true),
         ];
@@ -202,7 +209,7 @@ function teacher_save_attendance(PDO $db, array $context, int $sessionId, int $e
         teacher_assert_writable($db, $context, $facts, $lesson, $expected);
         $unmarked = count(array_filter($marks, static fn(?string $m): bool => $m === null));
         $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'draft', $expected, $marks, null);
-        return ['revision' => $revision, 'state' => 'draft', 'marked' => count($marks) - $unmarked, 'unmarked' => $unmarked];
+        return ['revision' => $revision, 'state' => 'draft', 'marked' => count($marks) - $unmarked, 'unmarked' => $unmarked, 'school_day' => $facts['school_day']];
     });
 }
 
@@ -229,6 +236,14 @@ function teacher_finalize_attendance(PDO $db, array $context, int $sessionId, in
             throw new InvalidArgumentException('Every student needs a mark before attendance is final.');
         }
         $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', $expected, $marks, null);
+        if ($facts['school_day'] < $context['today']) {
+            // The permission is used by this final revision; it cannot be used again.
+            $used = school_query($db, 'UPDATE attendance_late_permission SET used_revision=?, used_at=UTC_TIMESTAMP(6)
+                WHERE session_id=? AND open_permission=1 AND valid_until>=?', [$revision, $sessionId, $context['today']])->rowCount();
+            if ($used !== 1) {
+                throw new SchoolStateConflict('not_today');
+            }
+        }
         $counts = array_count_values($marks);
         return ['revision' => $revision, 'state' => 'finalized', 'marked' => count($marks),
             'present' => $counts['present'] ?? 0, 'late' => $counts['late'] ?? 0, 'absent' => $counts['absent'] ?? 0];

@@ -1,0 +1,401 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "the preview teacher signs in and opens the overview",
+      "ok": true,
+      "detail": "Overview"
+    },
+    {
+      "name": "T-01 at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Overview\"]}"
+    },
+    {
+      "name": "T-01 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-01 at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Overview\"]}"
+    },
+    {
+      "name": "T-01 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02 at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02 at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02-saved at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02-saved at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02-saved at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02-saved at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02-later at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02-later at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-02-later at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-02-later at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-06 at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Roster\"]}"
+    },
+    {
+      "name": "T-06 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-06 at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Roster\"]}"
+    },
+    {
+      "name": "T-06 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-06-record at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Haven Ashcombe\"]}"
+    },
+    {
+      "name": "T-06-record at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-06-record at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Haven Ashcombe\"]}"
+    },
+    {
+      "name": "T-06-record at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-07 at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Schedule\"]}"
+    },
+    {
+      "name": "T-07 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-07 at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Schedule\"]}"
+    },
+    {
+      "name": "T-07 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-10 at 1440: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Your account\"]}"
+    },
+    {
+      "name": "T-10 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-10 at 390: 200, one h1, no overflow, labelled controls and radio groups",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Your account\"]}"
+    },
+    {
+      "name": "T-10 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "another teacher's lesson answers 403 with 'You cannot open this class'",
+      "ok": true
+    },
+    {
+      "name": "a student outside the teacher's classes answers 403",
+      "ok": true
+    },
+    {
+      "name": "the counts start from the saved draft: three without a mark",
+      "ok": true,
+      "detail": "{\"present\":23,\"late\":1,\"absent\":1,\"unmarked\":3}"
+    },
+    {
+      "name": "Mark all present fills only the unmarked rows; Late and Absent stay",
+      "ok": true,
+      "detail": "{\"present\":26,\"late\":1,\"absent\":1,\"unmarked\":0}"
+    },
+    {
+      "name": "the save bar counts three unsaved changes",
+      "ok": true,
+      "detail": "3 unsaved changes"
+    },
+    {
+      "name": "Reset asks first",
+      "ok": true,
+      "detail": "3 unsaved marks go back to the last saved ones."
+    },
+    {
+      "name": "Reset returns to the saved marks",
+      "ok": true
+    },
+    {
+      "name": "a search without matches says so; the counts still cover the class",
+      "ok": true
+    },
+    {
+      "name": "with keyboard focus, the focused row is never under the save bar",
+      "ok": true,
+      "detail": "overlap -1px"
+    },
+    {
+      "name": "leaving with unsaved marks opens \"Leave without saving?\"",
+      "ok": true,
+      "detail": "3 marks are not saved and will be lost."
+    },
+    {
+      "name": "Keep marking stays on the page with the marks",
+      "ok": true
+    },
+    {
+      "name": "with the connection lost, \"Attendance not saved\" is announced and the marks stay",
+      "ok": true,
+      "detail": "{\"url\":\"http://localhost:8091/portal/v2/teacher/attendance.php?session=3203\",\"alert\":\"Attendance not saved\",\"role\":\"alert\",\"unmarked\":0,\"dirty\":\"3 unsaved changes\"}"
+    },
+    {
+      "name": "another window saves a draft first",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "\"Someone saved this class first\": their marks load, the unsaved ones stay chosen",
+      "ok": true,
+      "detail": "{\"title\":\"Someone saved this class first\",\"unmarked\":0,\"revision\":\"2\"}"
+    },
+    {
+      "name": "saving again succeeds as a draft, no message sent",
+      "ok": true,
+      "detail": "Attendance saved as a draft 28 students marked at 4:54 PM. Every student has a mark: make attendance final when it is right. No message was sent."
+    },
+    {
+      "name": "every student has a mark: \"Make attendance final?\" opens as a modal dialog with the counts; the lesson is still a draft",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true,\"title\":\"Make attendance final?\",\"text\":\"Class 7B · Period 2: 26 Present, 1 Late, 1 Absent. After this you cannot change a mark; the principal corrects mistakes.\",\"marks\":true}"
+    },
+    {
+      "name": "\"Keep as draft\" closes it; the save bar offers \"Make attendance final\" again",
+      "ok": true
+    },
+    {
+      "name": "an unsaved change hides \"Make attendance final\" (only saved marks can be confirmed)",
+      "ok": true
+    },
+    {
+      "name": "confirming makes it final: \"Attendance is final\", no message sent",
+      "ok": true,
+      "detail": "Attendance is final 28 students at 4:54 PM: 26 Present, 1 Late, 1 Absent. Only the principal can change a mark now. No message was sent. Attendance was already taken Saved by Alex Rivera at 4:54 PM. Ask the principal to correct a mark."
+    },
+    {
+      "name": "the final lesson is read only, with \"Ask for a correction\"",
+      "ok": true
+    },
+    {
+      "name": "\"Ask for a correction\" opens a modal dialog with focus inside",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true}"
+    },
+    {
+      "name": "the browser asks for a reason before sending",
+      "ok": true
+    },
+    {
+      "name": "a request without a reason is refused with a field error",
+      "ok": true,
+      "detail": "Give a reason of up to 500 characters."
+    },
+    {
+      "name": "the request is sent and shown as Waiting",
+      "ok": true
+    },
+    {
+      "name": "Take back withdraws the request; the history keeps it",
+      "ok": true
+    },
+    {
+      "name": "a correction by the principal is visible to the teacher",
+      "ok": true
+    },
+    {
+      "name": "a later lesson is read only and says when it starts",
+      "ok": true
+    },
+    {
+      "name": "an earlier unfinished lesson is read only and says only the principal can allow it",
+      "ok": true,
+      "detail": "Attendance is taken on the day of the lesson This lesson was on Wednesday, 16 December and was not made final. Only your principal can allow you to complete it and make it final late."
+    },
+    {
+      "name": "after the principal allows it, the teacher can complete the earlier lesson and sees until when",
+      "ok": true,
+      "detail": "Late finalization allowed until Friday, 25 December Fictional Principal allowed you to complete this lesson of Wednesday, 16 December and make it final. Reason: Network outage during the lesson (preview)."
+    },
+    {
+      "name": "the late lesson at 390: one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"groups\":0,\"h1\":[\"Take attendance\"]}"
+    },
+    {
+      "name": "T-07 at 390 shows the day tabs and today",
+      "ok": true
+    },
+    {
+      "name": "T-07 at 1440 is one table with day and period headers",
+      "ok": true
+    },
+    {
+      "name": "T-10: a wrong current password is refused with a field error",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "T-01",
+      "width": 1440,
+      "file": "T-01-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-01",
+      "width": 390,
+      "file": "T-01-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-02",
+      "width": 1440,
+      "file": "T-02-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-02",
+      "width": 390,
+      "file": "T-02-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-02-saved",
+      "width": 1440,
+      "file": "T-02-saved-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-02-saved",
+      "width": 390,
+      "file": "T-02-saved-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-02-later",
+      "width": 1440,
+      "file": "T-02-later-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-02-later",
+      "width": 390,
+      "file": "T-02-later-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-06",
+      "width": 1440,
+      "file": "T-06-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-06",
+      "width": 390,
+      "file": "T-06-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-06-record",
+      "width": 1440,
+      "file": "T-06-record-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-06-record",
+      "width": 390,
+      "file": "T-06-record-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-07",
+      "width": 1440,
+      "file": "T-07-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-07",
+      "width": 390,
+      "file": "T-07-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-10",
+      "width": 1440,
+      "file": "T-10-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-10",
+      "width": 390,
+      "file": "T-10-390.png",
+      "status": 200
+    }
+  ]
+}

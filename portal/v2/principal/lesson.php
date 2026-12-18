@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_attendance.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/academic_setup.php';
 
 principal_precheck();
 $context = principal_context(require_role(ROLE_PRINCIPAL));
@@ -21,7 +22,8 @@ $form = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if (!in_array($action, ['correct-mark', 'decide-request'], true) || !principal_csrf_valid($action, $_POST['csrf'] ?? null) || $sessionId === null) {
+    $token = in_array($action, ['allow-late', 'withdraw-late'], true) ? 'late' : $action;
+    if (!in_array($action, ['correct-mark', 'decide-request', 'allow-late', 'withdraw-late'], true) || !principal_csrf_valid($token, $_POST['csrf'] ?? null) || $sessionId === null) {
         http_response_code(400);
         principal_page_start($context, 'Lesson', 'lesson');
         shell_state(['kind' => 'error', 'title' => 'This form has expired', 'text' => 'Open the lesson again and repeat the change.']);
@@ -37,6 +39,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int) ($_POST['revision'] ?? -1));
             principal_redirect($back, 'The mark was corrected. The old mark and your reason are kept.');
         }
+        if ($action === 'allow-late') {
+            $form = ['late' => 1, 'late_reason' => $_POST['late_reason'] ?? ''];
+            $allowed = principal_allow_late_finalization($db, $context, $sessionId, $_POST['late_reason'] ?? null);
+            principal_redirect($back, 'Late finalization allowed until ' . principal_day_label($allowed['valid_until'], 'long')
+                . '. The teacher can now complete the marks and make them final. No message was sent.');
+        }
+        if ($action === 'withdraw-late') {
+            principal_withdraw_late_finalization($db, $context, $sessionId);
+            principal_redirect($back, 'Late finalization withdrawn. Marks saved so far stay a draft.');
+        }
         $request = auth_positive_id($_POST['request'] ?? null) ?? throw new SchoolScopeDenied();
         $decision = is_string($_POST['decision'] ?? null) ? $_POST['decision'] : '';
         $form = ['request' => $request, 'note' => $_POST['note'] ?? ''];
@@ -44,7 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         principal_redirect($back, $decision === 'apply' ? 'The request was applied. The old mark is kept.' : 'The request was declined.');
     } catch (InvalidArgumentException $error) {
         http_response_code(422);
-        $errors[$action === 'correct-mark' ? (str_contains($error->getMessage(), 'reason') ? 'reason' : 'mark') : (str_contains($error->getMessage(), 'Say why') ? 'note' : 'decision')] = $error->getMessage();
+        $errors[match (true) {
+            $action === 'allow-late' => 'late_reason',
+            $action === 'correct-mark' => str_contains($error->getMessage(), 'reason') ? 'reason' : 'mark',
+            default => str_contains($error->getMessage(), 'Say why') ? 'note' : 'decision',
+        }] = $error->getMessage();
     } catch (SchoolStateConflict $error) {
         http_response_code(409);
         $errors['form'] = $error->getMessage() !== '' ? $error->getMessage() : 'The lesson changed. Open it again.';
@@ -103,13 +119,21 @@ foreach ($lesson['waiting'] as $w) {
     }
 }
 $applied = array_values(array_filter($lesson['history'], static fn(array $h): bool => $h['status'] !== 'waiting'));
+// Late finalization (owner policy 2026-12-18): a lesson of a previous confirmed open day that is not final.
+$lessonToday = attendance_lesson_today($lesson['timezone']);
+$pastOpen = !$saved && $lesson['school_day'] < $lessonToday;
+$dayOpen = $pastOpen && academic_day_status($db, (int) $context['school'], $lesson['school_day']) === 'open';
+$latePermission = $pastOpen ? attendance_late_permission($db, (int) $sessionId, $lessonToday) : null;
+$lateHistory = attendance_late_history($db, (int) $sessionId);
+$askLate = $dayOpen && $latePermission === null && (isset($form['late']) || isset($_GET['late']));
+$teacherName = principal_person_name($lesson['teacher_first'], $lesson['teacher_last']);
 
 principal_page_start($context, $title, 'lesson', [
     'hidden' => true,
     'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Attendance', 'href' => principal_url('attendance')], ['label' => $title, 'href' => null]],
     'alerts' => array_values(array_filter([
         ($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null,
-        isset($errors['form']) && $correct === null && $request === null ? ['kind' => 'error', 'title' => $errors['form']] : null,
+        isset($errors['form']) && $correct === null && $request === null && !$askLate ? ['kind' => 'error', 'title' => $errors['form']] : null,
     ])),
 ]);
 ?>
@@ -162,6 +186,44 @@ ui_card_start(['title' => 'Marks', 'id' => 'marks', 'sub' => 'Saved marks. Every
   </div>
   <div class="ui-stack">
 <?php
+if ($pastOpen || $lateHistory !== []) {
+    // Order: what applies now, then earlier permissions (the open one is already in the facts), then the action.
+    ui_card_start(['title' => 'Late finalization', 'id' => 'late', 'sub' => 'For a lesson of an earlier day that is not final']);
+    if ($latePermission !== null) {
+        ui_facts(['Allowed by' => principal_person_name($latePermission['granted_first'], $latePermission['granted_last']),
+            'Until' => principal_day_label($latePermission['valid_until'], 'long'), 'Reason' => $latePermission['reason']]);
+    } elseif ($dayOpen) {
+        echo '<p>' . bs2_e($teacherName . ' can complete these marks and make them final only with your permission. Your name, the time and the reason are recorded.') . '</p>';
+    } elseif ($pastOpen) {
+        echo '<p class="ui-text-muted">This day is not confirmed as an open school day in the calendar, so its attendance cannot be made final late.</p>';
+    }
+    $earlierPermissions = array_values(array_filter($lateHistory,
+        static fn(array $h): bool => $latePermission === null || (int) $h['permission_id'] !== (int) $latePermission['permission_id']));
+    if ($earlierPermissions !== []) {
+        $at = static fn(string $t): string => (new DateTimeImmutable($t, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($lesson['timezone']))->format('j F, g:i A');
+        echo '<ul class="ui-list">';
+        foreach ($earlierPermissions as $h) {
+            ui_list_row(['title' => 'Allowed by ' . principal_person_name($h['granted_first'], $h['granted_last']) . ', ' . $at($h['granted_at']),
+                'detail' => $h['reason'] . ($h['withdrawn_at'] !== null ? ' · Withdrawn by ' . principal_person_name($h['withdrawn_first'], $h['withdrawn_last']) . ', ' . $at($h['withdrawn_at']) : ''),
+                'status' => $h['used_at'] !== null ? ['kind' => 'success', 'label' => 'Made final'] : ($h['withdrawn_at'] !== null ? ['kind' => 'neutral', 'label' => 'Withdrawn']
+                    : ($h['valid_until'] < $lessonToday ? ['kind' => 'neutral', 'label' => 'Expired'] : ['kind' => 'info', 'label' => 'Open']))]);
+        }
+        echo '</ul>';
+    }
+    if ($latePermission !== null) {
+        echo '<form method="post" action="' . bs2_e($here) . '" class="ui-card__foot">';
+        ui_csrf_input('csrf', principal_csrf_token('late'));
+        echo '<input type="hidden" name="action" value="withdraw-late">';
+        ui_button(['label' => 'Withdraw permission', 'variant' => 'secondary']);
+        echo '</form>';
+    } elseif ($dayOpen) {
+        echo '<div class="ui-card__foot">';
+        ui_link_button(['href' => principal_url('lesson', ['session' => $sessionId, 'late' => 1]) . '#late-dialog', 'label' => 'Allow late finalization', 'variant' => 'secondary']);
+        echo '</div>';
+    }
+    ui_card_end();
+}
+
 ui_card_start(['title' => 'Corrections in this lesson', 'id' => 'corrections']);
 if ($applied === []) {
     echo '<p class="ui-text-muted">No mark of this lesson was corrected.</p>';
@@ -235,6 +297,25 @@ if ($request !== null) {
     echo '<div class="ui-dialog__actions">';
     ui_button(['label' => 'Decline', 'variant' => 'secondary', 'name' => 'decision', 'value' => 'decline']);
     ui_button(['label' => 'Apply the change', 'name' => 'decision', 'value' => 'apply']);
+    echo '</div></form>';
+    ui_dialog_end();
+}
+if ($askLate) {
+    $until = (new DateTimeImmutable($lessonToday))->modify('+' . ATTENDANCE_LATE_DAYS . ' days')->format('Y-m-d');
+    ui_dialog_start(['id' => 'late-dialog', 'title' => 'Allow late finalization?', 'return' => $here,
+        'text' => $teacherName . ' can complete the marks of ' . principal_day_label($lesson['school_day'], 'long') . ' and make them final until '
+            . principal_day_label($until, 'long') . '. Your name, the time and the reason are recorded. No message is sent.']);
+    if (isset($errors['form'])) {
+        ui_alert(['kind' => 'error', 'title' => $errors['form']]);
+    }
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
+    ui_csrf_input('csrf', principal_csrf_token('late'));
+    echo '<input type="hidden" name="action" value="allow-late">';
+    ui_field(['id' => 'late_reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'value' => is_string($form['late_reason'] ?? null) ? $form['late_reason'] : '',
+        'placeholder' => 'For example: network outage during the lesson', 'error' => $errors['late_reason'] ?? '']);
+    echo '<div class="ui-dialog__actions">';
+    ui_link_button(['href' => $here, 'label' => 'Cancel', 'variant' => 'secondary']);
+    ui_button(['label' => 'Allow late finalization']);
     echo '</div></form>';
     ui_dialog_end();
 }

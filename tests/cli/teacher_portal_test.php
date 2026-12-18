@@ -150,7 +150,7 @@ try {
     $draft = teacher_save_attendance($db, $context, $now, 0, [$s0 => 'present', $s1 => 'late', $s2 => '']);
     $marks = school_query($db, 'SELECT student_id, mark FROM attendance_session_mark m JOIN attendance_session_revision r ON r.revision_id=m.revision_id
         WHERE r.session_id=? AND r.revision_no=1', [$now])->fetchAll(PDO::FETCH_KEY_PAIR);
-    $check($draft === ['revision' => 1, 'state' => 'draft', 'marked' => 2, 'unmarked' => 1], 'with one student unmarked the save is a draft');
+    $check(array_diff_key($draft, ['school_day' => 1]) === ['revision' => 1, 'state' => 'draft', 'marked' => 2, 'unmarked' => 1], 'with one student unmarked the save is a draft');
     $check(count($marks) === 2 && !isset($marks[$s2]), 'the unmarked student has no mark at all: never recorded as Absent');
 
     // Two people at once: the second save is based on an old version.
@@ -163,7 +163,7 @@ try {
     $check($throws(static fn() => teacher_finalize_attendance($db, $context, $now, 1), InvalidArgumentException::class)
         && $revisions($now) === 1, 'a draft with a student unmarked cannot be made final');
     $complete = teacher_save_attendance($db, $context, $now, 1, [$s0 => 'present', $s1 => 'late', $s2 => 'absent']);
-    $check($complete === ['revision' => 2, 'state' => 'draft', 'marked' => 3, 'unmarked' => 0] && teacher_lesson($db, $context, $now)['complete'],
+    $check(array_diff_key($complete, ['school_day' => 1]) === ['revision' => 2, 'state' => 'draft', 'marked' => 3, 'unmarked' => 0] && teacher_lesson($db, $context, $now)['complete'],
         'when every student has a mark the save is still a draft, ready to be made final');
     $check($conflict(static fn() => teacher_finalize_attendance($db, $context, $now, 1)) === 'changed' && $revisions($now) === 2,
         'confirming an older version is refused as "changed"');
@@ -193,6 +193,50 @@ try {
         && $revisions($later) === 0, 'a lesson that has not started cannot be saved');
     $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_today'
         && $revisions($earlier) === 0, 'attendance of an earlier day is not taken from this page');
+
+    // Late finalization (owner policy 2026-12-18): a previous confirmed open day, with the Principal's permission.
+    $yesterday = $nowLocal->modify('-1 day')->format('Y-m-d');
+    $principalContext = ['viewer' => ['userID' => $principal], 'db' => $db, 'school' => $school];
+    $permissions = static fn(int $session): int => (int) school_query($db, 'SELECT COUNT(*) FROM attendance_late_permission WHERE session_id=?', [$session])->fetchColumn();
+    $check($conflict(static fn() => principal_allow_late_finalization($db, $principalContext, $later, 'Teacher was away.')) !== null
+        && $permissions($later) === 0, 'late finalization cannot be allowed for a lesson of today or later');
+    if (academic_day_status($db, $school, $yesterday) === 'open') {
+        $calendarDays[] = $shut = bs2_fixture_calendar_day($db, $year, $school, $yesterday, 'closed', $tag);
+        $check($conflict(static fn() => principal_allow_late_finalization($db, $principalContext, $earlier, 'Teacher was away.')) !== null
+            && $permissions($earlier) === 0, 'late finalization cannot be allowed for a day the calendar closes');
+        school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [$shut]);
+        $calendarDays = array_values(array_diff($calendarDays, [$shut]));
+        $check($throws(static fn() => principal_allow_late_finalization($db, $principalContext, $earlier, ''), InvalidArgumentException::class)
+            && $permissions($earlier) === 0, 'late finalization needs a reason');
+        $grant = principal_allow_late_finalization($db, $principalContext, $earlier, 'Teacher was away on a trip.');
+        $check($grant['valid_until'] === $nowLocal->modify('+' . ATTENDANCE_LATE_DAYS . ' days')->format('Y-m-d') && teacher_lesson($db, $context, $earlier)['late'] !== null,
+            'the Principal allows late finalization for a week; the teacher sees the permission');
+        $check($conflict(static fn() => principal_allow_late_finalization($db, $principalContext, $earlier, 'Again.')) !== null && $permissions($earlier) === 1,
+            'only one open permission per lesson');
+        $check($throws(static fn() => principal_allow_late_finalization($db, ['viewer' => ['userID' => $teacher]] + $principalContext, $earlier, 'Self.'), Throwable::class)
+            && $permissions($earlier) === 1, 'a teacher cannot allow their own late finalization');
+        principal_withdraw_late_finalization($db, $principalContext, $earlier);
+        $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_today'
+            && $revisions($earlier) === 0, 'after the permission is withdrawn the earlier lesson is closed again');
+        principal_allow_late_finalization($db, $principalContext, $earlier, 'Teacher was away on a trip.');
+        school_query($db, 'UPDATE attendance_late_permission SET valid_until=? WHERE session_id=? AND open_permission=1', [$yesterday, $earlier]);
+        $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'present', $s2 => 'present'])) === 'not_today'
+            && $revisions($earlier) === 0, 'an expired permission allows nothing');
+        $again = principal_allow_late_finalization($db, $principalContext, $earlier, 'Second week for the trip.');
+        $check($permissions($earlier) === 3 && (int) school_query($db, 'SELECT COUNT(*) FROM attendance_late_permission WHERE session_id=? AND withdrawn_at IS NOT NULL', [$earlier])->fetchColumn() === 2,
+            'a new permission closes the expired one; the history keeps every permission');
+        $lateDraft = teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'absent', $s2 => 'late']);
+        $check($lateDraft['state'] === 'draft' && $lateDraft['school_day'] === $yesterday, 'with the permission the teacher saves the earlier lesson as a draft');
+        $lateFinal = teacher_finalize_attendance($db, $context, $earlier, 1);
+        $used = school_query($db, 'SELECT used_revision, used_at FROM attendance_late_permission WHERE permission_id=?', [$again['permission']])->fetch(PDO::FETCH_ASSOC);
+        $check($lateFinal['state'] === 'finalized' && (int) $used['used_revision'] === $lateFinal['revision'] && $used['used_at'] !== null,
+            'the teacher makes it final late; the permission records the final revision and is used up');
+        $check($conflict(static fn() => teacher_save_attendance($db, $context, $earlier, 2, [$s0 => 'absent', $s1 => 'absent', $s2 => 'late'])) === 'finalized'
+            && $conflict(static fn() => principal_allow_late_finalization($db, $principalContext, $earlier, 'Once more.')) !== null,
+            'once final the lesson is read-only and no new permission can be given');
+    } else {
+        echo 'SKIP late finalization: yesterday is not an open day in the current calendar' . PHP_EOL;
+    }
 
     // School closures through Codex's academic_day_status() (approved calendar policy, 2026-12-17).
     $calendarDays[] = $closure = bs2_fixture_calendar_day($db, $year, $school, $context['today'], 'closed', $tag);
@@ -286,6 +330,7 @@ try {
 } finally {
     if ($sessions !== []) {
         $in = implode(',', array_map('intval', $sessions));
+        $db->exec("DELETE FROM attendance_late_permission WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_correction WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_session_mark WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_session_revision WHERE session_id IN ($in)");

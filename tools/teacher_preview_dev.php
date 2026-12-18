@@ -5,6 +5,8 @@ declare(strict_types=1);
  * V2-04 preview data for the Teacher screens, in baltimoreschool_dev only, under the shared lock.
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php up     add a fictional week of lessons for qa-teacher
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php down   remove everything that "up" added
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php allow-late   the QA principal allows late finalization of
+ *       the earlier unfinished lesson (Wednesday, Period 4), through principal_allow_late_finalization()
  *
  * Writes only through the approved services where they exist: intake_verified_session() for lessons,
  * write_attendance_revision() for marks, teacher_request_correction() and principal_correct_mark()
@@ -55,6 +57,7 @@ if ($command === 'down') {
     $sessions = array_map('intval', $s['sessions'] ?? []);
     if ($sessions !== []) {
         $in = implode(',', $sessions);
+        $db->exec("DELETE FROM attendance_late_permission WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_correction WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_session_mark WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_session_revision WHERE session_id IN ($in)");
@@ -81,8 +84,21 @@ if ($command === 'down') {
     echo "Preview data removed.\n";
     exit(0);
 }
+if ($command === 'allow-late') {
+    $s = is_file($state) ? json_decode((string) file_get_contents($state), true, 8, JSON_THROW_ON_ERROR) : [];
+    if (empty($s['late_demo'])) {
+        fwrite(STDERR, "No earlier unfinished lesson in the preview (it needs a day after Wednesday).\n");
+        exit(1);
+    }
+    $principal = $id('qa-principal@example.test');
+    $school = (int) (school_current_period($db, 'principal', $principal)['school_id'] ?? 0);
+    $grant = principal_allow_late_finalization($db, ['viewer' => ['userID' => $principal], 'db' => $db, 'school' => $school],
+        (int) $s['late_demo'], 'Network outage during the lesson (preview).');
+    echo "Late finalization allowed until {$grant['valid_until']}.\n";
+    exit(0);
+}
 if ($command !== 'up') {
-    fwrite(STDERR, "Usage: teacher_preview_dev.php up|down\n");
+    fwrite(STDERR, "Usage: teacher_preview_dev.php up|down|allow-late\n");
     exit(2);
 }
 if (is_file($state) || is_file(app_root() . '/storage/dev/principal-preview.json')) {
@@ -213,6 +229,10 @@ foreach ($lessons as $dayNumber => $plan) {
             $write($l['id'], 'draft', $l['roster'], $dayNumber, 3);            // running now: a draft, 3 without a mark
         } elseif ($dayNumber === 3 && $slot === 'Period 4') {
             $write($l['id'], 'draft', $l['roster'], $dayNumber, 2);            // an earlier day left unfinished
+            if ($today > 3) {
+                $record['late_demo'] = $l['id'];
+                $save();
+            }
         } else {
             $write($l['id'], 'finalized', $l['roster'], $dayNumber + strlen($slot));
         }

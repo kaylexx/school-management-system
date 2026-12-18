@@ -41,6 +41,7 @@ if ($command === 'down') {
     $sessions = array_map('intval', $s['sessions'] ?? []);
     if ($sessions !== []) {
         $in = implode(',', $sessions);
+        $db->exec("DELETE FROM attendance_late_permission WHERE session_id IN ($in)");
         $db->exec("DELETE FROM attendance_correction WHERE session_id IN ($in)");
     }
     if (!empty($s['period'])) {

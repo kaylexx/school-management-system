@@ -1,0 +1,499 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "QA principal signs in",
+      "ok": true,
+      "detail": "/portal/v2/account-home.php"
+    },
+    {
+      "name": "P-01 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Principal Dashboard\"],\"small\":0,\"title\":\"Principal Dashboard: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-01 at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-01 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Principal Dashboard\"],\"small\":0,\"title\":\"Principal Dashboard: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-01 at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-03 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Attendance\"],\"small\":0,\"title\":\"Attendance: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-03 at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-03 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Attendance\"],\"small\":0,\"title\":\"Attendance: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-03 at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-03-lesson at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Class 7B · Science\"],\"small\":0,\"title\":\"Class 7B, Period 2: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-03-lesson at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-03-lesson at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Class 7B · Science\"],\"small\":0,\"title\":\"Class 7B, Period 2: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-03-lesson at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-07 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Students\"],\"small\":0,\"title\":\"Students: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-07 at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-07 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Students\"],\"small\":0,\"title\":\"Students: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-07 at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-07-record at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Student\"],\"small\":0,\"title\":\"Fictional Student: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-07-record at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-07-record at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Student\"],\"small\":0,\"title\":\"Fictional Student: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-07-record at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-08 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Teachers\"],\"small\":0,\"title\":\"Teachers: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08 at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-08 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Teachers\"],\"small\":0,\"title\":\"Teachers: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08 at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-08-record at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Blair Lindenfield\"],\"small\":0,\"title\":\"Blair Lindenfield: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08-record at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-08-record at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Blair Lindenfield\"],\"small\":0,\"title\":\"Blair Lindenfield: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08-record at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-11 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Your account\"],\"small\":0,\"title\":\"Your account: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-11 at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-11 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Your account\"],\"small\":0,\"title\":\"Your account: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-11 at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "lesson.php?session=999999 answers 404 with the not-found state",
+      "ok": true,
+      "detail": "This lesson is not available"
+    },
+    {
+      "name": "student.php?id=1 answers 404 with the not-found state",
+      "ok": true,
+      "detail": "This student is not available"
+    },
+    {
+      "name": "teacher.php?id=1 answers 404 with the not-found state",
+      "ok": true,
+      "detail": "This teacher is not available"
+    },
+    {
+      "name": "P-03 lists the waiting request with a link to its lesson",
+      "ok": true,
+      "detail": "/portal/v2/principal/lesson.php?session=3189&request=254"
+    },
+    {
+      "name": "the request dialog opens as a modal with focus inside",
+      "ok": true,
+      "detail": "{\"open\":true,\"ready\":true,\"focus\":true}"
+    },
+    {
+      "name": "applying the request returns to the lesson with a notice",
+      "ok": true,
+      "detail": "The request was applied. The old mark is kept."
+    },
+    {
+      "name": "the corrected mark and its history are shown",
+      "ok": true
+    },
+    {
+      "name": "a correction without a reason is refused and tied to the field",
+      "ok": true,
+      "detail": "Give a reason of up to 500 characters."
+    },
+    {
+      "name": "a correction with a reason is saved",
+      "ok": true,
+      "detail": "The mark was corrected. The old mark and your reason are kept."
+    },
+    {
+      "name": "the saved mark now reads Absent",
+      "ok": true
+    },
+    {
+      "name": "a correction with a forged form token is refused",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "an earlier lesson that is not final offers \"Allow late finalization\"",
+      "ok": true,
+      "detail": "[\"3190\"]"
+    },
+    {
+      "name": "the late finalization dialog opens as a modal with focus inside",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true}"
+    },
+    {
+      "name": "allowing late finalization without a reason is refused and tied to the field",
+      "ok": true,
+      "detail": "Give a reason of up to 500 characters."
+    },
+    {
+      "name": "with a reason the teacher is allowed to finish late, with a date",
+      "ok": true,
+      "detail": "Late finalization allowed until Friday, 25 December. The teacher can now complete the marks and make them final. No message was sent."
+    },
+    {
+      "name": "the card shows who allowed it, until when and why",
+      "ok": true
+    },
+    {
+      "name": "the principal can withdraw the permission; the history keeps it",
+      "ok": true,
+      "detail": "Late finalization withdrawn. Marks saved so far stay a draft."
+    },
+    {
+      "name": "P-03 lesson with the late card at 390: one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Class 7C · History\"],\"small\":0,\"title\":\"Class 7C, Period 4: Baltimore Schools\"}"
+    },
+    {
+      "name": "Turn off at 390: \"Turn off this account?\" says records stay",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"Turn off this account?\",\"text\":\"Fictional Student can no longer sign in. Records stay.\",\"over\":false}"
+    },
+    {
+      "name": "Turn off at 1440: \"Turn off this account?\" says records stay",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"Turn off this account?\",\"text\":\"Fictional Student can no longer sign in. Records stay.\",\"over\":false}"
+    },
+    {
+      "name": "turning off without a reason is refused",
+      "ok": true,
+      "detail": "Nothing was changed Choose why the account is turned off."
+    },
+    {
+      "name": "the account is turned off with a notice",
+      "ok": true,
+      "detail": "Fictional Student can no longer sign in. Records stay. / Turned off"
+    },
+    {
+      "name": "turning on asks first: \"Turn on this account?\"",
+      "ok": true
+    },
+    {
+      "name": "the account is on again",
+      "ok": true,
+      "detail": "Fictional Student can sign in again."
+    },
+    {
+      "name": "Administration opens from the navigation under Management",
+      "ok": true
+    },
+    {
+      "name": "Invite teacher at 390: the dialog opens with first name, last name and email",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"Invite teacher\",\"fields\":[\"First name\",\"Last name\",\"Email address\"],\"over\":false}"
+    },
+    {
+      "name": "Invite teacher at 1440: the dialog opens with first name, last name and email",
+      "ok": true,
+      "detail": "{\"open\":true,\"title\":\"Invite teacher\",\"fields\":[\"First name\",\"Last name\",\"Email address\"],\"over\":false}"
+    },
+    {
+      "name": "a real-looking address is refused and nothing is sent",
+      "ok": true,
+      "detail": "Invitation not requested Enter a fictional email address."
+    },
+    {
+      "name": "a valid request returns to Teachers with a notice",
+      "ok": true,
+      "detail": "Invitation requested for Priya Anand. The district office checks it and sends it; its state is shown below."
+    },
+    {
+      "name": "the request is listed as Waiting",
+      "ok": true
+    },
+    {
+      "name": "a second request for a waiting address is refused",
+      "ok": true,
+      "detail": "Invitation not requested An invitation request for this address is already pending."
+    },
+    {
+      "name": "an invitation with a forged form token is refused",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "name": "the invite flow logs no script error or CSP violation (the expected 400/409 responses aside)",
+      "ok": true,
+      "detail": "Failed to load resource: the server responded with a status of 409 (Conflict) | Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "name": "P-11 refuses an empty first name, tied to the field",
+      "ok": true,
+      "detail": "Enter your first name."
+    },
+    {
+      "name": "P-11 refuses a wrong current password and keeps the session",
+      "ok": true,
+      "detail": "The current password is not right."
+    },
+    {
+      "name": "after sign-out the dashboard is closed",
+      "ok": true,
+      "detail": "/portal/index.php"
+    }
+  ],
+  "screens": [
+    {
+      "name": "P-01",
+      "width": 1440,
+      "file": "P-01-1440.png",
+      "status": 200,
+      "h1": [
+        "Principal Dashboard"
+      ]
+    },
+    {
+      "name": "P-01",
+      "width": 390,
+      "file": "P-01-390.png",
+      "status": 200,
+      "h1": [
+        "Principal Dashboard"
+      ]
+    },
+    {
+      "name": "P-03",
+      "width": 1440,
+      "file": "P-03-1440.png",
+      "status": 200,
+      "h1": [
+        "Attendance"
+      ]
+    },
+    {
+      "name": "P-03",
+      "width": 390,
+      "file": "P-03-390.png",
+      "status": 200,
+      "h1": [
+        "Attendance"
+      ]
+    },
+    {
+      "name": "P-03-lesson",
+      "width": 1440,
+      "file": "P-03-lesson-1440.png",
+      "status": 200,
+      "h1": [
+        "Class 7B · Science"
+      ]
+    },
+    {
+      "name": "P-03-lesson",
+      "width": 390,
+      "file": "P-03-lesson-390.png",
+      "status": 200,
+      "h1": [
+        "Class 7B · Science"
+      ]
+    },
+    {
+      "name": "P-07",
+      "width": 1440,
+      "file": "P-07-1440.png",
+      "status": 200,
+      "h1": [
+        "Students"
+      ]
+    },
+    {
+      "name": "P-07",
+      "width": 390,
+      "file": "P-07-390.png",
+      "status": 200,
+      "h1": [
+        "Students"
+      ]
+    },
+    {
+      "name": "P-07-record",
+      "width": 1440,
+      "file": "P-07-record-1440.png",
+      "status": 200,
+      "h1": [
+        "Fictional Student"
+      ]
+    },
+    {
+      "name": "P-07-record",
+      "width": 390,
+      "file": "P-07-record-390.png",
+      "status": 200,
+      "h1": [
+        "Fictional Student"
+      ]
+    },
+    {
+      "name": "P-08",
+      "width": 1440,
+      "file": "P-08-1440.png",
+      "status": 200,
+      "h1": [
+        "Teachers"
+      ]
+    },
+    {
+      "name": "P-08",
+      "width": 390,
+      "file": "P-08-390.png",
+      "status": 200,
+      "h1": [
+        "Teachers"
+      ]
+    },
+    {
+      "name": "P-08-record",
+      "width": 1440,
+      "file": "P-08-record-1440.png",
+      "status": 200,
+      "h1": [
+        "Blair Lindenfield"
+      ]
+    },
+    {
+      "name": "P-08-record",
+      "width": 390,
+      "file": "P-08-record-390.png",
+      "status": 200,
+      "h1": [
+        "Blair Lindenfield"
+      ]
+    },
+    {
+      "name": "P-11",
+      "width": 1440,
+      "file": "P-11-1440.png",
+      "status": 200,
+      "h1": [
+        "Your account"
+      ]
+    },
+    {
+      "name": "P-11",
+      "width": 390,
+      "file": "P-11-390.png",
+      "status": 200,
+      "h1": [
+        "Your account"
+      ]
+    },
+    {
+      "name": "P-07-turn-off",
+      "width": 390,
+      "file": "P-07-turn-off-390.png"
+    },
+    {
+      "name": "P-07-turn-off",
+      "width": 1440,
+      "file": "P-07-turn-off-1440.png"
+    },
+    {
+      "name": "P-08-invite",
+      "width": 390,
+      "file": "P-08-invite-390.png"
+    },
+    {
+      "name": "P-08-invite",
+      "width": 1440,
+      "file": "P-08-invite-1440.png"
+    },
+    {
+      "name": "P-08-invited",
+      "width": 1440,
+      "file": "P-08-invited-1440.png"
+    }
+  ]
+}

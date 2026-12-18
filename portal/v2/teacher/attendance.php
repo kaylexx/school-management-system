@@ -53,7 +53,7 @@ $conflictText = static function (string $code, ?array $lesson) use ($context): a
         'calendar_unconfirmed' => ['kind' => 'info', 'title' => 'Attendance cannot be made final yet',
             'text' => 'The school calendar for this day is not confirmed. Your marks stay saved as a draft; make them final once the district office confirms the calendar.'],
         default => ['kind' => 'info', 'title' => 'Attendance is taken on the day of the lesson',
-            'text' => 'Nothing was saved. Ask the principal to correct a mark of an earlier day.'],
+            'text' => 'Nothing was saved. An earlier day can be completed only while your principal allows late finalization.'],
     };
 };
 
@@ -90,12 +90,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 . teacher_clock(gmdate('Y-m-d H:i:s'), $context['timezone']) . '. '
                 . ($result['unmarked'] > 0
                     ? $result['unmarked'] . ' still ' . ($result['unmarked'] === 1 ? 'has' : 'have') . ' no mark. '
-                    : 'Every student has a mark' . (teacher_day_status($db, (int) $context['school'], $context['today']) === 'open'
-                        ? ': make attendance final when it is right. ' : '. It can be made final once the school calendar for today is confirmed. '))
+                    : 'Every student has a mark' . (teacher_day_status($db, (int) $context['school'], $result['school_day']) === 'open'
+                        ? ': make attendance final when it is right. ' : '. It can be made final once the school calendar for the day is confirmed. '))
                 . 'No message was sent.';
             teacher_flash('Attendance saved as a draft', $text);
             // A complete draft opens the confirmation at once; it can also be opened later from the save bar.
-            $open = teacher_day_status($db, (int) $context['school'], $context['today']) === 'open';
+            $open = teacher_day_status($db, (int) $context['school'], $result['school_day']) === 'open';
             $next = $result['unmarked'] === 0 && $open ? teacher_url('attendance', ['session' => $sessionId, 'final' => 1]) . '#final-dialog' : $back;
             if ($fetch) {
                 $answer(200, ['ok' => true, 'redirect' => $next]);
@@ -228,7 +228,9 @@ try {
 
 $final = $lesson['state'] === 'finalized';
 $closed = $lesson['day_status'] === 'closed';
-$editable = !$final && $lesson['today'] && $lesson['started'] && !$closed;
+// A previous day is editable only under the Principal's open late-finalization permission on a confirmed open day.
+$late = !$lesson['today'] && $lesson['school_day'] < $context['today'] && $lesson['late'] !== null && $lesson['day_status'] === 'open';
+$editable = !$final && ($lesson['today'] || $late) && $lesson['started'] && !$closed;
 // A complete saved draft can be made final; the confirmation opens with ?final=1 (or again after a refused attempt).
 $finalizable = $editable && $lesson['state'] === 'draft' && $lesson['complete'] && $lesson['day_status'] === 'open';
 // Approved calendar policy: on a day without a confirmed calendar, drafts only, with the reason shown.
@@ -269,9 +271,16 @@ if ($conflict !== null) {
 } elseif ($closed) {
     $alerts[] = $conflictText('closed', null);
     $alerts[count($alerts) - 1]['text'] = 'Attendance is not taken on a closed day. The calendar is kept by the district office.';
+} elseif ($late) {
+    $alerts[] = ['kind' => 'info', 'title' => 'Late finalization allowed until ' . principal_day_label($lesson['late']['valid_until'], 'long'),
+        'text' => principal_person_name($lesson['late']['granted_first'], $lesson['late']['granted_last']) . ' allowed you to complete this lesson of '
+            . principal_day_label($lesson['school_day'], 'long') . ' and make it final. Reason: ' . $lesson['late']['reason']];
+} elseif ($lesson['school_day'] > $context['today']) {
+    $alerts[] = ['kind' => 'info', 'title' => 'This lesson is on ' . principal_day_label($lesson['school_day'], 'long'),
+        'text' => 'Attendance is taken once the lesson has started.'];
 } elseif (!$lesson['today']) {
     $alerts[] = ['kind' => 'info', 'title' => 'Attendance is taken on the day of the lesson',
-        'text' => 'This lesson was on ' . principal_day_label($lesson['school_day'], 'long') . ' and was not finished. Ask the principal about missing marks.'];
+        'text' => 'This lesson was on ' . principal_day_label($lesson['school_day'], 'long') . ' and was not made final. Only your principal can allow you to complete it and make it final late.'];
 } elseif (!$lesson['started']) {
     $alerts[] = ['kind' => 'info', 'title' => 'This lesson starts at ' . teacher_clock($lesson['starts_at'], $lesson['timezone']),
         'text' => 'You can take attendance once it has started.'];

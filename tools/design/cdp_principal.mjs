@@ -95,6 +95,38 @@ try {
     body: 'action=correct-mark&csrf=' + 'a'.repeat(64) + '&student=1&mark=present&reason=x&revision=0' }).then((r) => r.status)`);
   check('a correction with a forged form token is refused', forged === 400, String(forged));
 
+  // Late finalization (owner policy 2026-12-18) on the earlier lesson that was never marked.
+  await b.load(`${P}/attendance.php`, 1440);
+  const lessonIds = await b.evalJs(`[...new Set([...document.querySelectorAll('a[href*="lesson.php?session="]')].map((a) => a.href.split('session=')[1].split(/[&#]/)[0]))]`);
+  let lateId = '';
+  for (const id of lessonIds) {
+    await b.load(`${P}/lesson.php?session=${id}`, 1440);
+    if (await b.evalJs(`!!document.querySelector('a[href*="late=1"]')`)) { lateId = id; break; }
+  }
+  check('an earlier lesson that is not final offers "Allow late finalization"', lateId !== '', JSON.stringify(lessonIds));
+  if (lateId) {
+    await b.load(`${P}/lesson.php?session=${lateId}&late=1`, 390);
+    const lateModal = await b.evalJs(`(() => { const d = document.querySelector('#late-dialog'); return { open: !!d?.open, focus: d?.contains(document.activeElement) }; })()`);
+    check('the late finalization dialog opens as a modal with focus inside', lateModal.open && lateModal.focus, JSON.stringify(lateModal));
+    await b.shot(join(outDir, 'P-03-late-dialog-390.png'), false);
+    await b.evalJs(`document.querySelector('#late_reason').removeAttribute('required')`);
+    await b.navigating(`document.querySelector('#late-dialog form button[type=submit]').click()`);
+    check('allowing late finalization without a reason is refused and tied to the field', (await status()) === 422
+      && (await b.evalJs(`document.querySelector('#late_reason')?.getAttribute('aria-invalid') === 'true'`)), await text('#late_reason-error'));
+    await b.setValue('#late_reason', 'Network outage during the lesson (fictional).');
+    await b.navigating(`document.querySelector('#late-dialog form button[type=submit]').click()`);
+    check('with a reason the teacher is allowed to finish late, with a date', (await text('.ui-alert__title')).startsWith('Late finalization allowed until'), await text('.ui-alert__title'));
+    check('the card shows who allowed it, until when and why', await b.evalJs(`(() => { const c = document.getElementById('late-title')?.closest('section')?.textContent || ''; return c.includes('Allowed by') && c.includes('Network outage'); })()`));
+    await b.shot(join(outDir, 'P-03-late-1440.png'));
+    await b.navigating(`document.querySelector('input[name=action][value=withdraw-late]').form.querySelector('button').click()`);
+    check('the principal can withdraw the permission; the history keeps it', (await text('.ui-alert__title')).startsWith('Late finalization withdrawn')
+      && (await b.evalJs(`(document.getElementById('late-title')?.closest('section')?.textContent || '').includes('Withdrawn')`)), await text('.ui-alert__title'));
+    await b.load(`${P}/lesson.php?session=${lateId}`, 390);
+    const la = await audit();
+    check('P-03 lesson with the late card at 390: one h1, no overflow, labelled controls', la.h1.length === 1 && !la.over && !la.unlabeled.length, JSON.stringify(la));
+    await b.shot(join(outDir, 'P-03-late-390.png'));
+  }
+
   // P-07 record: turn the student's account off, then on again (the preview tool's "down" undoes both).
   const studentPage = pages.find(([n]) => n === 'P-07-record')[1];
   for (const width of [390, 1440]) {
