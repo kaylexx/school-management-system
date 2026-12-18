@@ -145,10 +145,14 @@ function school_review(PDO $db, int $actor, int $request, string $decision, stri
         });
 }
 
-function school_parent_children(PDO $db, int $parent, ?int $student): array
+function school_parent_children(PDO $db, int $parent, ?int $student, ?int $school = null): array
 {
     $filter = $student === null ? '' : ' AND child.userID=?';
     $parameters = $student === null ? [$parent] : [$parent, $student];
+    if ($school !== null) {
+        $filter .= ' AND p.school_id=?';
+        $parameters[] = $school;
+    }
     return school_query($db, "SELECT child.userID AS studentID, child.firstName, child.surName, s.schoolName
       FROM parent_link_requests r
       JOIN parent_relationship_verification v ON v.request_id=r.requestID AND v.decision='approved' AND v.revoked_at IS NULL

@@ -9,12 +9,16 @@ declare(strict_types=1);
  * shell_start([
  *   'title'    => 'Attendance',
  *   'portal'   => 'principal',           // admin | principal | teacher | parent | student
- *   'person'   => ['name' => …, 'role_label' => …, 'school_label' => … | null],
+ *   'person'   => ['name' => …, 'role_label' => …, 'school_label' => … | null, 'account_href' => … | null],
  *   'nav'      => [['label' => 'Daily work', 'items' => [
  *                    ['key' => …, 'label' => …, 'href' => …, 'icon' => …, 'current' => bool, 'count' => int|null]]]],
  *   'home'     => href | null,            // where the brand lockup leads (the portal home)
  *   'sign_out' => ['action' => …, 'csrf_field' => 'csrf', 'csrf_token' => …] | null,
- *   'header'   => ['description' => …, 'actions' => [ui_link_button() values], 'back' => link | null],
+ *   'header'   => ['description' => …, 'actions' => [ui_link_button() values], 'back' => link | null,
+ *                  'tools' => callable | null,       // extra controls at the end of the title row (a period picker)
+ *                  'breadcrumbs' => [['label' => …, 'href' => … | null], …] | null,
+ *                  'hidden' => bool],                // the page renders its own h1 (record and lesson pages)
+ *   'css'      => ['css/bs2-portal.css', …],         // extra shared stylesheets under public/assets/bs2/
  *   'alerts'   => [ui_alert() values],
  *   'density'  => null | 'compact',
  * ]);
@@ -117,16 +121,20 @@ function shell_start(array $o): void
     $name = trim((string) ($person['name'] ?? ''));
     $role = trim((string) ($person['role_label'] ?? ''));
     $school = trim((string) ($person['school_label'] ?? ''));
+    $accountHref = isset($person['account_href']) && $person['account_href'] !== null ? (string) $person['account_href'] : null;
     $home = isset($o['home']) && $o['home'] !== null ? (string) $o['home'] : null;
     $header = (array) ($o['header'] ?? []);
     $description = trim((string) ($header['description'] ?? ''));
     $back = $header['back'] ?? null;
     $actions = (array) ($header['actions'] ?? []);
+    $tools = isset($header['tools']) && is_callable($header['tools']) ? $header['tools'] : null;
+    $crumbs = array_values(array_filter((array) ($header['breadcrumbs'] ?? []), static fn($c): bool => is_array($c) && isset($c['label'])));
     $hasForm = is_array($o['sign_out'] ?? null);
     $density = ($o['density'] ?? null) === 'compact' ? 'compact' : null;
 
     bs2_headers($hasForm, true);
-    bs2_document_start($title, ['css/bs2-shell.css'], 'bs2-app bs2-app--' . $portal, $density);
+    $css = array_values(array_unique(array_merge(['css/bs2-shell.css'], array_map('strval', (array) ($o['css'] ?? [])))));
+    bs2_document_start($title, $css, 'bs2-app bs2-app--' . $portal, $density);
     ?>
 <div class="bs2-shell">
   <aside class="bs2-sidebar">
@@ -136,12 +144,8 @@ function shell_start(array $o): void
   <header class="bs2-topbar">
     <button class="bs2-icon-btn bs2-menu-btn" type="button" aria-label="Open navigation" aria-controls="bs2-drawer" aria-expanded="false" data-bs2-drawer-open><?= bs2_icon_svg('menu') ?></button>
     <div class="bs2-context">
-<?php if ($school !== ''): ?>
       <span class="bs2-tile bs2-tile--neutral bs2-wide-only" aria-hidden="true"><?= bs2_icon_svg('school') ?></span>
-      <p class="bs2-context__text"><strong><?= bs2_e($school) ?></strong><small><span class="bs2-wide-only">School workspace</span><span class="bs2-narrow-only"><?= bs2_e($portalLabel) ?></span></small></p>
-<?php else: ?>
-      <p class="bs2-context__text"><strong><?= bs2_e($portalLabel) ?></strong></p>
-<?php endif; ?>
+      <p class="bs2-context__text"><strong><?= bs2_e($school !== '' ? $school : 'Baltimore Schools') ?></strong><small><?= bs2_e($portalLabel) ?></small></p>
     </div>
 <?php if ($name !== ''): ?>
     <details class="bs2-account-chip">
@@ -153,11 +157,23 @@ function shell_start(array $o): void
       <div class="bs2-account-chip__panel">
         <p><strong><?= bs2_e($name) ?></strong></p>
         <p><?= bs2_e(implode(' · ', array_filter([$role, $school]))) ?></p>
+<?php if ($accountHref !== null): ?>
+        <p><a href="<?= bs2_e(bs2_href($accountHref)) ?>">Your account</a></p>
+<?php endif; ?>
       </div>
     </details>
 <?php endif; ?>
   </header>
   <main id="main" class="bs2-main" tabindex="-1">
+<?php if ($crumbs !== []): ?>
+    <nav class="bs2-breadcrumbs" aria-label="Breadcrumb"><ol>
+<?php foreach ($crumbs as $i => $crumb):
+            $last = $i === count($crumbs) - 1; ?>
+      <li><?php if (!$last && isset($crumb['href']) && $crumb['href'] !== null): ?><a href="<?= bs2_e(bs2_href((string) $crumb['href'])) ?>"><?= bs2_e((string) $crumb['label']) ?></a><?= bs2_icon_svg('chevron-right', null, 14) ?><?php else: ?><span aria-current="page"><?= bs2_e((string) $crumb['label']) ?></span><?php endif; ?></li>
+<?php endforeach; ?>
+    </ol></nav>
+<?php endif; ?>
+<?php if (empty($header['hidden'])): ?>
     <div class="bs2-page-header">
 <?php if (is_array($back) && isset($back['href'], $back['label'])): ?>
       <a class="bs2-back" href="<?= bs2_e(bs2_href((string) $back['href'])) ?>"><?= bs2_icon_svg('chevron-left') ?><span><?= bs2_e((string) $back['label']) ?></span></a>
@@ -169,15 +185,19 @@ function shell_start(array $o): void
           <p class="bs2-page-header__description"><?= bs2_e($description) ?></p>
 <?php endif; ?>
         </div>
-<?php if ($actions !== []): ?>
+<?php if ($actions !== [] || $tools !== null): ?>
         <div class="bs2-page-header__actions">
 <?php foreach ($actions as $action) {
             ui_link_button((array) $action);
+        }
+        if ($tools !== null) {
+            $tools();
         } ?>
         </div>
 <?php endif; ?>
       </div>
     </div>
+<?php endif; ?>
 <?php if (($o['alerts'] ?? []) !== []): ?>
     <div class="bs2-alerts">
 <?php foreach ($o['alerts'] as $alert) {

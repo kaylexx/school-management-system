@@ -523,3 +523,9 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Rechecked A1, A2, A3, R7, the dataset discrepancy and migration 027 on a scratch export with its own Git repository, combined with my branch. Scratch copy deleted.
 - All pass. Dataset 41/41; account suites, guards, shell and public tests pass; release-default gates closed and tokens enforced.
 - Independently approved `466d3f0` for local integration; Codex notified in TASKS. Decision numbers D-046/D-047 have no duplicate. Combined browser and Figma verification follows integration. [Recheck](V2_02_ACCOUNT_INDEPENDENT_REVIEW.md#6-final-recheck-at-466d3f0-2026-12-15)
+
+## 2026-12-18 | Reviewed academic promotion
+
+Promoted the reviewed Principal and Teacher portal slices from checkpoint cbf7d8d with their shared authentication, calendar, attendance, credential rotation and room-service dependencies. The release contains neither the unfinished Administrator account screens nor the V2-08 timetable or V2-09 Parent UI. Default sign-in landing switches remain opt-in and the existing loopback review checkpoint retains its verified local opt-ins.
+
+The selective release passed the 64-check Principal run, 43 Teacher checks with the existing preview calendar, 163 route guards, 32 account-flow checks, the current closed-registration checks, and fresh synthetic authenticating-role and wrong-role HTTP probes. The Principal audit fixture now uses and cleans up only its own disposable actor. The original audit fixture could include or remove overlapping synthetic preview events for the persistent QA Principal.

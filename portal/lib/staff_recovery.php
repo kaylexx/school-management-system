@@ -19,7 +19,7 @@ function recovery_budget(PDO $db, string $key, int $limit): bool
 function recoverable_staff(PDO $db, string $email): ?array
 {
     return school_query($db, 'SELECT u.userID,u.email,u.auth_epoch FROM usertable u
-        WHERE u.email=? AND u.categoryID IN (1,2,3) AND u.email_verified=1
+        WHERE u.email=? AND u.categoryID IN (1,2,3) AND u.email_verified=1 AND u.account_disabled=0
         AND (u.categoryID=2 AND EXISTS(SELECT 1 FROM staff_activation_invitation i
            WHERE i.target_id=u.userID AND i.consumed_at IS NOT NULL AND BINARY i.email=BINARY u.email)
         OR EXISTS(SELECT 1 FROM verified_staff_recovery_channel c

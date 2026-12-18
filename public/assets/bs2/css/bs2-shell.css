@@ -230,6 +230,7 @@
   white-space: nowrap;
 }
 .bs2-account-chip__panel p + p { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.bs2-account-chip__panel a { display: inline-flex; align-items: center; min-height: var(--bs2-control-minimum-target); margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-label-strong); color: var(--bs2-text-link); }
 
 /* Content and page header (board 9.1) */
 .bs2-main {

@@ -110,6 +110,26 @@ function current_user(): ?array
     return auth_session_identity()['user'];
 }
 
+/** Executing script below portal/, resolved from the server's filesystem path. */
+function auth_portal_script(): ?string
+{
+    $portal = realpath(dirname(__DIR__));
+    $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    if ($portal === false || $script === false) {
+        return null;
+    }
+    $prefix = rtrim(str_replace('\\','/',$portal),'/') . '/';
+    $path = str_replace('\\','/',$script);
+    $matches = PHP_OS_FAMILY === 'Windows' ? stripos($path,$prefix) === 0 : str_starts_with($path,$prefix);
+    return $matches ? substr($path,strlen($prefix)) : null;
+}
+
+function auth_portal_location(string $target): string
+{
+    $script = auth_portal_script();
+    return ($script === null ? '../' : str_repeat('../',substr_count($script,'/'))) . $target;
+}
+
 function auth_deny(string $error, string $mode): never
 {
     header('Cache-Control: no-store');
@@ -120,8 +140,20 @@ function auth_deny(string $error, string $mode): never
         exit;
     }
 
-    // Both Batch 01B consumers live one level under portal/.
-    header('Location: ../index.php', true, 302);
+    if ($error === 'forbidden' && preg_match('#^v2/(admin|principal|teacher|parent|student)/#i', auth_portal_script() ?? '', $area)) {
+        http_response_code(403);
+        if (!defined('BS2_TEMPLATE')) {
+            define('BS2_TEMPLATE', true);
+        }
+        require_once __DIR__ . '/../../templates/shell/app.php';
+        shell_start(['title'=>'Access unavailable','portal'=>strtolower($area[1]),'nav'=>[]]);
+        shell_state(['kind'=>'denied','title'=>'You cannot open this page',
+            'text'=>'Sign in with an account authorized for this portal.',
+            'action'=>['href'=>bs2_url('portal/index.php'),'label'=>'Sign in']]);
+        shell_end();
+        exit;
+    }
+    header('Location: ' . auth_portal_location('index.php'), true, 302);
     exit;
 }
 
@@ -147,7 +179,7 @@ function auth_require(string $mode, array $roles): array
         require_once __DIR__ . '/db.php';
         $offline = !empty($_SESSION['offline_identity_only']);
         $proof = $offline ? ' AND '.AUTH_OFFLINE_IDENTITY_SQL : '';
-        $identity = db()->prepare('SELECT auth_epoch, categoryID FROM usertable WHERE userID=?'.$proof);
+        $identity = db()->prepare('SELECT auth_epoch, categoryID FROM usertable WHERE userID=? AND account_disabled=0'.$proof);
         $identity->execute([$user['userID']]);
         $live = $identity->fetch(PDO::FETCH_ASSOC);
         if (!$live || (int)$live['auth_epoch'] !== $_SESSION['auth_epoch']
@@ -156,13 +188,25 @@ function auth_require(string $mode, array $roles): array
             auth_deny('session_expired', $mode);
         }
     }
-    $routeDirectory = strtolower(basename(dirname(str_replace('\\','/',$_SERVER['SCRIPT_FILENAME'] ?? ''))));
-    if (!empty($_SESSION['scoped_staff_only']) && in_array($routeDirectory,['admin','principal','teacher'],true)
-        && basename($_SERVER['SCRIPT_FILENAME'] ?? '') !== 'logout.php') {
+    // A timestamp-free legacy session cannot establish its validity after an account closure.
+    if (!array_key_exists('auth_epoch', $_SESSION) && in_array($user['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_STUDENT],true)) {
+        require_once __DIR__ . '/db.php';
+        $closure = db()->prepare("SELECT 1 FROM account_security_event
+            WHERE account_id=? AND event_kind='disabled' LIMIT 1");
+        $closure->execute([$user['userID']]);
+        if ($closure->fetchColumn()) {
+            auth_clear_session();
+            auth_deny('session_expired',$mode);
+        }
+    }
+    $script = auth_portal_script() ?? '';
+    $area = strtolower(explode('/',$script,2)[0]);
+    if (!empty($_SESSION['scoped_staff_only']) && in_array($area,['admin','principal','teacher'],true)
+        && basename($script) !== 'logout.php') {
         if ($mode === 'json') {
             auth_deny('forbidden',$mode);
         }
-        header('Location: ../staff_account.php',true,302);
+        header('Location: ' . auth_portal_location('staff_account.php'),true,302);
         exit;
     }
 
@@ -228,8 +272,8 @@ function verify_password_and_upgrade(array $user, string $plain): array
 /** The verification rollout must preserve accounts that could already sign in using MD5. */
 function auth_login_eligible(array $account): bool
 {
-    return (string) $account['email_verified'] === '1' || !empty($account['offline_identity_verified'])
-        || auth_is_legacy_hash($account['password']);
+    return empty($account['account_disabled']) && ((string) $account['email_verified'] === '1'
+        || !empty($account['offline_identity_verified']) || auth_is_legacy_hash($account['password']));
 }
 
 /**
@@ -238,7 +282,7 @@ function auth_login_eligible(array $account): bool
  */
 function auth_sign_in(PDO $pdo, string $email, string $password): ?array
 {
-    $fields = 'userID, email, password, categoryID, firstName, surName, schoolID, email_verified, auth_epoch, '
+    $fields = 'userID, email, password, categoryID, firstName, surName, schoolID, email_verified, auth_epoch, account_disabled, '
         .AUTH_OFFLINE_IDENTITY_SQL.' AS offline_identity_verified';
     $lookup = $pdo->prepare("SELECT $fields FROM usertable WHERE email = ?");
     $lookup->execute([$email]);
