@@ -31,6 +31,7 @@ require_once __DIR__ . '/../tests/cli/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../portal/lib/principal_attendance.php';
+require_once __DIR__ . '/../tests/cli/fixtures/academic_calendar_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
     fwrite(STDERR, "Synthetic local environment required.\n");
@@ -72,6 +73,9 @@ if ($command === 'down') {
     }
     if (!empty($s['preview_teacher'])) {
         school_query($db, "DELETE FROM usertable WHERE userID=? AND email='qa-preview-teacher@example.test'", [(int) $s['preview_teacher']]);
+    }
+    if (!empty($s['calendar_year'])) {
+        bs2_fixture_drop_year($db, $s['calendar_year']);
     }
     unlink($state);
     echo "Preview data removed.\n";
@@ -129,6 +133,9 @@ $save = static function () use (&$record, $state): void {
     file_put_contents($state, json_encode($record, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
     @chmod($state, 0600);
 };
+$save();
+// Final attendance needs a confirmed school day (calendar policy): a synthetic year that covers this week.
+$record['calendar_year'] = bs2_fixture_current_year($db, $school, 'teacher-preview-' . bin2hex(random_bytes(3)), (new DateTimeImmutable('now', new DateTimeZone('America/New_York')))->format('Y-m-d'));
 $save();
 
 // Monday to Friday of this week; the times of day are shifted so that Period 2 runs now.

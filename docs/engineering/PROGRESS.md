@@ -573,3 +573,12 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 
 
 - Academic integration follow-up: closed days are enforced in shared intake and revision writes, school-year rollover remains date-guarded, and A-05 has structured list/detail and dialogs. Migration 033 is the simulated Principal-to-Administrator invitation request queue; 034 is the verified class enrollment schema. The Teacher 41-check and Principal 64-check independent results and coordinated merge gate are recorded in the [local checkpoint](V2_05_PRINCIPAL_INDEPENDENT_REVIEW.md#coordinated-local-integration-checkpoint).
+
+## 2026-12-17 [Claude] V2-08 timetable and teacher assignments
+
+- Merged Codex's `610aa07` (rooms catalogue 035, `attendance_check_day_status()`) into `v2/claude/08-timetable`, locally.
+- Migration 041 (`school_period`, `teacher_assignment`, `timetable_slot`, `timetable_room_share`, `timetable_audit`, active-lesson key). Applied to `baltimoreschool_dev`; down and up checked.
+- P-04 Schedule, the P-08 "Subjects and classes" panel, the timetable service, class and subject names on all pages, the teacher access rule after an assignment's last day, and the Segmented control (board 3.5) in code.
+- Principal test and both preview tools now create a synthetic calendar year, as Codex's rule refuses final attendance on unconfirmed days.
+- Results: timetable 43/43, teacher 44/44, principal 64/64, cdp_timetable 39/39, cdp_principal 47/47, cdp_teacher 63/63, guards and shared suites pass. `dev_dataset` (84 tables) and `verified_workflows_http` (Apache checkout) are not caused by this branch. T-R2 verified with the activated QA teacher.
+- Not offered pending owner decisions: shared use of a room; bell periods have no screen and no confirming person. Handoff: `V2_08_TIMETABLE_HANDOFF.md`. Not independently reviewed.

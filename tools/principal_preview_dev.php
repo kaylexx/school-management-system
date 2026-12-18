@@ -17,6 +17,7 @@ require_once __DIR__ . '/../tests/cli/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../portal/lib/principal_attendance.php';
+require_once __DIR__ . '/../tests/cli/fixtures/academic_calendar_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
     fwrite(STDERR, "Synthetic local environment required.\n");
@@ -58,6 +59,9 @@ if ($command === 'down') {
     if (!empty($s['access_floor'])) {
         school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id=?', [(int) $s['access_floor'], (int) $s['principal']]);
     }
+    if (!empty($s['calendar_year'])) {
+        bs2_fixture_drop_year($db, $s['calendar_year']);
+    }
     unlink($state);
     echo "Preview data removed.\n";
     exit(0);
@@ -96,7 +100,13 @@ school_query($db, "INSERT INTO student_school_placement(student_id,school_id,eff
     VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial',?,?,?,?,'superseded')",
     [$student, $school, $from, $from, $principal, $prefix, $prefix, $start->modify('+6 hours')->format('Y-m-d H:i:s'), $principal, $prefix, $prefix]);
 $record['placement'] = (int) $db->lastInsertId();
+// Final attendance needs a confirmed school day (calendar policy): a synthetic year that covers the lesson day.
+$record['calendar_year'] = bs2_fixture_current_year($db, $school, $prefix, $day);
 $save();
+if ($record['calendar_year'] === null) {
+    fwrite(STDERR, "A current school year that does not cover the preview day exists; run down, nothing more was added.\n");
+    exit(1);
+}
 $lesson = static function (int $teacherId, string $class, string $label, string $slot, int $offset) use ($db, $principal, $school, $student, $start, $record): int {
     return intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $teacherId, 'class_ref' => $class,
         'subject_ref' => $label, 'lesson_label' => $label, 'period_label' => $slot, 'timezone' => 'America/New_York',

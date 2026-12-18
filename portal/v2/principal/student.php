@@ -57,13 +57,13 @@ ui_card_start(['class' => 'ui-record']);
     <span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
     <span class="ui-identity__text">
       <h1 class="ui-record__title"><?= bs2_e($name) ?></h1>
-      <span class="ui-record__sub"><?= bs2_e('Student' . ($student['class_ref'] !== null ? ' · Class ' . $student['class_ref'] : '')) ?></span>
+      <span class="ui-record__sub"><?= bs2_e('Student' . ($student['class_ref'] !== null ? ' · ' . bs2_class_label($student['class_ref']) : '')) ?></span>
     </span>
   </div>
   <?php ui_status(['kind' => 'success', 'label' => 'Placed at this school']); ?>
 </div>
 <?php
-ui_facts(['Student ID' => null, 'School year' => null, 'Class' => $student['class_ref'] !== null ? 'Class ' . $student['class_ref'] : null,
+ui_facts(['Student ID' => null, 'School year' => null, 'Class' => $student['class_ref'] !== null ? bs2_class_label($student['class_ref']) : null,
     'Email' => (string) $student['email'] !== '' ? $student['email'] : null], 'ui-facts--row');
 ui_card_end();
 ui_tabs(['label' => 'Student record', 'items' => [['label' => 'Summary', 'href' => principal_url('student', ['id' => $id]), 'current' => true]]]);

@@ -250,7 +250,7 @@ $dirty = count(array_filter($lesson['roster'], static fn(array $r): bool => $sho
 $dayLessons = $lesson['today'] ? $today : teacher_lessons($db, $context, $lesson['school_day'], $lesson['school_day']);
 $classOptions = [];
 foreach ($dayLessons as $l) {
-    $classOptions[$l['class_ref']] ??= 'Class ' . $l['class_ref'] . ' · ' . $l['lesson_label'];
+    $classOptions[$l['class_ref']] ??= bs2_class_label($l['class_ref']) . ' · ' . $l['lesson_label'];
 }
 $periodOptions = [];
 foreach ($dayLessons as $l) {
@@ -259,7 +259,7 @@ foreach ($dayLessons as $l) {
     }
 }
 $time = teacher_lesson_time($lesson);
-$context_line = 'Class ' . $lesson['class_ref'] . ' · ' . $lesson['period_label'];
+$context_line = bs2_class_label($lesson['class_ref']) . ' · ' . $lesson['period_label'];
 
 $alerts = array_values(array_filter([teacher_flash()]));
 if ($conflict !== null) {
@@ -316,7 +316,7 @@ ui_card_start(['title' => 'Class roster', 'id' => 'roster', 'aside' => static fu
     echo '<p class="ui-card__count">' . $size . ($size === 1 ? ' student' : ' students') . '</p>';
 }]);
 if ($lesson['roster'] === []) {
-    ui_state(['kind' => 'empty', 'title' => 'No students in this class', 'text' => 'Ask the school office to add students to Class ' . $lesson['class_ref'] . '.', 'heading_level' => 3]);
+    ui_state(['kind' => 'empty', 'title' => 'No students in this class', 'text' => 'Ask the school office to add students to ' . bs2_class_label($lesson['class_ref']) . '.', 'heading_level' => 3]);
 } else {
 ?>
     <div class="ui-roster-tools">

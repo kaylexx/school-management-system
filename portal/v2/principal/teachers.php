@@ -45,7 +45,7 @@ echo '</div>';
 if ($list['subjects'] !== []) {
     echo '<div class="ui-filters__select">';
     ui_select(['id' => 'subject', 'name' => 'subject', 'label' => 'Subject', 'placeholder' => 'All subjects',
-        'options' => array_combine($list['subjects'], $list['subjects']), 'selected' => in_array($subject, $list['subjects'], true) ? $subject : null]);
+        'options' => array_combine($list['subjects'], array_map('bs2_subject_label', $list['subjects'])), 'selected' => in_array($subject, $list['subjects'], true) ? $subject : null]);
     echo '</div>';
 }
 echo '<div class="ui-filters__select">';
@@ -69,8 +69,8 @@ echo '</div>';
 <?php foreach ($rows as $t): $name = principal_person_name($t['first_name'], $t['last_name']); ?>
       <tr>
         <th scope="row"><?php ui_identity(['name' => $name]); ?></th>
-        <td data-label="Subject"><?= bs2_e(implode(', ', $t['subjects'])) ?></td>
-        <td data-label="Classes"><?= bs2_e(implode(', ', $t['classes'])) ?></td>
+        <td data-label="Subject"><?= bs2_e(implode(', ', array_map('bs2_subject_label', $t['subjects']))) ?></td>
+        <td data-label="Classes"><?= bs2_e(implode(', ', array_map('bs2_class_name', $t['classes']))) ?></td>
         <td class="ui-num" data-label="Students"><?= bs2_e(number_format($t['students'])) ?></td>
         <td data-label="Account"><?php ui_status((int) $t['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed']); ?></td>
         <td class="ui-end" data-label="Actions"><a class="ui-btn ui-btn--quiet" href="<?= bs2_e(principal_url('teacher', ['id' => $t['teacher_id']])) ?>">View<span class="bs2-visually-hidden"> <?= bs2_e($name) ?></span></a></td>

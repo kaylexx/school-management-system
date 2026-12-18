@@ -57,7 +57,7 @@ $cell = static function (array $list) use ($context): void {
         }
         echo $today ? '<a href="' . bs2_e(teacher_url('attendance', ['session' => $l['session_id']])) . '">' . bs2_e($l['lesson_label']) . '</a>'
             : '<strong>' . bs2_e($l['lesson_label']) . '</strong>';
-        echo '<small>Class ' . bs2_e($l['class_ref']) . ' · ' . $l['students'] . ' students</small></div>';
+        echo '<small>' . bs2_e(bs2_class_label($l['class_ref'])) . ' · ' . $l['students'] . ' students</small></div>';
     }
 };
 

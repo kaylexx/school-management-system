@@ -341,7 +341,7 @@ function teacher_week_marks(PDO $db, array $context, array $students, string $fr
         LEFT JOIN attendance_session_revision h ON h.session_id=v.session_id
             AND h.revision_no=(SELECT MAX(x.revision_no) FROM attendance_session_revision x WHERE x.session_id=v.session_id)
         LEFT JOIN attendance_session_mark m ON m.revision_id=h.revision_id AND m.student_id=r.student_id
-        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . teacher_assignment_sql() . "
           AND v.school_day BETWEEN ? AND ? AND v.starts_at<=UTC_TIMESTAMP(6)
         GROUP BY r.student_id";
     $out = [];
@@ -364,7 +364,7 @@ function teacher_student(PDO $db, array $context, int $student, string $from, st
             FROM verified_class_roster r JOIN verified_class_session v ON v.session_id=r.session_id
             JOIN organization_school_scope sc ON sc.scope_id=v.scope_id AND sc.current_school_id=sc.school_id AND sc.confirmed_at<=v.reviewed_at
             JOIN usertable u ON u.userID=r.student_id AND u.categoryID=5
-            WHERE r.student_id=? AND v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+            WHERE r.student_id=? AND v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)' . teacher_assignment_sql() . '
               AND ' . teacher_current_placement_sql() . '
             ORDER BY v.starts_at DESC, v.session_id DESC LIMIT 1', [$student, $teacher, $school, $school])->fetch(PDO::FETCH_ASSOC);
         if (!$person) {
@@ -378,7 +378,7 @@ function teacher_student(PDO $db, array $context, int $student, string $from, st
             LEFT JOIN attendance_session_revision h ON h.session_id=v.session_id
                 AND h.revision_no=(SELECT MAX(x.revision_no) FROM attendance_session_revision x WHERE x.session_id=v.session_id)
             LEFT JOIN attendance_session_mark m ON m.revision_id=h.revision_id AND m.student_id=r.student_id
-            WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
+            WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . teacher_assignment_sql() . "
               AND v.school_day BETWEEN ? AND ? AND v.starts_at<=UTC_TIMESTAMP(6)
             ORDER BY v.starts_at DESC, v.session_id DESC", [$student, $teacher, $school, $from, $to])->fetchAll(PDO::FETCH_ASSOC);
         $counts = ['present' => 0, 'late' => 0, 'absent' => 0];
@@ -411,7 +411,7 @@ function teacher_reach(PDO $db, array $context, string $from, string $to): array
         FROM verified_class_session v
         JOIN organization_school_scope sc ON sc.scope_id=v.scope_id AND sc.current_school_id=sc.school_id AND sc.confirmed_at<=v.reviewed_at
         JOIN verified_class_roster r ON r.session_id=v.session_id
-        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6) AND v.school_day BETWEEN ? AND ?',
+        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6) AND v.school_day BETWEEN ? AND ?' . teacher_assignment_sql(),
         [(int) $context['viewer']['userID'], $context['school'], $from, $to])->fetch(PDO::FETCH_ASSOC);
     return ['students' => (int) ($row['students'] ?? 0), 'classes' => (int) ($row['classes'] ?? 0)];
 }

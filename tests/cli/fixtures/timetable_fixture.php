@@ -1,0 +1,150 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Synthetic V2-08 timetable setting for tests and the local preview, in baltimoreschool_dev only.
+ * Builds, with the tag in every name and reference: a current year and term (when none covers today),
+ * a grade, classes, subjects of that grade, confirmed bell periods, a room, current placements for
+ * synthetic students who have none, verified class enrollments, and one far-future reviewed lesson per
+ * teacher so that each is a teacher of the school (no verified teacher-to-school link exists yet).
+ * bs2_fixture_timetable_drop() removes all of it, and every lesson and record generated from it.
+ * Callers hold the shared fixture lock.
+ */
+
+require_once __DIR__ . '/academic_calendar_fixture.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/reviewed_intake.php';
+
+/**
+ * $classes: ['7A' => 28, '7B' => 26] class names with roster sizes. $teachers: user ids. Names carry the
+ * tag unless $tagNames is false (the preview, which first checks that the plain names are free).
+ * Returns the ids of everything created, for the test and for bs2_fixture_timetable_drop().
+ */
+function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teachers, array $classes, string $tag, array $roomPlaces = ['Lab 2' => 30, 'Room 114' => 32], bool $tagNames = true): ?array
+{
+    $today = (new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+    $year = bs2_fixture_current_year($db, $school, $tag, $today);
+    if ($year === null) {
+        return null;
+    }
+    $f = ['year' => $year, 'school' => $school, 'tag' => $tag, 'grade' => null, 'classes' => [], 'subjects' => [], 'periods' => [],
+        'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0];
+    $f['audit_floor'] = (int) $db->query('SELECT COALESCE(MAX(audit_id),0) FROM timetable_audit')->fetchColumn();
+    $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
+    school_query($db, 'INSERT INTO academic_grade(organization_id,grade_name,display_order) VALUES (?,?,?)', [$year['org'], substr('QA Grade ' . $tag, 0, 40), $order]);
+    $f['grade'] = (int) $db->lastInsertId();
+    $code = strtoupper(substr(preg_replace('/[^a-z0-9]/i', '', $tag), -6));
+    foreach (['Science' => 'S', 'Math' => 'M', 'History' => 'H'] as $name => $letter) {
+        school_query($db, 'INSERT INTO academic_subject_catalogue(school_id,grade_id,subject_name,subject_code,credits,catalogue_grade_id) VALUES (?,NULL,?,?,1,?)',
+            [$school, $name, $letter . $code, $f['grade']]);
+        $f['subjects'][$name] = (int) $db->lastInsertId();
+    }
+    foreach ([['Period 1', '08:00', '08:50'], ['Period 2', '09:00', '09:50'], ['Period 3', '10:00', '10:50'], ['Period 4', '11:00', '11:50'],
+        ['Period 5', '13:00', '13:50'], ['Period 6', '14:00', '14:50']] as [$label, $from, $to]) {
+        school_query($db, 'INSERT INTO school_period(school_id,year_id,period_label,starts_time,ends_time,confirmed_by,confirmed_at,evidence_ref)
+            VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6),?)', [$school, $year['year_id'], $label, $from, $to, $principal, 'qa-bell:' . $tag]);
+        $f['periods'][$label] = (int) $db->lastInsertId();
+    }
+    foreach ($roomPlaces as $room => $places) {
+        school_query($db, 'INSERT INTO school_room(school_id,room_name,places,confirmation_ref,confirmed_by,confirmed_at) VALUES (?,?,?,?,?,UTC_TIMESTAMP(6))',
+            [$school, $tagNames ? $room . ' ' . $tag : $room, $places, 'qa-room:' . $tag, $principal]);
+        $f['rooms'][$room] = (int) $db->lastInsertId();
+    }
+    $need = array_sum($classes);
+    $students = $db->query("SELECT u.userID FROM usertable u JOIN student s ON s.studentID=u.userID
+        WHERE u.categoryID=5 AND u.email LIKE '%@example.test' AND u.email<>'qa-student@example.test'
+          AND NOT EXISTS (SELECT 1 FROM student_school_placement p WHERE p.student_id=u.userID)
+          AND NOT EXISTS (SELECT 1 FROM school_authority_reconciliation c WHERE c.open_subject_id=u.userID)
+        ORDER BY u.userID LIMIT " . (int) $need)->fetchAll(PDO::FETCH_COLUMN);
+    if (count($students) < $need) {
+        bs2_fixture_timetable_drop($db, $f);
+        return null;
+    }
+    $from = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 hour')->format('Y-m-d H:i:s.u');
+    $placements = [];
+    foreach ($students as $student) {
+        school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
+            confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason) VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial')",
+            [$student, $school, $from, $from, $principal, 'qa-scope:' . $tag, 'qa-placement:' . $tag]);
+        $placements[(int) $student] = (int) $db->lastInsertId();
+    }
+    $f['placements'] = $placements;
+    $reviewed = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 second')->format('Y-m-d H:i:s.u');
+    $begins = (new DateTimeImmutable($today))->modify('-7 days')->format('Y-m-d');
+    $queue = $placements;
+    foreach ($classes as $name => $size) {
+        school_query($db, 'INSERT INTO academic_class(school_id,year_id,grade_id,class_name) VALUES (?,?,?,?)', [$school, $year['year_id'], $f['grade'], $tagNames ? $name . ' ' . $tag : $name]);
+        $class = (int) $db->lastInsertId();
+        $f['classes'][$name] = ['id' => $class, 'students' => []];
+        foreach (array_splice($queue, 0, $size, []) as $placement) {
+            school_query($db, 'INSERT INTO verified_class_enrollment(class_id,placement_period_id,begins_on,reviewed_by,reviewed_at,evidence_ref) VALUES (?,?,?,?,?,?)',
+                [$class, $placement, $begins, $principal, $reviewed, 'qa-enrol:' . $tag]);
+            $f['enrollments'][] = (int) $db->lastInsertId();
+            $f['classes'][$name]['students'][] = (int) array_search($placement, $placements, true);
+        }
+    }
+    // One reviewed lesson per teacher, a year ahead at night, so each is a teacher of the school.
+    $first = array_key_first($placements);
+    foreach (array_values($teachers) as $i => $teacher) {
+        $start = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+400 days')->setTime(4 + $i, 0);
+        $f['intake'][] = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $teacher, 'class_ref' => 'qa-link-' . $tag . '-' . $i,
+            'subject_ref' => 'qa-link', 'lesson_label' => 'Fictional link lesson', 'period_label' => 'Link', 'timezone' => date_default_timezone_get(),
+            'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $start->modify('+30 minutes')->format('Y-m-d\TH:i:s\Z'),
+            'calendar_ref' => 'qa-calendar', 'timetable_ref' => 'qa-link', 'assignment_ref' => 'qa-link',
+            'roster' => [['student_id' => $first, 'placement_period_id' => $placements[$first], 'enrollment_ref' => 'qa-link:' . $tag]]]);
+    }
+    return $f;
+}
+
+/** Remove a timetable fixture and every lesson, mark, correction and timetable row made from it. */
+function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
+{
+    if ($f === null) {
+        return;
+    }
+    $school = (int) $f['school'];
+    $classIds = array_values(array_map(static fn(array $c): int => $c['id'], $f['classes']));
+    $sessions = array_values($f['intake']);
+    if ($classIds !== []) {
+        $refs = array_map(static fn(int $c): string => 'academic-class:' . $c, $classIds);
+        $marks = implode(',', array_fill(0, count($refs), '?'));
+        $sessions = array_merge($sessions, array_map('intval', school_query($db, "SELECT session_id FROM verified_class_session WHERE class_ref IN ($marks)", $refs)->fetchAll(PDO::FETCH_COLUMN)));
+    }
+    foreach (array_unique($sessions) as $session) {
+        school_query($db, 'DELETE FROM attendance_correction WHERE session_id=?', [$session]);
+        school_query($db, 'DELETE FROM attendance_session_mark WHERE session_id=?', [$session]);
+        school_query($db, 'DELETE FROM attendance_session_revision WHERE session_id=?', [$session]);
+        school_query($db, 'DELETE FROM verified_class_roster WHERE session_id=?', [$session]);
+        school_query($db, 'DELETE FROM verified_class_session WHERE session_id=?', [$session]);
+    }
+    if ($classIds !== []) {
+        $marks = implode(',', array_fill(0, count($classIds), '?'));
+        $slots = school_query($db, "SELECT t.slot_id FROM timetable_slot t JOIN teacher_assignment a ON a.assignment_id=t.assignment_id WHERE a.class_id IN ($marks)", $classIds)->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($slots as $slot) {
+            school_query($db, 'DELETE FROM timetable_room_share WHERE slot_id=?', [$slot]);
+            school_query($db, 'DELETE FROM timetable_slot WHERE slot_id=?', [$slot]);
+        }
+        school_query($db, "DELETE FROM teacher_assignment WHERE class_id IN ($marks)", $classIds);
+        school_query($db, "DELETE FROM verified_class_enrollment WHERE class_id IN ($marks)", $classIds);
+    }
+    school_query($db, 'DELETE FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']]);
+    foreach ($f['periods'] as $period) {
+        school_query($db, 'DELETE FROM school_period WHERE period_id=?', [$period]);
+    }
+    foreach ($f['rooms'] as $room) {
+        school_query($db, 'DELETE FROM school_room WHERE room_id=?', [$room]);
+    }
+    foreach ($f['placements'] as $placement) {
+        school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$placement]);
+    }
+    foreach ($classIds as $class) {
+        school_query($db, 'DELETE FROM academic_class WHERE class_id=?', [$class]);
+    }
+    foreach ($f['subjects'] as $subject) {
+        school_query($db, 'DELETE FROM academic_subject_audit WHERE subject_id=?', [$subject]);
+        school_query($db, 'DELETE FROM academic_subject_catalogue WHERE subject_id=?', [$subject]);
+    }
+    if ($f['grade'] !== null) {
+        school_query($db, 'DELETE FROM academic_grade WHERE grade_id=?', [$f['grade']]);
+    }
+    bs2_fixture_drop_year($db, $f['year']);
+}

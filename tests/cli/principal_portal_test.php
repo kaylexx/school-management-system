@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/fixtures/dev_database_lock.php';
+require_once __DIR__ . '/fixtures/academic_calendar_fixture.php';
 require_once __DIR__ . '/../../portal/lib/db.php';
 require_once __DIR__ . '/../../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../../portal/lib/principal_attendance.php';
@@ -55,7 +56,7 @@ $throws = static function (callable $fn, string $class): bool {
 $id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
 
 $sessions = [];
-$period = $historical = $historicalClassmate = null;
+$period = $historical = $historicalClassmate = $calendarYear = null;
 $accessFloor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn();
 $exit = 0;
 $phoneBefore = null;
@@ -109,6 +110,11 @@ try {
         'calendar_ref' => 'qa-fake-calendar', 'timetable_ref' => 'qa-fake-slot', 'assignment_ref' => 'qa-attested-assignment',
         'roster' => [['student_id' => $student, 'placement_period_id' => $historical, 'enrollment_ref' => $prefix],
             ['student_id' => $classmate, 'placement_period_id' => $historicalClassmate, 'enrollment_ref' => $prefix]]];
+    // Finalized attendance needs a confirmed school day (calendar policy): a synthetic year covering it.
+    $calendarYear = bs2_fixture_current_year($db, $school, $prefix, $day);
+    if ($calendarYear === null) {
+        throw new RuntimeException('A current school year that does not cover the fixture day exists; this test does not change it.');
+    }
     $sessions[] = $saved = intake_verified_session($db, $principal, $manifest);
     $sessions[] = $unsaved = intake_verified_session($db, $principal, array_replace($manifest, ['teacher_id' => $otherTeacher, 'class_ref' => $prefix . '-7C',
         'lesson_label' => 'Fictional history', 'starts_at' => $start->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'),
@@ -371,6 +377,7 @@ try {
         school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$historicalClassmate]);
     }
     school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id=?', [$accessFloor, $principal ?? 0]);
+    bs2_fixture_drop_year($db, $calendarYear);
 }
 echo ($exit === 0 ? "$passed checks passed" : 'Stopped after ' . $passed . ' passing checks') . PHP_EOL;
 exit($exit);

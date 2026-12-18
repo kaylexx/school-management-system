@@ -75,7 +75,7 @@ if ($periods !== []) {
 }
 if ($classes !== []) {
     ui_select(['id' => 'class', 'name' => 'class', 'label' => 'Class', 'placeholder' => 'All classes',
-        'options' => array_combine($classes, array_map(static fn(string $c): string => 'Class ' . $c, $classes)), 'selected' => $class]);
+        'options' => array_combine($classes, array_map(static fn(string $c): string => bs2_class_label($c), $classes)), 'selected' => $class]);
 }
 ?>
   </div>
@@ -116,7 +116,7 @@ if ($period === null) {
     ui_column_chart(['caption' => 'Daily attendance, ' . $range, 'bars' => $bars]);
     ui_card_end();
 
-    ui_card_start(['title' => $class === null ? 'By class' : 'Lessons of class ' . $class, 'id' => 'by-class',
+    ui_card_start(['title' => $class === null ? 'By class' : 'Lessons of ' . bs2_class_label($class), 'id' => 'by-class',
         'sub' => $class === null ? 'Choose a class to see its lessons and students' : 'Open a lesson to see its marks']);
     if (!$byLesson) {
         ui_state(['kind' => 'unavailable', 'heading_level' => 3, 'title' => 'Class figures are not available',
@@ -172,7 +172,7 @@ if ($requests === []) {
     foreach ($requests as $r) {
         ui_list_row([
             'title' => principal_person_name($r['firstName'], $r['surName']),
-            'detail' => principal_mark_label($r['previous_mark']) . ' to ' . principal_mark_label($r['requested_mark']) . ' · Class ' . $r['class_ref'] . ', ' . $r['period_label'],
+            'detail' => principal_mark_label($r['previous_mark']) . ' to ' . principal_mark_label($r['requested_mark']) . ' · ' . bs2_class_label($r['class_ref']) . ', ' . $r['period_label'],
             'status' => ['kind' => 'warning', 'label' => 'Waiting'],
             'href' => principal_url('lesson', ['session' => $r['session_id'], 'request' => $r['correction_id']]),
         ]);
@@ -191,7 +191,7 @@ if ($byLesson) {
         echo '<ul class="ui-list">';
         foreach ($breakdown['missing'] as $m) {
             $l = $m['lesson'];
-            ui_list_row(['title' => 'Class ' . $l['class_ref'] . ' · ' . $l['period'],
+            ui_list_row(['title' => bs2_class_label($l['class_ref']) . ' · ' . $l['period'],
                 'detail' => principal_day_label($l['school_day'], 'long') . ' · ' . count($l['roster']) . ' ' . (count($l['roster']) === 1 ? 'student' : 'students'),
                 'status' => ['kind' => 'neutral', 'label' => $m['count'] . ' missing'], 'href' => principal_url('lesson', ['session' => $l['session_id']])]);
         }

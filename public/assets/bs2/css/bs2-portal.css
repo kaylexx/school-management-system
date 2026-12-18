@@ -439,3 +439,23 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 @media (forced-colors: active) {
   .ui-markset__option input:checked + span { outline: 2px solid CanvasText; forced-color-adjust: none; }
 }
+
+/* Segmented control (library board 3.5): track 44 high on Surface/Nested, segments 36 with Radius/Small;
+   the selected segment is raised and strong (shape and weight, not colour alone). */
+.ui-segmented { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ui-segmented__track { display: inline-flex; gap: 2px; min-height: var(--bs2-component-button-height); padding: var(--bs2-space-inset-xs);
+  background: var(--bs2-surface-nested); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-control); box-sizing: border-box; }
+.ui-segmented__segment { position: relative; display: flex; }
+.ui-segmented__segment input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ui-segmented__segment span { display: inline-flex; align-items: center; justify-content: center; min-width: 88px; min-height: 36px; padding: 0 12px;
+  border-radius: var(--bs2-radius-small); color: var(--bs2-text-secondary); font: var(--bs2-type-label-default); box-sizing: border-box; }
+.ui-segmented__segment input:checked + span { background: var(--bs2-surface-raised); box-shadow: var(--bs2-elevation-raised); color: var(--bs2-text-primary); font: var(--bs2-type-label-strong); }
+.ui-segmented__segment input:focus-visible + span { outline: var(--bs2-focus-ring); outline-offset: -2px; }
+@media (max-width: 767px) {
+  .ui-segmented__track { display: flex; width: 100%; }
+  .ui-segmented__segment { flex: 1 1 0; }
+  .ui-segmented__segment span { width: 100%; min-width: 0; }
+}
+.ui-schedule-pick { display: grid; gap: var(--bs2-space-inline-s); }
+.ui-schedule-pick .ui-filters__select { flex: 0 1 252px; }
+.ui-check-group { border: 0; margin: 0; padding: 0; min-width: 0; }

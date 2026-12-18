@@ -1,0 +1,233 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "QA principal signs in",
+      "ok": true,
+      "detail": "/portal/v2/account-home.php"
+    },
+    {
+      "name": "Schedule is in the navigation, under School operations",
+      "ok": true
+    },
+    {
+      "name": "P-04-teacher at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-teacher at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-teacher at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-teacher at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-class at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-class at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-class at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-class at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-room at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-room at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-room at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-room at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-add at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-add at 1440: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "P-04-add at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Schedule\"],\"title\":\"Schedule: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-04-add at 390: no console error or CSP violation",
+      "ok": true
+    },
+    {
+      "name": "the week is a table with day and period headers and a caption",
+      "ok": true,
+      "detail": "{\"cols\":6,\"rows\":6,\"caption\":true}"
+    },
+    {
+      "name": "the card says how many lessons a week",
+      "ok": true,
+      "detail": "8 lessons a week"
+    },
+    {
+      "name": "phones list Monday by period",
+      "ok": true
+    },
+    {
+      "name": "Add lesson opens as a modal panel with focus inside",
+      "ok": true,
+      "detail": "{\"open\":true,\"focus\":true}"
+    },
+    {
+      "name": "adding a lesson returns with \"Lesson added\"",
+      "ok": true,
+      "detail": "Lesson added: Science, Class 7A, Period 6 on Friday. 9 lessons are planned to the end of the term."
+    },
+    {
+      "name": "the new lesson is in the week",
+      "ok": true
+    },
+    {
+      "name": "a teacher clash answers 409 and keeps the panel open with the reason",
+      "ok": true,
+      "detail": "Fictional Teacher already teaches Class 7A in Period 1 on Monday. Choose another period."
+    },
+    {
+      "name": "the panel keeps what was chosen",
+      "ok": true
+    },
+    {
+      "name": "a room clash is announced in the panel: \"Lab 2 is already in use\"",
+      "ok": true,
+      "detail": "Lab 2 is already in use in Period 2 on Thursday by Class 7A. Choose another room."
+    },
+    {
+      "name": "shared use is not offered (policy to confirm)",
+      "ok": true
+    },
+    {
+      "name": "opening a lesson shows the panel with Change and Remove",
+      "ok": true
+    },
+    {
+      "name": "Remove asks first",
+      "ok": true
+    },
+    {
+      "name": "removing returns with the count and keeps saved attendance",
+      "ok": true,
+      "detail": "Lesson removed. 9 planned lessons were taken off the timetable. Saved attendance stays."
+    },
+    {
+      "name": "labLesson link exists in room view",
+      "ok": true,
+      "detail": "/portal/v2/principal/schedule.php?view=room&id=32&lesson=138#lesson-dialog"
+    },
+    {
+      "name": "P-08 record at 1440: 200, one h1, no overflow, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Teacher\"],\"title\":\"Fictional Teacher: Baltimore Schools\"}"
+    },
+    {
+      "name": "P-08 record at 390: 200, one h1, no overflow, no console error",
+      "ok": true,
+      "detail": "{\"over\":false,\"unlabeled\":[],\"h1\":[\"Fictional Teacher\"],\"title\":\"Fictional Teacher: Baltimore Schools\"}"
+    },
+    {
+      "name": "the card lists the assignments",
+      "ok": true
+    },
+    {
+      "name": "the panel shows the classes of the subject's grade, assigned ones checked",
+      "ok": true
+    },
+    {
+      "name": "clearing a class asks for the last day first",
+      "ok": true,
+      "detail": "End Science in Class 7B? / 5 lessons a week need another teacher"
+    },
+    {
+      "name": "ending saves and says what the teacher teaches now",
+      "ok": true,
+      "detail": "Assignments saved. Fictional Teacher teaches Science in 1 class."
+    },
+    {
+      "name": "a form without its token is refused with 400",
+      "ok": true,
+      "detail": "400"
+    }
+  ],
+  "screens": [
+    {
+      "name": "P-04-teacher",
+      "width": 1440,
+      "file": "P-04-teacher-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-teacher",
+      "width": 390,
+      "file": "P-04-teacher-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-class",
+      "width": 1440,
+      "file": "P-04-class-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-class",
+      "width": 390,
+      "file": "P-04-class-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-room",
+      "width": 1440,
+      "file": "P-04-room-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-room",
+      "width": 390,
+      "file": "P-04-room-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-add",
+      "width": 1440,
+      "file": "P-04-add-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-04-add",
+      "width": 390,
+      "file": "P-04-add-390.png",
+      "status": 200
+    }
+  ]
+}

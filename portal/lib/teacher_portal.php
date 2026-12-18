@@ -19,6 +19,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/school_authority.php';
 require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
+require_once __DIR__ . '/class_labels.php';
 require_once __DIR__ . '/principal_portal.php';
 
 const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password'];
@@ -79,13 +80,25 @@ function teacher_precheck(): void
     }
 }
 
-/** SQL: the reviewed, current lessons v of teacher ? (bound first) at school ? (bound second). */
+/**
+ * SQL: the reviewed, current lessons v of teacher ? (bound first) at school ? (bound second).
+ * A lesson generated from the V2-08 timetable counts only while its teacher assignment is in force:
+ * access ends after the assignment's last day (P-08 update), and the records stay.
+ */
 function teacher_lesson_sql(): string
 {
     return "FROM verified_class_session v
         JOIN organization_school_scope sc ON sc.scope_id=v.scope_id AND sc.current_school_id=sc.school_id AND sc.confirmed_at<=v.reviewed_at
         JOIN usertable tu ON tu.userID=v.teacher_id AND tu.categoryID=3 AND tu.email_verified=1
-        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)";
+        WHERE v.teacher_id=? AND sc.school_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . teacher_assignment_sql();
+}
+
+/** SQL condition on lesson v and scope sc: a timetable lesson needs its teacher assignment in force. */
+function teacher_assignment_sql(): string
+{
+    return " AND (v.assignment_ref NOT LIKE 'teacher-assignment:%' OR EXISTS(SELECT 1 FROM teacher_assignment ta
+            WHERE v.assignment_ref=CONCAT('teacher-assignment:',ta.assignment_id) AND ta.teacher_id=v.teacher_id
+              AND ta.school_id=sc.school_id AND (ta.last_day IS NULL OR ta.last_day>=CURDATE())))";
 }
 
 /** The T-10 assignment check: the teacher still has a reviewed lesson at $school (the only verified link). */

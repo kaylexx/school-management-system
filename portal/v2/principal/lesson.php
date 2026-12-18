@@ -81,7 +81,7 @@ if ($lesson === null) {
     exit;
 }
 
-$title = 'Class ' . $lesson['class_ref'] . ', ' . $lesson['period'];
+$title = bs2_class_label($lesson['class_ref']) . ', ' . $lesson['period'];
 $here = principal_url('lesson', ['session' => $sessionId]);
 $saved = $lesson['state'] === 'finalized';
 $byStudent = array_column($lesson['roster'], null, 'student_id');
@@ -118,7 +118,7 @@ principal_page_start($context, $title, 'lesson', [
 <?php ui_card_start(['class' => 'ui-record']); ?>
     <div class="ui-record__top">
       <div>
-        <h1 class="ui-record__title"><?= bs2_e('Class ' . $lesson['class_ref'] . ' · ' . $lesson['label']) ?></h1>
+        <h1 class="ui-record__title"><?= bs2_e(bs2_class_label($lesson['class_ref']) . ' · ' . $lesson['label']) ?></h1>
         <p class="ui-record__sub"><?= bs2_e(principal_day_label($lesson['school_day'], 'full') . ' · ' . $lesson['period'] . (($t = principal_lesson_time($lesson)) !== '' ? ', ' . $t : '')) ?></p>
       </div>
       <?php ui_status($saved ? ['kind' => 'success', 'label' => 'Saved'] : ['kind' => 'warning', 'label' => $lesson['state'] === 'draft' ? 'Draft, not saved' : 'Not recorded']); ?>

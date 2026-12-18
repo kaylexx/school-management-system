@@ -1,0 +1,239 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * V2-08 timetable service: assignments, weekly lessons, every clash rule, rooms and shared use, the
+ * calendar, ended assignments, stale editors, the school boundary and teacher access, on synthetic
+ * fixtures in baltimoreschool_dev only (held under the shared lock and removed at the end).
+ */
+
+require_once __DIR__ . '/fixtures/dev_database_lock.php';
+require_once __DIR__ . '/../../portal/lib/db.php';
+require_once __DIR__ . '/../../portal/lib/principal_timetable.php';
+require_once __DIR__ . '/../../portal/lib/teacher_portal.php';
+require_once __DIR__ . '/fixtures/timetable_fixture.php';
+
+if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME
+    || !in_array(config('db.host'), ['localhost', '127.0.0.1', '::1'], true)
+    || config('notify.driver') !== 'log' || config('notify.live_enabled') !== false) {
+    fwrite(STDERR, 'Synthetic local environment required.' . PHP_EOL);
+    exit(1);
+}
+$db = db();
+if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
+    exit(1);
+}
+if (is_file(app_root() . '/storage/dev/timetable-preview.json')) {
+    fwrite(STDERR, 'Preview data is loaded: run tools/timetable_preview_dev.php down first.' . PHP_EOL);
+    exit(1);
+}
+$passed = 0;
+$check = static function (bool $ok, string $label) use (&$passed): void {
+    echo ($ok ? 'PASS ' : 'FAIL ') . $label . PHP_EOL;
+    if (!$ok) {
+        throw new RuntimeException('Test assertion failed.');
+    }
+    ++$passed;
+};
+/** The conflict kind a call raises, the class name for other errors, or 'none'. */
+$raises = static function (callable $fn): string {
+    try {
+        $fn();
+    } catch (TimetableConflict $c) {
+        return $c->kind;
+    } catch (Throwable $e) {
+        return get_class($e);
+    }
+    return 'none';
+};
+$message = static function (callable $fn): string {
+    try {
+        $fn();
+    } catch (Throwable $e) {
+        return $e->getMessage();
+    }
+    return '';
+};
+$id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
+
+$f = null;
+$days = [];
+$exit = 0;
+try {
+    $principal = $id('qa-principal@example.test');
+    $teacher = $id('qa-teacher@example.test');
+    $other = $id('teacher1@example.test');
+    $school = (int) (school_current_period($db, 'principal', $principal)['school_id'] ?? 0);
+    if (!$principal || !$teacher || !$other || !$school) {
+        throw new RuntimeException('Provision the persistent QA identities first.');
+    }
+    $tag = 'v208-' . bin2hex(random_bytes(4));
+    $f = bs2_fixture_timetable($db, $school, $principal, [$teacher, $other], ['7A' => 4, '7B' => 3, '7C' => 0], $tag,
+        ['Lab 2' => 30, 'Room 114' => 32, 'Closet' => 2]);
+    if ($f === null) {
+        echo "SKIP a current year without the fixture's day, or too few synthetic students\n";
+        exit(0);
+    }
+    $context = ['viewer' => ['userID' => $principal], 'school' => $school];
+    $c7a = $f['classes']['7A']['id'];
+    $c7b = $f['classes']['7B']['id'];
+    $c7c = $f['classes']['7C']['id'];
+    $science = $f['subjects']['Science'];
+    $math = $f['subjects']['Math'];
+    $p = $f['periods'];
+    $r = $f['rooms'];
+    $today = timetable_today();
+    $version = static fn(): int => timetable_version($db, $school);
+    $lesson = static fn(int $subject, int $who, int $class, int $day, int $period, ?int $room = null, array $extra = []): array =>
+        ['subject' => (string) $subject, 'teacher' => (string) $who, 'class' => (string) $class, 'day' => (string) $day,
+            'period' => (string) $period, 'room' => $room !== null ? (string) $room : ''] + $extra;
+    $sessionsOf = static fn(int $slot): array => school_query($db, 'SELECT session_id, school_day, class_ref, subject_ref, lesson_label, teacher_id, revoked_at
+        FROM verified_class_session WHERE timetable_ref=? ORDER BY school_day', ['timetable-slot:' . $slot])->fetchAll(PDO::FETCH_ASSOC);
+    $active = static fn(array $rows): array => array_values(array_filter($rows, static fn(array $s): bool => $s['revoked_at'] === null));
+
+    // Reading the setting.
+    $view = timetable_view($db, $context);
+    $check($view['state'] === 'ready' && count($view['periods']) === 6, 'the page reads the confirmed bell periods of the current year');
+    $teacherIds = array_map('intval', array_column($view['teachers'], 'teacher_id'));
+    $check(in_array($teacher, $teacherIds, true) && in_array($other, $teacherIds, true) && !in_array($principal, $teacherIds, true),
+        'only teachers of the school are offered');
+    $sizes = array_column($view['classes'], 'students', 'class_id');
+    $check((int) $sizes[$c7a] === 4 && (int) $sizes[$c7b] === 3 && (int) $sizes[$c7c] === 0, 'class sizes come from the verified class enrollment');
+    $check(count(array_filter($view['rooms'], static fn(array $x): bool => in_array((int) $x['room_id'], $r, true))) === 3, 'rooms come from the confirmed room catalogue');
+    $forged = ['viewer' => ['userID' => $principal], 'school' => (int) school_query($db, 'SELECT MIN(schoolID) FROM schooltable WHERE schoolID<>?', [$school])->fetchColumn()];
+    $check($raises(static fn() => timetable_view($db, $forged)) === SchoolScopeDenied::class, 'another school is refused');
+    $check($raises(static fn() => timetable_assign($db, ['viewer' => ['userID' => $teacher], 'school' => $school], $teacher, $science, [$c7a], $today, $version())) === SchoolScopeDenied::class,
+        'a teacher cannot change the timetable');
+
+    // Assignments (P-08 update).
+    $result = timetable_assign($db, $context, $teacher, $science, [$c7a, $c7b, $c7c], $today, $version());
+    $check($result === ['added' => 3, 'classes' => 3], 'the principal assigns a teacher to a subject in three classes');
+    $check(timetable_assign($db, $context, $teacher, $science, [$c7a], date('m/d/Y', strtotime($today)), $version())['added'] === 0,
+        'saving the same assignment again changes nothing (MM/DD/YYYY accepted)');
+    $taken = $message(static fn() => timetable_assign($db, $context, $other, $science, [$c7a], $today, $version()));
+    $check(str_contains($taken, 'already has a Science teacher') && str_contains($taken, 'End that assignment first'), 'one main teacher for a class and subject at a time');
+    $check($raises(static fn() => timetable_assign($db, $context, $principal, $math, [$c7a], $today, $version())) === 'teacher_unavailable', 'a principal is not a teacher of the school');
+    $check($raises(static fn() => timetable_assign($db, $context, $other, $math, [$c7a], '2000-01-01', $version())) === InvalidArgumentException::class, 'an assignment cannot start in the past');
+    timetable_assign($db, $context, $other, $math, [$c7a, $c7b], $today, $version());
+
+    // Lessons and every clash rule.
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7a, 1, $p['Period 2']), $version() - 1)) === 'stale',
+        'an editor who saw an older timetable is refused');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $other, $c7a, 1, $p['Period 2']), $version())) === 'not_assigned',
+        'a lesson needs the teacher assignment for that subject and class');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7a, 6, $p['Period 2']), $version())) === InvalidArgumentException::class,
+        'lessons are on Monday to Friday');
+    $first = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7a, 1, $p['Period 2'], $r['Room 114']), $version());
+    $made = $active($sessionsOf($first['slot']));
+    $check($first['lessons'] > 0 && count($made) === $first['lessons'], 'adding a lesson generates its lessons through the current term');
+    $check(array_filter($made, static fn(array $s): bool => (int) (new DateTimeImmutable($s['school_day']))->format('N') !== 1) === [], 'every generated lesson is on its weekday');
+    $check($made[0]['class_ref'] === 'academic-class:' . $c7a && $made[0]['subject_ref'] === 'academic-subject:' . $science
+        && $made[0]['lesson_label'] === 'Science' && (int) $made[0]['teacher_id'] === $teacher, 'lessons carry canonical class, subject and teacher');
+    $term = $view['year']['term']['ends'];
+    $check(max(array_column($made, 'school_day')) <= $term && min(array_column($made, 'school_day')) >= $today, 'lessons run from today to the end of the term only');
+    $roster = school_query($db, 'SELECT student_id FROM verified_class_roster WHERE session_id=? ORDER BY student_id', [$made[0]['session_id']])->fetchAll(PDO::FETCH_COLUMN);
+    $expected = $f['classes']['7A']['students'];
+    sort($expected);
+    $check(array_map('intval', $roster) === $expected, 'the roster is the verified class enrollment');
+    $check(bs2_class_label($made[0]['class_ref']) === 'Class 7A ' . $tag && bs2_subject_label($made[0]['subject_ref']) === 'Science', 'pages show names, not keys');
+
+    $clash = $message(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 1, $p['Period 2']), $version()));
+    $check(str_contains($clash, 'already teaches Class 7A') && str_contains($clash, 'Period 2 on Monday') && str_contains($clash, 'Choose another period'),
+        'teacher clash: "already teaches Class 7A in Period 2 on Monday. Choose another period."');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($math, $other, $c7a, 1, $p['Period 2']), $version())) === 'class',
+        'class clash: a class has one lesson per period');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 1, $p['Period 3'], $r['Closet']), $version())) === 'places',
+        'a room too small for the class is refused');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7c, 2, $p['Period 1']), $version())) === 'no_roster',
+        'a class without a verified roster cannot have lessons');
+
+    // Rooms and shared use.
+    $inLab = timetable_save_lesson($db, $context, null, $lesson($math, $other, $c7a, 2, $p['Period 3'], $r['Lab 2']), $version());
+    $roomClash = $message(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2']), $version()));
+    $check(str_contains($roomClash, 'is already in use in Period 3 on Tuesday'), 'room clash: "Lab 2 is already in use"');
+    $share = ['share' => '1', 'share_reason' => 'Fictional joint practical', 'share_first' => $today, 'share_last' => (new DateTimeImmutable($today))->modify('+14 days')->format('Y-m-d')];
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], ['share' => '1', 'share_reason' => ' ']), $version()))
+        === InvalidArgumentException::class, 'shared use needs a reason');
+    $shared = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $share), $version());
+    $check($shared['lessons'] > 0, 'an approved shared use lets two classes use one room');
+    $check(timetable_decisions(timetable_slots($db, $school, $today)) === [], 'an approved shared use needs no decision');
+    $shareId = (int) school_query($db, 'SELECT share_id FROM timetable_room_share WHERE slot_id=?', [$shared['slot']])->fetchColumn();
+    timetable_end_share($db, $context, $shareId, $version());
+    $decisions = timetable_decisions(timetable_slots($db, $school, $today));
+    $check(count($decisions) === 1 && $decisions[0]['kind'] === 'room_clash', 'ending the shared use shows the lesson as needing a decision');
+    timetable_remove_lesson($db, $context, $shared['slot'], $version());
+
+    // Students in two classes.
+    school_query($db, 'INSERT INTO verified_class_enrollment(class_id,placement_period_id,begins_on,reviewed_by,reviewed_at,evidence_ref) VALUES (?,?,?,?,?,?)',
+        [$c7b, $f['placements'][$f['classes']['7A']['students'][0]], (new DateTimeImmutable($today))->modify('-7 days')->format('Y-m-d'), $principal,
+            (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 second')->format('Y-m-d H:i:s.u'), 'qa-enrol:' . $tag]);
+    $f['enrollments'][] = (int) $db->lastInsertId();
+    timetable_save_lesson($db, $context, null, $lesson($math, $other, $c7a, 3, $p['Period 1']), $version());
+    $students = $message(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 3, $p['Period 1']), $version()));
+    $check(str_contains($students, 'Some students of Class 7B') && str_contains($students, 'already have a lesson'), 'student clash: a student in two classes cannot be in two lessons');
+    $check(count($active($sessionsOf($first['slot']))) === $first['lessons'], 'a refused change leaves the timetable as it was');
+
+    // The calendar.
+    $lessonDays = array_column($active($sessionsOf($first['slot'])), 'school_day');
+    if ($f['year']['created'] && count($lessonDays) >= 2) {
+        $closed = $lessonDays[1];
+        $days[] = bs2_fixture_calendar_day($db, $f['year'], null, $closed, 'closed', $tag);
+        $sync = timetable_sync($db, $context, $version());
+        $after = array_column($active($sessionsOf($first['slot'])), 'school_day');
+        $check(!in_array($closed, $after, true) && count($after) === count($lessonDays) - 1 && $sync['revoked'] >= 1,
+            'a day that becomes closed loses its planned lessons');
+        $added = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, (int) (new DateTimeImmutable($closed))->format('N'), $p['Period 6']), $version());
+        $check(!in_array($closed, array_column($active($sessionsOf($added['slot'])), 'school_day'), true), 'no lesson is planned on a closed day');
+        timetable_remove_lesson($db, $context, $added['slot'], $version());
+    } else {
+        echo "SKIP calendar checks: the current year was not created by this test\n";
+    }
+
+    // A lesson that holds a record is never removed; a change ends the old slot and starts a new one.
+    $kept = $active($sessionsOf($first['slot']))[0];
+    school_query($db, "INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,changed_at) VALUES (?,1,?,'draft',UTC_TIMESTAMP(6))",
+        [$kept['session_id'], $teacher]);
+    $before = count($active($sessionsOf($first['slot'])));
+    $moved = timetable_save_lesson($db, $context, $first['slot'], $lesson($science, $teacher, $c7a, 1, $p['Period 4'], $r['Room 114']), $version());
+    $left = $active($sessionsOf($first['slot']));
+    $check(count($left) === 1 && (int) $left[0]['session_id'] === (int) $kept['session_id'], 'changing a lesson keeps the lesson that holds attendance and removes the others');
+    $check($before > 1 && $moved['lessons'] === $before - 1, 'the changed lesson is planned again in its new period (the kept day stays as it was)');
+    $slots = array_map('intval', array_column(timetable_slots($db, $school, $today), 'slot_id'));
+    $check(!in_array($first['slot'], $slots, true) && in_array($moved['slot'], $slots, true), 'the old weekly lesson ends and stays as history');
+    $check($raises(static fn() => timetable_remove_lesson($db, $context, $first['slot'], $version())) === 'gone', 'an ended lesson cannot be removed twice');
+
+    // Teacher schedule integration and the end of an assignment.
+    $visible = static fn(int $who): array => array_map('intval', school_query($db, 'SELECT v.session_id ' . teacher_lesson_sql() . " AND v.timetable_ref LIKE 'timetable-slot:%'",
+        [$who, $school])->fetchAll(PDO::FETCH_COLUMN));
+    $mine = array_map('intval', array_column($active($sessionsOf($moved['slot'])), 'session_id'));
+    $check(array_diff($mine, $visible($teacher)) === [], 'the teacher sees the generated lessons in their schedule');
+    $sevenB = (int) school_query($db, 'SELECT assignment_id FROM teacher_assignment WHERE teacher_id=? AND class_id=? AND subject_id=?', [$teacher, $c7b, $science])->fetchColumn();
+    $bLesson = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 4, $p['Period 5']), $version());
+    $tomorrowOn = count(array_filter($active($sessionsOf($bLesson['slot'])), static fn(array $s): bool => $s['school_day'] > $today));
+    $needs = timetable_end_assignments($db, $context, [$sevenB], $today, $version());
+    $check($needs === 1 && $tomorrowOn > 0 && array_filter($active($sessionsOf($bLesson['slot'])), static fn(array $s): bool => $s['school_day'] > $today) === [],
+        'ending an assignment ends its weekly lessons after the last day');
+    $check($raises(static fn() => timetable_end_assignments($db, $context, [$sevenB], $today, $version())) === 'gone', 'an ended assignment cannot end twice');
+    $aSci = (int) school_query($db, 'SELECT assignment_id FROM teacher_assignment WHERE teacher_id=? AND class_id=? AND subject_id=?', [$teacher, $c7a, $science])->fetchColumn();
+    school_query($db, 'UPDATE teacher_assignment SET first_day=?, last_day=? WHERE assignment_id=?',
+        [(new DateTimeImmutable($today))->modify('-10 days')->format('Y-m-d'), (new DateTimeImmutable($today))->modify('-1 day')->format('Y-m-d'), $aSci]);
+    $check(array_intersect($mine, $visible($teacher)) === [], 'after the last day the teacher no longer reaches those lessons');
+    $check((bool) school_query($db, 'SELECT 1 FROM attendance_session_revision WHERE session_id=?', [$kept['session_id']])->fetchColumn(), 'saved records stay');
+
+    // Audit trail.
+    $actions = school_query($db, 'SELECT DISTINCT action FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']])->fetchAll(PDO::FETCH_COLUMN);
+    $check(array_diff(['assign', 'add_lesson', 'change_lesson', 'remove_lesson', 'share_room', 'end_share', 'end_assignment'], $actions) === [], 'every change is in the audit trail');
+} catch (Throwable $error) {
+    $exit = 1;
+    fwrite(STDERR, get_class($error) . ': ' . $error->getMessage() . ' (' . basename($error->getFile()) . ':' . $error->getLine() . ')' . PHP_EOL);
+} finally {
+    if ($db->inTransaction()) {
+        $db->rollBack();
+    }
+    bs2_fixture_timetable_drop($db, $f === null ? null : $f + ['days' => $days]);
+    foreach ($days as $day) {
+        school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [$day]);
+    }
+}
+echo ($exit === 0 ? "$passed checks passed" : 'Stopped after ' . $passed . ' passing checks') . PHP_EOL;
+exit($exit);

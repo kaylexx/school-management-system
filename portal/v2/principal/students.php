@@ -70,7 +70,7 @@ if ($list['classes'] !== []) {
 <?php foreach ($list['rows'] as $s): $name = principal_person_name($s['first_name'], $s['last_name']); ?>
       <tr>
         <th scope="row"><?php ui_identity(['name' => $name]); ?></th>
-        <td data-label="Class"><?= $s['class_ref'] !== null ? bs2_e($s['class_ref']) : '<span class="ui-text-muted">' . BS2_NOT_AVAILABLE . '</span>' ?></td>
+        <td data-label="Class"><?= $s['class_ref'] !== null ? bs2_e(bs2_class_name($s['class_ref'])) : '<span class="ui-text-muted">' . BS2_NOT_AVAILABLE . '</span>' ?></td>
         <td class="ui-end" data-label="Actions"><a class="ui-btn ui-btn--quiet" href="<?= bs2_e(principal_url('student', ['id' => $s['student_id']])) ?>">View<span class="bs2-visually-hidden"> <?= bs2_e($name) ?></span></a></td>
       </tr>
 <?php endforeach; ?>

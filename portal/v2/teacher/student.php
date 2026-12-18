@@ -51,9 +51,9 @@ teacher_page_start($context, $name, 'student', [
 <?php ui_card_start(['class' => 'ui-record']); ?>
   <div class="ui-record__top">
     <div class="ui-identity ui-identity--large"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
-      <div><h1 class="ui-record__title"><?= bs2_e($name) ?></h1><p class="ui-record__sub">Student · Class <?= bs2_e($record['class_ref']) ?></p></div></div>
+      <div><h1 class="ui-record__title"><?= bs2_e($name) ?></h1><p class="ui-record__sub">Student · <?= bs2_e(bs2_class_label($record['class_ref'])) ?></p></div></div>
   </div>
-<?php ui_facts(['Class' => 'Class ' . $record['class_ref'], 'Subject' => $record['lesson_label'], 'Average' => null,
+<?php ui_facts(['Class' => bs2_class_label($record['class_ref']), 'Subject' => $record['lesson_label'], 'Average' => null,
     'Family contact' => $record['no_sms'] ? 'No phone number' : 'Phone on file'], 'ui-facts--row'); ?>
 <?php ui_card_end(); ?>
 <div class="ui-grid ui-grid--main-aside">
@@ -77,7 +77,7 @@ if ($record['lessons'] === []) {
         $saved = in_array($l['change_kind'], ['finalized', 'correction'], true);
         echo '<li class="ui-list__row"><a class="ui-list__link" href="' . bs2_e(teacher_url('attendance', ['session' => (int) $l['session_id']])) . '">'
             . '<span class="ui-list__text"><strong>' . bs2_e(principal_day_label($l['school_day'], 'long') . ', ' . $l['period_label']) . '</strong>'
-            . '<small>Class ' . bs2_e($l['class_ref']) . ' · ' . bs2_e(teacher_lesson_time($l)) . '</small></span>';
+            . '<small>' . bs2_e(bs2_class_label($l['class_ref'])) . ' · ' . bs2_e(teacher_lesson_time($l)) . '</small></span>';
         if ($saved) {
             ui_mark($l['mark']);
         } else {

@@ -1,0 +1,147 @@
+// V2-08 browser checks of P-04 Schedule on a local server of this checkout, with the preview data of
+// tools/timetable_preview_dev.php. Signs in as the QA principal (the password is read from the QA file
+// and never printed), captures each view at 1440 and 390, and drives add, clash and remove.
+//   node tools/design/cdp_timetable.mjs <base> <outDir>
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { openBrowser } from './cdp_lib.mjs';
+
+const [baseArg = 'http://localhost:8091', outDir = '.'] = process.argv.slice(2);
+const BASE = baseArg.replace(/\/$/, '');
+const QA = 'C:/XAMPP/htdocs/pgcps/storage/dev/qa-accounts.json';
+const P = `${BASE}/portal/v2/principal`;
+mkdirSync(outDir, { recursive: true });
+const result = { base: BASE, checks: [], screens: [] };
+const check = (name, ok, detail = '') => result.checks.push({ name, ok: !!ok, ...(detail ? { detail } : {}) });
+
+const b = await openBrowser({ port: 9353, limitMs: 300000 });
+const text = (sel) => b.evalJs(`(document.querySelector(${JSON.stringify(sel)})?.textContent || '').trim().replace(/\\s+/g, ' ')`);
+const path = () => b.evalJs('location.pathname + location.search');
+const status = () => b.evalJs(`performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0`);
+const audit = () => b.evalJs(`(() => {
+  const over = document.documentElement.scrollWidth > window.innerWidth + 1;
+  const unlabeled = [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
+    .filter((e) => !e.labels?.length && !e.getAttribute('aria-label')).map((e) => e.name || e.id);
+  const h1 = [...document.querySelectorAll('h1')].map((h) => h.textContent.trim());
+  return { over, unlabeled, h1, title: document.title };
+})()`);
+const clean = () => !b.log.console.length && !b.log.errors.length && !b.log.csp.length;
+const select = (id, label) => b.evalJs(`(() => { const s = document.getElementById(${JSON.stringify(id)}); const o = [...s.options].find((x) => x.textContent.trim().startsWith(${JSON.stringify(label)})); if (!o) return false; s.value = o.value; return true; })()`);
+
+try {
+  const qa = JSON.parse(readFileSync(QA, 'utf8'));
+  await b.load(`${BASE}/portal/index.php`, 1440);
+  await b.setValue('#username', qa.principal.email);
+  await b.setValue('#password', qa.principal.password);
+  await b.navigating(`document.querySelector('form[data-account-form] button[type=submit]').click()`);
+  check('QA principal signs in', !(await path()).endsWith('/portal/index.php'), await path());
+
+  await b.load(`${P}/schedule.php`, 1440);
+  check('Schedule is in the navigation, under School operations', await b.evalJs(`!!document.querySelector('a[aria-current="page"][href$="schedule.php"]')`));
+  const ids = await b.evalJs(`[...document.querySelectorAll('#id option')].map((o) => [o.value, o.textContent.trim()])`);
+  const qaTeacher = ids.find(([, t]) => t.includes('Science'))?.[0];
+  const classId = await (async () => { await b.load(`${P}/schedule.php?view=class`); return b.evalJs(`document.querySelector('#id option')?.value || ''`); })();
+  const roomId = await (async () => { await b.load(`${P}/schedule.php?view=room`); return b.evalJs(`[...document.querySelectorAll('#id option')].find((o) => o.textContent.includes('Lab 2'))?.value || ''`); })();
+  const pages = [
+    ['P-04-teacher', `schedule.php?view=teacher&id=${qaTeacher}`], ['P-04-class', `schedule.php?view=class&id=${classId}`],
+    ['P-04-room', `schedule.php?view=room&id=${roomId}`], ['P-04-add', `schedule.php?view=teacher&id=${qaTeacher}&add=1#lesson-dialog`],
+  ];
+  for (const [name, page] of pages) {
+    for (const width of [1440, 390]) {
+      const [route, hash = ''] = page.split('#');
+      await b.load(`${P}/${route}&w=${width}${hash ? '#' + hash : ''}`, width);
+      const a = await audit();
+      const code = await status();
+      const file = `${name}-${width}.png`;
+      await b.shot(join(outDir, file), !name.endsWith('add'));
+      result.screens.push({ name, width, file, status: code });
+      check(`${name} at ${width}: 200, one h1, no overflow, labelled controls`, code === 200 && a.h1.length === 1 && !a.over && !a.unlabeled.length, JSON.stringify({ code, ...a }));
+      check(`${name} at ${width}: no console error or CSP violation`, clean(), [...b.log.console, ...b.log.errors, ...b.log.csp].join(' | '));
+    }
+  }
+
+  // The week is a real table with row and column headers; phones get a list by day.
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}`, 1440);
+  const table = await b.evalJs(`(() => { const t = document.querySelector('.ui-timetable__table'); return { cols: t?.querySelectorAll('thead th[scope=col]').length, rows: t?.querySelectorAll('tbody th[scope=row]').length, caption: !!t?.querySelector('caption') }; })()`);
+  check('the week is a table with day and period headers and a caption', table.cols === 6 && table.rows === 6 && table.caption, JSON.stringify(table));
+  check('the card says how many lessons a week', (await text('[aria-labelledby=timetable-title] .ui-card__sub')) === '8 lessons a week', await text('[aria-labelledby=timetable-title] .ui-card__sub'));
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&day=1`, 390);
+  check('phones list Monday by period', (await text('.ui-narrow-block .ui-day__title')) === 'Monday' && (await b.evalJs(`document.querySelectorAll('.ui-narrow-block .ui-lesson').length`)) === 6);
+
+  // Add a lesson through the panel, then a clash, then remove it.
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&add=1#lesson-dialog`, 1440);
+  const modal = await b.evalJs(`(() => { const d = document.querySelector('dialog[data-bs2-modal]'); return { open: !!d?.open, focus: d?.contains(document.activeElement) }; })()`);
+  check('Add lesson opens as a modal panel with focus inside', modal.open && modal.focus, JSON.stringify(modal));
+  await select('subject', 'Science'); await select('class', 'Class 7A'); await select('day', 'Friday'); await select('period', 'Period 6'); await select('room', 'Room 114');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('adding a lesson returns with "Lesson added"', (await text('.ui-alert__title')).startsWith('Lesson added: Science, Class 7A, Period 6 on Friday'), await text('.ui-alert__title'));
+  check('the new lesson is in the week', (await text('[aria-labelledby=timetable-title] .ui-card__sub')) === '9 lessons a week');
+
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&add=1#lesson-dialog`, 1440);
+  await select('subject', 'Science'); await select('class', 'Class 7B'); await select('day', 'Monday'); await select('period', 'Period 1'); await select('room', 'Room 114');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('a teacher clash answers 409 and keeps the panel open with the reason', (await status()) === 409
+    && (await text('#lesson-dialog .ui-alert__title')) === 'Lesson not saved' && (await text('#lesson-dialog .ui-alert__detail')).includes('already teaches Class 7A in Period 1 on Monday'),
+    await text('#lesson-dialog .ui-alert__detail'));
+  check('the panel keeps what was chosen', await b.evalJs(`document.getElementById('class').selectedOptions[0].textContent.startsWith('Class 7B')`));
+  await b.shot(join(outDir, 'P-04-clash-1440.png'), false);
+
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&add=1#lesson-dialog`, 1440);
+  await select('subject', 'Science'); await select('class', 'Class 7B'); await select('day', 'Monday'); await select('period', 'Period 3'); await select('room', 'Room 114');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  await b.load(`${P}/schedule.php?view=room&id=${roomId}`, 1440);
+  const labLesson = await b.evalJs(`document.querySelector('[aria-labelledby=timetable-title] .ui-slot a')?.getAttribute('href') || ''`);
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&add=1#lesson-dialog`, 1440);
+  await select('subject', 'Science'); await select('class', 'Class 7B'); await select('day', 'Thursday'); await select('period', 'Period 2'); await select('room', 'Lab 2');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('a room clash is announced in the panel: "Lab 2 is already in use"', (await status()) === 409 && (await text('#lesson-dialog .ui-alert--warning .ui-alert__detail')).startsWith('Lab 2 is already in use in Period 2 on Thursday'),
+    await text('#lesson-dialog .ui-alert--warning .ui-alert__detail'));
+  check('shared use is not offered (policy to confirm)', !(await b.evalJs(`document.body.textContent.includes('Allow shared use')`)));
+  await b.shot(join(outDir, 'P-04-room-clash-1440.png'), false);
+
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}`, 1440);
+  const friday = await b.evalJs(`[...document.querySelectorAll('[aria-labelledby=timetable-title] tbody tr')].at(-1).querySelectorAll('td')[4].querySelector('a')?.getAttribute('href') || ''`);
+  await b.load(new URL(friday, `${P}/`).href, 1440);
+  check('opening a lesson shows the panel with Change and Remove', (await text('#lesson-dialog-title')) === 'Change lesson'
+    && (await b.evalJs(`[...document.querySelectorAll('#lesson-dialog .ui-btn')].map((e) => e.textContent.trim()).join('|')`)) === 'Remove|Cancel|Change lesson');
+  await b.shot(join(outDir, 'P-04-change-1440.png'), false);
+  await b.navigating(`[...document.querySelectorAll('#lesson-dialog a.ui-btn')].find((a) => a.textContent.trim() === 'Remove').click()`);
+  check('Remove asks first', (await text('#lesson-dialog-title')) === 'Remove this lesson?');
+  await b.shot(join(outDir, 'P-04-remove-390.png'), false);
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('removing returns with the count and keeps saved attendance', (await text('.ui-alert__title')).startsWith('Lesson removed.') && (await text('[aria-labelledby=timetable-title] .ui-card__sub')) === '9 lessons a week',
+    await text('.ui-alert__title'));
+  check('labLesson link exists in room view', labLesson.includes('lesson='), labLesson);
+
+  // P-08 update: Subjects and classes on the teacher record.
+  for (const width of [1440, 390]) {
+    await b.load(`${P}/teacher.php?id=${qaTeacher}&w=${width}`, width);
+    const a = await audit();
+    check(`P-08 record at ${width}: 200, one h1, no overflow, no console error`, (await status()) === 200 && a.h1.length === 1 && !a.over && clean(), JSON.stringify(a));
+    await b.shot(join(outDir, `P-08-assignments-${width}.png`));
+    await b.load(`${P}/teacher.php?id=${qaTeacher}&assign=1&w=${width}#assign-dialog`, width);
+    await b.shot(join(outDir, `P-08-panel-${width}.png`), false);
+  }
+  check('the card lists the assignments', (await b.evalJs(`document.querySelectorAll('[aria-labelledby=assignments-title] .ui-list__row').length`)) === 2);
+  check('the panel shows the classes of the subject\'s grade, assigned ones checked', await b.evalJs(`[...document.querySelectorAll('#assign-dialog input[name="classes[]"]')].map((e) => e.checked).join()`) === 'true,true');
+  await b.evalJs(`[...document.querySelectorAll('#assign-dialog input[name="classes[]"]')].at(-1).checked = false`);
+  await b.navigating(`document.querySelector('#assign-dialog form[method=post]').submit()`);
+  check('clearing a class asks for the last day first', (await text('#assign-dialog-title')).startsWith('End Science in Class 7B') && (await text('#assign-dialog .ui-alert__title')).includes('need another teacher'),
+    await text('#assign-dialog-title') + ' / ' + await text('#assign-dialog .ui-alert__title'));
+  await b.shot(join(outDir, 'P-08-end-dialog-1440.png'), false);
+  await b.navigating(`document.querySelector('#assign-dialog form').submit()`);
+  check('ending saves and says what the teacher teaches now', (await text('.ui-alert__title')).startsWith('Assignments saved. ') && (await text('.ui-alert__title')).includes('in 1 class'), await text('.ui-alert__title'));
+
+  // Forms need their token; a stale editor is refused.
+  const form = await b.evalJs(`(async () => { const r = await fetch('schedule.php', { method: 'POST', body: new URLSearchParams({ action: 'save-lesson', csrf: 'x'.repeat(64) }) }); return r.status; })()`);
+  check('a form without its token is refused with 400', form === 400, String(form));
+} catch (error) {
+  check('run completed', false, String(error?.stack || error));
+} finally {
+  await b.close();
+}
+writeFileSync(join(outDir, 'cdp-timetable.json'), JSON.stringify(result, null, 2));
+const failed = result.checks.filter((c) => !c.ok);
+for (const c of result.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'} ${c.name}${c.ok || !c.detail ? '' : ' — ' + c.detail}`);
+console.log(`${result.checks.length - failed.length}/${result.checks.length} checks passed`);
+process.exit(failed.length ? 1 : 0);

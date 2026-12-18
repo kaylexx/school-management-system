@@ -43,7 +43,7 @@ if ($open !== []) {
     $alerts[] = ['kind' => 'warning',
         'title' => 'Attendance for ' . $l['period_label'] . ' is ' . ($l['state'] === 'draft' ? 'not finished' : 'not saved')
             . (count($open) > 1 ? ' (and ' . (count($open) - 1) . ' more)' : ''),
-        'text' => 'Class ' . $l['class_ref'] . ' · ' . $l['lesson_label'] . ' · started at ' . teacher_clock($l['starts_at'], $l['timezone'])];
+        'text' => bs2_class_label($l['class_ref']) . ' · ' . $l['lesson_label'] . ' · started at ' . teacher_clock($l['starts_at'], $l['timezone'])];
 }
 $nextText = static function (?array $n): string {
     if ($n === null) {
@@ -84,7 +84,7 @@ ui_metric(['label' => 'New messages', 'icon' => 'message', 'value' => BS2_NOT_AV
 <?php if ($l['now']): ?>
             <span class="ui-lesson__now"><?= bs2_icon_svg('clock', null, 14) ?>Now</span>
 <?php endif; ?>
-            <strong><?= bs2_e($l['lesson_label']) ?></strong><small>Class <?= bs2_e($l['class_ref']) ?> · <?= $l['students'] ?> students</small>
+            <strong><?= bs2_e($l['lesson_label']) ?></strong><small><?= bs2_e(bs2_class_label($l['class_ref'])) ?> · <?= $l['students'] ?> students</small>
           </span>
           <?php ui_status(teacher_lesson_status($l)); ?>
         </a>

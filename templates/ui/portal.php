@@ -285,3 +285,25 @@ function ui_pager(array $o): void
     }
     echo '</span></nav>';
 }
+
+/**
+ * Segmented control (library board 3.5): a fieldset with a legend and 2 to 4 radio segments.
+ * Arrow keys come from the native radio group. o: name, legend, options [value => label], selected,
+ * legend_hidden (when a visible heading already says it).
+ */
+function ui_segmented(array $o): void
+{
+    $name = (string) ($o['name'] ?? '');
+    $options = (array) ($o['options'] ?? []);
+    if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $name) !== 1 || count($options) < 2 || count($options) > 4) {
+        throw new InvalidArgumentException('ui_segmented() needs a name and 2 to 4 options.');
+    }
+    $selected = (string) ($o['selected'] ?? '');
+    echo '<fieldset class="ui-segmented"><legend' . (!empty($o['legend_hidden']) ? ' class="bs2-visually-hidden"' : '') . '>'
+        . bs2_e((string) ($o['legend'] ?? '')) . '</legend><div class="ui-segmented__track">';
+    foreach ($options as $value => $label) {
+        echo '<label class="ui-segmented__segment"><input type="radio" name="' . bs2_e($name) . '" value="' . bs2_e((string) $value) . '"'
+            . ((string) $value === $selected ? ' checked' : '') . '><span>' . bs2_e((string) $label) . '</span></label>';
+    }
+    echo '</div></fieldset>';
+}

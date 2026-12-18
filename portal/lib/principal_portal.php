@@ -14,12 +14,14 @@ require_once __DIR__ . '/school_authority.php';
 require_once __DIR__ . '/record_authority.php';
 require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
+require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
     'lesson' => 'portal/v2/principal/lesson.php',
+    'schedule' => 'portal/v2/principal/schedule.php',
     'students' => 'portal/v2/principal/students.php',
     'student' => 'portal/v2/principal/student.php',
     'teachers' => 'portal/v2/principal/teachers.php',
@@ -144,7 +146,7 @@ function principal_nav(string $current): array
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar')]],
         ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user')]],
     ];
 }
