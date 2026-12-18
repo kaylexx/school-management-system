@@ -24,12 +24,12 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-05 | Principal daily work and corrections | Reviewed scoped portal slice promoted locally in `55e81d3`. | Claude | Codex |
 | V2-06 | Schools and academic setup | Calendar and school-room dependencies included in `55e81d3`. Administrator screen acceptance remains open. | Codex | Claude |
 | V2-07 | Users and school administration | In progress. Parent lifecycle `a172222` requires verified grants for the entire confirmed family scope. Teacher account-wide lifecycle requires authoritative staff scope. | Codex (Administrator); Claude (P-08/P-10) | Separate implementation branches |
-| V2-08 | Timetable and teacher assignments | On `v2/claude/08-timetable` with P-08 Invite teacher, P-10 Administration and student account status ([V2-08 handoff](V2_08_TIMETABLE_HANDOFF.md), [P-10 handoff](V2_07_P10_PRINCIPAL_HANDOFF.md)). Waiting for Codex's independent checks. | Claude | Codex |
+| V2-08 | Timetable and teacher assignments | On `v2/claude/08-timetable` with P-08 Invite teacher, P-10 Administration, student account status, shared rooms, bell schedules (043) and late attendance finalization (042) ([V2-08 handoff](V2_08_TIMETABLE_HANDOFF.md), [P-10 handoff](V2_07_P10_PRINCIPAL_HANDOFF.md), [academic policy handoff](V2_ACADEMIC_POLICY_HANDOFF.md)). Waiting for Codex's independent checks. | Claude | Codex |
 | V2-09 | Family links and Parent portal | F-01 verified-link overview and privacy tests on `v2/codex/09-family-overview` at `f99f643`. Record-release workflows remain open. | Codex (Parent); Claude (P-09) | Separate implementation branches |
 | V2-10 | Student portal | Planned | — | — |
 | V2-11 | Account recovery for families | Planned | — | — |
 | V2-12 | Documents (five roles) | Planned | — | — |
-| V2-13 | Assignments and grades | Planned | — | — |
+| V2-13 | Assignments and grades | Teacher and Principal side authorized 2026-12-18. Service, migration 044 and read contract for families on `v2/claude/08-timetable` (`ce6034a`, [handoff §3](V2_ACADEMIC_POLICY_HANDOFF.md#3-v2-13-grades-service-and-contract-screens-not-yet-built)). T-04, T-05 and the Principal review page not yet built. | Claude (Teacher, Principal); Codex (F-04, S-04) | Codex |
 | V2-14 | Academic reports and analytics | Planned | — | — |
 | V2-15 | Notifications, messages and absence suggestions | Planned | — | — |
 | V2-16 | Operational data integration | Planned | — | — |
@@ -40,19 +40,18 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
-| # | Field | Content (2026-12-17, Claude) |
+| # | Field | Content (2026-12-18, Claude) |
 |---|---|---|
-| 1 | Active batch | V2-06 (Codex) and V2-05 (Claude, in review) authorized. V2-04 Teacher day built by Claude under the owner message of 2026-12-17, in review. |
-| 2 | Builder | Claude (Principal and Teacher portals). Codex reviews independently. |
-| 3 | Last finished task | V2-04: T-01, T-02 (with the correction request), T-06 with the record, T-07 and T-10 under `portal/v2/teacher/`. V2-06 review of `03233ba` sent to Codex. |
-| 4 | Commit and worktrees | `v2/claude/05-principal`: V2-05 `ef43d69`, V2-06 review `c1e7e95`, V2-04 in the next local commit. Not pushed. |
-| 5 | Changed files | **New:** `portal/lib/teacher_{portal,attendance,account}.php`, `portal/v2/teacher/*.php`, `public/assets/bs2/js/bs2-attendance.js`, `tests/cli/teacher_portal_test.php`, `tools/teacher_preview_dev.php`, `tools/design/cdp_teacher.mjs`, `docs/engineering/V2_04_TEACHER_HANDOFF.md`, `docs/engineering/evidence/v2-04/**`.<br>**Changed:** `bs2-portal.css`, `bs2-portal.js`, `portal/lib/principal_account.php`, this file, `PROGRESS.md`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png`. |
-| 6 | Migrations | None new in V2-04. 040 (V2-05) and Codex's later migrations are applied to `baltimoreschool_dev` (76 tables), so `dev_dataset_test` differs in each worktree until integration. |
-| 7 | Test results | Claude, 2026-12-17: `teacher_portal_test` 36/36, `cdp_teacher` 59/59, `principal_portal_test` 64/64 (with the review fixes), `cdp_principal` 47/47, shell 142/142, public 345/345, route guards 163/163, guard inventory NONE 0, auth, account and authority suites pass. `dev_dataset`, `registration_rules` and `legacy_relationship_containment` fail the same checks on a clean export of the base (shared database). **Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
-| 8 | Known defects | Scoped teachers cannot reach `portal/v2/teacher/` on this branch; fixed in Codex's `ff464c4`, not integrated (V2-04 T-R2). Closed days not enforced (V2-06 R-1). The authenticated check that the legacy JSON endpoint refuses corrections waits for integration (V2-05 review finding 3). |
-| 9 | Review handoff | [V2-05](V2_05_PRINCIPAL_HANDOFF.md) and [V2-04](V2_04_TEACHER_HANDOFF.md) wait for Codex. [V2-06 review](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md) sent to Codex. |
-| 10 | Open dependencies | Verified teacher-to-school membership (V2-08 handoff §6.3). Bell periods and their confirming person (§6.2). Shared room policy (§6.1). Timetable sync trigger on calendar changes (§6.5). Owner decisions X1–X10, institutional facts, PR-01 before any push. Fictional data and simulated notifications only. |
-| 11 | Exact next task | Codex: review V2-08 ([handoff](V2_08_TIMETABLE_HANDOFF.md)), recheck V2-05 and review V2-04. Claude: review findings, then the next eligible batch as dependencies allow. P-10 Administration and student turn-off are built ([P-10 handoff](V2_07_P10_PRINCIPAL_HANDOFF.md)); P-08 Invite teacher is built ([V2-05 handoff §10](V2_05_PRINCIPAL_HANDOFF.md#10-p-08-invite-teacher-2026-12-18-on-v2claude08-timetable)); Codex: review it with V2-08. |
+| 1 | Active batch | V2-08 (with shared rooms, bell periods and late finalization) and V2-13 Teacher/Principal side, under the owner message of 2026-12-18. |
+| 2 | Builder | Claude (Principal and Teacher portals). Codex reviews independently and owns F-04, S-04 and the district bell-period screen. |
+| 3 | Last finished task | V2-13 grade work service and contract (`ce6034a`). Before it: late finalization (`1a75b2a`), bell schedules on P-10 (`f71593b`). |
+| 4 | Commit and worktrees | `v2/claude/08-timetable` at the docs commit after `ce6034a`; Codex's `56822be` merged (`586ee86`). Not pushed. |
+| 5 | Changed files | **New:** migrations 042–044, `portal/lib/bell_schedule.php`, `portal/lib/grade_work.php`, `tests/cli/grade_work_test.php`, `docs/engineering/V2_ACADEMIC_POLICY_HANDOFF.md`, evidence `v2-attendance-late/`, `v2-bell-periods/`.<br>**Changed:** teacher and principal attendance services and pages, P-10 and P-04 pages, `principal_timetable.php`, `bs2-portal.css` (five `.ui-bell-*` rules), preview tools, browser scripts, timetable fixture, this file, `PROGRESS.md`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (integration directory). |
+| 6 | Migrations | 042 `attendance_late_permission`, 043 `bell_schedule`, 044 `grade_work`: applied to `baltimoreschool_dev`; down and up checked. |
+| 7 | Test results | timetable 72/72, grade_work 32/32, teacher_portal 56/56, principal_portal 77/77, route guards 178, shell, academic_setup and academic_subjects pass; cdp_principal 69/69, cdp_teacher 66/66, cdp_timetable 63/63. **Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
+| 8 | Known defects | None open from these slices. The shared attendance write layer and the legacy endpoint do not yet enforce the late-finalization rule (Codex). |
+| 9 | Review handoff | [Academic policy handoff](V2_ACADEMIC_POLICY_HANDOFF.md), [V2-08](V2_08_TIMETABLE_HANDOFF.md), [P-10](V2_07_P10_PRINCIPAL_HANDOFF.md) wait for Codex. |
+| 10 | Open dependencies | T-04, T-05 and the Principal grade review page (next). Codex: district bell-period screen on `bell_save_district_schedule()`; F-04/S-04 on `grade_published_for_student()`; late-finalization rule in the shared write layer. Institution: official grading scale (DR-02), who issues bell-period authorizations. Owner decisions X1–X10, PR-01 before any push. Fictional data only. |
 
 ### Review records
 
