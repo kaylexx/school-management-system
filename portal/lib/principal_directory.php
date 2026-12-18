@@ -187,3 +187,19 @@ function principal_teacher_rows(PDO $db, int $school, ?int $teacher): array
         'teacher_id' => (int) $r['teacher_id'],
     ] + $r, $rows);
 }
+
+/**
+ * P-08: the teacher invitation requests this principal made for the own school, newest first, with
+ * their state (pending, issued, declined). Requests are made and decided through Codex's
+ * teacher_invitation_request service; this only reads them for the list.
+ */
+function principal_invitation_requests(PDO $db, array $context): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school): array {
+        verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        return school_query($db, 'SELECT request_id, first_name, last_name, email, state, requested_at, decided_at FROM teacher_invitation_request
+            WHERE school_id=? AND principal_id=? ORDER BY requested_at DESC, request_id DESC LIMIT 20', [$school, $viewer])->fetchAll(PDO::FETCH_ASSOC);
+    });
+}

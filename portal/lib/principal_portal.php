@@ -15,7 +15,7 @@ require_once __DIR__ . '/record_authority.php';
 require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'invite'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
