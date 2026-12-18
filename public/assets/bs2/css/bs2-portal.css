@@ -6,7 +6,7 @@
 
 /* ---------- Layout ---------- */
 .ui-grid { display: grid; gap: var(--bs2-layout-grid-gutter); align-items: start; }
-.ui-grid + .ui-grid, .ui-grid + .ui-card, .ui-card + .ui-grid, .ui-card + .ui-card, .ui-filters + .ui-grid { margin-top: var(--bs2-layout-grid-gutter); }
+.ui-grid + .ui-grid, .ui-grid + .ui-card, .ui-card + .ui-grid, .ui-card + .ui-card, .ui-filters + .ui-grid, .ui-table-wrap + .ui-card, .ui-state + .ui-card { margin-top: var(--bs2-layout-grid-gutter); }
 .ui-stack { display: grid; gap: var(--bs2-layout-grid-gutter); align-content: start; }
 .ui-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ui-grid--main-aside { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

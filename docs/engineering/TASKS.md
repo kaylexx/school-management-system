@@ -52,7 +52,7 @@ Replace this table at the end of every session. Older checkpoints stay in the Gi
 | 8 | Known defects | Scoped teachers cannot reach `portal/v2/teacher/` on this branch; fixed in Codex's `ff464c4`, not integrated (V2-04 T-R2). Closed days not enforced (V2-06 R-1). The authenticated check that the legacy JSON endpoint refuses corrections waits for integration (V2-05 review finding 3). |
 | 9 | Review handoff | [V2-05](V2_05_PRINCIPAL_HANDOFF.md) and [V2-04](V2_04_TEACHER_HANDOFF.md) wait for Codex. [V2-06 review](V2_06_ACADEMIC_SETUP_INDEPENDENT_REVIEW.md) sent to Codex. |
 | 10 | Open dependencies | Verified teacher-to-school membership (V2-08 handoff §6.3). Bell periods and their confirming person (§6.2). Shared room policy (§6.1). Timetable sync trigger on calendar changes (§6.5). Owner decisions X1–X10, institutional facts, PR-01 before any push. Fictional data and simulated notifications only. |
-| 11 | Exact next task | Codex: review V2-08 ([handoff](V2_08_TIMETABLE_HANDOFF.md)), recheck V2-05 and review V2-04. Claude: P-08 invite request on Codex's `teacher_invitation_request()`, P-10 student status, then review findings. |
+| 11 | Exact next task | Codex: review V2-08 ([handoff](V2_08_TIMETABLE_HANDOFF.md)), recheck V2-05 and review V2-04. Claude: P-10 student status, then review findings. P-08 Invite teacher is built ([V2-05 handoff §10](V2_05_PRINCIPAL_HANDOFF.md#10-p-08-invite-teacher-2026-12-18-on-v2claude08-timetable)); Codex: review it with V2-08. |
 
 ### Review records
 

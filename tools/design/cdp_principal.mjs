@@ -95,6 +95,41 @@ try {
     body: 'action=correct-mark&csrf=' + 'a'.repeat(64) + '&student=1&mark=present&reason=x&revision=0' }).then((r) => r.status)`);
   check('a correction with a forged form token is refused', forged === 400, String(forged));
 
+  // P-08 Invite teacher: dialog, field errors, a request, a duplicate, and the list (removed by the preview tool's "down").
+  const inviteEmail = `invite-preview-${Date.now()}@example.test`;
+  for (const width of [390, 1440]) {
+    await b.load(`${P}/teachers.php?invite=1&w=${width}#invite-dialog`, width);
+    const dialog = await b.evalJs(`(() => { const d = document.querySelector('#invite-dialog'); return { open: !!d?.open, title: d?.querySelector('h2')?.textContent.trim(),
+      fields: [...(d?.querySelectorAll('input:not([type=hidden])') || [])].map((i) => i.labels?.[0]?.textContent.trim()), over: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+    await b.shot(join(outDir, `P-08-invite-${width}.png`));
+    result.screens.push({ name: 'P-08-invite', width, file: `P-08-invite-${width}.png` });
+    check(`Invite teacher at ${width}: the dialog opens with first name, last name and email`, dialog.open && dialog.title === 'Invite teacher'
+      && dialog.fields.join('|').startsWith('First name|Last name|Email address') && !dialog.over, JSON.stringify(dialog));
+  }
+  await b.setValue('#first', 'Priya');
+  await b.setValue('#last', 'Anand');
+  await b.setValue('#email', 'priya.anand@school.example');
+  await b.navigating(`document.querySelector('#invite-dialog button[type=submit]').click()`);
+  check('a real-looking address is refused and nothing is sent', (await status()) === 422 && (await text('#invite-dialog .ui-alert')).includes('fictional')
+    && (await b.evalJs(`document.querySelector('#first').value`)) === 'Priya', await text('#invite-dialog .ui-alert'));
+  await b.setValue('#email', inviteEmail);
+  await b.navigating(`document.querySelector('#invite-dialog button[type=submit]').click()`);
+  check('a valid request returns to Teachers with a notice', (await text('.ui-alert__title')).startsWith('Invitation requested for Priya Anand'), await text('.ui-alert__title'));
+  check('the request is listed as Waiting', await b.evalJs(`(() => { const c = document.querySelector('[aria-labelledby=invitations-title]'); return !!c && c.textContent.includes(${JSON.stringify(inviteEmail)}) && c.textContent.includes('Waiting'); })()`));
+  await b.shot(join(outDir, 'P-08-invited-1440.png'));
+  result.screens.push({ name: 'P-08-invited', width: 1440, file: 'P-08-invited-1440.png' });
+  await b.load(`${P}/teachers.php?invite=1&again=1#invite-dialog`, 1440);
+  await b.setValue('#first', 'Priya');
+  await b.setValue('#last', 'Anand');
+  await b.setValue('#email', inviteEmail);
+  await b.navigating(`document.querySelector('#invite-dialog button[type=submit]').click()`);
+  check('a second request for a waiting address is refused', (await status()) === 409 && (await text('#invite-dialog .ui-alert')).includes('already pending'), await text('#invite-dialog .ui-alert'));
+  const forgedInvite = await b.evalJs(`fetch('teachers.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'action=invite&csrf=' + 'a'.repeat(64) + '&first=A&last=B&email=forged@example.test' }).then((r) => r.status)`);
+  check('an invitation with a forged form token is refused', forgedInvite === 400, String(forgedInvite));
+  check('the invite flow logs no script error or CSP violation (the expected 400/409 responses aside)', !b.log.console.filter((m) => !m.startsWith('Failed to load resource')).length && !b.log.errors.length && !b.log.csp.length,
+    [...b.log.console, ...b.log.errors, ...b.log.csp].join(' | '));
+
   // P-11: field errors, and a wrong current password (the password is never changed here).
   await b.load(`${P}/account.php`, 1440);
   await b.setValue('#first_name', '');

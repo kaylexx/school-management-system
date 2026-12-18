@@ -59,6 +59,14 @@ if ($command === 'down') {
     if (!empty($s['access_floor'])) {
         school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id=?', [(int) $s['access_floor'], (int) $s['principal']]);
     }
+    if (isset($s['invite_floor'])) {
+        // Invitation requests made in the preview (browser checks); a request the district office already decided is kept and reported.
+        school_query($db, "DELETE FROM teacher_invitation_request WHERE request_id>? AND principal_id=? AND state='pending'", [(int) $s['invite_floor'], (int) $s['principal']]);
+        $kept = (int) school_query($db, 'SELECT COUNT(*) FROM teacher_invitation_request WHERE request_id>? AND principal_id=?', [(int) $s['invite_floor'], (int) $s['principal']])->fetchColumn();
+        if ($kept > 0) {
+            echo "$kept decided invitation request(s) from the preview were kept; remove them with the Administrator flow.\n";
+        }
+    }
     if (!empty($s['calendar_year'])) {
         bs2_fixture_drop_year($db, $s['calendar_year']);
     }
@@ -86,7 +94,8 @@ if (!$principal || !$teacher || !$student || !$other || !$placement || (int) $as
     exit(1);
 }
 $school = (int) $placement['school_id'];
-$record = ['principal' => $principal, 'sessions' => [], 'access_floor' => (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn()];
+$record = ['principal' => $principal, 'sessions' => [], 'access_floor' => (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn(),
+    'invite_floor' => (int) $db->query('SELECT COALESCE(MAX(request_id),0) FROM teacher_invitation_request')->fetchColumn()];
 $save = static function () use (&$record, $state): void {
     file_put_contents($state, json_encode($record, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 };

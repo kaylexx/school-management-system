@@ -582,3 +582,8 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - Principal test and both preview tools now create a synthetic calendar year, as Codex's rule refuses final attendance on unconfirmed days.
 - Results: timetable 43/43, teacher 44/44, principal 64/64, cdp_timetable 39/39, cdp_principal 47/47, cdp_teacher 63/63, guards and shared suites pass. `dev_dataset` (84 tables) and `verified_workflows_http` (Apache checkout) are not caused by this branch. T-R2 verified with the activated QA teacher.
 - Not offered pending owner decisions: shared use of a room; bell periods have no screen and no confirming person. Handoff: `V2_08_TIMETABLE_HANDOFF.md`. Not independently reviewed.
+
+## 2026-12-18 [Claude] P-08 Invite teacher
+
+- On `v2/claude/08-timetable`: P-08 "Invite teacher" dialog and "Invitations you asked for" list, on Codex's `teacher_invitation_request()` (033). Requests only; the district office issues them. Subject and Employee ID left out (not stored by the service).
+- Results: `principal_portal_test` 71/71, `cdp_principal` 55/55, `cdp_teacher` 63/63, `cdp_timetable` 39/39, route guards 178, shell 142, timetable 43/43. Previews down, leftover rows 0. Handoff: V2-05 §10. Not independently reviewed. Committed locally, not pushed.

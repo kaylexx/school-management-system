@@ -95,7 +95,7 @@ Each item is either left out because its data or batch does not exist yet, or a 
    - Record: Edit details, Change class, Help with sign-in, and the Grades and Family tabs and cards are left out (V2-06, V2-09, V2-13).
    - The status chip reads "Placed at this school".
 4. **P-08:**
-   - Invite teacher and employee IDs are left out.
+   - Employee IDs are left out. Invite teacher is built on Codex's request service (§10); its Subject and Employee ID fields are left out.
    - The Account filter reads "Email confirmed" or "Not confirmed", because invitation state is not recorded for teachers.
 5. **P-11:**
    - Employee ID is left out.
@@ -176,3 +176,17 @@ Codex's review of `ef43d69` is on `v2/codex/07-account-management` (`ff464c4`, `
 4. **Landing:** yours (`account_landing()`), after acceptance.
 
 Results: `principal_portal_test` 64/64 (fixtures removed), `teacher_portal_test` 36/36, `cdp_principal` 47/47, `cdp_teacher` 59/59.
+
+## 10. P-08 Invite teacher (2026-12-18, on `v2/claude/08-timetable`)
+
+Built on Codex's `teacher_invitation_request()` (migration 033, merged in `bef774b`). I did not edit the service.
+
+- **Flow:** "Invite teacher" (page action, and the empty state's "Invite the first teacher") opens the dialog `?invite=1`. Fields: First name, Last name, Email address. "Send invitation" posts with its own form token (`invite`).
+- **What happens:** the service saves a request for the principal's current school. Nothing is sent. The district office issues or declines it in the Administrator portal, and only then is an invitation sent (simulated). The notice says so: "Invitation requested for … The district office checks it and sends it".
+- **Answers:** invalid names or a non-`@example.test` address → 422 with the service's message, values kept; a waiting request for the same address → 409; an old session or lost principal role → 403; anything else → 503 "Nothing was sent". A forged token → 400.
+- **List:** "Invitations you asked for" shows the principal's last 20 requests with Waiting, Sent or Declined (`principal_invitation_requests()`, `principal_directory.php`, checked by `verified_record_scope`). Hidden when there are none.
+- **Deviations:** the frame's Subject and Employee ID fields are left out. The service stores neither; the subject is given later through "Subjects and classes" on the teacher record (V2-08). Only fictional addresses are accepted, by the service.
+- **Spacing:** the existing gutter rule now also covers a card after a table or a state (`bs2-portal.css` line 9). Inside `.ui-stack` nothing changes (its children reset margins), so only Teachers is affected.
+- **Preview cleanup:** `tools/principal_preview_dev.php` records the highest request id on `up`; `down` removes the preview's waiting requests and reports any that the district office already decided.
+- **Results:** `principal_portal_test` 71/71 (7 new: saved and listed, duplicate refused, fictional-only and plain names, old epoch and non-principal refused, another school's list refused, refusals write nothing, signed-out post refused); `cdp_principal` 55/55 (8 new, dialog at 1440 and 390). `cdp_teacher` 63/63 and `cdp_timetable` 39/39 rerun after the CSS change. Leftover request rows: 0.
+- **For Codex:** please check that a Principal-side request is all P-08 needs from 033 (no subject or employee number), and whether a declined request should carry a reason the principal can read.

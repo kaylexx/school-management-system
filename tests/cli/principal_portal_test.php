@@ -60,6 +60,7 @@ $period = $historical = $historicalClassmate = $calendarYear = null;
 $accessFloor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn();
 $exit = 0;
 $phoneBefore = null;
+$invited = [];
 try {
     $principal = $id('qa-principal@example.test');
     $teacher = $id('qa-teacher@example.test');
@@ -330,9 +331,36 @@ try {
         'a session epoch or school assignment that changed after the page loaded refuses the save; nothing is written');
     $check($throws(fn() => $save('A', 'B', '', -1, null, $teacher), SchoolScopeDenied::class), 'the profile service is for principals only');
 
+    // Invite teacher (P-08) through the district request service; the rows are removed in finally.
+    require_once __DIR__ . '/../../portal/lib/teacher_invitation_request.php';
+    $inviteEmail = 'invite-' . $prefix . '@example.test';
+    $invited[] = teacher_invitation_request($db, $principal, 'Priya', 'Anand', $inviteEmail, $epoch);
+    $listed = principal_invitation_requests($db, $context);
+    $check(($listed[0]['email'] ?? null) === strtolower($inviteEmail) && $listed[0]['state'] === 'pending',
+        'an invitation request is saved as waiting and listed for the principal who asked');
+    $check($throws(fn() => teacher_invitation_request($db, $principal, 'Priya', 'Anand', strtoupper($inviteEmail), $epoch), SchoolStateConflict::class),
+        'a second request for the same waiting address is refused');
+    $check($throws(fn() => teacher_invitation_request($db, $principal, 'Priya', 'Anand', 'priya@school.example', $epoch), InvalidArgumentException::class)
+        && $throws(fn() => teacher_invitation_request($db, $principal, '<b>', 'Anand', 'x-' . $inviteEmail, $epoch), InvalidArgumentException::class),
+        'only fictional addresses and plain names are accepted');
+    $check($throws(fn() => teacher_invitation_request($db, $principal, 'Priya', 'Anand', 'y-' . $inviteEmail, $epoch + 1), SchoolScopeDenied::class)
+        && $throws(fn() => teacher_invitation_request($db, $teacher, 'Priya', 'Anand', 'z-' . $inviteEmail, $epoch), SchoolScopeDenied::class),
+        'an old session or a non-principal cannot ask for an invitation');
+    $check($throws(fn() => principal_invitation_requests($db, ['viewer' => ['userID' => $principal], 'school' => $otherSchool]), SchoolScopeDenied::class),
+        'the request list of another school is refused');
+    $check((int) school_query($db, 'SELECT COUNT(*) FROM teacher_invitation_request WHERE email LIKE ?', ['%' . $inviteEmail])->fetchColumn() === 1,
+        'refused requests write nothing');
+
     // HTTP checks against a server of this checkout.
     $base = getenv('BS2_PRINCIPAL_BASE');
     if (is_string($base) && $base !== '') {
+        $client = curl_init(rtrim($base, '/') . '/portal/v2/principal/teachers.php');
+        curl_setopt_array($client, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 15, CURLOPT_PROXY => '',
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['action' => 'invite', 'first' => 'Ada', 'last' => 'Example', 'email' => 'signed-out-' . $inviteEmail])]);
+        curl_exec($client);
+        $check(in_array(curl_getinfo($client, CURLINFO_RESPONSE_CODE), [302, 303, 401, 403], true)
+            && (int) school_query($db, 'SELECT COUNT(*) FROM teacher_invitation_request WHERE email=?', ['signed-out-' . $inviteEmail])->fetchColumn() === 0,
+            'signed out, an invitation post is refused and writes nothing');
         foreach (['index.php', 'attendance.php', 'lesson.php?session=' . $saved, 'students.php', 'student.php?id=' . $student, 'teachers.php', 'teacher.php?id=' . $teacher, 'account.php'] as $page) {
             $client = curl_init(rtrim($base, '/') . '/portal/v2/principal/' . $page);
             curl_setopt_array($client, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 15, CURLOPT_PROXY => '']);
@@ -352,6 +380,9 @@ try {
 } finally {
     if ($db->inTransaction()) {
         $db->rollBack();
+    }
+    if ($invited !== []) {
+        $db->exec('DELETE FROM teacher_invitation_request WHERE request_id IN (' . implode(',', array_map('intval', $invited)) . ')');
     }
     if ($phoneBefore !== null) {
         school_query($db, 'UPDATE usertable SET phone=? WHERE userID=?', [$phoneBefore, $principal]);
