@@ -384,12 +384,24 @@ function academic_rooms(PDO $db, int $school, int $actor, int $role): array
         FROM school_room WHERE school_id=? ORDER BY archived_at,room_name,room_id',[$school])->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/** Timetable can be absent on an independent Academic Setup checkout. */
+function academic_room_has_future_use(PDO $db, int $school, int $room): bool
+{
+    if (!school_query($db,"SELECT 1 FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='timetable_slot'",[])->fetchColumn()) {
+        return false;
+    }
+    return (bool)school_query($db,'SELECT slot_id FROM timetable_slot
+        WHERE school_id=? AND room_id=? AND (ends_before IS NULL OR ends_before>?) LIMIT 1',
+        [$school,$room,date('Y-m-d')])->fetchColumn();
+}
+
 /** Called inside the verified academic setup transaction, which also records the audit event. */
 function academic_room_write(PDO $db, int $school, int $actor, string $action, array $input): array
 {
     $existing = null;
     if ($action !== 'room-add') {
-        $existing = school_query($db,'SELECT room_id,room_name,places FROM school_room
+        $existing = school_query($db,'SELECT room_id,room_name,places,shared_use_allowed FROM school_room
             WHERE school_id=? AND room_id=? AND archived_at IS NULL FOR UPDATE',
             [$school,academic_id($input,'room')])->fetch(PDO::FETCH_ASSOC);
         if (!$existing) {
@@ -399,6 +411,9 @@ function academic_room_write(PDO $db, int $school, int $actor, string $action, a
     if ($action === 'room-archive') {
         if (($input['confirm'] ?? null) !== '1') {
             throw new InvalidArgumentException('Confirm archiving this room.');
+        }
+        if (academic_room_has_future_use($db,$school,(int)$existing['room_id'])) {
+            throw new SchoolStateConflict('Move or end the scheduled room use before archiving.');
         }
         school_query($db,'UPDATE school_room SET archived_at=UTC_TIMESTAMP(6) WHERE room_id=?',[$existing['room_id']]);
         return [(int)$existing['room_id'],['room_name'=>$existing['room_name']]];
@@ -411,6 +426,10 @@ function academic_room_write(PDO $db, int $school, int $actor, string $action, a
     $evidence = academic_approval_reference($input);
     $shared = (int)(($input['shared_use_allowed'] ?? null) === '1');
     if ($existing) {
+        if (($places < (int)$existing['places'] || (!$shared && (int)$existing['shared_use_allowed']))
+            && academic_room_has_future_use($db,$school,(int)$existing['room_id'])) {
+            throw new SchoolStateConflict('Review scheduled room use before reducing capacity or removing shared use.');
+        }
         school_query($db,'UPDATE school_room SET room_name=?,places=?,shared_use_allowed=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
             WHERE room_id=?',[$name,$places,$shared,$evidence,$actor,$existing['room_id']]);
     } else {
@@ -446,9 +465,14 @@ function principal_update_school_room(PDO $db, int $principal, int $epoch, int $
             [$school,$org])->fetchColumn()) {
             throw new SchoolScopeDenied();
         }
-        if (!school_query($db,'SELECT room_id FROM school_room WHERE room_id=? AND school_id=? AND archived_at IS NULL FOR UPDATE',
-            [$room,$school])->fetchColumn()) {
+        $current = school_query($db,'SELECT places,shared_use_allowed FROM school_room
+            WHERE room_id=? AND school_id=? AND archived_at IS NULL FOR UPDATE',[$room,$school])->fetch(PDO::FETCH_ASSOC);
+        if (!$current) {
             throw new SchoolScopeDenied();
+        }
+        if (($places < (int)$current['places'] || (!$shared && (int)$current['shared_use_allowed']))
+            && academic_room_has_future_use($db,$school,$room)) {
+            throw new SchoolStateConflict('Review scheduled room use before reducing capacity or removing shared use.');
         }
         school_query($db,'UPDATE school_room SET places=?,shared_use_allowed=?,confirmation_ref=?,confirmed_by=?,confirmed_at=UTC_TIMESTAMP(6)
             WHERE room_id=?',[$places,(int)$shared,$reference,$principal,$room]);
