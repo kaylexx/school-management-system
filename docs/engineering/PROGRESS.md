@@ -587,3 +587,10 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 
 - On `v2/claude/08-timetable`: P-08 "Invite teacher" dialog and "Invitations you asked for" list, on Codex's `teacher_invitation_request()` (033). Requests only; the district office issues them. Subject and Employee ID left out (not stored by the service).
 - Results: `principal_portal_test` 71/71, `cdp_principal` 55/55, `cdp_teacher` 63/63, `cdp_timetable` 39/39, route guards 178, shell 142, timetable 43/43. Previews down, leftover rows 0. Handoff: V2-05 §10. Not independently reviewed. Committed locally, not pushed.
+
+## 2026-12-18 [Claude] P-10 Administration, student account status, room eligibility
+
+- Merged Codex's `9c27c84` (room shared-use eligibility 036, room protection) into `v2/claude/08-timetable`. The timetable refuses a shared use of an ineligible room.
+- P-10 Administration: rooms (places, shared use) on Codex's `principal_update_school_room()`; staff list, grading scale, school and rights read only. P-07 record: turn a student account off or on with Codex's `principal_change_school_student_status()`.
+- Left out: staff Manage and Turn off (no principal service). Grading scale read uses Codex's rule under the principal scope until Codex offers an entry.
+- Results: timetable 53/53, principal 77/77, teacher 44/44, cdp_timetable 49/49, cdp_principal 62/62, guards and shell pass. Previews down; QA student on; no leftover rows. Handoff: `V2_07_P10_PRINCIPAL_HANDOFF.md`. Not independently reviewed. Committed locally, not pushed.

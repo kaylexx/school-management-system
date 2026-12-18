@@ -131,6 +131,8 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         school_query($db, 'DELETE FROM school_period WHERE period_id=?', [$period]);
     }
     foreach ($f['rooms'] as $room) {
+        // Room changes made through P-10 (principal_update_school_room) are audited by Codex's service.
+        school_query($db, "DELETE FROM academic_setup_audit WHERE action_code='room-save' AND entity_id=?", [$room]);
         school_query($db, 'DELETE FROM school_room WHERE room_id=?', [$room]);
     }
     foreach ($f['placements'] as $placement) {

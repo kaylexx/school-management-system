@@ -61,6 +61,8 @@ $accessFloor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_
 $exit = 0;
 $phoneBefore = null;
 $invited = [];
+$touchedStudent = false;
+$eventFloor = 0;
 try {
     $principal = $id('qa-principal@example.test');
     $teacher = $id('qa-teacher@example.test');
@@ -351,6 +353,29 @@ try {
     $check((int) school_query($db, 'SELECT COUNT(*) FROM teacher_invitation_request WHERE email LIKE ?', ['%' . $inviteEmail])->fetchColumn() === 1,
         'refused requests write nothing');
 
+    // Student account status (P-07 record) through Codex's principal service; restored in finally.
+    require_once __DIR__ . '/../../portal/lib/admin_accounts.php';
+    $eventFloor = (int) $db->query('SELECT COALESCE(MAX(event_id),0) FROM account_security_event')->fetchColumn();
+    $studentState = static fn(): array => school_query($db, 'SELECT account_disabled, auth_epoch FROM usertable WHERE userID=?', [$student])->fetch(PDO::FETCH_NUM);
+    [$offBefore, $studentEpoch] = array_map('intval', $studentState());
+    $check($offBefore === 0, 'the QA student account is on before the check');
+    $touchedStudent = true;
+    principal_change_school_student_status($db, $principal, $epoch, $student, true, 'left_school');
+    [$offNow, $epochNow] = array_map('intval', $studentState());
+    $check($offNow === 1 && $epochNow === $studentEpoch + 1 && (int) principal_student($db, $context, $student)['account_disabled'] === 1,
+        'turning a student off ends their sessions, and the record still opens');
+    $check($throws(fn() => principal_change_school_student_status($db, $principal, $epoch, $student, true, 'approved_hold'), SchoolStateConflict::class),
+        'turning off an account that is off is refused');
+    $check($throws(fn() => principal_change_school_student_status($db, $principal, $epoch, $student, false, 'left_school'), SchoolScopeDenied::class)
+        && $throws(fn() => principal_change_school_student_status($db, $principal, $epoch + 1, $student, false, 'approved_restore'), SchoolScopeDenied::class)
+        && $throws(fn() => principal_change_school_student_status($db, $principal, $epoch, $classmate, true, 'left_school'), SchoolScopeDenied::class),
+        'a wrong reason, an old session or a student without a current placement here is refused');
+    principal_change_school_student_status($db, $principal, $epoch, $student, false, 'approved_restore');
+    $check((int) $studentState()[0] === 0, 'turning the account on again lets the student sign in');
+    $kinds = school_query($db, 'SELECT CONCAT(event_kind, ":", reason_code) FROM account_security_event WHERE event_id>? AND account_id=? AND actor_id=? ORDER BY event_id',
+        [$eventFloor, $student, $principal])->fetchAll(PDO::FETCH_COLUMN);
+    $check($kinds === ['disabled:left_school', 'enabled:approved_restore'], 'both changes are in the account history with their reasons');
+
     // HTTP checks against a server of this checkout.
     $base = getenv('BS2_PRINCIPAL_BASE');
     if (is_string($base) && $base !== '') {
@@ -380,6 +405,10 @@ try {
 } finally {
     if ($db->inTransaction()) {
         $db->rollBack();
+    }
+    if ($touchedStudent) {
+        school_query($db, 'UPDATE usertable SET account_disabled=0 WHERE userID=? AND account_disabled=1', [$student]);
+        school_query($db, 'DELETE FROM account_security_event WHERE event_id>? AND account_id=? AND actor_id=?', [$eventFloor, $student, $principal]);
     }
     if ($invited !== []) {
         $db->exec('DELETE FROM teacher_invitation_request WHERE request_id IN (' . implode(',', array_map('intval', $invited)) . ')');

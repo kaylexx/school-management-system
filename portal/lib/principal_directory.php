@@ -84,7 +84,7 @@ function principal_student(PDO $db, array $context, int $student): array
     $school = (int) $context['school'];
     return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $student): array {
         $scope = verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
-        $row = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, s.email, s.email_verified,
+        $row = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, s.email, s.email_verified, s.account_disabled,
                 " . principal_class_sql() . " AS class_ref
             FROM student_school_placement p JOIN usertable s ON s.userID=p.current_subject_id AND s.categoryID=5
             WHERE s.userID=? AND " . principal_placement_sql(), [$school, $student, $school])->fetch(PDO::FETCH_ASSOC);

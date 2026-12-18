@@ -67,6 +67,15 @@ if ($command === 'down') {
             echo "$kept decided invitation request(s) from the preview were kept; remove them with the Administrator flow.\n";
         }
     }
+    if (isset($s['event_floor'])) {
+        // Student turn-off and turn-on made in the preview (browser checks): put the account back on if the preview turned it off.
+        $turnedOff = school_query($db, "SELECT DISTINCT account_id FROM account_security_event WHERE event_id>? AND actor_id=? AND event_kind='disabled'",
+            [(int) $s['event_floor'], (int) $s['principal']])->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($turnedOff as $account) {
+            school_query($db, 'UPDATE usertable SET account_disabled=0 WHERE userID=? AND categoryID=? AND account_disabled=1', [(int) $account, ROLE_STUDENT]);
+        }
+        school_query($db, 'DELETE FROM account_security_event WHERE event_id>? AND actor_id=?', [(int) $s['event_floor'], (int) $s['principal']]);
+    }
     if (!empty($s['calendar_year'])) {
         bs2_fixture_drop_year($db, $s['calendar_year']);
     }
@@ -95,7 +104,8 @@ if (!$principal || !$teacher || !$student || !$other || !$placement || (int) $as
 }
 $school = (int) $placement['school_id'];
 $record = ['principal' => $principal, 'sessions' => [], 'access_floor' => (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn(),
-    'invite_floor' => (int) $db->query('SELECT COALESCE(MAX(request_id),0) FROM teacher_invitation_request')->fetchColumn()];
+    'invite_floor' => (int) $db->query('SELECT COALESCE(MAX(request_id),0) FROM teacher_invitation_request')->fetchColumn(),
+    'event_floor' => (int) $db->query('SELECT COALESCE(MAX(event_id),0) FROM account_security_event')->fetchColumn()];
 $save = static function () use (&$record, $state): void {
     file_put_contents($state, json_encode($record, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
 };

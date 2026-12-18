@@ -132,6 +132,43 @@ try {
   await b.navigating(`document.querySelector('#assign-dialog form').submit()`);
   check('ending saves and says what the teacher teaches now', (await text('.ui-alert__title')).startsWith('Assignments saved. ') && (await text('.ui-alert__title')).includes('in 1 class'), await text('.ui-alert__title'));
 
+  // P-10 Administration: page at both widths, then change Lab 2 (it has lessons ahead).
+  for (const width of [1440, 390]) {
+    await b.load(`${P}/administration.php?w=${width}`, width);
+    const a = await audit();
+    check(`P-10 at ${width}: 200, one h1, no overflow, labelled controls, no console error`, (await status()) === 200 && a.h1.length === 1 && !a.over && !a.unlabeled.length && clean(),
+      JSON.stringify({ ...a, log: [...b.log.console, ...b.log.errors, ...b.log.csp] }));
+    await b.shot(join(outDir, `P-10-${width}.png`));
+    result.screens.push({ name: 'P-10', width, file: `P-10-${width}.png` });
+  }
+  check('Administration is in the navigation, under Management', await b.evalJs(`!!document.querySelector('a[aria-current="page"][href$="administration.php"]')`));
+  check('the grading scale is read only and shows percentages until one is approved', (await text('[aria-labelledby=scale-title]')).includes('Read only')
+    && (await text('[aria-labelledby=scale-title]')).includes('Percentages only'), await text('[aria-labelledby=scale-title]'));
+  const labHref = await b.evalJs(`[...document.querySelectorAll('[aria-labelledby=rooms-title] a')].find((x) => x.textContent.includes('Lab 2'))?.getAttribute('href') || ''`);
+  check('Rooms lists Lab 2 with its places', labHref.includes('room='), labHref);
+  await b.load(`${P}/${labHref.replace(/^.*\//, '')}`, 1440);
+  const dialog = await b.evalJs(`(() => { const d = document.querySelector('#room-dialog'); return { open: !!d?.open, title: d?.querySelector('h2')?.textContent.trim(),
+    fields: [...(d?.querySelectorAll('input:not([type=hidden])') || [])].map((i) => i.labels?.[0]?.textContent.trim()) }; })()`);
+  check('a room opens "Change Lab 2" with places, shared use and the reference', dialog.open && dialog.title === 'Change Lab 2'
+    && dialog.fields.join('|') === 'Places|Shared use allowed|Confirmation reference', JSON.stringify(dialog));
+  await b.shot(join(outDir, 'P-10-room-1440.png'), false);
+  const places = Number(await b.evalJs(`document.querySelector('#places').value`));
+  await b.navigating(`document.querySelector('#room-dialog form').submit()`);
+  check('saving without a reference is refused, tied to the field', (await status()) === 422 && (await b.evalJs(`document.querySelector('#approval').getAttribute('aria-invalid') === 'true'`)),
+    await text('#approval-error'));
+  await b.setValue('#places', String(places - 1));
+  await b.setValue('#approval', 'qa-room-check:browser-1');
+  await b.navigating(`document.querySelector('#room-dialog form').submit()`);
+  check('fewer places while lessons are ahead answers 409 with the reason', (await status()) === 409 && (await text('#room-dialog .ui-alert')).includes('Review scheduled room use'),
+    await text('#room-dialog .ui-alert'));
+  await b.setValue('#places', String(places + 2));
+  await b.evalJs(`document.querySelector('#shared_use_allowed').checked = true`);
+  await b.setValue('#approval', 'qa-room-check:browser-2');
+  await b.navigating(`document.querySelector('#room-dialog form').submit()`);
+  check('more places are saved: "Room saved: Lab 2 now has …"', (await text('.ui-alert__title')).startsWith(`Room saved: Lab 2 now has ${places + 2} places`), await text('.ui-alert__title'));
+  check('Lab 2 now shows "Shared use allowed"', await b.evalJs(`[...document.querySelectorAll('[aria-labelledby=rooms-title] .ui-list__row')].some((r) => r.textContent.includes('Lab 2') && r.textContent.includes('Shared use allowed'))`));
+  await b.shot(join(outDir, 'P-10-saved-1440.png'));
+
   // Forms need their token; a stale editor is refused.
   const form = await b.evalJs(`(async () => { const r = await fetch('schedule.php', { method: 'POST', body: new URLSearchParams({ action: 'save-lesson', csrf: 'x'.repeat(64) }) }); return r.status; })()`);
   check('a form without its token is refused with 400', form === 400, String(form));

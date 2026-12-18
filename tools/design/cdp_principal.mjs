@@ -95,6 +95,33 @@ try {
     body: 'action=correct-mark&csrf=' + 'a'.repeat(64) + '&student=1&mark=present&reason=x&revision=0' }).then((r) => r.status)`);
   check('a correction with a forged form token is refused', forged === 400, String(forged));
 
+  // P-07 record: turn the student's account off, then on again (the preview tool's "down" undoes both).
+  const studentPage = pages.find(([n]) => n === 'P-07-record')[1];
+  for (const width of [390, 1440]) {
+    await b.load(`${P}/${studentPage}&status=off&w=${width}#status-dialog`, width);
+    const d = await b.evalJs(`(() => { const d = document.querySelector('#status-dialog'); return { open: !!d?.open, title: d?.querySelector('h2')?.textContent.trim(),
+      text: d?.querySelector('.ui-dialog__text')?.textContent.trim(), over: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+    await b.shot(join(outDir, `P-07-turn-off-${width}.png`), false);
+    result.screens.push({ name: 'P-07-turn-off', width, file: `P-07-turn-off-${width}.png` });
+    check(`Turn off at ${width}: "Turn off this account?" says records stay`, d.open && d.title === 'Turn off this account?' && d.text.endsWith('can no longer sign in. Records stay.') && !d.over, JSON.stringify(d));
+  }
+  await b.navigating(`document.querySelector('#status-dialog form').submit()`);
+  check('turning off without a reason is refused', (await status()) === 422 && (await text('#status-dialog .ui-alert')).includes('Choose why'), await text('#status-dialog .ui-alert'));
+  await b.evalJs(`document.querySelector('#reason').value = 'left_school'`);
+  await b.navigating(`document.querySelector('#status-dialog form').submit()`);
+  check('the account is turned off with a notice', (await text('.ui-alert__title')).endsWith('can no longer sign in. Records stay.')
+    && (await text('[aria-labelledby=account-title] .ui-status')) === 'Turned off', await text('.ui-alert__title') + ' / ' + await text('[aria-labelledby=account-title] .ui-status'));
+  await b.load(`${P}/${studentPage}&status=on#status-dialog`, 1440);
+  check('turning on asks first: "Turn on this account?"', (await text('#status-dialog-title')) === 'Turn on this account?');
+  await b.navigating(`document.querySelector('#status-dialog form').submit()`);
+  check('the account is on again', (await text('.ui-alert__title')).endsWith('can sign in again.') && (await text('[aria-labelledby=account-title] .ui-status')) === 'Active',
+    await text('.ui-alert__title'));
+
+  // P-10 Administration is in the navigation.
+  await b.load(`${P}/administration.php`, 1440);
+  check('Administration opens from the navigation under Management', (await status()) === 200
+    && await b.evalJs(`!!document.querySelector('a[aria-current="page"][href$="administration.php"]')`));
+
   // P-08 Invite teacher: dialog, field errors, a request, a duplicate, and the list (removed by the preview tool's "down").
   const inviteEmail = `invite-preview-${Date.now()}@example.test`;
   for (const width of [390, 1440]) {

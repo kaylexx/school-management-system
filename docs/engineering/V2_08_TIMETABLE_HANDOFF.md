@@ -80,6 +80,7 @@ Accessibility:
 ## 6. Open items
 
 1. **Owner: shared use of a room.** Enable "Allow shared use" (reason, first and last day, places check, recorded) for principals? Everything is built; it is not offered until you confirm the policy.
+   - Update 2026-12-18: Codex's `9c27c84` (merged in `b255263`) adds room eligibility (`school_room.shared_use_allowed`, migration 036), set by the principal on P-10. The timetable service now also refuses a shared use unless the room is marked eligible (test: "a room not confirmed for shared use cannot be shared, even with an approval"). P-04 still does not offer shared use; the owner decision stands.
 2. **Owner and institution: bell periods.** No frozen screen sets periods and times. `school_period` needs a confirming person and an evidence reference.
    - Which screen should set periods (for example Administration P-10 or the Administrator's academic setup)? Who confirms them?
    - The preview uses six fictional periods.

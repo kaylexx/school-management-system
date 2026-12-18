@@ -154,6 +154,9 @@ try {
     $share = ['share' => '1', 'share_reason' => 'Fictional joint practical', 'share_first' => $today, 'share_last' => (new DateTimeImmutable($today))->modify('+14 days')->format('Y-m-d')];
     $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], ['share' => '1', 'share_reason' => ' ']), $version()))
         === InvalidArgumentException::class, 'shared use needs a reason');
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $share), $version()))
+        === 'room', 'a room not confirmed for shared use cannot be shared, even with an approval');
+    school_query($db, 'UPDATE school_room SET shared_use_allowed=1 WHERE room_id=?', [(int) $r['Lab 2']]);
     $shared = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $share), $version());
     $check($shared['lessons'] > 0, 'an approved shared use lets two classes use one room');
     $check(timetable_decisions(timetable_slots($db, $school, $today)) === [], 'an approved shared use needs no decision');
@@ -223,6 +226,39 @@ try {
     // Audit trail.
     $actions = school_query($db, 'SELECT DISTINCT action FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']])->fetchAll(PDO::FETCH_COLUMN);
     $check(array_diff(['assign', 'add_lesson', 'change_lesson', 'remove_lesson', 'share_room', 'end_share', 'end_assignment'], $actions) === [], 'every change is in the audit trail');
+
+    // P-10 Administration: rooms through Codex's principal service, and the read-only facts.
+    require_once __DIR__ . '/../../portal/lib/principal_administration.php';
+    $epoch = (int) school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=?', [$principal])->fetchColumn();
+    $listed = array_column(principal_rooms($db, $context), 'places', 'room_id');
+    $check(isset($listed[(int) $r['Lab 2']], $listed[(int) $r['Room 114']]), 'P-10 lists the rooms of the school');
+    $inUse = null;
+    foreach ($r as $roomId) {
+        if (academic_room_has_future_use($db, $school, (int) $roomId)) {
+            $inUse = (int) $roomId;
+        }
+    }
+    $check($inUse !== null, 'a room of the fixture has lessons ahead');
+    $placesBefore = (int) $listed[$inUse];
+    $check($raises(static fn() => principal_update_school_room($db, $principal, $epoch, $inUse, $placesBefore - 1, true, 'qa-room-check:1')) === SchoolStateConflict::class,
+        'a room with lessons ahead cannot get fewer places');
+    principal_update_school_room($db, $principal, $epoch, $inUse, $placesBefore + 2, true, 'qa-room-check:2');
+    $check((int) school_query($db, 'SELECT places FROM school_room WHERE room_id=?', [$inUse])->fetchColumn() === $placesBefore + 2
+        && (bool) school_query($db, "SELECT 1 FROM academic_setup_audit WHERE action_code='room-save' AND entity_id=? AND actor_id=?", [$inUse, $principal])->fetchColumn(),
+        'the principal gives a room more places; the change is audited');
+    $check($raises(static fn() => principal_update_school_room($db, $principal, $epoch, $inUse, $placesBefore + 2, false, 'qa-room-check:3')) === SchoolStateConflict::class,
+        'shared use cannot be removed while lessons are ahead');
+    $check($raises(static fn() => principal_update_school_room($db, $principal, $epoch, $inUse, 30, true, 'bad reference!')) === InvalidArgumentException::class
+        && $raises(static fn() => principal_update_school_room($db, $principal, $epoch + 1, $inUse, 30, true, 'qa-room-check:4')) === SchoolScopeDenied::class
+        && $raises(static fn() => principal_update_school_room($db, $teacher, $epoch, $inUse, 30, true, 'qa-room-check:5')) === SchoolScopeDenied::class
+        && $raises(static fn() => principal_update_school_room($db, $principal, $epoch, PHP_INT_MAX, 30, true, 'qa-room-check:6')) === SchoolScopeDenied::class,
+        'a bad reference, an old session, a teacher or an unknown room is refused');
+    $facts = principal_administration_facts($db, $context);
+    $check($facts['year'] !== null && $facts['scale'] === null && $facts['school_name'] !== null,
+        'the school facts show the current year, and no scale until one is approved');
+    $check(principal_scale_text(['B' => 80, 'F' => 0, 'A' => 90]) === 'A from 90%, B from 80%, F from 0%', 'a scale reads from the highest band');
+    $check($raises(static fn() => principal_administration_facts($db, ['viewer' => ['userID' => $principal], 'school' => $school + 100000])) === SchoolScopeDenied::class,
+        'the facts of another school are refused');
 } catch (Throwable $error) {
     $exit = 1;
     fwrite(STDERR, get_class($error) . ': ' . $error->getMessage() . ' (' . basename($error->getFile()) . ':' . $error->getLine() . ')' . PHP_EOL);

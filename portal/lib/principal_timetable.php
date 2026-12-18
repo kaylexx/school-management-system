@@ -446,6 +446,10 @@ function timetable_slot_clash(PDO $db, int $school, string $today, array $assign
         throw new TimetableConflict('room', $room['room_name'] . ' is already in use in ' . $when . ' by Class ' . $inRoom[0]['class_name'] . '.',
             ['room' => $room, 'with' => $inRoom[0], 'together' => $together]);
     }
+    if ((int) ($room['shared_use_allowed'] ?? 0) !== 1) {
+        // Eligibility is part of the confirmed room record (Codex, migration 036); a dated approval is still required on top.
+        throw new TimetableConflict('room', $room['room_name'] . ' is not confirmed for shared use. Choose another room.');
+    }
     if ($together > (int) $room['places']) {
         throw new TimetableConflict('places', $room['room_name'] . ' has ' . $room['places'] . ' places, and the classes together have '
             . $together . ' students. Choose another room.');

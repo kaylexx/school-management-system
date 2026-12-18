@@ -6,11 +6,15 @@ declare(strict_types=1);
  * verified placement at the principal's school opens; any other id answers "not found".
  * Deferred, recorded in the handoff: Edit details, Change class, Help with sign-in, the Grades tab
  * (V2-13) and the Family tab and card (V2-09).
+ * Account: Turn off and Turn on (?status=off|on) through Codex's principal_change_school_student_status();
+ * a reason is required by that service (Left the school, Approved hold; Approved return to turn on).
+ * Turning off ends the student's sessions; records stay.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_directory.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_attendance.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/admin_accounts.php';
 
 principal_precheck();
 $context = principal_context(require_role(ROLE_PRINCIPAL));
@@ -38,6 +42,41 @@ if ($student === null) {
 }
 
 $name = principal_person_name($student['first_name'], $student['last_name']);
+$disabled = (int) $student['account_disabled'] === 1;
+$statusAsk = in_array($_GET['status'] ?? null, ['off', 'on'], true) ? $_GET['status'] : null;
+$statusError = null;
+$reasons = ['left_school' => 'Left the school', 'approved_hold' => 'Approved hold'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $turnOff = ($_POST['turn'] ?? null) === 'off';
+    $statusAsk = $turnOff ? 'off' : 'on';
+    $reason = $turnOff ? (is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '') : 'approved_restore';
+    if (($_POST['action'] ?? null) !== 'student-status' || !principal_csrf_valid('student-status', $_POST['csrf'] ?? null)) {
+        http_response_code(400);
+        $statusError = 'This form has expired. Repeat the change.';
+    } elseif ($turnOff === $disabled) {
+        http_response_code(409);
+        $statusError = $disabled ? 'This account is already turned off.' : 'This account is already on.';
+    } elseif ($turnOff && !isset($reasons[$reason])) {
+        http_response_code(422);
+        $statusError = 'Choose why the account is turned off.';
+    } else {
+        try {
+            principal_change_school_student_status($context['db'], (int) $context['viewer']['userID'], (int) ($_SESSION['auth_epoch'] ?? -1), (int) $student['student_id'], $turnOff, $reason);
+            principal_redirect(principal_url('student', ['id' => $student['student_id']]) . '#account-title',
+                $turnOff ? $name . ' can no longer sign in. Records stay.' : $name . ' can sign in again.');
+        } catch (SchoolStateConflict $error) {
+            http_response_code(409);
+            $statusError = $error->getMessage();
+        } catch (SchoolScopeDenied) {
+            http_response_code(403);
+            $statusError = 'You cannot change this account now. Sign in again, or ask the district office.';
+        } catch (Throwable $error) {
+            error_log('[principal] Student status not changed (' . get_class($error) . ').');
+            http_response_code(503);
+            $statusError = 'Nothing was changed. Try again in a few minutes.';
+        }
+    }
+}
 $lessons = $student['lessons'];
 $counts = ['present' => 0, 'late' => 0, 'absent' => 0];
 foreach ((array) $lessons as $l) {
@@ -49,6 +88,7 @@ foreach ((array) $lessons as $l) {
 principal_page_start($context, $name, 'student', [
     'hidden' => true,
     'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Students', 'href' => principal_url('students')], ['label' => $name, 'href' => null]],
+    'alerts' => array_values(array_filter([($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null])),
 ]);
 ui_card_start(['class' => 'ui-record']);
 ?>
@@ -100,11 +140,37 @@ ui_card_end();
   </div>
   <div class="ui-stack">
 <?php
-ui_card_start(['title' => 'Account', 'id' => 'account']);
+ui_card_start(['title' => 'Account', 'id' => 'account', 'aside' => static fn() => ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off'] : ['kind' => 'success', 'label' => 'Active'])]);
 ui_facts(['Email' => (int) $student['email_verified'] === 1 ? 'Confirmed' : 'Not confirmed', 'Last signed in' => null]);
+echo '<div class="ui-card__foot">';
+ui_link_button($disabled
+    ? ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'on']) . '#status-dialog', 'label' => 'Turn on account', 'variant' => 'secondary']
+    : ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'off']) . '#status-dialog', 'label' => 'Turn off account', 'variant' => 'secondary']);
+echo '</div>';
 ui_card_end();
 ?>
   </div>
 </div>
 <?php
+if ($statusAsk !== null) {
+    $back = principal_url('student', ['id' => $student['student_id']]);
+    $off = $statusAsk === 'off';
+    ui_dialog_start(['id' => 'status-dialog', 'title' => $off ? 'Turn off this account?' : 'Turn on this account?', 'return' => $back,
+        'text' => $off ? $name . ' can no longer sign in. Records stay.' : $name . ' can sign in again. Turn the account on only when the return is approved.']);
+    if ($statusError !== null) {
+        ui_alert(['kind' => 'error', 'title' => 'Nothing was changed', 'text' => $statusError]);
+    }
+    echo '<form method="post" action="' . bs2_e(principal_url('student', ['id' => $student['student_id']])) . '" class="ui-stack">';
+    ui_csrf_input('csrf', principal_csrf_token('student-status'));
+    echo '<input type="hidden" name="action" value="student-status"><input type="hidden" name="turn" value="' . ($off ? 'off' : 'on') . '">';
+    if ($off) {
+        ui_select(['id' => 'reason', 'label' => 'Reason', 'required' => true, 'options' => ['' => 'Choose a reason'] + $reasons,
+            'selected' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : null]);
+    }
+    echo '<div class="ui-dialog__actions">';
+    ui_link_button(['href' => $back, 'label' => $off ? 'Keep account' : 'Keep turned off', 'variant' => 'secondary']);
+    ui_button(['label' => $off ? 'Turn off account' : 'Turn on account', 'variant' => $off ? 'danger' : 'primary']);
+    echo '</div></form>';
+    ui_dialog_end();
+}
 principal_page_end();
