@@ -20,12 +20,12 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
 | V2-02 | Accounts and registration | Independently passed and locally integrated in `da8c4d5`. Foundation engineering closure, with combined visual follow-up assigned to Claude. | Codex (account slice), Claude (shell slice) | Cross-review complete for merge |
 | V2-03 | Complete public website | Approved local scope integrated in `cab790e`. Integrated public suite passed in `f523bce`. Production content restrictions remain active. | Claude | Codex (complete) |
-| V2-04 | Teacher day | Built on `v2/claude/05-principal`; waiting for Codex's independent review ([handoff](V2_04_TEACHER_HANDOFF.md)). Calendar policy applied and the stand-in removed (`ae50765`); T-R2 verified on `v2/claude/08-timetable` with the activated QA teacher. | Claude | Codex |
-| V2-05 | Principal daily work and corrections | Built on `v2/claude/05-principal`; Codex's review findings 1–3 addressed on 2026-12-17, waiting for Codex's recheck ([handoff §9](V2_05_PRINCIPAL_HANDOFF.md#9-response-to-codexs-review-2026-12-17)). Teacher "Ask for a correction" is built in V2-04 T-02. | Claude | Codex |
-| V2-06 | Schools and academic setup | In progress on `v2/codex/06-academic-setup`. A-07 at `09f5987` is ready for independent review. A-03, A-05 and A-06 remain open. | Codex | Claude |
-| V2-07 | Users and school administration | In progress | Codex (A-01, A-02, A-04); Claude (P-10) | [Account management checkpoint](V2_07_ACCOUNT_MANAGEMENT_REVIEW.md) |
-| V2-08 | Timetable and teacher assignments | Built on `v2/claude/08-timetable` (local, not pushed); waiting for Codex's independent review ([handoff](V2_08_TIMETABLE_HANDOFF.md)). Shared room use and bell periods wait for owner decisions (handoff §6). | Claude | Codex |
-| V2-09 | Family links and Parent portal | Planned | — | — |
+| V2-04 | Teacher day | Reviewed scoped portal slice promoted locally in `55e81d3`. | Claude | Codex |
+| V2-05 | Principal daily work and corrections | Reviewed scoped portal slice promoted locally in `55e81d3`. | Claude | Codex |
+| V2-06 | Schools and academic setup | Calendar and school-room dependencies included in `55e81d3`. Administrator screen acceptance remains open. | Codex | Claude |
+| V2-07 | Users and school administration | In progress. Parent lifecycle `a172222` requires verified grants for the entire confirmed family scope. Teacher account-wide lifecycle requires authoritative staff scope. | Codex (Administrator); Claude (P-08/P-10) | Separate implementation branches |
+| V2-08 | Timetable and teacher assignments | On `v2/claude/08-timetable` with P-08 Invite teacher, P-10 Administration and student account status ([V2-08 handoff](V2_08_TIMETABLE_HANDOFF.md), [P-10 handoff](V2_07_P10_PRINCIPAL_HANDOFF.md)). Waiting for Codex's independent checks. | Claude | Codex |
+| V2-09 | Family links and Parent portal | F-01 verified-link overview and privacy tests on `v2/codex/09-family-overview` at `f99f643`. Record-release workflows remain open. | Codex (Parent); Claude (P-09) | Separate implementation branches |
 | V2-10 | Student portal | Planned | — | — |
 | V2-11 | Account recovery for families | Planned | — | — |
 | V2-12 | Documents (five roles) | Planned | — | — |

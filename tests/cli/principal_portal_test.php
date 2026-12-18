@@ -62,6 +62,7 @@ $exit = 0;
 $phoneBefore = null;
 $invited = [];
 $touchedStudent = false;
+$auditPrincipal = 0;
 $eventFloor = 0;
 try {
     $principal = $id('qa-principal@example.test');
@@ -84,9 +85,31 @@ try {
     // Fixtures: two elapsed lessons on one day, in a placement window that closed before the current one.
     $prefix = 'qa-v205-' . bin2hex(random_bytes(5));
     $placementStart = school_query($db, 'SELECT effective_from FROM student_school_placement WHERE period_id=?', [$placement['period_id']])->fetchColumn();
-    $start = (new DateTimeImmutable($placementStart, new DateTimeZone('UTC')))->modify('-3 days')->setTime(16, 0);
+    // A weekday before the placement, not closed and without lessons of the school, inside a synthetic
+    // current year (finalized attendance needs a confirmed open day). Ported from Codex's promoted test.
+    $seedStart = new DateTimeImmutable($placementStart, new DateTimeZone('UTC'));
+    $zone = new DateTimeZone('America/New_York');
+    $start = $day = null;
+    for ($daysBack = 3; $daysBack <= 15; ++$daysBack) {
+        $candidate = $seedStart->modify("-$daysBack days")->setTime(16, 0);
+        $candidateDay = $candidate->setTimezone($zone)->format('Y-m-d');
+        if ((int) $candidate->setTimezone($zone)->format('N') > 5 || academic_day_status($db, $school, $candidateDay) === 'closed'
+            || school_query($db, 'SELECT 1 FROM verified_class_session v JOIN organization_school_scope s ON s.scope_id=v.scope_id
+                WHERE s.school_id=? AND v.school_day=? AND v.revoked_at IS NULL LIMIT 1', [$school, $candidateDay])->fetchColumn()) {
+            continue;
+        }
+        $calendarYear = bs2_fixture_current_year($db, $school, $prefix, $candidateDay);
+        if ($calendarYear === null) {
+            continue;
+        }
+        $start = $candidate;
+        $day = $candidateDay;
+        break;
+    }
+    if ($start === null || academic_day_status($db, $school, $day) !== 'open') {
+        throw new RuntimeException('A free confirmed synthetic school day is required.');
+    }
     $end = $start->modify('+1 hour');
-    $day = $start->setTimezone(new DateTimeZone('America/New_York'))->format('Y-m-d');
     $from = $start->modify('-1 hour')->format('Y-m-d H:i:s');
     school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
         confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason,effective_to,closed_by,closure_scope_ref,closure_ref,closure_reason)
@@ -113,11 +136,6 @@ try {
         'calendar_ref' => 'qa-fake-calendar', 'timetable_ref' => 'qa-fake-slot', 'assignment_ref' => 'qa-attested-assignment',
         'roster' => [['student_id' => $student, 'placement_period_id' => $historical, 'enrollment_ref' => $prefix],
             ['student_id' => $classmate, 'placement_period_id' => $historicalClassmate, 'enrollment_ref' => $prefix]]];
-    // Finalized attendance needs a confirmed school day (calendar policy): a synthetic year covering it.
-    $calendarYear = bs2_fixture_current_year($db, $school, $prefix, $day);
-    if ($calendarYear === null) {
-        throw new RuntimeException('A current school year that does not cover the fixture day exists; this test does not change it.');
-    }
     $sessions[] = $saved = intake_verified_session($db, $principal, $manifest);
     $sessions[] = $unsaved = intake_verified_session($db, $principal, array_replace($manifest, ['teacher_id' => $otherTeacher, 'class_ref' => $prefix . '-7C',
         'lesson_label' => 'Fictional history', 'starts_at' => $start->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'),
@@ -278,19 +296,29 @@ try {
     $check($throws(fn() => principal_correct_mark($db, $context, $unsaved, $student, 'present', 'Unsaved', 0), SchoolStateConflict::class),
         'the principal cannot correct marks that were never saved');
 
-    // Directory (P-07, P-08).
-    $list = principal_students($db, $context, '', null, 1);
+    // Directory (P-07, P-08), viewed by a separate synthetic principal so the access log count is exact.
+    $auditEmail = 'qa-principal-audit-' . bin2hex(random_bytes(8)) . '@example.test';
+    school_query($db, "INSERT INTO usertable(email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+        VALUES (?,?,1,2,'Fixture','Audit','','','','',?)", [$auditEmail, hash_password(bin2hex(random_bytes(24))), $school]);
+    $auditPrincipal = (int) $db->lastInsertId();
+    $issuer = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    if (!$issuer) {
+        throw new RuntimeException('Verified synthetic school grant required.');
+    }
+    school_certify($db, 'principal', $issuer, $auditPrincipal, $school, 'qa-directory-audit');
+    $auditContext = ['viewer' => ['userID' => $auditPrincipal], 'school' => $school];
+    $list = principal_students($db, $auditContext, '', null, 1);
     $check(in_array($student, array_map('intval', array_column($list['rows'], 'student_id')), true) || $list['total'] > PRINCIPAL_LIST_PAGE,
         'the student list holds students placed at the school');
     $name = school_query($db, 'SELECT firstName FROM usertable WHERE userID=?', [$student])->fetchColumn();
-    $found = principal_students($db, $context, (string) $name, null, 1);
+    $found = principal_students($db, $auditContext, (string) $name, null, 1);
     $check(in_array($student, array_map('intval', array_column($found['rows'], 'student_id')), true), 'search finds a student by name');
-    $check(principal_students($db, $context, 'zz-no-such-person-zz', null, 1)['total'] === 0, 'a search without a match returns no rows');
-    $record = principal_student($db, $context, $student);
+    $check(principal_students($db, $auditContext, 'zz-no-such-person-zz', null, 1)['total'] === 0, 'a search without a match returns no rows');
+    $record = principal_student($db, $auditContext, $student);
     $check((int) $record['student_id'] === $student && is_array($record['lessons']), 'the student record opens for a student of the school');
-    $check($throws(fn() => principal_student($db, $context, $teacher), SchoolScopeDenied::class)
-        && $throws(fn() => principal_student($db, $context, $principal), SchoolScopeDenied::class), 'a non-student id opens no student record');
-    $logged = (int) school_query($db, 'SELECT COUNT(*) FROM student_directory_access WHERE access_id>? AND viewer_id=? AND school_id=?', [$accessFloor, $principal, $school])->fetchColumn();
+    $check($throws(fn() => principal_student($db, $auditContext, $teacher), SchoolScopeDenied::class)
+        && $throws(fn() => principal_student($db, $auditContext, $principal), SchoolScopeDenied::class), 'a non-student id opens no student record');
+    $logged = (int) school_query($db, 'SELECT COUNT(*) FROM student_directory_access WHERE viewer_id=? AND school_id=?', [$auditPrincipal, $school])->fetchColumn();
     $check($logged === 4, 'each list and record view is written to the directory access log');
     $teachers = principal_teachers($db, $context, '', null);
     $ids = array_column($teachers['rows'], 'teacher_id');
@@ -437,6 +465,11 @@ try {
         school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$historicalClassmate]);
     }
     school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id=?', [$accessFloor, $principal ?? 0]);
+    if ($auditPrincipal !== 0) {
+        school_query($db, 'DELETE FROM student_directory_access WHERE viewer_id=?', [$auditPrincipal]);
+        school_query($db, 'DELETE FROM principal_school_review_assignment WHERE principal_id=?', [$auditPrincipal]);
+        school_query($db, 'DELETE FROM usertable WHERE userID=?', [$auditPrincipal]);
+    }
     bs2_fixture_drop_year($db, $calendarYear);
 }
 echo ($exit === 0 ? "$passed checks passed" : 'Stopped after ' . $passed . ' passing checks') . PHP_EOL;

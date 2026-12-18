@@ -4,6 +4,11 @@ Reverse-chronological. Each agent appends its own entries, marked **[Claude]** o
 
 ---
 
+## 2026-12-15: V2-06 academic setup review checkpoint [Codex]
+
+- Committed scoped school details and contacts, grading approval and exceptions, school years and terms, calendar exceptions, grade and class workflows, and A-07 review corrections at `03233ba`. Migrations 029–030 are branch-local and applied only to the shared synthetic database under the common lock.
+- Browser-tested the school contact, year, term, grade, class and scale workflows plus revised A-07 search, filters and dialogs. Captured desktop and mobile evidence. Academic setup 18/18, subjects 9/9, route guards 174/174, auth 23/23 and dataset 41/41 passed. Confirmed school establishment, personnel assignment and official institutional and public publication inputs remain gated. No implementation was merged.
+
 ## 2026-12-15: Foundation closure and Administrator Subjects [Codex]
 
 - Integrated the reviewed public website and shared shell in `cab790e` and reviewed authentication in `da8c4d5`. Kept both agents' decisions and progress and reconciled the shared task checkpoint. At `f523bce` the integrated public suite passed 345/345. Shell 142/142, nine account view states, account 32/32, dataset 41/41 and route guards 163/163 passed. All five synthetic roles signed in against the integration site. Claude retains the final combined browser and Figma comparison.
@@ -594,3 +599,8 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 - P-10 Administration: rooms (places, shared use) on Codex's `principal_update_school_room()`; staff list, grading scale, school and rights read only. P-07 record: turn a student account off or on with Codex's `principal_change_school_student_status()`.
 - Left out: staff Manage and Turn off (no principal service). Grading scale read uses Codex's rule under the principal scope until Codex offers an entry.
 - Results: timetable 53/53, principal 77/77, teacher 44/44, cdp_timetable 49/49, cdp_principal 62/62, guards and shell pass. Previews down; QA student on; no leftover rows. Handoff: `V2_07_P10_PRINCIPAL_HANDOFF.md`. Not independently reviewed. Committed locally, not pushed.
+## 2026-12-18 | Reviewed academic promotion
+
+Promoted the reviewed Principal and Teacher portal slices from checkpoint cbf7d8d with their shared authentication, calendar, attendance, credential rotation and room-service dependencies. The release contains neither the unfinished Administrator account screens nor the V2-08 timetable or V2-09 Parent UI. Default sign-in landing switches remain opt-in and the existing loopback review checkpoint retains its verified local opt-ins.
+
+The selective release passed the 64-check Principal run, 43 Teacher checks with the existing preview calendar, 163 route guards, 32 account-flow checks, the current closed-registration checks, and fresh synthetic authenticating-role and wrong-role HTTP probes. The Principal audit fixture now uses and cleans up only its own disposable actor. The original audit fixture could include or remove overlapping synthetic preview events for the persistent QA Principal.
