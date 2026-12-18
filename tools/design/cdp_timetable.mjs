@@ -96,7 +96,8 @@ try {
   await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
   check('a room clash is announced in the panel: "Lab 2 is already in use"', (await status()) === 409 && (await text('#lesson-dialog .ui-alert--warning .ui-alert__detail')).startsWith('Lab 2 is already in use in Period 2 on Thursday'),
     await text('#lesson-dialog .ui-alert--warning .ui-alert__detail'));
-  check('shared use is not offered (policy to confirm)', !(await b.evalJs(`document.body.textContent.includes('Allow shared use')`)));
+  check('a room not confirmed for shared use is refused with the reason, and no shared step', (await text('#lesson-dialog .ui-alert--warning .ui-alert__detail')).includes('Lab 2 is not confirmed for shared use.')
+    && !(await b.evalJs(`document.body.textContent.includes('Allow shared use')`)), await text('#lesson-dialog .ui-alert--warning .ui-alert__detail'));
   await b.shot(join(outDir, 'P-04-room-clash-1440.png'), false);
 
   await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}`, 1440);
@@ -161,13 +162,32 @@ try {
   await b.navigating(`document.querySelector('#room-dialog form').submit()`);
   check('fewer places while lessons are ahead answers 409 with the reason', (await status()) === 409 && (await text('#room-dialog .ui-alert')).includes('Review scheduled room use'),
     await text('#room-dialog .ui-alert'));
-  await b.setValue('#places', String(places + 2));
+  await b.setValue('#places', String(places + 30));
   await b.evalJs(`document.querySelector('#shared_use_allowed').checked = true`);
   await b.setValue('#approval', 'qa-room-check:browser-2');
   await b.navigating(`document.querySelector('#room-dialog form').submit()`);
-  check('more places are saved: "Room saved: Lab 2 now has …"', (await text('.ui-alert__title')).startsWith(`Room saved: Lab 2 now has ${places + 2} places`), await text('.ui-alert__title'));
+  check('more places are saved: "Room saved: Lab 2 now has …"', (await text('.ui-alert__title')).startsWith(`Room saved: Lab 2 now has ${places + 30} places`), await text('.ui-alert__title'));
   check('Lab 2 now shows "Shared use allowed"', await b.evalJs(`[...document.querySelectorAll('[aria-labelledby=rooms-title] .ui-list__row')].some((r) => r.textContent.includes('Lab 2') && r.textContent.includes('Shared use allowed'))`));
   await b.shot(join(outDir, 'P-10-saved-1440.png'));
+
+  // Shared room (owner decision 2026-12-18): Lab 2 is now shareable with room for both classes.
+  await b.load(`${P}/schedule.php?view=teacher&id=${qaTeacher}&add=1&s=1#lesson-dialog`, 1440);
+  await select('subject', 'Science'); await select('class', 'Class 7B'); await select('day', 'Thursday'); await select('period', 'Period 2'); await select('room', 'Lab 2');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  const step = await b.evalJs(`(() => { const d = document.querySelector('#lesson-dialog'); return { title: d?.querySelector('h2')?.textContent.trim(), facts: d?.querySelector('.ui-facts')?.textContent.replace(/\\s+/g, ' ').trim(),
+    fields: [...(d?.querySelectorAll('input:not([type=hidden])') || [])].map((i) => i.labels?.[0]?.textContent.trim()) }; })()`);
+  check('a clash in a shareable room asks "Allow a shared room?" with the students and places', (await status()) === 409 && step.title === 'Allow a shared room?'
+    && /\d+ students, \d+ places/.test(step.facts || '') && step.fields.join('|') === 'Reason|First day|Last day', JSON.stringify(step));
+  await b.shot(join(outDir, 'P-04-share-1440.png'), false);
+  await b.setValue('#share_reason', 'Fictional joint practical');
+  await b.setValue('#share_last', '12/31/2099');
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('a shared use past the school year is refused in the same step', (await status()) === 422 && (await text('#lesson-dialog-title')) === 'Allow a shared room?'
+    && (await text('#lesson-dialog .ui-alert')).includes('inside the school year'), await text('#lesson-dialog .ui-alert'));
+  await b.setValue('#share_last', await b.evalJs(`document.querySelector('#share_first').value`));
+  await b.navigating(`document.querySelector('#lesson-dialog form').submit()`);
+  check('allowing shared use adds the lesson', (await text('.ui-alert__title')).startsWith('Lesson added: Science, Class 7B, Period 2 on Thursday'), await text('.ui-alert__title'));
+  await b.shot(join(outDir, 'P-04-shared-1440.png'));
 
   // Forms need their token; a stale editor is refused.
   const form = await b.evalJs(`(async () => { const r = await fetch('schedule.php', { method: 'POST', body: new URLSearchParams({ action: 'save-lesson', csrf: 'x'.repeat(64) }) }); return r.status; })()`);

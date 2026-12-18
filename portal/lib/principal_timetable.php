@@ -412,8 +412,12 @@ function timetable_lesson_input(PDO $db, int $school, array $year, string $today
     return [$assignment, $periodRow, $room, $weekday];
 }
 
-/** Refuse a teacher, class or room clash with another slot in force; a room clash may be shared. */
-function timetable_slot_clash(PDO $db, int $school, string $today, array $assignment, array $period, ?array $room, int $weekday, ?int $except, bool $shareRoom): void
+/**
+ * Refuse a teacher, class or room clash with another slot in force. A room clash may be shared only when
+ * the room is confirmed for shared use and both classes fit (owner decision 2026-12-18). Returns true
+ * when the lesson shares the room, so the shared-use approval is recorded only then.
+ */
+function timetable_slot_clash(PDO $db, int $school, string $today, array $assignment, array $period, ?array $room, int $weekday, ?int $except, bool $shareRoom): bool
 {
     $others = array_filter(timetable_slots($db, $school, $today), static fn(array $s): bool =>
         (int) $s['weekday'] === $weekday && (int) $s['period_id'] === (int) $period['period_id'] && (int) $s['slot_id'] !== $except);
@@ -427,7 +431,7 @@ function timetable_slot_clash(PDO $db, int $school, string $today, array $assign
         }
     }
     if ($room === null) {
-        return;
+        return false;
     }
     $size = timetable_class_size($db, (int) $assignment['class_id'], $today);
     $inRoom = array_values(array_filter($others, static fn(array $s): bool => (int) $s['room_id'] === (int) $room['room_id']));
@@ -436,7 +440,7 @@ function timetable_slot_clash(PDO $db, int $school, string $today, array $assign
             throw new TimetableConflict('places', $room['room_name'] . ' has ' . $room['places'] . ' places, and Class ' . $assignment['class_name']
                 . ' has ' . $size . ' students. Choose a larger room.');
         }
-        return;
+        return false;
     }
     $together = $size;
     foreach ($inRoom as $s) {
@@ -454,10 +458,11 @@ function timetable_slot_clash(PDO $db, int $school, string $today, array $assign
         throw new TimetableConflict('places', $room['room_name'] . ' has ' . $room['places'] . ' places, and the classes together have '
             . $together . ' students. Choose another room.');
     }
+    return true;
 }
 
 /** Shared-use approval from the dialog: reason, first day and last day. */
-function timetable_share_input(array $input, string $today): array
+function timetable_share_input(array $input, string $today, string $yearEnds): array
 {
     $reason = $input['share_reason'] ?? null;
     if (!is_string($reason) || trim($reason) === '' || mb_strlen(trim($reason)) > 240) {
@@ -467,6 +472,9 @@ function timetable_share_input(array $input, string $today): array
     $last = timetable_input_day($input['share_last'] ?? null, 'Enter the last day as MM/DD/YYYY.');
     if ($first < $today || $last < $first) {
         throw new InvalidArgumentException('The shared use starts today or later and ends on or after its first day.');
+    }
+    if ($last > $yearEnds) {
+        throw new InvalidArgumentException('The last day must be inside the school year, which ends on ' . (new DateTimeImmutable($yearEnds))->format('m/d/Y') . '.');
     }
     return [trim($reason), $first, $last];
 }
@@ -481,7 +489,7 @@ function timetable_save_lesson(PDO $db, array $context, ?int $slot, array $input
         $school = $scope['school'];
         [$assignment, $period, $room, $weekday] = timetable_lesson_input($db, $school, $year, $today, $input, $actor);
         $share = ($input['share'] ?? null) === '1' && $room !== null;
-        $shareFacts = $share ? timetable_share_input($input, $today) : null;
+        $shareFacts = $share ? timetable_share_input($input, $today, (string) $year['ends']) : null;
         $old = null;
         if ($slot !== null) {
             $old = school_query($db, 'SELECT * FROM timetable_slot WHERE slot_id=? AND school_id=? AND (ends_before IS NULL OR ends_before>?) FOR UPDATE',
@@ -490,7 +498,7 @@ function timetable_save_lesson(PDO $db, array $context, ?int $slot, array $input
                 throw new TimetableConflict('gone', 'This lesson was already removed or changed. Look at the latest timetable.');
             }
         }
-        timetable_slot_clash($db, $school, $today, $assignment, $period, $room, $weekday, $slot, $share);
+        $shared = timetable_slot_clash($db, $school, $today, $assignment, $period, $room, $weekday, $slot, $share);
         if ($old !== null) {
             // The old slot ends today: its lessons from today that have not started and hold no record go.
             school_query($db, 'UPDATE timetable_slot SET ends_before=?, ended_by=?, ended_at=UTC_TIMESTAMP(6) WHERE slot_id=?',
@@ -504,7 +512,7 @@ function timetable_save_lesson(PDO $db, array $context, ?int $slot, array $input
             VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))', [$school, $year['year_id'], $assignment['assignment_id'], $weekday,
             $period['period_id'], $room['room_id'] ?? null, $today, $actor]);
         $new = (int) $db->lastInsertId();
-        if ($shareFacts !== null) {
+        if ($shareFacts !== null && $shared) {
             [$reason, $first, $last] = $shareFacts;
             school_query($db, 'INSERT INTO timetable_room_share(school_id,room_id,slot_id,reason,first_day,last_day,approved_by,approved_at)
                 VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6))', [$school, $room['room_id'], $new, $reason, $first, $last, $actor]);

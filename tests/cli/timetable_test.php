@@ -157,6 +157,14 @@ try {
     $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $share), $version()))
         === 'room', 'a room not confirmed for shared use cannot be shared, even with an approval');
     school_query($db, 'UPDATE school_room SET shared_use_allowed=1 WHERE room_id=?', [(int) $r['Lab 2']]);
+    $yearEnds = (string) school_query($db, 'SELECT ends FROM academic_year WHERE year_id=?', [$f['year']['year_id']])->fetchColumn();
+    $late = ['share_last' => (new DateTimeImmutable($yearEnds))->modify('+1 day')->format('Y-m-d')] + $share;
+    $check($raises(static fn() => timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $late), $version()))
+        === InvalidArgumentException::class, 'a shared use must end inside the school year');
+    $alone = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 4, $p['Period 6'], $r['Lab 2'], $share), $version());
+    $check(!school_query($db, 'SELECT 1 FROM timetable_room_share WHERE slot_id=?', [$alone['slot']])->fetchColumn(),
+        'asking for shared use without a clash records no approval');
+    timetable_remove_lesson($db, $context, $alone['slot'], $version());
     $shared = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, 2, $p['Period 3'], $r['Lab 2'], $share), $version());
     $check($shared['lessons'] > 0, 'an approved shared use lets two classes use one room');
     $check(timetable_decisions(timetable_slots($db, $school, $today)) === [], 'an approved shared use needs no decision');

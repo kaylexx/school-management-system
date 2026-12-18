@@ -9,8 +9,10 @@ declare(strict_types=1);
  * ?add=1 opens the Add lesson panel; ?lesson=<slot> opens it with Change and Remove;
  * ?lesson=<slot>&remove=1 asks before removing. ?day=1..5 picks the day on phones.
  * Deviations, recorded in the V2-08 handoff:
- *  - "Allow shared use" is not offered: the specification marks it Proposed, policy to confirm.
- *    A room clash is refused with "Choose another room"; the service and its tests are ready.
+ *  - Shared rooms (owner decision of 2026-12-18): a room clash offers "Allow a shared room?" (P-04 update
+ *    161:18901: reason, first and last day, places) only when the room is confirmed for shared use (P-10)
+ *    and both classes fit; otherwise the clash is refused with the reason. Teacher, class and student
+ *    clashes are never shareable.
  *  - Bell periods have no screen; without confirmed periods the page says so and adds nothing.
  */
 
@@ -28,6 +30,8 @@ $slotParam = auth_positive_id($_GET['lesson'] ?? null);
 $panel = $slotParam !== null ? (isset($_GET['remove']) ? 'remove' : 'change') : (isset($_GET['add']) ? 'add' : null);
 $errors = [];
 $form = [];
+$roomClash = null;
+$shareAsked = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
@@ -41,7 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $slot = auth_positive_id($_POST['slot'] ?? null);
     $version = (int) ($_POST['version'] ?? -1);
     $back = principal_url('schedule', ['view' => $kind, 'id' => $entity]);
-    $form = array_map(static fn($v): string => is_string($v) ? $v : '', array_intersect_key($_POST, array_flip(['subject', 'teacher', 'class', 'day', 'period', 'room'])));
+    $form = array_map(static fn($v): string => is_string($v) ? $v : '', array_intersect_key($_POST, array_flip(['subject', 'teacher', 'class', 'day', 'period', 'room',
+        'share_reason', 'share_first', 'share_last', 'clash_with', 'together'])));
+    $shareAsked = ($_POST['share'] ?? null) === '1';
     $panel = $action === 'remove-lesson' ? 'remove' : ($slot !== null ? 'change' : 'add');
     $slotParam = $slot;
     try {
@@ -58,10 +64,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             . ($saved['lessons'] === 1 ? '1 lesson is' : $saved['lessons'] . ' lessons are') . ' planned to the end of the term.');
     } catch (InvalidArgumentException $error) {
         http_response_code(422);
-        $errors['form'] = $error->getMessage();
+        $errors[$shareAsked ? 'share' : 'form'] = $error->getMessage();
     } catch (TimetableConflict $error) {
         http_response_code(409);
         $errors[$error->kind === 'room' ? 'room' : 'form'] = $error->getMessage();
+        if ($error->kind === 'room' && isset($error->detail['room'], $error->detail['with'])) {
+            $roomClash = $error->detail;
+        }
+        $shareAsked = false;
     } catch (SchoolScopeDenied) {
         http_response_code(403);
         $errors['form'] = 'This change is not available to you.';
@@ -278,6 +288,52 @@ if ($panel === 'remove' && $open !== null) {
     ui_button(['label' => 'Remove lesson', 'variant' => 'danger']);
     echo '</div></form>';
     ui_dialog_end();
+} elseif (($roomClash !== null && (int) ($roomClash['room']['shared_use_allowed'] ?? 0) === 1 && $roomClash['together'] <= (int) $roomClash['room']['places'])
+    || ($shareAsked && isset($errors['share']))) {
+    // "Allow a shared room?" (P-04 update 161:18901). The service checks eligibility, places and every other clash again.
+    $roomRow = null;
+    foreach ($view['rooms'] as $r) {
+        if ((int) $r['room_id'] === (int) ($form['room'] ?? 0)) {
+            $roomRow = $r;
+        }
+    }
+    $with = $roomClash !== null ? $roomClash['with']['subject_name'] . ', Class ' . $roomClash['with']['class_name'] : mb_substr($form['clash_with'] ?? '', 0, 120);
+    $together = $roomClash !== null ? (int) $roomClash['together'] : (int) ($form['together'] ?? 0);
+    $periodName = '';
+    foreach ($view['periods'] as $p) {
+        if ((int) $p['period_id'] === (int) ($form['period'] ?? 0)) {
+            $periodName = $p['period_label'];
+        }
+    }
+    $ends = $view['year']['term']['ends'] ?? $view['year']['ends'];
+    $us = static fn(string $day): string => (new DateTimeImmutable($day))->format('m/d/Y');
+    ui_dialog_start(['id' => 'lesson-dialog', 'title' => 'Allow a shared room?', 'return' => $here]);
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
+    ui_facts([($roomRow['room_name'] ?? 'Room') . ', ' . (TIMETABLE_DAYS[(int) ($form['day'] ?? 0)] ?? '') . ', ' . $periodName => 'Also used by ' . $with,
+        'Students' => $together . ' students, ' . (int) ($roomRow['places'] ?? 0) . ' places']);
+    if (isset($errors['share'])) {
+        ui_alert(['kind' => 'error', 'title' => 'Shared use not allowed', 'text' => $errors['share']]);
+    }
+    echo '<p class="ui-text-muted">Only people with scheduling permission see this step. After the last day the clash is shown again.</p>';
+    $hidden('save-lesson', $open);
+    foreach (['subject', 'teacher', 'class', 'day', 'period', 'room'] as $key) {
+        echo '<input type="hidden" name="' . $key . '" value="' . bs2_e($form[$key] ?? '') . '">';
+    }
+    echo '<input type="hidden" name="share" value="1"><input type="hidden" name="clash_with" value="' . bs2_e($with) . '">'
+        . '<input type="hidden" name="together" value="' . $together . '">';
+    ui_field(['id' => 'share_reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'placeholder' => 'For example: joint lab day',
+        'value' => $form['share_reason'] ?? '', 'hint' => 'Your name, the time and the reason are recorded.']);
+    echo '<div class="ui-form-pair">';
+    ui_field(['id' => 'share_first', 'label' => 'First day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
+        'value' => ($form['share_first'] ?? '') !== '' ? $form['share_first'] : $us($view['today'])]);
+    ui_field(['id' => 'share_last', 'label' => 'Last day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
+        'value' => ($form['share_last'] ?? '') !== '' ? $form['share_last'] : $us($ends)]);
+    echo '</div><div class="ui-dialog__actions">';
+    $backParams = ['view' => $kind, 'id' => $entity] + ($open !== null ? ['lesson' => $open['slot_id']] : ['add' => 1]);
+    ui_link_button(['href' => principal_url('schedule', $backParams) . '#lesson-dialog', 'label' => 'Choose another room', 'variant' => 'secondary']);
+    ui_button(['label' => 'Allow shared use']);
+    echo '</div></form>';
+    ui_dialog_end();
 } elseif ($panel === 'add' || ($panel === 'change' && $open !== null)) {
     $value = static fn(string $key, $fallback) => isset($form[$key]) && $form[$key] !== '' ? $form[$key] : $fallback;
     $default = $open ?? match ($kind) {
@@ -312,7 +368,15 @@ if ($panel === 'remove' && $open !== null) {
             array_map(static fn(array $r): string => $r['room_name'] . ' · ' . (int) $r['places'] . ' places', $view['rooms']) ?: ['No rooms confirmed yet']),
         'selected' => $value('room', $default['room_id'] ?? null), 'disabled' => $view['rooms'] === []]);
     if (isset($errors['room'])) {
-        ui_alert(['kind' => 'warning', 'title' => 'This room is already in use', 'text' => $errors['room'] . ' Choose another room.']);
+        // Why the clash cannot be shared: the room is not confirmed for shared use (P-10), or the classes do not fit.
+        $why = '';
+        if ($roomClash !== null) {
+            $why = (int) ($roomClash['room']['shared_use_allowed'] ?? 0) !== 1
+                ? ' ' . $roomClash['room']['room_name'] . ' is not confirmed for shared use.'
+                : ' Together the classes have ' . (int) $roomClash['together'] . ' students, and ' . $roomClash['room']['room_name'] . ' has ' . (int) $roomClash['room']['places'] . ' places.';
+        }
+        ui_alert(['kind' => 'warning', 'title' => 'This room is already in use', 'text' => $errors['room'] . $why
+            . (str_ends_with($errors['room'], 'Choose another room.') ? '' : ' Choose another room.')]);
     }
     echo '<div class="ui-dialog__actions">';
     if ($open !== null) {
