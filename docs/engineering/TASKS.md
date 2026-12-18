@@ -20,12 +20,12 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-01 | Public frontend foundation and landing | Accepted and closed (D-045). [Independent review](V2_01_INDEPENDENT_REVIEW.md) | Claude (exclusive) | Codex (complete) |
 | V2-02 | Accounts and registration | Independently passed and locally integrated in `da8c4d5`. Foundation engineering closure, with combined visual follow-up assigned to Claude. | Codex (account slice), Claude (shell slice) | Cross-review complete for merge |
 | V2-03 | Complete public website | Approved local scope integrated in `cab790e`. Integrated public suite passed in `f523bce`. Production content restrictions remain active. | Claude | Codex (complete) |
-| V2-04 | Teacher day | Planned | — | — |
-| V2-05 | Principal daily work and corrections | Planned | — | — |
-| V2-06 | Schools and academic setup | Scoped A-03, A-05, A-06 and corrected A-07 are ready for independent review at `03233ba` on `v2/codex/06-academic-setup`. Release and institutional dependencies remain open. | Codex | Claude |
-| V2-07 | Users and school administration | Planned | — | — |
-| V2-08 | Timetable and teacher assignments | Planned | — | — |
-| V2-09 | Family links and Parent portal | Planned | — | — |
+| V2-04 | Teacher day | Reviewed scoped portal slice promoted locally in `55e81d3`. | Claude | Codex |
+| V2-05 | Principal daily work and corrections | Reviewed scoped portal slice promoted locally in `55e81d3`. | Claude | Codex |
+| V2-06 | Schools and academic setup | Calendar and school-room dependencies included in `55e81d3`. Administrator screen acceptance remains open. | Codex | Claude |
+| V2-07 | Users and school administration | In progress. Parent lifecycle `a172222` requires verified grants for the entire confirmed family scope. Teacher account-wide lifecycle requires authoritative staff scope. | Codex (Administrator); Claude (P-08/P-10) | Separate implementation branches |
+| V2-08 | Timetable and teacher assignments | On `v2/claude/08-timetable`. Final checkpoint and independent checks remain pending. | Claude | Codex |
+| V2-09 | Family links and Parent portal | F-01 verified-link overview and privacy tests on `v2/codex/09-family-overview` at `f99f643`. Record-release workflows remain open. | Codex (Parent); Claude (P-09) | Separate implementation branches |
 | V2-10 | Student portal | Planned | — | — |
 | V2-11 | Account recovery for families | Planned | — | — |
 | V2-12 | Documents (five roles) | Planned | — | — |
