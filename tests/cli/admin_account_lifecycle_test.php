@@ -13,13 +13,14 @@ require_once __DIR__ . '/../../portal/lib/db.php';
 require_once __DIR__ . '/../../portal/lib/staff_recovery.php';
 require_once __DIR__ . '/../../portal/lib/staff_credential_authority.php';
 require_once __DIR__ . '/../../portal/lib/teacher_invitation_request.php';
+require_once __DIR__ . '/../../portal/lib/academic_setup.php';
 
 $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Expected synthetic development database.');
 }
 session_start();
-$fixture = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
+$fixture = 0; $roomId = 0; $principal = 0; $student = 0; $inviteEmail = null; $teacherEmail = null; $ticket = null; $request = null; $declined = null;
 $messages = [];
 try {
     $email = 'b107-' . bin2hex(random_bytes(8)) . '@example.test';
@@ -156,6 +157,22 @@ try {
     principal_change_school_student_status($db,$principal,$liveEpoch,$student,true,'approved_hold');
     principal_change_school_student_status($db,$principal,$liveEpoch,$student,false,'approved_restore');
     $messages[] = 'PASS verified Principal can close and restore the Student account at the same school';
+    $roomName = 'Fixture room ' . bin2hex(random_bytes(5));
+    academic_setup_change($db,$actor,$school,'room-add',['name'=>$roomName,'places'=>'20','approval'=>'QA:ROOM-1']);
+    $roomId = (int)school_query($db,'SELECT room_id FROM school_room WHERE school_id=? AND room_name=?',[$school,$roomName])->fetchColumn();
+    try {
+        principal_update_school_room($db,$principal,$liveEpoch+1,$roomId,24,true,'QA:ROOM-2');
+        throw new RuntimeException('Stale Principal session could update a room.');
+    } catch (SchoolScopeDenied) {
+        $messages[] = 'PASS stale Principal session denied at the room write';
+    }
+    principal_update_school_room($db,$principal,$liveEpoch,$roomId,24,true,'QA:ROOM-2');
+    $room = school_query($db,'SELECT places,shared_use_allowed,confirmed_by FROM school_room WHERE room_id=?',[$roomId])->fetch(PDO::FETCH_ASSOC);
+    if ((int)$room['places']!==24 || (int)$room['shared_use_allowed']!==1 || (int)$room['confirmed_by']!==$principal) {
+        throw new RuntimeException('Verified Principal room update failed.');
+    }
+    $messages[] = 'PASS verified Principal updates same-school capacity and sharing eligibility';
+
 
     if (!admin_edit_school_contact($db,$actor,$school,$student,'Edited','Student',null)) {
         throw new RuntimeException('Authorized Student name update failed.');
@@ -249,6 +266,10 @@ try {
     $messages[] = 'PASS scoped Administrator decline is audited';
 
 } finally {
+    if ($roomId !== 0) {
+        school_query($db,"DELETE FROM academic_setup_audit WHERE entity_id=? AND action_code IN ('room-add','room-save')",[$roomId]);
+        school_query($db,'DELETE FROM school_room WHERE room_id=?',[$roomId]);
+    }
     if ($declined !== null) {
         school_query($db,'DELETE FROM teacher_invitation_request WHERE request_id=?',[$declined]);
     }
