@@ -209,6 +209,13 @@ try {
         $added = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, (int) (new DateTimeImmutable($closed))->format('N'), $p['Period 6']), $version());
         $check(!in_array($closed, array_column($active($sessionsOf($added['slot'])), 'school_day'), true), 'no lesson is planned on a closed day');
         timetable_remove_lesson($db, $context, $added['slot'], $version());
+        // Reopening: the closed entry goes, the gap is reported and Restore lessons plans the day again.
+        $check(timetable_calendar_gaps($db, $f['school']) === [], 'no reopened day while the day is still closed');
+        school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [array_pop($days)]);
+        $check(in_array($closed, timetable_calendar_gaps($db, $f['school']), true), 'a reopened day with lessons taken off is reported');
+        $restored = timetable_sync($db, $context, $version());
+        $check($restored['created'] >= 1 && in_array($closed, array_column($active($sessionsOf($first['slot'])), 'school_day'), true)
+            && timetable_calendar_gaps($db, $f['school']) === [], 'Restore lessons plans the reopened day again and clears the notice');
     } else {
         echo "SKIP calendar checks: the current year was not created by this test\n";
     }
@@ -328,6 +335,24 @@ try {
     $check($fallback !== null && $fallback['source'] === 'district' && (int) $fallback['schedule_id'] === $district['schedule'],
         'without its own schedule a school follows the district default');
     bell_cancel_district_schedule($db, $admin, (int) $f['year']['org'], $district['schedule']);
+
+    // Teacher account status (Codex's principal_change_school_teacher_status, consumed on the P-08 record).
+    require_once dirname(__DIR__, 2) . '/portal/lib/admin_accounts.php';
+    $epoch = (int) school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=?', [$principal])->fetchColumn();
+    $inList = static fn(string $sql, int $who): bool => (bool) school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . $sql,
+        [$who, ...timetable_teacher_params($school, $today)])->fetchColumn();
+    if (verified_teacher_schools($db, $other, $today) === [$school] && !teacher_has_future_lesson_outside_schools($db, $other, [$school])) {
+        principal_change_school_teacher_status($db, $principal, $epoch, $other, true, 'left_school');
+        $check(!$inList(timetable_teacher_sql(), $other) && $inList(school_staff_sql(), $other)
+            && (int) school_query($db, 'SELECT account_disabled FROM usertable WHERE userID=?', [$other])->fetchColumn() === 1,
+            'a turned-off teacher cannot be assigned but stays on the record, so the account can be turned on');
+        principal_change_school_teacher_status($db, $principal, $epoch, $other, false, 'approved_restore');
+        $check($inList(timetable_teacher_sql(), $other), 'turning the account on makes the teacher assignable again');
+    } else {
+        echo "SKIP teacher status checks: the second QA teacher is staffed at more than this school\n";
+    }
+    $check($raises(static fn() => principal_change_school_teacher_status($db, $principal, $epoch + 1, $other, true, 'left_school')) === 'SchoolScopeDenied',
+        'a stale sign-in cannot change a teacher account');
 
     // Audit trail.
     $actions = school_query($db, 'SELECT DISTINCT action FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']])->fetchAll(PDO::FETCH_COLUMN);

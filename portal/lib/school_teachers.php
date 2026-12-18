@@ -12,7 +12,13 @@ function timetable_teacher_sql(): string
     // membership confirmed by an Administrator in the school's current scope. Kept as one predicate so the
     // lists stay one query; timetable_test checks that both give the same answer. Parameters:
     // timetable_teacher_params($school, $day).
-    return "u.categoryID=3 AND u.email_verified=1 AND u.account_disabled=0 AND EXISTS(
+    return 'u.account_disabled=0 AND ' . school_staff_sql();
+}
+
+/** Verified staff membership alone, turned-off accounts included (records and account status). Same parameters. */
+function school_staff_sql(): string
+{
+    return "u.categoryID=3 AND u.email_verified=1 AND EXISTS(
         SELECT 1 FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
         JOIN usertable reviewer ON reviewer.userID=m.confirmed_by AND reviewer.categoryID=1
         WHERE m.teacher_id=u.userID AND s.current_school_id=s.school_id AND s.school_id=? AND s.confirmed_at<=m.confirmed_at

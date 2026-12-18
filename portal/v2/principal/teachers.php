@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 /*
  * P-08 Teachers (frames 119:11628 at 1440, 119:12484 at 390): the teachers of reviewed lessons at the
- * principal's school. Deferred, recorded in the handoff: the employee number (no verified source yet).
+ * principal's school.
  * Invite teacher (?invite=1) asks for an invitation through Codex's teacher_invitation_request(): the
  * request waits for the district office, which issues or declines it in the Administrator portal.
- * Deviation: the frame's Subject and Employee ID fields are left out; the service stores neither, and the
- * subject is assigned later on the teacher record (V2-08 panel). Email is simulated and fictional only.
+ * The frame's optional Subject and Employee ID are request metadata (Codex migration 038): they grant no
+ * teaching or employment authority; subjects are still assigned on the teacher record (V2-08 panel).
+ * Email is simulated and fictional only.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
@@ -20,7 +21,7 @@ $search = principal_search_term($_GET['q'] ?? null);
 $subject = is_string($_GET['subject'] ?? null) && $_GET['subject'] !== '' ? mb_substr($_GET['subject'], 0, 96, 'UTF-8') : null;
 $account = in_array($_GET['account'] ?? null, ['confirmed', 'unconfirmed'], true) ? $_GET['account'] : null;
 $invite = isset($_GET['invite']);
-$inviteForm = ['first' => '', 'last' => '', 'email' => ''];
+$inviteForm = ['first' => '', 'last' => '', 'email' => '', 'subject' => '', 'employee' => ''];
 $inviteError = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['action'] ?? null) !== 'invite' || !principal_csrf_valid('invite', $_POST['csrf'] ?? null)) {
@@ -35,7 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $inviteForm[$key] = is_string($_POST[$key] ?? null) ? mb_substr($_POST[$key], 0, 254, 'UTF-8') : '';
     }
     try {
-        teacher_invitation_request($context['db'], (int) $context['viewer']['userID'], $inviteForm['first'], $inviteForm['last'], $inviteForm['email'], (int) ($_SESSION['auth_epoch'] ?? -1));
+        $subjectId = $inviteForm['subject'] === '' ? null : auth_positive_id($inviteForm['subject']);
+        if ($inviteForm['subject'] !== '' && $subjectId === null) {
+            throw new InvalidArgumentException('Choose a subject from the list.');
+        }
+        teacher_invitation_request($context['db'], (int) $context['viewer']['userID'], $inviteForm['first'], $inviteForm['last'], $inviteForm['email'],
+            (int) ($_SESSION['auth_epoch'] ?? -1), $subjectId, trim($inviteForm['employee']) === '' ? null : $inviteForm['employee']);
         principal_redirect(principal_url('teachers') . '#invitations-title', 'Invitation requested for ' . trim($inviteForm['first']) . ' ' . trim($inviteForm['last'])
             . '. The district office checks it and sends it; its state is shown below.');
     } catch (InvalidArgumentException $error) {
@@ -119,7 +125,7 @@ echo '</div>';
         <td data-label="Subject"><?= bs2_e(implode(', ', array_map('bs2_subject_label', $t['subjects']))) ?></td>
         <td data-label="Classes"><?= bs2_e(implode(', ', array_map('bs2_class_name', $t['classes']))) ?></td>
         <td class="ui-num" data-label="Students"><?= bs2_e(number_format($t['students'])) ?></td>
-        <td data-label="Account"><?php ui_status((int) $t['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed']); ?></td>
+        <td data-label="Account"><?php ui_status((int) ($t['account_disabled'] ?? 0) === 1 ? ['kind' => 'neutral', 'label' => 'Turned off'] : ((int) $t['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed'])); ?></td>
         <td class="ui-end" data-label="Actions"><a class="ui-btn ui-btn--quiet" href="<?= bs2_e(principal_url('teacher', ['id' => $t['teacher_id']])) ?>">View<span class="bs2-visually-hidden"> <?= bs2_e($name) ?></span></a></td>
       </tr>
 <?php endforeach; ?>
@@ -136,7 +142,7 @@ if ($requests === null || $requests !== []) {
         echo '<ul class="ui-list">';
         foreach ($requests as $q) {
             ui_list_row(['title' => principal_person_name($q['first_name'], $q['last_name']),
-                'detail' => $q['email'] . ' · asked on ' . (new DateTimeImmutable($q['requested_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('j F Y'),
+                'detail' => $q['email'] . ($q['subject_name'] !== null ? ' · ' . $q['subject_name'] : '') . ($q['employee_reference'] !== null ? ' · Employee ID ' . $q['employee_reference'] : '') . ' · asked on ' . (new DateTimeImmutable($q['requested_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('j F Y'),
                 'status' => match ($q['state']) {
                     'issued' => ['kind' => 'success', 'label' => 'Sent'],
                     'declined' => ['kind' => 'error', 'label' => 'Declined'],
@@ -148,6 +154,12 @@ if ($requests === null || $requests !== []) {
     ui_card_end();
 }
 if ($invite) {
+    try {
+        $inviteSubjects = principal_invite_subjects($context['db'], $context);
+    } catch (Throwable $error) {
+        error_log('[principal] Invite subjects unavailable (' . get_class($error) . ').');
+        $inviteSubjects = [];
+    }
     ui_dialog_start(['id' => 'invite-dialog', 'title' => 'Invite teacher', 'return' => principal_url('teachers')]);
     if ($inviteError !== null) {
         ui_alert(['kind' => 'error', 'title' => 'Invitation not requested', 'text' => $inviteError]);
@@ -160,6 +172,12 @@ if ($invite) {
     echo '</div>';
     ui_field(['id' => 'email', 'type' => 'email', 'label' => 'Email address', 'required' => true, 'maxlength' => 254, 'value' => $inviteForm['email'],
         'hint' => 'The invitation goes to this address after the district office checks the request.']);
+    echo '<div class="ui-form-pair">';
+    ui_select(['id' => 'subject', 'label' => 'Subject (optional)', 'placeholder' => $inviteSubjects === [] ? 'No subjects yet' : 'Not chosen',
+        'options' => array_map('strval', $inviteSubjects), 'selected' => $inviteForm['subject'] !== '' ? (int) $inviteForm['subject'] : null]);
+    ui_field(['id' => 'employee', 'name' => 'employee', 'label' => 'Employee ID (optional)', 'maxlength' => 40, 'autocomplete' => 'off', 'value' => $inviteForm['employee'],
+        'hint' => 'As on the district record. It does not confirm employment.']);
+    echo '</div>';
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => principal_url('teachers'), 'label' => 'Cancel', 'variant' => 'secondary']);
     ui_button(['label' => 'Send invitation']);

@@ -13,6 +13,8 @@ declare(strict_types=1);
  *    161:18901: reason, first and last day, places) only when the room is confirmed for shared use (P-10)
  *    and both classes fit; otherwise the clash is refused with the reason. Teacher, class and student
  *    clashes are never shareable.
+ *  - Calendar: when the school calendar reopens a day whose lessons were taken off (Codex's closure
+ *    reconciliation), an alert offers Restore lessons, which runs timetable_sync().
  *  - Bell periods come from the schedule in force today (P-10, bell_schedule.php); without one the page says so
  *    and adds nothing. A period that does not run on a weekday shows "No period" there.
  */
@@ -36,7 +38,7 @@ $shareAsked = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if (!in_array($action, ['save-lesson', 'remove-lesson'], true) || !principal_csrf_valid('timetable', $_POST['csrf'] ?? null)) {
+    if (!in_array($action, ['save-lesson', 'remove-lesson', 'sync-lessons'], true) || !principal_csrf_valid('timetable', $_POST['csrf'] ?? null)) {
         http_response_code(400);
         principal_page_start($context, 'Schedule', 'schedule');
         shell_state(['kind' => 'error', 'title' => 'This form has expired', 'text' => 'Open the schedule again and repeat the change.']);
@@ -52,6 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $panel = $action === 'remove-lesson' ? 'remove' : ($slot !== null ? 'change' : 'add');
     $slotParam = $slot;
     try {
+        if ($action === 'sync-lessons') {
+            $sync = timetable_sync($db, $context, $version);
+            principal_redirect($back . '#timetable', $sync['created'] === 1 ? '1 lesson was added back to the timetable.'
+                : $sync['created'] . ' lessons were added back to the timetable.');
+        }
         if ($action === 'remove-lesson') {
             if ($slot === null) {
                 throw new SchoolScopeDenied();
@@ -177,6 +184,17 @@ if ($decisions !== []) {
         'text' => $first['period_label'] . ' on ' . TIMETABLE_DAYS[(int) $first['weekday']] . ': ' . $decisions[0]['text'] . ' See the list below.']);
 }
 
+if ($view['reopened'] !== []) {
+    $n = count($view['reopened']);
+    ui_alert(['kind' => 'warning', 'id' => 'reopened', 'title' => $n === 1 ? 'The school calendar reopened 1 day' : 'The school calendar reopened ' . $n . ' days',
+        'text' => 'Lessons on ' . implode(', ', array_map('timetable_day_label', array_slice($view['reopened'], 0, 3))) . ($n > 3 ? ' and more' : '')
+            . ' were taken off when the day closed. Restore them to plan them again in the same periods.']);
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
+    ui_csrf_input('csrf', principal_csrf_token('timetable'));
+    echo '<input type="hidden" name="action" value="sync-lessons"><input type="hidden" name="version" value="' . (int) $view['version'] . '">';
+    ui_button(['label' => 'Restore lessons', 'variant' => 'secondary']);
+    echo '</form>';
+}
 if ($entity === null) {
     ui_card_start(['title' => $kinds[$kind], 'id' => 'timetable']);
     ui_state(['kind' => 'empty', 'heading_level' => 3] + match ($kind) {
