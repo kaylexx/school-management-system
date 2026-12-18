@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/academic_calendar_fixture.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/reviewed_intake.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/staff_school.php';
 
 /**
  * $classes: ['7A' => 28, '7B' => 26] class names with roster sizes. $teachers: user ids. Names carry the
@@ -27,7 +28,7 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
         return null;
     }
     $f = ['year' => $year, 'school' => $school, 'tag' => $tag, 'grade' => null, 'classes' => [], 'subjects' => [], 'periods' => [],
-        'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0];
+        'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0, 'memberships' => []];
     $f['audit_floor'] = (int) $db->query('SELECT COALESCE(MAX(audit_id),0) FROM timetable_audit')->fetchColumn();
     $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
     school_query($db, 'INSERT INTO academic_grade(organization_id,grade_name,display_order) VALUES (?,?,?)', [$year['org'], substr('QA Grade ' . $tag, 0, 40), $order]);
@@ -92,6 +93,16 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
             'calendar_ref' => 'qa-calendar', 'timetable_ref' => 'qa-link', 'assignment_ref' => 'qa-link',
             'roster' => [['student_id' => $first, 'placement_period_id' => $placements[$first], 'enrollment_ref' => 'qa-link:' . $tag]]]);
     }
+    // Verified staff membership (Codex, migration 037): confirmed by the school's verified Administrator.
+    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    if (!$admin) {
+        throw new RuntimeException('A verified synthetic school grant is required for staff membership.');
+    }
+    foreach (array_values($teachers) as $teacher) {
+        if (!in_array($school, verified_teacher_schools($db, (int) $teacher, $today), true)) {
+            $f['memberships'][] = confirm_teacher_school_membership($db, $admin, $school, (int) $teacher, $today, null, 'qa-staff:' . $tag);
+        }
+    }
     return $f;
 }
 
@@ -102,6 +113,10 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         return;
     }
     $school = (int) $f['school'];
+    foreach ($f['memberships'] ?? [] as $membership) {
+        school_query($db, "DELETE FROM academic_setup_audit WHERE action_code='staff-membership-confirm' AND entity_id=?", [$membership]);
+        school_query($db, 'DELETE FROM verified_staff_school WHERE membership_id=?', [$membership]);
+    }
     $classIds = array_values(array_map(static fn(array $c): int => $c['id'], $f['classes']));
     $sessions = array_values($f['intake']);
     if ($classIds !== []) {

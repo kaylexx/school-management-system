@@ -106,6 +106,19 @@ try {
         'a teacher cannot change the timetable');
 
     // Assignments (P-08 update).
+    // Teachers of the school are those with a verified staff membership (Codex, 037): same answer as verified_teacher_schools().
+    $listedTeachers = array_map('intval', array_column(timetable_teachers($db, $school, $today), 'teacher_id'));
+    $byService = array_values(array_filter(array_map('intval', $db->query('SELECT userID FROM usertable WHERE categoryID=3')->fetchAll(PDO::FETCH_COLUMN)),
+        static fn(int $id): bool => in_array($school, verified_teacher_schools($db, $id, $today), true)));
+    sort($listedTeachers);
+    sort($byService);
+    $check($listedTeachers === $byService && in_array($teacher, $listedTeachers, true), 'the teacher list is exactly the verified staff of the school');
+    $membership = (int) school_query($db, 'SELECT m.membership_id FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
+        WHERE m.teacher_id=? AND s.school_id=? AND m.revoked_at IS NULL ORDER BY m.membership_id DESC LIMIT 1', [$other, $school])->fetchColumn();
+    school_query($db, 'UPDATE verified_staff_school SET revoked_at=UTC_TIMESTAMP(6) WHERE membership_id=?', [$membership]);
+    $check($raises(static fn() => timetable_assign($db, $context, $other, $math, [$c7a], $today, $version())) === 'teacher_unavailable',
+        'a teacher whose staff membership was revoked cannot be assigned');
+    school_query($db, 'UPDATE verified_staff_school SET revoked_at=NULL WHERE membership_id=?', [$membership]);
     $result = timetable_assign($db, $context, $teacher, $science, [$c7a, $c7b, $c7c], $today, $version());
     $check($result === ['added' => 3, 'classes' => 3], 'the principal assigns a teacher to a subject in three classes');
     $check(timetable_assign($db, $context, $teacher, $science, [$c7a], date('m/d/Y', strtotime($today)), $version())['added'] === 0,
@@ -261,11 +274,11 @@ try {
         && $raises(static fn() => principal_update_school_room($db, $teacher, $epoch, $inUse, 30, true, 'qa-room-check:5')) === SchoolScopeDenied::class
         && $raises(static fn() => principal_update_school_room($db, $principal, $epoch, PHP_INT_MAX, 30, true, 'qa-room-check:6')) === SchoolScopeDenied::class,
         'a bad reference, an old session, a teacher or an unknown room is refused');
-    $facts = principal_administration_facts($db, $context);
+    $facts = principal_administration_facts($db, $context, $epoch);
     $check($facts['year'] !== null && $facts['scale'] === null && $facts['school_name'] !== null,
         'the school facts show the current year, and no scale until one is approved');
     $check(principal_scale_text(['B' => 80, 'F' => 0, 'A' => 90]) === 'A from 90%, B from 80%, F from 0%', 'a scale reads from the highest band');
-    $check($raises(static fn() => principal_administration_facts($db, ['viewer' => ['userID' => $principal], 'school' => $school + 100000])) === SchoolScopeDenied::class,
+    $check($raises(static fn() => principal_administration_facts($db, ['viewer' => ['userID' => $principal], 'school' => $school + 100000], $epoch)) === SchoolScopeDenied::class,
         'the facts of another school are refused');
 } catch (Throwable $error) {
     $exit = 1;

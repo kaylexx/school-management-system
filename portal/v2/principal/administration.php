@@ -5,7 +5,7 @@ declare(strict_types=1);
  * P-10 Administration (frames 119:15878 at 1440, 119:16758 at 390): what a principal may set for one school.
  * - Rooms: places and shared-use eligibility, through Codex's principal_update_school_room(), with the
  *   confirmation reference that service requires. "Room saved: Lab 2 now has 30 places."
- * - Staff accounts: the school's teachers (read only) and Invite staff, which opens the P-08 invitation
+ * - Staff accounts: the school's verified staff (Codex's principal_verified_staff(), read only) and Invite staff, which opens the P-08 invitation
  *   panel (teachers are the only role a principal may ask for).
  * - Grading scale, School and "What you can do here": read only, and say who can change them.
  * Deviations, recorded in the V2-07 P-10 handoff: Manage account and Turn off account for staff are left
@@ -91,13 +91,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 try {
-    $facts = principal_administration_facts($db, $context);
+    $facts = principal_administration_facts($db, $context, (int) ($_SESSION['auth_epoch'] ?? -1));
 } catch (Throwable $error) {
     error_log('[principal] School facts unavailable (' . get_class($error) . ').');
     $facts = null;
 }
 try {
-    $staff = principal_teachers($db, $context, '', null)['rows'];
+    $staff = principal_verified_staff($db, (int) $context['viewer']['userID'], (int) ($_SESSION['auth_epoch'] ?? -1), timetable_today());
 } catch (Throwable $error) {
     error_log('[principal] Staff accounts unavailable (' . get_class($error) . ').');
     $staff = null;
@@ -121,12 +121,12 @@ if ($staff === null) {
     ui_state(['kind' => 'error', 'heading_level' => 3, 'title' => 'Staff accounts not available',
         'text' => 'We could not load the accounts. The other settings still work.', 'action' => ['href' => $selfUrl, 'label' => 'Try again']]);
 } elseif ($staff === []) {
-    ui_state(['kind' => 'empty', 'heading_level' => 3, 'title' => 'No teachers yet', 'text' => 'Teachers appear here after their first reviewed lesson at your school.']);
+    ui_state(['kind' => 'empty', 'heading_level' => 3, 'title' => 'No teachers yet', 'text' => 'Teachers appear here when the district office confirms that they work at your school.']);
 } else {
     echo '<ul class="ui-list">';
     foreach ($shown as $t) {
-        ui_list_row(['title' => principal_person_name($t['first_name'], $t['last_name']), 'detail' => 'Teacher', 'href' => principal_url('teacher', ['id' => $t['teacher_id']]),
-            'status' => (int) $t['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed']]);
+        ui_list_row(['title' => principal_person_name($t['firstName'], $t['surName']), 'detail' => 'Teacher', 'href' => principal_url('teacher', ['id' => $t['userID']]),
+            'status' => (int) $t['account_disabled'] === 1 ? ['kind' => 'neutral', 'label' => 'Turned off'] : ['kind' => 'success', 'label' => 'Active']]);
     }
     echo '</ul>';
 }

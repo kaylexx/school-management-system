@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/school_authority.php';
 require_once __DIR__ . '/record_authority.php';
+require_once __DIR__ . '/school_teachers.php';
 
 const PRINCIPAL_LIST_PAGE = 20;
 
@@ -180,6 +181,18 @@ function principal_teacher_rows(PDO $db, int $school, ?int $teacher): array
         WHERE v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . ($teacher !== null ? ' AND v.teacher_id=?' : '') . "
         GROUP BY t.userID, t.firstName, t.surName, t.email, t.email_verified
         ORDER BY t.surName, t.firstName, t.userID", $teacher !== null ? [$school, $teacher] : [$school])->fetchAll(PDO::FETCH_ASSOC);
+    // Verified staff of the school (Codex, 037) without a reviewed lesson yet are teachers of the school too.
+    $today = (new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
+    $known = array_map('intval', array_column($rows, 'teacher_id'));
+    $staff = school_query($db, 'SELECT u.userID AS teacher_id, u.firstName AS first_name, u.surName AS last_name, u.email, u.email_verified,
+            NULL AS subjects, NULL AS classes, 0 AS students FROM usertable u WHERE ' . timetable_teacher_sql() . ($teacher !== null ? ' AND u.userID=?' : ''),
+        array_merge(timetable_teacher_params($school, $today), $teacher !== null ? [$teacher] : []))->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($staff as $member) {
+        if (!in_array((int) $member['teacher_id'], $known, true)) {
+            $rows[] = $member;
+        }
+    }
+    usort($rows, static fn(array $a, array $b): int => [$a['last_name'], $a['first_name'], (int) $a['teacher_id']] <=> [$b['last_name'], $b['first_name'], (int) $b['teacher_id']]);
     return array_map(static fn(array $r): array => [
         'subjects' => $r['subjects'] !== null ? explode("\n", $r['subjects']) : [],
         'classes' => $r['classes'] !== null ? explode("\n", $r['classes']) : [],

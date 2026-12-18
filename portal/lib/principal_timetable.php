@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/academic_enrollment.php';
+require_once __DIR__ . '/school_teachers.php';
 
 const TIMETABLE_DAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday'];
 
@@ -85,22 +86,11 @@ function timetable_periods(PDO $db, int $school, int $year): array
  * is, a teacher belongs to the school when they hold a reviewed lesson or an assignment there, or an
  * invitation from this school was issued and used for their account.
  */
-function timetable_teacher_sql(): string
-{
-    return "u.categoryID=3 AND u.email_verified=1 AND u.account_disabled=0 AND (
-        EXISTS(SELECT 1 FROM verified_class_session v JOIN organization_school_scope o ON o.scope_id=v.scope_id
-            AND o.current_school_id=o.school_id AND o.school_id=?
-            WHERE v.teacher_id=u.userID AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6))
-        OR EXISTS(SELECT 1 FROM teacher_assignment ta WHERE ta.teacher_id=u.userID AND ta.school_id=?
-            AND (ta.last_day IS NULL OR ta.last_day>=CURDATE()))
-        OR EXISTS(SELECT 1 FROM teacher_invitation_request r JOIN staff_credential_authority a ON a.authority_id=r.authority_id
-            WHERE r.school_id=? AND r.state='issued' AND a.staff_role=3 AND a.target_id=u.userID AND a.consumed_at IS NOT NULL))";
-}
 
-function timetable_teachers(PDO $db, int $school): array
+function timetable_teachers(PDO $db, int $school, string $day): array
 {
     return school_query($db, 'SELECT u.userID AS teacher_id, u.firstName AS first_name, u.surName AS last_name FROM usertable u
-        WHERE ' . timetable_teacher_sql() . ' ORDER BY u.surName, u.firstName, u.userID', [$school, $school, $school])->fetchAll(PDO::FETCH_ASSOC);
+        WHERE ' . timetable_teacher_sql() . ' ORDER BY u.surName, u.firstName, u.userID', timetable_teacher_params($school, $day))->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function timetable_teacher_name(array $row): string
@@ -406,7 +396,7 @@ function timetable_lesson_input(PDO $db, int $school, array $year, string $today
         JOIN usertable u ON u.userID=a.teacher_id
         WHERE a.school_id=? AND a.teacher_id=? AND a.subject_id=? AND a.class_id=? AND a.first_day<=? AND (a.last_day IS NULL OR a.last_day>=?)
         ORDER BY a.assignment_id DESC LIMIT 1', [$school, $teacher, $subject, $class, $today, $today])->fetch(PDO::FETCH_ASSOC);
-    if (!$assignment || !school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . timetable_teacher_sql(), [$teacher, $school, $school, $school])->fetchColumn()) {
+    if (!$assignment || !school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . timetable_teacher_sql(), [$teacher, ...timetable_teacher_params($school, $today)])->fetchColumn()) {
         throw new TimetableConflict('not_assigned', 'This teacher is not assigned to this subject in this class. Assign it on the teacher\'s record first.');
     }
     return [$assignment, $periodRow, $room, $weekday];
@@ -603,7 +593,7 @@ function timetable_assign(PDO $db, array $context, int $teacher, int $subject, a
         if ($from < $today || $from > $year['ends']) {
             throw new InvalidArgumentException('The first day is today or later, within this school year.');
         }
-        if ($teacher === $actor || !school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . timetable_teacher_sql(), [$teacher, $school, $school, $school])->fetchColumn()) {
+        if ($teacher === $actor || !school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . timetable_teacher_sql(), [$teacher, ...timetable_teacher_params($school, $today)])->fetchColumn()) {
             throw new TimetableConflict('teacher_unavailable', 'This teacher cannot be assigned at your school. Only active teachers of the school can teach classes.');
         }
         if (!school_query($db, 'SELECT 1 FROM academic_subject_catalogue WHERE subject_id=? AND school_id=? AND archived_at IS NULL AND catalogue_grade_id IS NOT NULL',
@@ -707,7 +697,7 @@ function timetable_view(PDO $db, array $context): array
         return [
             'state' => $periods === [] ? 'no_periods' : 'ready',
             'today' => $today, 'year' => $year, 'periods' => $periods, 'slots' => $slots,
-            'teachers' => timetable_teachers($db, $school),
+            'teachers' => timetable_teachers($db, $school, $today),
             'classes' => timetable_classes($db, $school, (int) $year['year_id'], $today),
             'subjects' => timetable_subjects($db, $school),
             'rooms' => timetable_rooms($db, $school, $actor),
