@@ -213,8 +213,13 @@ try {
   const first = await b.evalJs(`(() => { const d = new Date(Date.now() + 7 * 864e5); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear(); })()`);
   await b.setValue('#schedule_name', 'Winter bell periods');
   await b.setValue('#effective_from', first);
-  await b.setValue('#approval_ref', 'qa-district-approval-browser');
+  check('the editor lists the open district authorization', (await text('#approval_ref-hint')).includes('qa-district-approval-browser'), await text('#approval_ref-hint'));
+  await b.setValue('#approval_ref', 'qa-not-issued');
   await b.setValue('#reason', 'Later start in winter (fictional).');
+  await b.navigating(`document.querySelector('button[value=bell-save]').click()`);
+  check('a reference the district has not issued is refused, tied to the field', (await status()) === 422 && (await text('#approval_ref-error')).includes('not an open district authorization'),
+    await text('#approval_ref-error'));
+  await b.setValue('#approval_ref', 'qa-district-approval-browser');
   await b.setValue('#period_1_name', '');
   await b.setValue('#period_1_starts', '');
   await b.setValue('#period_1_ends', '');

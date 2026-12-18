@@ -214,7 +214,10 @@ if ($bellEdit && $bellForm !== null):
         'value' => $bellForm['effective_from'], 'hint' => 'Tomorrow or later, in this school year' . ($bell['year'] !== null ? ' (ends ' . $us($bell['year']['ends']) . ')' : ''),
         'error' => $bellErrors['effective_from'] ?? '']);
     ui_field(['id' => 'approval_ref', 'label' => 'District authorization reference', 'required' => true, 'maxlength' => 96, 'autocomplete' => 'off',
-        'value' => $bellForm['approval_ref'], 'hint' => 'The reference of the district office\'s approval.', 'error' => $bellErrors['approval_ref'] ?? '']);
+        'value' => $bellForm['approval_ref'], 'error' => $bellErrors['approval_ref'] ?? '',
+        'hint' => ($bell['mode'] ?? 'registered') !== 'registered' ? 'The reference of the district office\'s approval.'
+            : (($bell['authorizations'] ?? []) === [] ? 'The district office has issued no open authorization for your school. Ask it for one first.'
+                : 'Open authorizations: ' . implode('; ', array_map(static fn(array $a): string => $a['reference'] . ' (' . $us($a['valid_from']) . ' to ' . $us($a['valid_until']) . ')', $bell['authorizations'])) . '. Each is used once.')]);
     ui_field(['id' => 'reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'value' => $bellForm['reason'],
         'hint' => 'Your name, the time and the reason are recorded.', 'error' => $bellErrors['reason'] ?? '']);
     echo '</div>';

@@ -77,6 +77,8 @@ function principal_bell_view(PDO $db, array $context): array
             'year' => timetable_year($db, $school, $today),
             'current' => $current,
             'periods' => $current === null ? [] : bell_periods($db, (int) $current['schedule_id']),
+            'authorizations' => bell_school_authorizations($db, $school),
+            'mode' => bell_authorization_mode(),
             'planned' => array_map(static fn(array $b): array => $b + ['periods' => bell_periods($db, (int) $b['schedule_id'])], bell_planned($db, $school, $today)),
         ];
     });
