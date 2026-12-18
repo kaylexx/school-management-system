@@ -528,3 +528,5 @@ The full rebuild has not started. Engineering next steps are unchanged: B1-08/B1
 
 
 - Academic integration follow-up: closed days are enforced in shared intake and revision writes, school-year rollover remains date-guarded, and A-05 has structured list/detail and dialogs. Migration 033 is the simulated Principal-to-Administrator invitation request queue; 034 is the verified class enrollment schema. The Teacher 41-check and Principal 64-check independent results and coordinated merge gate are recorded in the [local checkpoint](V2_05_PRINCIPAL_INDEPENDENT_REVIEW.md#coordinated-local-integration-checkpoint).
+
+- 2026-12-18: [Parent overview evidence](../engineering/evidence/v2-09/) covers the fictional linked Parent at 1440 and 390 pixels. The focused browser and HTTP tests verify the confirmed-link gate, no-link and pending states, and other-family denial. F-01 uses the frozen local reference export and shared shell. Attendance, grades, and timetable information remain unavailable until their current release checks are wired. V2-09 remains in progress.
