@@ -1,0 +1,459 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "the preview teacher opens Assignments",
+      "ok": true
+    },
+    {
+      "name": "T-05 lists the 7 preview assignments, newest due first",
+      "ok": true,
+      "detail": "{\"Forces poster\":\"63\",\"Science project\":\"64\",\"Quiz 3\":\"66\",\"Homework 2\":\"65\",\"Quiz 2\":\"68\",\"Homework 1\":\"67\",\"Lab report 1\":\"69\"}"
+    },
+    {
+      "name": "T-05 statuses: Open, 2 to grade, Returned, In review, Approved, Published",
+      "ok": true,
+      "detail": "Open, Open, In review, 2 to grade, Approved, Returned, Published"
+    },
+    {
+      "name": "T-05 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Assignments\"]}"
+    },
+    {
+      "name": "T-05 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-05 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Assignments\"]}"
+    },
+    {
+      "name": "T-05 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-05-create at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Assignments\"]}"
+    },
+    {
+      "name": "T-05-create at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-05-create at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Assignments\"]}"
+    },
+    {
+      "name": "T-05-create at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-returned at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-returned at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-returned at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-returned at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-review at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-review at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-review at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-review at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-results at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-results at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-04-results at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Enter grades\"]}"
+    },
+    {
+      "name": "T-04-results at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-05 type filter: quizzes only",
+      "ok": true
+    },
+    {
+      "name": "T-05 search without a match shows the no-results state",
+      "ok": true
+    },
+    {
+      "name": "create: a wrong due date is refused with a field error and nothing is saved",
+      "ok": true
+    },
+    {
+      "name": "create: a valid assignment opens T-04 with a notice",
+      "ok": true
+    },
+    {
+      "name": "edit: an open assignment is renamed",
+      "ok": true
+    },
+    {
+      "name": "edit: work in review cannot be edited",
+      "ok": true
+    },
+    {
+      "name": "T-04 Homework 2 has 2 students without a score and no Send for review",
+      "ok": true,
+      "detail": "score-47,score-58"
+    },
+    {
+      "name": "typing a score shows 90% and the letter at once and counts 1 unsaved change",
+      "ok": true
+    },
+    {
+      "name": "a score above the maximum is flagged before saving",
+      "ok": true
+    },
+    {
+      "name": "saving with a score above the maximum saves nothing and marks the row",
+      "ok": true
+    },
+    {
+      "name": "saving the class: notice, every row Saved, Send for review offered",
+      "ok": true
+    },
+    {
+      "name": "Send for review: the scores become read only with the in-review notice",
+      "ok": true
+    },
+    {
+      "name": "returned work shows the principal's reason and is editable again",
+      "ok": true
+    },
+    {
+      "name": "search hides every row and says so",
+      "ok": true
+    },
+    {
+      "name": "an assignment that is not the teacher's answers 404",
+      "ok": true
+    },
+    {
+      "name": "Principal Grades: To review lists Quiz 3 and the sent Homework 2, not drafts",
+      "ok": true,
+      "detail": "Quiz 3, Homework 2"
+    },
+    {
+      "name": "P-grades at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Grades\"]}"
+    },
+    {
+      "name": "P-grades at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grades at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Grades\"]}"
+    },
+    {
+      "name": "P-grades at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grades-published at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Grades\"]}"
+    },
+    {
+      "name": "P-grades-published at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grades-published at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Grades\"]}"
+    },
+    {
+      "name": "P-grades-published at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-review at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Quiz 3\"]}"
+    },
+    {
+      "name": "P-grade-review at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-review at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Quiz 3\"]}"
+    },
+    {
+      "name": "P-grade-review at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-published at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab report 1\"]}"
+    },
+    {
+      "name": "P-grade-published at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-published at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab report 1\"]}"
+    },
+    {
+      "name": "P-grade-published at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-approve at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Quiz 3\"]}"
+    },
+    {
+      "name": "P-grade-approve at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-grade-approve at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Quiz 3\"]}"
+    },
+    {
+      "name": "P-grade-approve at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "a draft never sent is not found for the principal",
+      "ok": true
+    },
+    {
+      "name": "returning without a reason is refused with a field error",
+      "ok": true
+    },
+    {
+      "name": "return with a reason goes back to the list with a notice",
+      "ok": true
+    },
+    {
+      "name": "approve: the work is approved, families still see nothing",
+      "ok": true
+    },
+    {
+      "name": "publish: the work is published",
+      "ok": true
+    },
+    {
+      "name": "a correction above the maximum is refused",
+      "ok": true
+    },
+    {
+      "name": "a correction with a reason is saved and listed in the history",
+      "ok": true,
+      "detail": "{\"s\":200,\"a\":\"Score corrected. The earlier score and your reason stay in the history.\",\"e\":\"\",\"u\":\"http://localhost:8091/portal/v2/principal/grade.php?work=66#scores-title\"}"
+    },
+    {
+      "name": "withdraw: families no longer see the work",
+      "ok": true
+    },
+    {
+      "name": "the teacher sees the return of Homework 2",
+      "ok": true
+    },
+    {
+      "name": "a teacher cannot open the principal review",
+      "ok": true,
+      "detail": "/portal/v2/principal/grades.php Not available"
+    }
+  ],
+  "screens": [
+    {
+      "name": "T-05",
+      "width": 1440,
+      "file": "T-05-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-05",
+      "width": 390,
+      "file": "T-05-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-05-create",
+      "width": 1440,
+      "file": "T-05-create-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-05-create",
+      "width": 390,
+      "file": "T-05-create-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-04",
+      "width": 1440,
+      "file": "T-04-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-04",
+      "width": 390,
+      "file": "T-04-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-returned",
+      "width": 1440,
+      "file": "T-04-returned-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-returned",
+      "width": 390,
+      "file": "T-04-returned-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-review",
+      "width": 1440,
+      "file": "T-04-review-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-review",
+      "width": 390,
+      "file": "T-04-review-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-results",
+      "width": 1440,
+      "file": "T-04-results-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-04-results",
+      "width": 390,
+      "file": "T-04-results-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-grades",
+      "width": 1440,
+      "file": "P-grades-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-grades",
+      "width": 390,
+      "file": "P-grades-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-grades-published",
+      "width": 1440,
+      "file": "P-grades-published-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-grades-published",
+      "width": 390,
+      "file": "P-grades-published-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-review",
+      "width": 1440,
+      "file": "P-grade-review-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-review",
+      "width": 390,
+      "file": "P-grade-review-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-published",
+      "width": 1440,
+      "file": "P-grade-published-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-published",
+      "width": 390,
+      "file": "P-grade-published-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-approve",
+      "width": 1440,
+      "file": "P-grade-approve-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-grade-approve",
+      "width": 390,
+      "file": "P-grade-approve-390.png",
+      "status": 200
+    }
+  ]
+}

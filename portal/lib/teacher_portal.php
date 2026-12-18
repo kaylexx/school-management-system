@@ -22,13 +22,15 @@ require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 require_once __DIR__ . '/principal_portal.php';
 
-const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password'];
+const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password', 'work', 'save-grades', 'submit-grades'];
 const TEACHER_PAGES = [
     'overview' => 'portal/v2/teacher/index.php',
     'attendance' => 'portal/v2/teacher/attendance.php',
     'students' => 'portal/v2/teacher/students.php',
     'student' => 'portal/v2/teacher/student.php',
     'schedule' => 'portal/v2/teacher/schedule.php',
+    'grades' => 'portal/v2/teacher/grades.php',
+    'assignments' => 'portal/v2/teacher/assignments.php',
     'account' => 'portal/v2/teacher/account.php',
 ];
 const TEACHER_DEFAULT_TIMEZONE = 'America/New_York';
@@ -171,7 +173,7 @@ function teacher_nav(string $current): array
     return [
         ['label' => 'Overview', 'items' => [$item('overview', 'Overview', 'home')]],
         ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check')]],
-        ['label' => 'My classes', 'items' => [$item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar')]],
+        ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'file-text'), $item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar')]],
     ];
 }
 

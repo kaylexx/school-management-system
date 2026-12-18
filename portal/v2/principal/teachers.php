@@ -173,8 +173,12 @@ if ($invite) {
     ui_field(['id' => 'email', 'type' => 'email', 'label' => 'Email address', 'required' => true, 'maxlength' => 254, 'value' => $inviteForm['email'],
         'hint' => 'The invitation goes to this address after the district office checks the request.']);
     echo '<div class="ui-form-pair">';
-    ui_select(['id' => 'subject', 'label' => 'Subject (optional)', 'placeholder' => $inviteSubjects === [] ? 'No subjects yet' : 'Not chosen',
-        'options' => array_map('strval', $inviteSubjects), 'selected' => $inviteForm['subject'] !== '' ? (int) $inviteForm['subject'] : null]);
+    if ($inviteSubjects !== []) {
+        ui_select(['id' => 'invite_subject', 'name' => 'subject', 'label' => 'Subject (optional)', 'placeholder' => 'Not chosen',
+            'options' => array_map('strval', $inviteSubjects), 'selected' => $inviteForm['subject'] !== '' ? (int) $inviteForm['subject'] : null]);
+    } else {
+        ui_select(['id' => 'invite_subject', 'name' => 'subject', 'label' => 'Subject (optional)', 'options' => ['' => 'No subjects yet'], 'disabled' => true]);
+    }
     ui_field(['id' => 'employee', 'name' => 'employee', 'label' => 'Employee ID (optional)', 'maxlength' => 40, 'autocomplete' => 'off', 'value' => $inviteForm['employee'],
         'hint' => 'As on the district record. It does not confirm employment.']);
     echo '</div>';

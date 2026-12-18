@@ -470,3 +470,19 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
   .ui-bell-head, .ui-bell-row__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-bell-head { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* V2-13 T-04 Enter grades (frame 120:18158): score field "46 of 50", row states, result without a score.
+   Existing tokens only; recorded as layout rules of the V2-13 extension in the handoff. */
+.ui-score { display: inline-flex; align-items: center; gap: var(--bs2-space-inline-xs); }
+.ui-score__input { width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.ui-score__max { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); white-space: nowrap; }
+.ui-grades td .ui-field__error { margin: var(--bs2-space-stack-xs) 0 0; }
+.ui-grades__row--dirty > * { background: var(--bs2-surface-nested); }
+.ui-grades__row--error > * { background: var(--bs2-feedback-warning-surface); }
+.ui-grades__none { display: inline-flex; align-items: center; gap: 6px; color: var(--bs2-text-secondary); }
+.ui-grades tr[hidden] { display: none; }
+.ui-filters--card + form, .ui-filters--card + .ui-alert, .ui-filters--card + .ui-card, .ui-filters--card + .ui-state { margin-top: var(--bs2-layout-grid-gutter); }
+@media (max-width: 767.98px) {
+  .ui-grades.ui-table--stack tr { grid-template-columns: minmax(0, 1fr); }
+  .ui-grades .ui-score__input { min-height: var(--bs2-control-touch-target); }
+}
