@@ -27,14 +27,12 @@ const TEACHER_SAVE_CONFLICTS = ['changed', 'finalized', 'not_started', 'not_toda
  * (V2-06, contract of bcad3e8: a school's approved exception takes precedence over a district entry).
  * Approved calendar policy (owner, 2026-12-17): 'open' allows drafts and finalization; 'closed'
  * allows nothing (a school's approved exception makes the day 'open'); 'unknown' (no confirmed current
- * calendar) allows drafts but not finalization. If the function is absent, every day is 'unknown'.
+ * calendar) allows drafts but not finalization. Codex's service is integrated (V2-06), so it is required.
  */
 function teacher_day_status(PDO $db, int $school, string $day): string
 {
-    if (!function_exists('academic_day_status') && is_file(__DIR__ . '/academic_setup.php')) {
-        require_once __DIR__ . '/academic_setup.php';
-    }
-    return function_exists('academic_day_status') ? academic_day_status($db, $school, $day) : 'unknown';
+    require_once __DIR__ . '/academic_setup.php';
+    return academic_day_status($db, $school, $day);
 }
 
 /** The checks every attendance write shares, in a fixed order; throws one of TEACHER_SAVE_CONFLICTS. */
