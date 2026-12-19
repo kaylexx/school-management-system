@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-function admin_bell_view(PDO $db, int $school, string $url, bool $district, array $values): void
+function admin_bell_view(int $school, string $url, bool $district, array $values): void
 {
     if (!$district) {
         shell_state(['kind'=>'denied','title'=>'District grant required','text'=>'District bell periods require a verified district administration grant.']);
@@ -41,6 +41,43 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
             <?php endfor; ?>
             <?php ui_button(['label'=>'Save district schedule','type'=>'submit']); ?>
         </form>
+    </section>
+    <?php
+}
+
+
+function admin_bell_authorizations(PDO $db, int $school, string $url): void
+{
+    $token = bs2_e(account_csrf_token('academic-setup'));
+    $authorizations = bell_school_authorizations($db,$school);
+    ?>
+    <section class="academic-panel" aria-labelledby="bell-authorization-title">
+        <h2 id="bell-authorization-title">School bell-period authorizations</h2>
+        <form method="post" action="<?= bs2_e($url) ?>">
+            <input type="hidden" name="school" value="<?= $school ?>">
+            <input type="hidden" name="action" value="bell-authorization-issue">
+            <input type="hidden" name="csrf" value="<?= $token ?>">
+            <p><label>District reference <input name="reference" maxlength="96" required></label></p>
+            <p><label>First day (MM/DD/YYYY) <input name="valid_from" required></label></p>
+            <p><label>Last day (MM/DD/YYYY) <input name="valid_until" required></label></p>
+            <p><label>Reason <textarea name="reason" maxlength="240" required></textarea></label></p>
+            <?php ui_button(['label'=>'Issue authorization','type'=>'submit']); ?>
+        </form>
+        <?php if (!$authorizations): ?><p>No open authorizations for this school.</p><?php endif; ?>
+        <?php foreach ($authorizations as $entry): ?>
+            <details>
+                <summary><?= bs2_e($entry['reference'].' ? '.$entry['valid_from'].' to '.$entry['valid_until']) ?></summary>
+                <p><?= bs2_e($entry['reason']) ?></p>
+                <form method="post" action="<?= bs2_e($url) ?>">
+                    <input type="hidden" name="school" value="<?= $school ?>">
+                    <input type="hidden" name="action" value="bell-authorization-revoke">
+                    <input type="hidden" name="csrf" value="<?= $token ?>">
+                    <input type="hidden" name="authorization" value="<?= (int)$entry['authorization_id'] ?>">
+                    <p><label>Withdrawal reason <textarea name="reason" maxlength="240" required></textarea></label></p>
+                    <?php ui_button(['label'=>'Revoke authorization','type'=>'submit','variant'=>'secondary']); ?>
+                </form>
+            </details>
+        <?php endforeach; ?>
     </section>
     <?php
 }
