@@ -334,8 +334,8 @@ shell_start([
             <input type="hidden" name="action" value="confirm-membership">
             <p>Use the independently verified district staffing record for this school.</p>
             <?php ui_field(['id'=>'teacher-membership-id','name'=>'teacher','label'=>'Verified Teacher account reference','required'=>true]); ?>
-            <?php ui_field(['id'=>'membership-start','name'=>'start','type'=>'date','label'=>'Starts on','required'=>true]); ?>
-            <?php ui_field(['id'=>'membership-end','name'=>'end','type'=>'date','label'=>'Ends before']); ?>
+            <label>Starts on <input id="membership-start" name="start" type="date" required></label>
+            <label>Ends before <input id="membership-end" name="end" type="date"></label>
             <?php ui_field(['id'=>'membership-reference','name'=>'approval','label'=>'Staffing evidence reference','required'=>true]); ?>
             <?php ui_button(['label'=>'Confirm school membership','type'=>'submit']); ?>
           </form>
