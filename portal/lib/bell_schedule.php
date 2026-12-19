@@ -386,14 +386,15 @@ function bell_cancel_school_schedule(PDO $db, array $context, int $schedule): vo
 }
 
 /**
- * District default for Codex's Administrator portal. The caller authorizes the administrator for the
- * organization (as for academic_calendar_write); this checks only that the actor is an active administrator.
+ * District defaults require a verified district grant for the target organization.
  */
 function bell_save_district_schedule(PDO $db, int $administrator, int $org, array $input): array
 {
     return school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $input): array {
         bell_assert_active($db, $administrator, 1);
-        bell_assert_district_grants($db, $administrator, $org);
+        if (!academic_district_granted($db,$administrator,$org)) {
+            throw new SchoolScopeDenied();
+        }
         return bell_schedule_write($db, $administrator, $org, null, $input);
     });
 }
@@ -402,7 +403,9 @@ function bell_cancel_district_schedule(PDO $db, int $administrator, int $org, in
 {
     school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $schedule): void {
         bell_assert_active($db, $administrator, 1);
-        bell_assert_district_grants($db, $administrator, $org);
+        if (!academic_district_granted($db,$administrator,$org)) {
+            throw new SchoolScopeDenied();
+        }
         bell_schedule_cancel($db, $administrator, $org, null, $schedule);
     });
 }
@@ -420,20 +423,6 @@ function bell_assert_active(PDO $db, int $actor, ?int $category = null): void
 function bell_authorization_mode(): string
 {
     return app_env() !== 'production' && config('bell.authorization') === 'reference' ? 'reference' : 'registered';
-}
-
-/** A district default changes every school's periods: the Administrator needs a verified grant at each current school of the district. */
-function bell_assert_district_grants(PDO $db, int $administrator, int $org): void
-{
-    $schools = school_query($db, 'SELECT current_school_id FROM organization_school_scope WHERE organization_id=? AND confirmed_at<=UTC_TIMESTAMP(6)', [$org])->fetchAll(PDO::FETCH_COLUMN);
-    if ($schools === []) {
-        throw new SchoolScopeDenied();
-    }
-    foreach ($schools as $school) {
-        if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? LIMIT 1', [$administrator, (int) $school])->fetchColumn()) {
-            throw new SchoolScopeDenied();
-        }
-    }
 }
 
 /** The open authorization of $school named $reference covering $from, locked; refused otherwise. Its issuer cannot use it. */

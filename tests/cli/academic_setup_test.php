@@ -136,14 +136,14 @@ try {
         && academic_day_status($db,$other,'2080-11-01') === 'closed'
         && academic_day_status($db,$school,'2079-11-01') === 'unknown','school opening overrides the district closure and missing calendar is unknown');
     school_query($db,"UPDATE verified_class_session SET school_day='2080-11-02' WHERE session_id=?",[$lesson]);
-    setup_denies(fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'draft',0,[],null),
+    setup_denies(fn()=>school_transaction($db,[$teacher],fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'draft',0,[],null)),
         SchoolStateConflict::class,'closed school day refuses attendance revision before writing');
     attendance_check_day_status('open','finalized');
     attendance_check_day_status('unknown','draft');
     setup_denies(fn()=>attendance_check_day_status('closed','draft'),SchoolStateConflict::class,'closed day refuses draft recording');
     setup_denies(fn()=>attendance_check_day_status('unknown','finalized'),SchoolStateConflict::class,'unknown calendar refuses finalization');
     school_query($db,"UPDATE verified_class_session SET school_day='2079-11-01' WHERE session_id=?",[$lesson]);
-    setup_denies(fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'finalized',0,[],null),
+    setup_denies(fn()=>school_transaction($db,[$teacher],fn()=>write_attendance_revision($db,['session_id'=>$lesson],$teacher,ROLE_TEACHER,'finalized',0,[],null)),
         SchoolStateConflict::class,'the shared writer refuses to finalize on an unconfirmed day');
     setup_expect((int)school_query($db,'SELECT COUNT(*) FROM attendance_session_revision WHERE session_id=?',[$lesson])->fetchColumn()===0,
         'closed-day denial left no attendance revision');

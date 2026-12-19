@@ -125,14 +125,33 @@ function write_attendance_revision(PDO $db, array $session, int $actor, int $rol
         || (in_array($kind,['draft','finalized'],true) && $role !== ROLE_TEACHER)) {
         throw new SchoolScopeDenied();
     }
-    $scope = school_query($db, 'SELECT s.school_id,v.school_day FROM verified_class_session v
+    if (!$db->inTransaction()) {
+        throw new LogicException('Attendance revisions require a transaction.');
+    }
+    $scope = school_query($db, 'SELECT s.school_id,v.school_day,v.timezone FROM verified_class_session v
         JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id
         WHERE v.session_id=? AND v.revoked_at IS NULL FOR UPDATE', [$session['session_id']])->fetch(PDO::FETCH_ASSOC);
     if (!$scope) {
         throw new SchoolScopeDenied();
     }
-    attendance_check_day_status(academic_day_status($db,(int)$scope['school_id'],$scope['school_day']),$kind);
-    if (!$session['started'] || $session['revision'] !== $expected || $session['roster'] === []
+    $dayStatus = academic_day_status($db,(int)$scope['school_id'],$scope['school_day']);
+    attendance_check_day_status($dayStatus,$kind);
+    $session = verified_attendance_session($db,(int)$session['session_id'],$actor,$role);
+    $today = (new DateTimeImmutable('now',new DateTimeZone($session['timezone'])))->format('Y-m-d');
+    if (!$session['started'] || $session['school_day'] > $today) {
+        throw new SchoolStateConflict('not_started');
+    }
+    $permission = null;
+    if ($kind === 'finalized' && $session['school_day'] < $today) {
+        $permission = school_query($db,'SELECT permission_id FROM attendance_late_permission
+            WHERE session_id=? AND school_id=? AND teacher_id=? AND open_permission=1
+            AND valid_until>=? AND granted_at<=UTC_TIMESTAMP(6) FOR UPDATE',
+            [$session['session_id'],$scope['school_id'],$actor,$today])->fetchColumn();
+        if (!$permission) {
+            throw new SchoolStateConflict('not_today');
+        }
+    }
+    if ($session['revision'] !== $expected || $session['roster'] === []
         || ($session['state']==='finalized') !== ($kind==='correction')) {
         throw new SchoolStateConflict();
     }
@@ -149,8 +168,22 @@ function write_attendance_revision(PDO $db, array $session, int $actor, int $rol
             throw new InvalidArgumentException('Invalid attendance mark.');
         }
     }
-    if ($kind==='correction' && !array_filter($marks,static fn($mark,$id): bool => $mark!==$roster[$id],ARRAY_FILTER_USE_BOTH)) {
-        throw new InvalidArgumentException('A correction must change a mark.');
+    if ($kind === 'finalized' && ($session['state'] !== 'draft'
+        || in_array(null,$marks,true) || $marks != $roster)) {
+        throw new SchoolStateConflict('Save the complete attendance draft before finalizing.');
+    }
+    if ($kind === 'correction') {
+        if (!preg_match('/\Acorrection:([1-9][0-9]*)\z/',$reason,$match)) {
+            throw new SchoolScopeDenied();
+        }
+        $request = school_query($db,"SELECT student_id,previous_mark,requested_mark FROM attendance_correction
+            WHERE correction_id=? AND session_id=? AND status='waiting' FOR UPDATE",
+            [$match[1],$session['session_id']])->fetch(PDO::FETCH_ASSOC);
+        $changed = array_filter($marks,static fn($mark,$id): bool => $mark!==$roster[$id],ARRAY_FILTER_USE_BOTH);
+        if (!$request || $changed !== [(int)$request['student_id'] => $request['requested_mark']]
+            || $roster[$request['student_id']] !== $request['previous_mark']) {
+            throw new SchoolStateConflict('The correction no longer matches the saved attendance.');
+        }
     }
     $next = $expected+1;
     school_query($db,'INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,reason_ref,changed_at)
@@ -160,6 +193,14 @@ function write_attendance_revision(PDO $db, array $session, int $actor, int $rol
         if ($mark !== null) {
             school_query($db,'INSERT INTO attendance_session_mark(session_id,revision_id,student_id,mark) VALUES (?,?,?,?)',
                 [$session['session_id'],$revision,$student,$mark]);
+        }
+    }
+    if ($permission !== null) {
+        $used = school_query($db,'UPDATE attendance_late_permission SET used_revision=?,used_at=UTC_TIMESTAMP(6)
+            WHERE permission_id=? AND open_permission=1 AND valid_until>=?',
+            [$next,$permission,$today])->rowCount();
+        if ($used !== 1) {
+            throw new SchoolStateConflict('not_today');
         }
     }
     return $next;

@@ -163,6 +163,9 @@ try {
     $check(count($published) === 1 && $published[0]['points'] === '46.00' && $published[0]['percent'] === 92.0 && $published[0]['title'] === 'Homework 2b',
         'published work is shown to families with points and percentage');
     $check(grade_published_for_student($db, $principal) === [], 'nothing is shown for someone without a score');
+    $check(count(grade_published_for_student($db,$s0,null,$school)) === 1
+        && grade_published_for_student($db,$s0,null,0) === [],
+        'the family read is limited to the verified school');
     // Corrections: reason, limits, history.
     $check($raises(static fn() => grade_correct($db, $pctx, $work, $s2, '41', '', 3)) === 'field:reason'
         && $raises(static fn() => grade_correct($db, $pctx, $work, $s2, '51', 'Typo.', 3)) === 'field:score_' . $s2
