@@ -106,6 +106,7 @@ foreach ($pages as $key => $title) {
     $nav[] = ['label'=>$title,'href'=>$base . '?view=' . $key . ($scope ? '&school=' . $school : ''),'current'=>$key===$view,'icon'=>'book'];
 }
 $nav[] = ['label'=>'Subjects','href'=>bs2_url('portal/v2/admin/subjects.php'),'icon'=>'book'];
+$nav[] = ['label'=>'District documents','href'=>bs2_url('portal/v2/admin/documents.php')];
 shell_start([
     'title'=>$pages[$view], 'portal'=>'admin',
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',

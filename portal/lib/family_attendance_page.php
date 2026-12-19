@@ -56,6 +56,8 @@ shell_start([
         ['label'=>'Overview','href'=>$overview.$query,'icon'=>'home'],
         ['label'=>'Attendance','href'=>bs2_url('portal/v2/'.$portal.'/attendance.php').$query,'icon'=>'calendar','current'=>!$grades],
         ['label'=>'Grades','href'=>bs2_url('portal/v2/'.$portal.'/grades.php').$query,'current'=>$grades],
+        ['label'=>'Documents','href'=>bs2_url('portal/v2/'.$portal.'/documents.php').$query],
+        ['label'=>'Reports','href'=>bs2_url('portal/v2/'.$portal.'/reports.php').$query],
     ]))]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);

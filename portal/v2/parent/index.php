@@ -50,6 +50,8 @@ shell_start([
         ['label'=>'Overview','href'=>$address,'icon'=>'home','current'=>true],
         $selected !== null ? ['label'=>'Attendance','href'=>bs2_url('portal/v2/parent/attendance.php') . '?child=' . (int)$selected['studentID'],'icon'=>'calendar'] : null,
         $selected !== null ? ['label'=>'Grades','href'=>bs2_url('portal/v2/parent/grades.php') . '?child=' . (int)$selected['studentID']] : null,
+        $selected !== null ? ['label'=>'Documents','href'=>bs2_url('portal/v2/parent/documents.php').'?child='.(int)$selected['studentID']] : null,
+        $selected !== null ? ['label'=>'Reports','href'=>bs2_url('portal/v2/parent/reports.php').'?child='.(int)$selected['studentID']] : null,
     ]))]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);

@@ -44,6 +44,8 @@ shell_start([
         ['label'=>'Overview','href'=>$base.'index.php','icon'=>'home','current'=>true],
         ['label'=>'Grades','href'=>$base.'grades.php'],
         ['label'=>'Attendance','href'=>$base.'attendance.php','icon'=>'calendar'],
+        ['label'=>'Documents','href'=>$base.'documents.php'],
+        ['label'=>'Reports','href'=>$base.'reports.php'],
     ]]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
