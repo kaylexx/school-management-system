@@ -45,10 +45,11 @@ $name = $selected === null ? null : trim($selected['firstName'] . ' ' . $selecte
 shell_start([
     'title'=>$name === null ? 'Welcome' : $name . "’s week",
     'portal'=>'parent',
-    'person'=>['name'=>trim($parent['firstName'].' '.$parent['surName']),'role_label'=>'Parent','school_label'=>$selected['schoolName'] ?? null],
+    'person'=>['name'=>trim($parent['firstName'].' '.$parent['surName']),'role_label'=>'Parent','account_href'=>bs2_url('portal/v2/parent/profile.php'),'school_label'=>$selected['schoolName'] ?? null],
     'nav'=>[['label'=>'Family','items'=>array_values(array_filter([
         ['label'=>'Overview','href'=>$address,'icon'=>'home','current'=>true],
         $selected !== null ? ['label'=>'Attendance','href'=>bs2_url('portal/v2/parent/attendance.php') . '?child=' . (int)$selected['studentID'],'icon'=>'calendar'] : null,
+        $selected !== null ? ['label'=>'Schedule','href'=>bs2_url('portal/v2/parent/schedule.php').'?child='.(int)$selected['studentID']] : null,
         $selected !== null ? ['label'=>'Grades','href'=>bs2_url('portal/v2/parent/grades.php') . '?child=' . (int)$selected['studentID']] : null,
         $selected !== null ? ['label'=>'Documents','href'=>bs2_url('portal/v2/parent/documents.php').'?child='.(int)$selected['studentID']] : null,
         $selected !== null ? ['label'=>'Reports','href'=>bs2_url('portal/v2/parent/reports.php').'?child='.(int)$selected['studentID']] : null,

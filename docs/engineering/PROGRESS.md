@@ -669,3 +669,13 @@ The unified preview fast-forwarded to Claude's `61bb15f`. Migration status confi
 The synthetic demo was taken down, tests ran sequentially under the existing fixture lock, and the demo was restored. Timetable: 85, grading: 33, documents: 55, academic reports: 48. This is a coordinated fixture cycle on the development database. A separate regression database has not been provisioned.
 
 See the [60-screen coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) and the individual document and report handoffs for independent review. Production and promotion are pending.
+
+
+### Family release and independent Administrator and account slices
+
+Migration 049 adds the explicit timetable and final-attendance release register. The Principal-side integration contract is `family_lesson_publication($db, $principal, $epoch, $session, $kind, $withdraw)` in `portal/lib/family_lesson_release.php`. `$kind` is `timetable` or `attendance`. Authorization uses the live Principal school appointment and session epoch. Attendance publication requires an elapsed, finalized lesson with a verified roster and open calendar. A subsequent correction hides the released attendance until the new revision is explicitly released. A revoked lesson or no-longer-verified placement is excluded. Claude owns the Principal publication interface.
+
+Administrator district document editing, targeting and rule changes use the existing V2-12 services. Teacher membership confirmation and invitation decline use the existing audit and grant boundaries. Parent and Student profile pages are own-account only. V2-15 migration 048 and its UI remain on Claude's branch. No separate regression database was provisioned because the existing migration and fixture entry points pin the approved synthetic schema name. The original database was untouched.
+
+
+The synthetic demo refresh preserved the preview Teacher referenced by V2-15 and retained a shared QA year so another fixture's classes remained intact. The restored demo returned published timetable and released final attendance rows for both the verified Parent and Student. This checkpoint leaves the Principal publisher UI, district reporting and unapproved promotion open.

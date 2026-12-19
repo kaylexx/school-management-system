@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/family_attendance.php';
+require_once __DIR__ . '/family_lesson_release.php';
 
 
 $viewer = require_role($role);
@@ -17,7 +17,8 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? '',['GET','HEAD'],true)) {
     exit;
 }
 $grades = ($familyView ?? 'attendance') === 'grades';
-$title = $grades ? 'Grades' : 'Attendance';
+$schedule = ($familyView ?? '') === 'schedule';
+$title = $grades ? 'Grades' : ($schedule ? 'Schedule' : 'Attendance');
 if ($grades) {
     require_once __DIR__ . '/grade_work.php';
 }
@@ -34,7 +35,11 @@ try {
             $scope = family_record_scope($database,$actor,$role,$student,$epoch);
             return grade_published_for_student($database,$student,null,$scope['school']);
         })
-        : family_released_attendance($database,$actor,$role,$student,$epoch);
+        : family_lesson_releases($database,$actor,$role,$student,$epoch,$schedule ? 'timetable' : 'attendance');
+    if (!$grades && !$schedule) {
+        $rows = array_merge($rows,family_released_attendance($database,$actor,$role,$student,$epoch));
+        usort($rows,static fn(array $a,array $b): int => $b['date'] <=> $a['date']);
+    }
 } catch (SchoolScopeDenied) {
     http_response_code(404);
     $failure = 'not_found';
@@ -54,8 +59,9 @@ shell_start([
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>ucfirst($portal)],
     'nav'=>[['label'=>'School','items'=>array_values(array_filter([
         ['label'=>'Overview','href'=>$overview.$query,'icon'=>'home'],
-        ['label'=>'Attendance','href'=>bs2_url('portal/v2/'.$portal.'/attendance.php').$query,'icon'=>'calendar','current'=>!$grades],
+        ['label'=>'Attendance','href'=>bs2_url('portal/v2/'.$portal.'/attendance.php').$query,'icon'=>'calendar','current'=>!$grades && !$schedule],
         ['label'=>'Grades','href'=>bs2_url('portal/v2/'.$portal.'/grades.php').$query,'current'=>$grades],
+        ['label'=>'Schedule','href'=>bs2_url('portal/v2/'.$portal.'/schedule.php').$query,'current'=>$schedule],
         ['label'=>'Documents','href'=>bs2_url('portal/v2/'.$portal.'/documents.php').$query],
         ['label'=>'Reports','href'=>bs2_url('portal/v2/'.$portal.'/reports.php').$query],
     ]))]],
@@ -73,6 +79,13 @@ if ($failure !== null) {
             .'</td><td>'.bs2_e($score).'</td><td>'.bs2_e($row['letter'] ?? 'Not available').'</td></tr>';
     }
     echo '</tbody></table></section>';
+} elseif ($schedule) {
+    echo '<ul>';
+    foreach ($rows as $row) {
+        $time = (new DateTimeImmutable($row['starts_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($row['timezone']));
+        echo '<li>'.bs2_e($time->format('D, M j ? g:i a').' ? '.$row['period'].' ? '.$row['lesson']).'</li>';
+    }
+    echo '</ul>';
 } else {
     echo '<section aria-labelledby="released-heading"><h2 id="released-heading">Released attendance</h2>';
     echo '<table><caption>Most recent school-released attendance</caption><thead><tr><th scope="col">Date</th><th scope="col">Period</th><th scope="col">Status</th></tr></thead><tbody>';
