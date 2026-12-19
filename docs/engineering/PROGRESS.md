@@ -631,3 +631,12 @@ Branch `v2/codex/academic-family-contracts` combines the local Claude academic h
 - Parent and Student grades use the single published grade reader scoped to the verified school. Verify authorized access, a different child or student identifier, and the empty state with no published records.
 - Administrator district bell defaults use the existing bell service and require a verified district grant at the service boundary. The Principal school exception interface remains Claude-owned. The existing school exception contract records the district authorization reference and reason.
 - Local preview uses port 8082. CLI verification uses the shared synthetic database fixture lock. Authenticated browser verification and frozen-design comparison remain outstanding.
+
+
+### Unified academic integration checkpoint
+
+The local `v2/integration/unified-academic` checkpoint combines Claude's 042?045 academic services and grading UI with Codex's shared attendance enforcement, family reads and Administrator bell workflows. It includes the accepted `redesign-v2` invitation rate limit and the newer scoped metadata. Migration status reported 045 applied in `baltimoreschool_dev`. No new migration was introduced. Claude's separate worktree was left intact. Promotion awaits cross-agent review of the combined changes.
+
+The unified demo is served by `http://localhost:8082/pgcps/`. Use the persistent Administrator, Principal, Parent and Student entries in the main worktree's ignored `storage/dev/qa-accounts.json`. For this grading demo, use the Teacher entry from the integration checkout's ignored `storage/dev/grades-preview.json`. The demo loads with `C:/xampp/php/php.exe tools/grades_preview_dev.php up --unified`. The loader takes the existing shared database fixture lock. The matching `down` command removes demo classes and enrollment while preserving persistent QA placement and family links. Coordinate removal before running overlapping fixture suites.
+
+Open Teacher Assignments and Principal Grades. The verified QA Parent and Student can see **Fictional science walkthrough** once it is published. The seed also includes other review states and a timetable slot. The demo does not publish the timetable to families. DR-09 requires a distinct timetable publication contract. Documents, reports and notifications await the shared release services. Student overview uses the frozen S-01 latest-grades panel; other S-01 sections await their underlying services and visual acceptance.

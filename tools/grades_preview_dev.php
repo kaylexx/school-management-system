@@ -39,6 +39,7 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
 }
 $state = app_root() . '/storage/dev/grades-preview.json';
 $command = $argv[1] ?? '';
+$unified = ($argv[2] ?? '') === '--unified';
 $id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
 
 if ($command === 'down') {
@@ -66,7 +67,7 @@ if ($command === 'down') {
     exit(0);
 }
 if ($command !== 'up') {
-    fwrite(STDERR, "Usage: grades_preview_dev.php up|down\n");
+    fwrite(STDERR, "Usage: grades_preview_dev.php up [--unified] | down\n");
     exit(1);
 }
 if (is_file($state)) {
@@ -159,7 +160,34 @@ try {
     grade_review($db, $pctx, $lab, 'publish');
     $first = grade_principal_work($db, $pctx, $lab)['rows'][0];
     grade_correct($db, $pctx, $lab, (int) $first['student_id'], (string) max(0, (int) $first['points'] - 4), 'A page of the report was marked twice (fictional).', $rev($lab));
-    echo 'Grades preview added: 7 assignments in Classes 7A and 7B (' . ($s['scale'] !== null ? 'synthetic dev scale' : 'no scale: an existing year is not changed') . ").\n"
+    if ($unified) {
+        $student = $id('qa-student@example.test');
+        $parent = $id('qa-parent@example.test');
+        $placement = $student ? school_current_period($db,'student',$student) : null;
+        if (!$placement || (int)$placement['school_id'] !== $school || !$parent
+            || !school_parent_children($db,$parent,$student,$school)) {
+            throw new RuntimeException('The existing QA student and parent relationship must be verified at the QA school.');
+        }
+        school_query($db,'INSERT INTO verified_class_enrollment
+            (class_id,placement_period_id,begins_on,reviewed_by,reviewed_at,evidence_ref)
+            VALUES (?,?,?,?,UTC_TIMESTAMP(6),?)',
+            [$c['7A'],$placement['period_id'],$today,$principal,'qa-unified:'.$f['tag']]);
+        $walkthrough = $create('7A','Fictional science walkthrough','quiz',0,'20');
+        $score($walkthrough);
+        grade_submit($db,$tctx,$walkthrough,$rev($walkthrough));
+        grade_review($db,$pctx,$walkthrough,'approve',['revision'=>$rev($walkthrough)]);
+        grade_review($db,$pctx,$walkthrough,'publish');
+        $read = grade_published_for_student($db,$student,null,$school);
+        if (!in_array($walkthrough,array_map('intval',array_column($read,'work_id')),true)) {
+            throw new RuntimeException('The QA student has no released walkthrough result.');
+        }
+        timetable_save_lesson($db,$pctx,null,[
+            'subject'=>(string)$science,'teacher'=>(string)$teacher,'class'=>(string)$c['7A'],
+            'day'=>'1','period'=>(string)$f['periods']['Period 3'],'room'=>(string)$f['rooms']['Lab 2'],
+        ],timetable_version($db,$school));
+        echo "Unified QA grade and timetable slot created. Teacher credentials are in the ignored grades preview state.\n";
+    }
+    echo 'Grades preview added: ' . ($unified ? '8' : '7') . ' assignments in Classes 7A and 7B (' . ($s['scale'] !== null ? 'synthetic dev scale' : 'no scale: an existing year is not changed') . ").\n"
         . "Teacher: sign in as the preview teacher, open Grades or Assignments. Principal: sign in as the QA principal, open Grades.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Preview stopped (' . get_class($error) . ': ' . $error->getMessage() . '). Run down to remove it.' . PHP_EOL);

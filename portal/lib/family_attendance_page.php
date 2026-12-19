@@ -47,13 +47,13 @@ try {
 define('BS2_TEMPLATE',true);
 require dirname(__DIR__,2) . '/templates/shell/app.php';
 $portal = $role===ROLE_PARENT ? 'parent' : 'student';
-$overview = $role===ROLE_PARENT ? bs2_url('portal/v2/parent/index.php') : null;
+$overview = bs2_url('portal/v2/'.$portal.'/index.php');
 $query = $role === ROLE_PARENT && $student && $failure === null ? '?child='.$student : '';
 shell_start([
     'title'=>$title,'portal'=>$portal,
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>ucfirst($portal)],
     'nav'=>[['label'=>'School','items'=>array_values(array_filter([
-        $overview ? ['label'=>'Overview','href'=>$overview,'icon'=>'home'] : null,
+        ['label'=>'Overview','href'=>$overview.$query,'icon'=>'home'],
         ['label'=>'Attendance','href'=>bs2_url('portal/v2/'.$portal.'/attendance.php').$query,'icon'=>'calendar','current'=>!$grades],
         ['label'=>'Grades','href'=>bs2_url('portal/v2/'.$portal.'/grades.php').$query,'current'=>$grades],
     ]))]],
