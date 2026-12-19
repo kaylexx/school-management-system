@@ -628,3 +628,10 @@ Branch `v2/codex/academic-family-contracts` combines the local Claude academic h
 - Parent and Student grades use the single published grade reader scoped to the verified school. Verify authorized access, a different child or student identifier, and the empty state with no published records.
 - Administrator district bell defaults use the existing bell service and require a verified district grant at the service boundary. The Principal school exception interface remains Claude-owned. The existing school exception contract records the district authorization reference and reason.
 - Local preview uses port 8082. CLI verification uses the shared synthetic database fixture lock. Authenticated browser verification and frozen-design comparison remain outstanding.
+
+## 2026-12-19 [Claude] V2-12 Documents (Teacher, Principal, shared service)
+
+- Merged Codex's `5e5492e` (`061b010`): the bell service now uses Codex's `academic_district_granted()`; my duplicate check is removed.
+- V2-12 (046, `0150f0d`): one document service for every role. Teachers prepare for their own class or chosen students and send for review; Principals return with a reason, release, withdraw, replace the file and prepare a new version. Families see only the released version, access is checked on every request, and files are type-checked, stored under random names and sent only through PHP. T-11, P-12 and the review page use existing components and tokens; extensions are listed in the handoff.
+- Shared contract for Codex (F-06, S-08, A-08): `document_list_for_student`, `document_list_for_parent`, `document_family_open`, `document_send_file`, `document_admin_actor`, `document_district_list`, `document_rules_save`.
+- Results: documents 56/56, cdp_documents 78/78, principal 77/77, teacher 56/56, guards 178, shell 142. timetable and grade_work skip while Codex's grades preview is loaded in the shared dev database. Documents preview down. Handoff: `V2_12_DOCUMENTS_HANDOFF.md`. Not independently reviewed. Committed locally, not pushed.

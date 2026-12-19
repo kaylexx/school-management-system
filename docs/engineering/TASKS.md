@@ -28,7 +28,7 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 | V2-09 | Family links and Parent portal | F-01 verified-link overview and privacy tests on `v2/codex/09-family-overview` at `f99f643`. Record-release workflows remain open. | Codex (Parent); Claude (P-09) | Separate implementation branches |
 | V2-10 | Student portal | Planned | — | — |
 | V2-11 | Account recovery for families | Planned | — | — |
-| V2-12 | Documents (five roles) | Planned | — | — |
+| V2-12 | Documents (five roles) | Teacher and Principal side built under the owner message of 2026-12-19: one document service, migration 046, T-11 and P-12 with the review page (`0150f0d`, [handoff](V2_12_DOCUMENTS_HANDOFF.md)) on `v2/claude/08-timetable`. F-06, S-08 and A-08 use the shared contract in handoff §3. | Claude (Teacher, Principal, service); Codex (F-06, S-08, A-08) | Codex |
 | V2-13 | Assignments and grades | Teacher and Principal side authorized 2026-12-18. Service, migration 044 and read contract for families (`ce6034a`, [handoff §3](V2_ACADEMIC_POLICY_HANDOFF.md#3-v2-13-grades-service-and-contract)); T-04, T-05, Principal Grades and review page with the Send for review extension (`5d8affa`, [handoff §5](V2_ACADEMIC_POLICY_HANDOFF.md#5-v2-13-screens-5d8affa)) on `v2/claude/08-timetable`. F-04 and S-04 wait for Codex. | Claude (Teacher, Principal); Codex (F-04, S-04) | Codex |
 | V2-14 | Academic reports and analytics | Planned | — | — |
 | V2-15 | Notifications, messages and absence suggestions | Planned | — | — |
@@ -40,18 +40,18 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
-| # | Field | Content (2026-12-18, Claude) |
+| # | Field | Content (2026-12-19, Claude) |
 |---|---|---|
-| 1 | Active batch | V2-08 (with shared rooms, bell periods, district bell authorizations and late finalization) and V2-13 Teacher/Principal side, under the owner messages of 2026-12-18. |
-| 2 | Builder | Claude (Principal and Teacher portals). Codex reviews independently and owns F-04, S-04 and the Administrator bell screens. |
-| 3 | Last finished task | District-authorized bell periods (`3497c8d`). Before it: V2-13 screens (`5d8affa`) and Codex services consumed (`8521e03`). |
-| 4 | Commit and worktrees | `v2/claude/08-timetable` at the docs commit after `3497c8d`. Not pushed. |
-| 5 | Changed files | **New:** migration 045, `portal/v2/teacher/assignments.php`, `portal/v2/teacher/grades.php`, `portal/v2/principal/grades.php`, `portal/v2/principal/grade.php`, `public/assets/bs2/js/bs2-grades.js`, `tools/grades_preview_dev.php`, `tools/design/cdp_grades.mjs`, evidence `v2-13-grades/`.<br>**Changed:** `grade_work.php`, `bell_schedule.php`, `principal_timetable.php`, `school_teachers.php`, `principal_directory.php`, `principal_portal.php`, `teacher_portal.php`, `principal_administration.php`; P-04, P-08 (record, list, invite), P-10 pages; `bs2-portal.css` (11 `.ui-score`/`.ui-grades` rules); `config/app.example.php` (`bell.authorization`); timetable fixture, test, preview and browser script; handoff; this file; `PROGRESS.md`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (integration directory). |
-| 6 | Migrations | 042–045 applied to `baltimoreschool_dev`; down and up checked for each. |
-| 7 | Test results | timetable 84/84, grade_work 32/32, teacher_portal 56/56, principal_portal 77/77, route guards, shell, academic_setup and academic_subjects pass; cdp_grades 73/73, cdp_principal 69/69, cdp_teacher 66/66, cdp_timetable 65/65. **Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
-| 8 | Known defects | None open from these slices. The shared attendance write layer and the legacy endpoint do not yet enforce the late-finalization rule (Codex). |
-| 9 | Review handoff | [Academic policy handoff](V2_ACADEMIC_POLICY_HANDOFF.md) §1–§7, [V2-08](V2_08_TIMETABLE_HANDOFF.md), [P-10](V2_07_P10_PRINCIPAL_HANDOFF.md) wait for Codex. |
-| 10 | Open dependencies | Codex: F-04/S-04 on `grade_published_for_student()`; Administrator screens for district bell periods and authorizations; late-finalization rule in the shared write layer. Institution: official grading scale (DR-02), the office that issues bell authorizations. Next eligible: V2-12 Documents, then V2-14 Reports. Owner decisions X1–X10, PR-01 before any push. Fictional data only. |
+| 1 | Active batch | V2-12 Documents (Teacher, Principal, shared service), then V2-14 Reports, under the owner message of 2026-12-19. |
+| 2 | Builder | Claude (Principal and Teacher portals, document service). Codex reviews independently and owns F-06, S-08 and A-08. |
+| 3 | Last finished task | V2-12 Documents (`0150f0d`). Before it: merge of Codex's `5e5492e` (`061b010`). |
+| 4 | Commit and worktrees | `v2/claude/08-timetable` at the docs commit after `0150f0d`. Not pushed. |
+| 5 | Changed files | **New:** migration 046, `portal/lib/documents.php`, `portal/lib/document_views.php`, teacher and principal `documents.php` and `document.php`, `public/assets/bs2/js/bs2-documents.js`, `tests/cli/documents_test.php`, `tests/cli/fixtures/documents_fixture.php`, `tools/documents_preview_dev.php`, `tools/design/cdp_documents.mjs`, evidence `v2-12-documents/`, `V2_12_DOCUMENTS_HANDOFF.md`.<br>**Changed:** `principal_portal.php`, `teacher_portal.php`, `bs2-portal.css` (V2-12 rules, existing tokens), timetable fixture, timetable and grade_work tests (skip while another preview is loaded); this file; `PROGRESS.md`.<br>**Left untracked:** `docs/design/references/Alteora Academy.png` (integration directory). |
+| 6 | Migrations | 042–046 applied to `baltimoreschool_dev`; down and up checked for each. |
+| 7 | Test results | documents 56/56, cdp_documents 78/78, principal_portal 77/77, teacher_portal 56/56, route guards 178, shell 142, academic_setup pass. timetable and grade_work skip while Codex's grades preview (`grades-31947e`) is loaded in the shared dev database; they passed after the merge (85, 33). cdp_teacher, cdp_principal, cdp_timetable and cdp_grades not rerun for the same reason. **Not run:** screen readers, real zoom, real devices, Safari and Firefox. |
+| 8 | Known defects | None open from V2-12. |
+| 9 | Review handoff | [V2-12](V2_12_DOCUMENTS_HANDOFF.md), [Academic policy handoff](V2_ACADEMIC_POLICY_HANDOFF.md) §1–§7, [V2-08](V2_08_TIMETABLE_HANDOFF.md), [P-10](V2_07_P10_PRINCIPAL_HANDOFF.md) wait for Codex. |
+| 10 | Open dependencies | Codex: F-06/S-08/A-08 on the document contract; F-04/S-04 already consume `grade_published_for_student()`. Institution: document storage outside the web root, malware check, retention (DR-17), official document and file types, official grading scale (DR-02), the office that issues bell authorizations. Next: V2-14 Reports. Owner decisions X1–X10, PR-01 before any push. Fictional data only. |
 
 ### Review records
 
