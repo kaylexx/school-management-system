@@ -60,7 +60,7 @@ function family_lesson_releases(PDO $db, int $actor, int $role, int $student, in
     }
     return school_transaction($db,[$actor,$student],static function () use ($db,$actor,$role,$student,$epoch,$kind,$from,$to): array {
         $scope = family_record_scope($db,$actor,$role,$student,$epoch);
-        $rows = school_query($db,"SELECT v.school_day AS date,v.lesson_label AS lesson,v.period_label AS period,
+        $rows = school_query($db,"SELECT v.school_day AS date,v.lesson_label AS lesson,v.period_label AS period,v.subject_ref,
             v.starts_at,v.timezone,m.mark AS status
             FROM family_lesson_release f JOIN verified_class_session v ON v.session_id=f.session_id
             JOIN organization_school_scope s ON s.scope_id=v.scope_id AND s.current_school_id=s.school_id

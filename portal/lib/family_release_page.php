@@ -72,14 +72,10 @@ require_once dirname(__DIR__,2).'/templates/ui/portal.php';
 $base = bs2_url('portal/v2/'.$portal.'/');
 $query = $parent && $child && $failure === null ? '?child='.$child : '';
 $page = $base.$releaseView.'.php'.$query;
-$nav = [];
-foreach (['index'=>'Overview','attendance'=>'Attendance','grades'=>'Grades','documents'=>'Documents','reports'=>'Reports'] as $route=>$label) {
-    $nav[] = ['label'=>$label,'href'=>$base.$route.'.php'.$query,'current'=>$route === $releaseView];
-}
 shell_start([
     'title'=>$title,'portal'=>$portal,'css'=>['css/bs2-portal.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>ucfirst($portal)],
-    'nav'=>[['label'=>'School','items'=>$nav]],
+    'nav'=>family_portal_nav($portal,$failure === null ? $child : null,$releaseView),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 if ($failure !== null) {

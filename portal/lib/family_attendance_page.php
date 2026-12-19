@@ -64,19 +64,12 @@ try {
 define('BS2_TEMPLATE',true);
 require dirname(__DIR__,2) . '/templates/shell/app.php';
 $portal = $role===ROLE_PARENT ? 'parent' : 'student';
-$overview = bs2_url('portal/v2/'.$portal.'/index.php');
+
 $query = $role === ROLE_PARENT && $student && $failure === null ? '?child='.$student : '';
 shell_start([
     'title'=>$title,'portal'=>$portal,
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>ucfirst($portal)],
-    'nav'=>[['label'=>'School','items'=>array_values(array_filter([
-        ['label'=>'Overview','href'=>$overview.$query,'icon'=>'home'],
-        ['label'=>'Attendance','href'=>bs2_url('portal/v2/'.$portal.'/attendance.php').$query,'icon'=>'calendar','current'=>!$grades && !$schedule],
-        ['label'=>'Grades','href'=>bs2_url('portal/v2/'.$portal.'/grades.php').$query,'current'=>$grades],
-        ['label'=>'Schedule','href'=>bs2_url('portal/v2/'.$portal.'/schedule.php').$query,'current'=>$schedule],
-        ['label'=>'Documents','href'=>bs2_url('portal/v2/'.$portal.'/documents.php').$query],
-        ['label'=>'Reports','href'=>bs2_url('portal/v2/'.$portal.'/reports.php').$query],
-    ]))]],
+    'nav'=>family_portal_nav($portal,$failure === null ? (int)$student : null,$familyView ?? 'attendance'),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 if ($schedule && $failure === null) {
