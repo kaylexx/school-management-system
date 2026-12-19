@@ -1,0 +1,496 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "T-09 lists the two Science parts of the teacher (9A not sent, 9B sent)",
+      "ok": true,
+      "detail": "[{\"text\":\"Class 9A · Science QA term report · 5 of 7 ready Not sent\",\"href\":\"/portal/v2/teacher/report.php?term=173&class=284&subject=340\"},{\"text\":\"Class 9B · Science QA term report · sent 19 December Sent\",\"href\":\"/portal/v2/teacher/report.php?term=173&class=285&subject=340\"}]"
+    },
+    {
+      "name": "the Reports menu entry is current",
+      "ok": true
+    },
+    {
+      "name": "Attendance of my lessons: a row for each class and a total row",
+      "ok": true,
+      "detail": "{\"att\":[\"Class 9A 35 31 89%\",\"Class 9B 24 21 88%\",\"Class qa-science-7b 0 0 Not available\",\"All my classes 59 52 88%\"],\"total\":\"All my classes 59 52 88%\"}"
+    },
+    {
+      "name": "unrecorded marks are left out and counted in a footnote, not shown as zero",
+      "ok": true,
+      "detail": "dance of my lessons 13–19 December 2026 · 11 lessons Attendance of my lessons, 13–19 December 2026 Class Recorded marks Present or late Rate Class 9A 35 31 89% Class 9B 24 21 88% Class qa-science-7b 0 0 Not available All my classes 59 52 88% 7 of 66 expected marks were not recorded and are left out."
+    },
+    {
+      "name": "Show report moves focus to the result title",
+      "ok": true
+    },
+    {
+      "name": "an end date before the start date is an error on the field, not an empty report",
+      "ok": true
+    },
+    {
+      "name": "Grades by assignment lists the teacher's work; a group below 5 shows no average",
+      "ok": true,
+      "detail": "[\"Cells quiz Science · due 19 December Class 9B 70% 0 Approved\",\"Cells quiz Science · due 19 December Class 9A 75% 0 Approved\",\"Microscope lab Science · due 19 December Class 9A 70.7% 0 Approved\"]"
+    },
+    {
+      "name": "Prepare reports: the not-ready alert names 2 of 7 students",
+      "ok": true,
+      "detail": "2 of 7 students are not ready Emerson Kestrel and Avery Valemont have no comment."
+    },
+    {
+      "name": "two rows say Missing in the Comment column",
+      "ok": true,
+      "detail": "[\"62\",\"61\"]"
+    },
+    {
+      "name": "T-09 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "T-09 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "T-09 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-attendance at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "T-09-attendance at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-attendance at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "T-09-attendance at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-prepare at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-prepare at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-prepare at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-prepare at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-student at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-student at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-student at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-student at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-send at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-send at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-send at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-send at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-sent at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-sent at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-09-sent at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "T-09-sent at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "the student panel opens as a dialog with the comment field",
+      "ok": true
+    },
+    {
+      "name": "a comment over 500 characters is refused on the field (422)",
+      "ok": true,
+      "detail": "Keep the comment to 500 characters. It has 501."
+    },
+    {
+      "name": "saving moves on with focus on the next row and no not-ready alert",
+      "ok": true,
+      "detail": "Comment saved for Avery Valemont"
+    },
+    {
+      "name": "Send asks first: Send to … ? with the facts and no not-ready warning",
+      "ok": true
+    },
+    {
+      "name": "after sending: Sent to … and the report is read only",
+      "ok": true,
+      "detail": "Sent to Fictional Principal You can read it, but not change it."
+    },
+    {
+      "name": "Publish reports: 9A and 9B are Ready",
+      "ok": true,
+      "detail": "{\"229\":\"Class 7A 27 students · no subject sent yet Nothing sent yet\",\"230\":\"Class 7B 24 students · no subject sent yet Nothing sent yet\",\"284\":\"Class 9A 7 students · all 2 subjects are in Ready\",\"285\":\"Class 9B 6 students · all 2 subjects are in Ready\"}"
+    },
+    {
+      "name": "Grades by subject: Science and Math rows from approved work",
+      "ok": true,
+      "detail": "[\"Math 2 74.6% 0\",\"Science 3 79.9% 5\",\"Science 3 72% 0\"]"
+    },
+    {
+      "name": "Attendance by class without a reviewed period says so instead of showing zeros",
+      "ok": true
+    },
+    {
+      "name": "Review chosen classes opens one report of Class 9B",
+      "ok": true,
+      "detail": "QA term report"
+    },
+    {
+      "name": "the report shows Science and Math results and the comments from teachers",
+      "ok": true
+    },
+    {
+      "name": "attendance this term shows lessons, not zeros for missing marks",
+      "ok": true
+    },
+    {
+      "name": "P-06 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "P-06 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "P-06 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-grades at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "P-06-grades at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-grades at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Reports\"]}"
+    },
+    {
+      "name": "P-06-grades at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-publish at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "P-06-publish at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-publish at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "P-06-publish at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-publish-ask at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "P-06-publish-ask at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-publish-ask at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Academic reports\"]}"
+    },
+    {
+      "name": "P-06-publish-ask at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-review at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"QA term report\"]}"
+    },
+    {
+      "name": "P-06-review at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-review at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"QA term report\"]}"
+    },
+    {
+      "name": "P-06-review at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "Publish this report: one report published, status Published",
+      "ok": true,
+      "detail": "Report published Morgan Ashdown and approved parents can read it now."
+    },
+    {
+      "name": "the class dialog counts only the 12 students not yet published",
+      "ok": true,
+      "detail": "Publish 12 reports?"
+    },
+    {
+      "name": "publishing both classes: 12 reports published",
+      "ok": true,
+      "detail": "12 reports published Class 9A and Class 9B. Students and approved parents can read them now."
+    },
+    {
+      "name": "Class 9A and 9B are Published, with the date",
+      "ok": true,
+      "detail": "[\"Class 7A 27 students · no subject sent yet Nothing sent yet\",\"Class 7B 24 students · no subject sent yet Nothing sent yet\",\"Class 9A 7 students · published 19 December Published\",\"Class 9B 6 students · published 19 December Published\"]"
+    },
+    {
+      "name": "the status is not repeated in the visible text; the chip is read with the checkbox",
+      "ok": true
+    },
+    {
+      "name": "Earlier publications lists the two publications",
+      "ok": true
+    },
+    {
+      "name": "Take back with a reason: the report is withdrawn and the versions stay",
+      "ok": true,
+      "detail": "Report taken back Families can no longer open it. All versions stay in the record."
+    },
+    {
+      "name": "P-06-withdrawn at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"QA term report\"]}"
+    },
+    {
+      "name": "P-06-withdrawn at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-06-withdrawn at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"QA term report\"]}"
+    },
+    {
+      "name": "P-06-withdrawn at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "a teacher cannot open Publish reports",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "T-09",
+      "width": 1440,
+      "file": "T-09-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09",
+      "width": 390,
+      "file": "T-09-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-attendance",
+      "width": 1440,
+      "file": "T-09-attendance-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-attendance",
+      "width": 390,
+      "file": "T-09-attendance-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-prepare",
+      "width": 1440,
+      "file": "T-09-prepare-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-prepare",
+      "width": 390,
+      "file": "T-09-prepare-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-student",
+      "width": 1440,
+      "file": "T-09-student-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-student",
+      "width": 390,
+      "file": "T-09-student-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-send",
+      "width": 1440,
+      "file": "T-09-send-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-send",
+      "width": 390,
+      "file": "T-09-send-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-sent",
+      "width": 1440,
+      "file": "T-09-sent-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-09-sent",
+      "width": 390,
+      "file": "T-09-sent-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06",
+      "width": 1440,
+      "file": "P-06-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06",
+      "width": 390,
+      "file": "P-06-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-grades",
+      "width": 1440,
+      "file": "P-06-grades-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-grades",
+      "width": 390,
+      "file": "P-06-grades-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-publish",
+      "width": 1440,
+      "file": "P-06-publish-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-publish",
+      "width": 390,
+      "file": "P-06-publish-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-publish-ask",
+      "width": 1440,
+      "file": "P-06-publish-ask-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-publish-ask",
+      "width": 390,
+      "file": "P-06-publish-ask-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-review",
+      "width": 1440,
+      "file": "P-06-review-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-review",
+      "width": 390,
+      "file": "P-06-review-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-withdrawn",
+      "width": 1440,
+      "file": "P-06-withdrawn-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-06-withdrawn",
+      "width": 390,
+      "file": "P-06-withdrawn-390.png",
+      "status": 200
+    }
+  ]
+}

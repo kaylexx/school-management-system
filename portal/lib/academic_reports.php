@@ -523,33 +523,41 @@ function report_class_state(PDO $db, int $school, array $term, int $class): arra
 {
     $c = report_class_compose($db, $school, $term, $class);
     $current = report_class_current($db, (int) $term['term_id'], $class);
-    $publishedVersions = [];
+    $stale = array_flip(report_reports_stale($db, array_column($current, 'report_id')));
+    $latest = array_map(static fn(array $p): ?int => $p['latest'] !== null ? (int) $p['latest']['version_id'] : null, $c['parts']);
+    $sentCount = count(array_filter($latest));
     $publishedAt = null;
-    foreach ($current as $r) {
-        if ($r['withdrawn_at'] === null) {
+    $pending = [];
+    foreach (array_keys($c['roster']) as $sid) {
+        $r = $current[$sid] ?? null;
+        $fresh = false;
+        if ($r !== null && $r['withdrawn_at'] === null && !isset($stale[(int) $r['report_id']])) {
+            $lines = school_query($db, 'SELECT subject_id, part_version_id FROM student_report_line WHERE report_id=?', [$r['report_id']])->fetchAll(PDO::FETCH_KEY_PAIR);
+            $fresh = true;
+            foreach ($latest as $subject => $version) {
+                if (!array_key_exists($subject, $lines) || ($lines[$subject] === null ? null : (int) $lines[$subject]) !== $version) {
+                    $fresh = false;
+                }
+            }
             $publishedAt = max($publishedAt ?? '', (string) $r['published_at']);
         }
-        foreach (school_query($db, 'SELECT part_version_id FROM student_report_line WHERE report_id=? AND part_version_id IS NOT NULL', [$r['report_id']])->fetchAll(PDO::FETCH_COLUMN) as $v) {
-            $publishedVersions[(int) $v] = true;
+        if (!$fresh) {
+            $pending[] = $sid;
         }
     }
-    $latestIds = array_filter(array_map(static fn(array $p): ?int => $p['latest'] !== null ? (int) $p['latest']['version_id'] : null, $c['parts']));
-    $sentCount = count($latestIds);
-    $unchanged = $current !== [] && $latestIds !== [] && array_diff_key(array_flip($latestIds), $publishedVersions) === [];
-    $stale = $current !== [] && report_reports_stale($db, array_column($current, 'report_id')) !== [];
     $state = match (true) {
         $c['roster'] === [] || $c['subjects'] === [] => 'empty',
         $c['changed'] !== [] => 'changed',
-        $unchanged && !$stale && $publishedAt !== null => 'published',
+        $pending === [] => 'published',
         $sentCount === 0 => 'not_started',
         $c['missing'] !== [] => 'missing',
         default => 'ready',
     };
     return ['state' => $state, 'students' => count($c['roster']), 'subjects' => count($c['subjects']), 'sent' => $sentCount,
-        'missing' => $c['missing'], 'changed' => $c['changed'], 'published_at' => $publishedAt, 'stale' => $stale,
+        'missing' => $c['missing'], 'changed' => $c['changed'], 'published_at' => $publishedAt, 'stale' => array_intersect_key($stale, array_flip(array_map('intval', array_column($current, 'report_id')))) !== [],
+        'pending' => $pending, 'up_to_date' => count($c['roster']) - count($pending),
         'publishable' => in_array($state, ['ready', 'missing'], true)];
 }
-
 /** Report ids (of $ids) whose source grades changed after publication. */
 function report_reports_stale(PDO $db, array $ids): array
 {
@@ -590,7 +598,7 @@ function report_review_student(PDO $db, array $context, array $term, int $class,
             throw new SchoolScopeDenied();
         }
         $state = report_class_state($db, $school, $term, $class);
-        $usePublished = $current !== null && $state['state'] === 'published';
+        $usePublished = $current !== null && isset($c['roster'][$student]) && !in_array($student, $state['pending'], true);
         if ($usePublished || ($current !== null && !isset($c['roster'][$student]))) {
             $lines = report_published_lines($db, (int) $current['report_id']);
             $att = $current['lessons'] === null ? null : array_map('intval', array_intersect_key($current, array_flip(['lessons', 'present', 'late', 'absent', 'not_recorded'])));
@@ -676,7 +684,7 @@ function report_publish_preview(PDO $db, array $context, array $term, array $cla
             if ($c['missing'] !== []) {
                 $out['missing'][$names[$class]] = $c['missing'];
             }
-            foreach (array_keys($c['roster']) as $sid) {
+            foreach ($state['pending'] as $sid) {
                 $students[] = $sid;
                 $out['no_result'] += (int) in_array(null, array_column(report_compose_lines($c, $sid), 'result'), true);
             }
@@ -692,7 +700,7 @@ function report_publish_preview(PDO $db, array $context, array $term, array $cla
  * the dialog showed; $missingOk confirms the warning about missing subjects. Returns
  * ['publication' => id, 'reports' => n, 'classes' => names].
  */
-function report_publish(PDO $db, array $context, array $term, array $classes, int $expected, bool $missingOk): array
+function report_publish(PDO $db, array $context, array $term, array $classes, int $expected, bool $missingOk, ?array $only = null): array
 {
     $actor = (int) $context['viewer']['userID'];
     $school = (int) $context['school'];
@@ -700,7 +708,7 @@ function report_publish(PDO $db, array $context, array $term, array $classes, in
     if ($classes === []) {
         throw new ReportInputInvalid('classes', 'Choose at least one class.');
     }
-    return school_transaction($db, [$actor], static function () use ($db, $context, $actor, $school, $term, $classes, $expected, $missingOk): array {
+    return school_transaction($db, [$actor], static function () use ($db, $context, $actor, $school, $term, $classes, $expected, $missingOk, $only): array {
         grade_assert_principal($db, $context);
         $names = report_school_class_names($db, $school, $term);
         $plan = [];
@@ -719,8 +727,19 @@ function report_publish(PDO $db, array $context, array $term, array $classes, in
                 throw new SchoolStateConflict($state['state'] === 'published' ? 'published' : ($state['state'] === 'changed' ? 'changed' : 'not_ready'));
             }
             $c = report_class_compose($db, $school, $term, $class);
-            $plan[$class] = $c;
-            $total += count($c['roster']);
+            $students = $state['pending'];
+            if ($only !== null) {
+                $only = array_map('intval', $only);
+                if (array_diff($only, array_keys($c['roster'])) !== []) {
+                    throw new SchoolScopeDenied();
+                }
+                if (array_diff($only, $students) !== []) {
+                    throw new SchoolStateConflict('published');
+                }
+                $students = $only;
+            }
+            $plan[$class] = $c + ['publish' => $students];
+            $total += count($students);
         }
         if ($total !== $expected) {
             throw new SchoolStateConflict('count');
@@ -731,8 +750,8 @@ function report_publish(PDO $db, array $context, array $term, array $classes, in
         $publication = (int) $db->lastInsertId();
         $to = report_roster_day($term);
         foreach ($plan as $class => $c) {
-            $attendance = report_attendance($db, $school, array_keys($c['roster']), (string) $term['begins'], $to);
-            foreach (array_keys($c['roster']) as $sid) {
+            $attendance = report_attendance($db, $school, $c['publish'], (string) $term['begins'], $to);
+            foreach ($c['publish'] as $sid) {
                 $no = (int) school_query($db, 'SELECT COALESCE(MAX(version_no),0) FROM student_report WHERE term_id=? AND student_id=? FOR UPDATE', [$term['term_id'], $sid])->fetchColumn() + 1;
                 $a = $attendance[$sid] ?? null;
                 school_query($db, 'INSERT INTO student_report(school_id,term_id,class_id,student_id,version_no,publication_id,published_by,published_at,lessons,present,late,absent,not_recorded)
@@ -890,4 +909,152 @@ function report_person_name(?string $first, ?string $last): string
 {
     $name = trim(trim((string) $first) . ' ' . trim((string) $last));
     return $name !== '' ? $name : 'Name not recorded';
+}
+
+/* ---------------------------------------------------------------- figure reports (T-09, P-06) */
+
+/** Smallest group whose figures are shown; smaller groups would reveal one student (V2-14 authorization). */
+const REPORT_MIN_GROUP = 5;
+/** Longest date range of a figure report, in days. */
+const REPORT_MAX_DAYS = 92;
+
+/** Parse an MM/DD/YYYY date of a report form: Y-m-d, or ReportInputInvalid on $field. */
+function report_date(mixed $value, string $field): string
+{
+    $raw = is_string($value) ? trim($value) : '';
+    $d = DateTimeImmutable::createFromFormat('!m/d/Y', $raw);
+    if ($d === false || $d->format('m/d/Y') !== $raw) {
+        throw new ReportInputInvalid($field, 'Enter the date as MM/DD/YYYY.');
+    }
+    return $d->format('Y-m-d');
+}
+
+/** Checked range [from, to] of a figure report. */
+function report_range(mixed $from, mixed $to): array
+{
+    $a = report_date($from, 'from');
+    $b = report_date($to, 'to');
+    if ($b < $a) {
+        throw new ReportInputInvalid('to', 'The end date is before the start date. Change one of the two dates.');
+    }
+    if ((new DateTimeImmutable($a))->diff(new DateTimeImmutable($b))->days > REPORT_MAX_DAYS) {
+        throw new ReportInputInvalid('to', 'Choose at most ' . REPORT_MAX_DAYS . ' days.');
+    }
+    return [$a, $b];
+}
+
+/**
+ * T-09 "Attendance of my lessons": the teacher's reviewed lessons that have ended between two days. Only
+ * final marks count; a lesson without them counts as not recorded and is left out of the rate.
+ * Returns ['lessons' => n, 'classes' => [label => ['class','expected','recorded','attended','rate']], 'totals' => [...]].
+ */
+function report_teacher_attendance(PDO $db, array $context, string $from, string $to, ?string $classRef = null): array
+{
+    $teacher = (int) $context['viewer']['userID'];
+    $rows = school_query($db, 'SELECT v.session_id, v.class_ref,
+            (SELECT COUNT(*) FROM verified_class_roster r WHERE r.session_id=v.session_id) AS expected,
+            (SELECT h.revision_id FROM attendance_session_revision h WHERE h.session_id=v.session_id ORDER BY h.revision_no DESC LIMIT 1) AS head_id,
+            (SELECT h.change_kind FROM attendance_session_revision h WHERE h.session_id=v.session_id ORDER BY h.revision_no DESC LIMIT 1) AS head_kind
+        ' . teacher_lesson_sql() . ' AND v.school_day BETWEEN ? AND ? AND v.ends_at<=UTC_TIMESTAMP(6) ORDER BY v.starts_at, v.session_id',
+        [$teacher, $context['school'], $from, $to])->fetchAll(PDO::FETCH_ASSOC);
+    $classes = [];
+    $lessons = 0;
+    foreach ($rows as $r) {
+        if ($classRef !== null && $r['class_ref'] !== $classRef) {
+            continue;
+        }
+        ++$lessons;
+        $label = bs2_class_label($r['class_ref']);
+        $c = $classes[$label] ?? ['class' => $label, 'class_ref' => $r['class_ref'], 'expected' => 0, 'recorded' => 0, 'attended' => 0];
+        $c['expected'] += (int) $r['expected'];
+        if ($r['head_kind'] !== null && $r['head_kind'] !== 'draft') {
+            $m = school_query($db, "SELECT COUNT(*) AS recorded, SUM(m.mark IN ('present','late')) AS attended FROM attendance_session_mark m
+                JOIN verified_class_roster r ON r.session_id=m.session_id AND r.student_id=m.student_id WHERE m.revision_id=?", [$r['head_id']])->fetch(PDO::FETCH_ASSOC);
+            $c['recorded'] += (int) $m['recorded'];
+            $c['attended'] += (int) $m['attended'];
+        }
+        $classes[$label] = $c;
+    }
+    ksort($classes, SORT_NATURAL);
+    $totals = ['expected' => 0, 'recorded' => 0, 'attended' => 0];
+    foreach ($classes as &$c) {
+        $c['rate'] = $c['recorded'] > 0 ? $c['attended'] / $c['recorded'] : null;
+        foreach ($totals as $k => $_) {
+            $totals[$k] += $c[$k];
+        }
+    }
+    unset($c);
+    $totals['rate'] = $totals['recorded'] > 0 ? $totals['attended'] / $totals['recorded'] : null;
+    return ['lessons' => $lessons, 'classes' => $classes, 'totals' => $totals];
+}
+
+/**
+ * T-09 "Grades by assignment": the teacher's open work with the class average and how many are not graded
+ * yet. The average is hidden for fewer than REPORT_MIN_GROUP scored students.
+ */
+function report_teacher_grades(PDO $db, array $context, ?int $class = null): array
+{
+    $works = grade_teacher_works($db, $context)['works'] ?? [];
+    $out = [];
+    foreach ($works as $w) {
+        if ($class !== null && (int) $w['class_id'] !== $class) {
+            continue;
+        }
+        $out[] = ['title' => $w['title'], 'class_name' => $w['class_name'], 'subject_name' => $w['subject_name'], 'due_day' => $w['due_day'],
+            'roster' => (int) $w['roster'], 'scored' => (int) $w['scored'], 'missing' => (int) $w['missing'], 'stage' => grade_stage($w),
+            'average' => (int) $w['scored'] >= REPORT_MIN_GROUP ? $w['average'] : null, 'small' => (int) $w['scored'] > 0 && (int) $w['scored'] < REPORT_MIN_GROUP, 'status' => grade_work_status($w)];
+    }
+    usort($out, static fn(array $a, array $b): int => [$b['due_day'], $a['title']] <=> [$a['due_day'], $b['title']]);
+    return $out;
+}
+
+/**
+ * P-06 "Grades by subject": approved work of the school in the current year by subject (optionally one class):
+ * pieces of work, the mean of all approved scores, and work not approved yet. Means of fewer than
+ * REPORT_MIN_GROUP scores are hidden.
+ */
+function report_school_grades(PDO $db, array $context, ?int $class = null): array
+{
+    $actor = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$actor], static function () use ($db, $context, $school, $class): array {
+        grade_assert_principal($db, $context);
+        $year = timetable_year($db, $school, grade_today());
+        if ($year === null) {
+            return [];
+        }
+        $works = school_query($db, 'SELECT w.*, s.subject_name FROM grade_work w JOIN academic_subject_catalogue s ON s.subject_id=w.subject_id
+            WHERE w.school_id=? AND w.year_id=? AND w.closed_at IS NULL' . ($class !== null ? ' AND w.class_id=?' : '') . ' ORDER BY s.subject_name, w.work_id',
+            $class !== null ? [$school, $year['year_id'], $class] : [$school, $year['year_id']])->fetchAll(PDO::FETCH_ASSOC);
+        $out = [];
+        foreach ($works as $w) {
+            $s = $out[(int) $w['subject_id']] ?? ['subject' => $w['subject_name'], 'approved' => 0, 'waiting' => 0, 'scores' => [], 'mean' => null];
+            if ($w['review_state'] === 'approved') {
+                ++$s['approved'];
+                foreach (grade_current_scores($db, (int) $w['work_id'])['points'] as $points) {
+                    if ($points !== null) {
+                        $s['scores'][] = grade_percent($points, (string) $w['max_points']);
+                    }
+                }
+            } else {
+                ++$s['waiting'];
+            }
+            $out[(int) $w['subject_id']] = $s;
+        }
+        foreach ($out as &$s) {
+            $n = count($s['scores']);
+            $s['count'] = $n;
+            $s['mean'] = $n >= REPORT_MIN_GROUP ? round(array_sum($s['scores']) / $n, 1) : null;
+            $s['small'] = $n > 0 && $n < REPORT_MIN_GROUP;
+            unset($s['scores']);
+        }
+        unset($s);
+        return array_values($out);
+    });
+}
+
+/** "97%" (whole percent) of a rate, or null. */
+function report_rate_label(?float $rate): ?string
+{
+    return $rate === null ? null : (string) round($rate * 100) . '%';
 }

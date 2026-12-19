@@ -22,7 +22,7 @@ require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 require_once __DIR__ . '/principal_portal.php';
 
-const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password', 'work', 'save-grades', 'submit-grades', 'document', 'document-step'];
+const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password', 'work', 'save-grades', 'submit-grades', 'document', 'document-step', 'report'];
 const TEACHER_PAGES = [
     'overview' => 'portal/v2/teacher/index.php',
     'attendance' => 'portal/v2/teacher/attendance.php',
@@ -33,6 +33,8 @@ const TEACHER_PAGES = [
     'assignments' => 'portal/v2/teacher/assignments.php',
     'documents' => 'portal/v2/teacher/documents.php',
     'document' => 'portal/v2/teacher/document.php',
+    'reports' => 'portal/v2/teacher/reports.php',
+    'report' => 'portal/v2/teacher/report.php',
     'account' => 'portal/v2/teacher/account.php',
 ];
 const TEACHER_DEFAULT_TIMEZONE = 'America/New_York';
@@ -170,12 +172,13 @@ function teacher_nav(string $current): array
 {
     $item = static fn(string $key, string $label, string $icon): array => [
         'key' => $key, 'label' => $label, 'href' => teacher_url($key), 'icon' => $icon,
-        'current' => $current === $key || ($key === 'students' && $current === 'student') || ($key === 'documents' && $current === 'document'),
+        'current' => $current === $key || ($key === 'students' && $current === 'student') || ($key === 'documents' && $current === 'document') || ($key === 'reports' && $current === 'report'),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('overview', 'Overview', 'home')]],
         ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check')]],
         ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'file-text'), $item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar'), $item('documents', 'Documents', 'book')]],
+        ['label' => 'Follow-up', 'items' => [$item('reports', 'Reports', 'note')]],
     ];
 }
 

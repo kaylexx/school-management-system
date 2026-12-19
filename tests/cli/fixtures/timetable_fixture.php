@@ -146,6 +146,7 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         $sessions = array_merge($sessions, array_map('intval', school_query($db, "SELECT session_id FROM verified_class_session WHERE class_ref IN ($marks)", $refs)->fetchAll(PDO::FETCH_COLUMN)));
     }
     foreach (array_unique($sessions) as $session) {
+        school_query($db, 'DELETE FROM attendance_late_permission WHERE session_id=?', [$session]);
         school_query($db, 'DELETE FROM attendance_correction WHERE session_id=?', [$session]);
         school_query($db, 'DELETE FROM attendance_session_mark WHERE session_id=?', [$session]);
         school_query($db, 'DELETE FROM attendance_session_revision WHERE session_id=?', [$session]);

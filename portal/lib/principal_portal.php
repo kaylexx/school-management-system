@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
@@ -31,6 +31,9 @@ const PRINCIPAL_PAGES = [
     'grade' => 'portal/v2/principal/grade.php',
     'documents' => 'portal/v2/principal/documents.php',
     'document' => 'portal/v2/principal/document.php',
+    'reports' => 'portal/v2/principal/reports.php',
+    'academic' => 'portal/v2/principal/academic.php',
+    'report' => 'portal/v2/principal/report.php',
     'account' => 'portal/v2/principal/account.php',
 ];
 
@@ -147,11 +150,11 @@ function principal_nav(string $current): array
     $item = static fn(string $key, string $label, string $icon): array => [
         'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon,
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
-            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document'),
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document') || ($key === 'reports' && in_array($current, ['academic', 'report'], true)),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart'), $item('documents', 'Documents', 'book')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart'), $item('reports', 'Reports', 'note'), $item('documents', 'Documents', 'book')]],
         ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'), $item('administration', 'Administration', 'settings')]],
     ];
 }

@@ -194,8 +194,16 @@ try {
     report_send($db, $octx, $term, $c7a, $math, $mv['revision']);
     $classes = array_column(report_school_classes($db, $pctx, $term), null, 'class_id');
     $check($classes[$c7a]['state'] === 'ready', 'with every subject sent the class is ready');
-    $pub = report_publish($db, $pctx, $term, [$c7a], 3, false);
-    $check($pub['reports'] === 3 && count(report_publications($db, $school, $termId)) >= 1, 'publishing gives the number of reports and an entry in earlier publications');
+    $one = report_publish($db, $pctx, $term, [$c7a], 1, false, [$s0]);
+    $state = report_class_state($db, $school, $term, $c7a);
+    $check($one['reports'] === 1 && $state['state'] === 'ready' && $state['up_to_date'] === 1 && array_diff($state['pending'], [$s1, $s2]) === [] && count($state['pending']) === 2
+        && $raises(static fn() => report_publish($db, $pctx, $term, [$c7a], 1, false, [$s0])) === 'published'
+        && $raises(static fn() => report_publish($db, $pctx, $term, [$c7a], 1, false, [$b0])) === SchoolScopeDenied::class,
+        'one report can be published alone; it cannot be published twice, and a student of another class is refused');
+    $check(report_review_student($db, $pctx, $term, $c7a, $s0)['published'] && !report_review_student($db, $pctx, $term, $c7a, $s1)['published'],
+        'review shows the published copy for a published student and the prepared one for the others');
+    $pub = report_publish($db, $pctx, $term, [$c7a], 2, false);
+    $check($pub['reports'] === 2 && count(report_publications($db, $school, $termId)) >= 1, 'publishing the class publishes the remaining reports, gives their number and an entry in earlier publications');
     $classes = array_column(report_school_classes($db, $pctx, $term), null, 'class_id');
     $check($classes[$c7a]['state'] === 'published' && $raises(static fn() => report_publish($db, $pctx, $term, [$c7a], 3, false)) === 'published',
         'a published class cannot be published twice');

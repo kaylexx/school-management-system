@@ -310,7 +310,7 @@ try {
     // HTTP boundary.
     $base = getenv('BS2_TEACHER_BASE');
     if (is_string($base) && $base !== '') {
-        foreach (['index.php', 'attendance.php', 'students.php', 'student.php?id=1', 'schedule.php', 'account.php'] as $page) {
+        foreach (['index.php', 'attendance.php', 'students.php', 'student.php?id=1', 'schedule.php', 'account.php', 'reports.php', 'report.php?term=1&class=1&subject=1'] as $page) {
             $c = curl_init(rtrim($base, '/') . '/portal/v2/teacher/' . $page);
             curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20]);
             $response = (string) curl_exec($c);

@@ -127,7 +127,7 @@
   .ui-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ui-table--stack tr { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--bs2-space-inline-s); padding: var(--bs2-space-inset-m) var(--bs2-component-table-row-inset); border-top: 1px solid var(--bs2-component-table-divider); }
   .ui-table--stack tbody tr:first-child { border-top: 0; }
-  .ui-table--stack th, .ui-table--stack td { display: block; height: auto; padding: 0; border: 0; text-align: left; }
+  .ui-table--stack th, .ui-table--stack td, .ui-table--stack .ui-num { display: block; height: auto; padding: 0; border: 0; text-align: left; }
   .ui-table--stack td[data-label]::before { content: attr(data-label) ": "; color: var(--bs2-text-secondary); }
   .ui-table--stack .ui-end { grid-column: 2; grid-row: 1; align-self: center; }
   .ui-table--stack td:not(.ui-end) { grid-column: 1; }
@@ -509,3 +509,21 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 [data-doc-for][hidden], .ui-doc-pick[hidden] { display: none; }
 .ui-reach { display: grid; gap: var(--bs2-space-stack-s); }
 .ui-doc-checklist { margin: 0; padding: 0; list-style: none; gap: var(--bs2-space-stack-s); font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
+
+/* V2-14 Reports (T-09, P-06): totals row, class checkboxes with their state, report comments, steps between
+   students and the plain print layout. Existing tokens only; recorded as layout rules of V2-14 in its handoff. */
+.ui-table__total > * { font: var(--bs2-type-body-strong); background: var(--bs2-surface-nested); }
+.ui-report-term { margin-top: var(--bs2-space-stack-s); gap: var(--bs2-space-inline-s); align-items: flex-end; }
+.ui-report-classes { border: 0; margin: 0; padding: 0; display: grid; gap: var(--bs2-space-stack-s); }
+.ui-report-class { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--bs2-space-inline-s); }
+.ui-report-class .ui-check { flex: 1 1 auto; min-width: 0; }
+.ui-report-comments .ui-list__text small { white-space: normal; }
+.ui-report-steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--bs2-space-inline-s); }
+@media print {
+  .bs2-sidebar, .bs2-topbar, .bs2-drawer, .bs2-breadcrumbs, .bs2-page-header__actions, .bs2-alerts, .ui-report-form, .ui-report-steps,
+  .ui-record__actions, .ui-dialog, .ui-card:has(#academic-title), .ui-card:has(#kinds-title), .ui-card:has(#print-title) { display: none !important; }
+  .ui-card { box-shadow: none; break-inside: avoid; }
+  .ui-grid--main-aside-wide { grid-template-columns: minmax(0, 1fr); }
+  .bs2-main { padding: 0; }
+  a { color: inherit; text-decoration: none; }
+}
