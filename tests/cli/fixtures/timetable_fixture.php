@@ -162,6 +162,27 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
             school_query($db, 'DELETE FROM timetable_room_share WHERE slot_id=?', [$slot]);
             school_query($db, 'DELETE FROM timetable_slot WHERE slot_id=?', [$slot]);
         }
+        // Academic reports (047) of the fixture classes: published copies, then parts and their versions.
+        $reports = school_query($db, "SELECT report_id FROM student_report WHERE class_id IN ($marks)", $classIds)->fetchAll(PDO::FETCH_COLUMN);
+        $publications = school_query($db, "SELECT DISTINCT publication_id FROM student_report WHERE class_id IN ($marks)", $classIds)->fetchAll(PDO::FETCH_COLUMN);
+        $parts = school_query($db, "SELECT part_id FROM report_part WHERE class_id IN ($marks)", $classIds)->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($reports as $report) {
+            school_query($db, 'DELETE FROM student_report_access WHERE report_id=?', [$report]);
+            school_query($db, 'DELETE FROM report_event WHERE report_id=?', [$report]);
+            school_query($db, 'DELETE FROM student_report_line WHERE report_id=?', [$report]);
+        }
+        school_query($db, "DELETE FROM student_report WHERE class_id IN ($marks)", $classIds);
+        foreach ($publications as $publication) {
+            school_query($db, 'DELETE FROM report_event WHERE publication_id=?', [$publication]);
+            school_query($db, 'DELETE FROM report_publication WHERE publication_id=? AND NOT EXISTS(SELECT 1 FROM student_report r WHERE r.publication_id=?)', [$publication, $publication]);
+        }
+        foreach ($parts as $part) {
+            school_query($db, 'DELETE FROM report_event WHERE part_id=?', [$part]);
+            school_query($db, 'DELETE l FROM report_part_line l JOIN report_part_version v ON v.version_id=l.version_id WHERE v.part_id=?', [$part]);
+            school_query($db, 'DELETE FROM report_part_version WHERE part_id=?', [$part]);
+            school_query($db, 'DELETE FROM report_part_comment WHERE part_id=?', [$part]);
+            school_query($db, 'DELETE FROM report_part WHERE part_id=?', [$part]);
+        }
         // Grade work (044) of the fixture classes, with its revisions, scores and events.
         foreach (['grade_work_event', 'grade_score'] as $table) {
             school_query($db, "DELETE t FROM $table t JOIN grade_work w ON w.work_id=t.work_id WHERE w.class_id IN ($marks)", $classIds);
