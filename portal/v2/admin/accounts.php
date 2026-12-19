@@ -219,6 +219,9 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'assisted-recovery') {
         } catch (SchoolScopeDenied) {
             http_response_code(403);
             $error = 'An invitation cannot be created for this address and school.';
+        } catch (InvalidArgumentException $issue) {
+            http_response_code(422);
+            $error = $issue->getMessage();
         } catch (Throwable) {
             error_log('[admin accounts] Invitation could not be completed.');
             http_response_code(503);

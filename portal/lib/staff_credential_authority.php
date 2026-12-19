@@ -45,6 +45,8 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
                 || config('db.name') !== DEV_DATABASE_NAME || config('notify.driver') !== 'log'
                 || config('notify.live_enabled') !== false || config('staff.assisted_recovery_mode','synthetic') !== 'synthetic'
                 || !str_ends_with($a['email'],'@example.test')
+                || (int)school_query($db,'SELECT COUNT(*) FROM usertable WHERE userID IN (?,?) AND account_disabled=0',
+                    [$officer,$a['witness_id']])->fetchColumn() !== 2
                 || !school_query($db,'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? AND organization_id=?',
                     [$officer,$school,$a['organization_id']])->fetchColumn()) {
                 throw new SchoolScopeDenied();
