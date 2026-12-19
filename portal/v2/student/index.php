@@ -35,9 +35,10 @@ try {
 
 define('BS2_TEMPLATE',true);
 require dirname(__DIR__,3).'/templates/shell/app.php';
+require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 $base = bs2_url('portal/v2/student/');
 shell_start([
-    'title'=>'Hello, '.$viewer['firstName'],'portal'=>'student',
+    'title'=>'Hello, '.$viewer['firstName'],'portal'=>'student','css'=>['css/bs2-portal.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>'Student'],
     'nav'=>[['label'=>'My school','items'=>[
         ['label'=>'Overview','href'=>$base.'index.php','icon'=>'home','current'=>true],
@@ -58,7 +59,7 @@ if ($state !== null) {
         ui_list_row(['title'=>$row['subject_name'].' ? '.$row['title'],'detail'=>$score]);
     }
     echo '</ul>';
-    ui_button(['label'=>'View grades','href'=>$base.'grades.php','variant'=>'secondary']);
+    ui_link_button(['label'=>'View grades','href'=>$base.'grades.php','variant'=>'secondary']);
 }
 ui_card_end();
 shell_end();
