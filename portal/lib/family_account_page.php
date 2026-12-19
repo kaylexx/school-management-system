@@ -5,6 +5,32 @@ require_once __DIR__.'/account_flow.php';
 require_once __DIR__.'/db.php';
 require_once __DIR__.'/principal_account.php';
 
+function parent_private_contact_fields(): array
+{
+    return ['street'=>['Street address',120],'city'=>['City',80],'postal'=>['ZIP or postal code',16],
+        'emergency_name'=>['Emergency contact name',100],'emergency_phone'=>['Emergency contact phone',25],
+        'emergency_relationship'=>['Relationship',50]];
+}
+
+function parent_private_contact_input(array $input): array
+{
+    $values = [];
+    foreach (parent_private_contact_fields() as $key=>[$label,$max]) {
+        $raw = $input[$key] ?? '';
+        if (!is_string($raw) || !mb_check_encoding($raw,'UTF-8') || mb_strlen(trim($raw))>$max
+            || preg_match('/[\p{C}<>]/u',$raw)) {
+            throw new InvalidArgumentException('Check the '.$label.' field.');
+        }
+        $values[$key] = trim($raw);
+    }
+    $phone = $values['emergency_phone'];
+    if ($phone !== '' && (!preg_match('/\A\+?[0-9(). -]+\z/',$phone)
+        || !preg_match('/\A[0-9]{10,15}\z/',preg_replace('/\D/','',$phone)))) {
+        throw new InvalidArgumentException('Enter an emergency contact phone with 10 to 15 digits.');
+    }
+    return $values;
+}
+
 $viewer = require_role($role);
 $epoch = $_SESSION['auth_epoch'] ?? null;
 if (!is_int($epoch)) {
@@ -73,6 +99,19 @@ try {
                 if ($parent) {
                     school_query($db,'UPDATE usertable SET firstName=?,surName=?,phone=? WHERE userID=?',
                         [trim($first),trim($last),trim((string)$phone),$actor]);
+                    $contact = parent_private_contact_input($_POST);
+                    $previous = school_query($db,'SELECT street,city,postal,emergency_name,emergency_phone,emergency_relationship
+                        FROM parent_account_contact WHERE parent_id=? FOR UPDATE',[$actor])->fetch(PDO::FETCH_ASSOC);
+                    if (($previous ?: array_fill_keys(array_keys($contact),'')) !== $contact) {
+                        school_query($db,'INSERT INTO parent_account_contact
+                            (parent_id,street,city,postal,emergency_name,emergency_phone,emergency_relationship,changed_at)
+                            VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE
+                            street=VALUES(street),city=VALUES(city),postal=VALUES(postal),emergency_name=VALUES(emergency_name),
+                            emergency_phone=VALUES(emergency_phone),emergency_relationship=VALUES(emergency_relationship),changed_at=VALUES(changed_at)',
+                            [$actor,...array_values($contact)]);
+                        school_query($db,"INSERT INTO account_security_event(actor_id,account_id,event_kind,reason_code,occurred_at)
+                            VALUES (?,?,'profile_changed','parent_private_contact',UTC_TIMESTAMP(6))",[$actor,$actor]);
+                    }
                 } else {
                     school_query($db,'UPDATE usertable SET phone=? WHERE userID=?',[trim((string)$phone),$actor]);
                 }
@@ -137,6 +176,19 @@ ui_card_start(['title'=>'Contact details']);
     <?php endif; ?>
     <p>Email address: <?= bs2_e($row['email']) ?></p>
     <?php ui_field(['id'=>'phone','type'=>'tel','label'=>'Phone number','autocomplete'=>'tel','value'=>$row['phone']]); ?>
+    <?php if ($parent):
+        $contact = school_query($db,'SELECT street,city,postal,emergency_name,emergency_phone,emergency_relationship
+            FROM parent_account_contact WHERE parent_id=?',[$actor])->fetch(PDO::FETCH_ASSOC) ?: [];
+        foreach (['Address'=>['street','city','postal'],'Emergency contact'=>['emergency_name','emergency_phone','emergency_relationship']] as $section=>$fields): ?>
+            <fieldset class="ui-stack"><legend><?= bs2_e($section) ?></legend>
+                <?php foreach ($fields as $key) {
+                    [$label,$max] = parent_private_contact_fields()[$key];
+                    ui_field(['id'=>$key,'label'=>$label,'maxlength'=>$max,'value'=>$contact[$key] ?? '',
+                        'type'=>$key==='emergency_phone' ? 'tel' : 'text']);
+                } ?>
+            </fieldset>
+        <?php endforeach;
+    endif; ?>
     <?php ui_button(['label'=>'Save details','type'=>'submit']); ?>
 </form>
 <?php ui_card_end(); ui_card_start(['title'=>'Change password']); ?>

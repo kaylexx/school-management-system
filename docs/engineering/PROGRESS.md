@@ -753,3 +753,8 @@ A-06 migration 050 adds a single current designation per class and retained desi
 Before real use, the owner must approve who certifies enrollment/school identity and Principal appointments, which evidence sources qualify, and the identity check and private recovery-code handoff procedure (especially for Administrator targets). Production school governance and assisted recovery remain gated. In the synthetic environment `staff.assisted_recovery_mode='synthetic'` enables the supported private handoff; another value disables it. Real notifications remain outside this checkpoint.
 
 The disposable school test passed independent grant issuance, identity update and replacement. A-06 rejected Administrator and stale-epoch writes and displayed a verified synthetic designation. Authenticated browser checks passed at 1440 and 390 for the changed workflows. Visual acceptance and integration review remain open.
+
+
+A focused synthetic invitation exercise persisted validated optional fields. Approved scoped assisted recovery issued a one-time reset code, rejected a mismatched target, and refused repeat issuance. The code was neither printed nor used to alter a demonstration password. Staff offline identity, Administrator lifecycle and academic setup regressions passed.
+
+Parent work resumed with migration 051. The Parent can save optional address and emergency contact fields under the existing own-account transaction. Other roles have no consumer for the private record, and the profile audit event does not include the contact values. Communication preferences still use the existing V2-15 ownership and review boundary.
