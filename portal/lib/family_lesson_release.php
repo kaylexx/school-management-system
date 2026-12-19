@@ -53,12 +53,12 @@ function family_lesson_publication(PDO $db, int $actor, int $epoch, int $session
     });
 }
 
-function family_lesson_releases(PDO $db, int $actor, int $role, int $student, int $epoch, string $kind): array
+function family_lesson_releases(PDO $db, int $actor, int $role, int $student, int $epoch, string $kind, ?string $from = null, ?string $to = null): array
 {
     if (!in_array($kind,['timetable','attendance'],true)) {
         throw new InvalidArgumentException('Choose an academic release type.');
     }
-    return school_transaction($db,[$actor,$student],static function () use ($db,$actor,$role,$student,$epoch,$kind): array {
+    return school_transaction($db,[$actor,$student],static function () use ($db,$actor,$role,$student,$epoch,$kind,$from,$to): array {
         $scope = family_record_scope($db,$actor,$role,$student,$epoch);
         $rows = school_query($db,"SELECT v.school_day AS date,v.lesson_label AS lesson,v.period_label AS period,
             v.starts_at,v.timezone,m.mark AS status
@@ -70,8 +70,9 @@ function family_lesson_releases(PDO $db, int $actor, int $role, int $student, in
             AND (f.revision_id IS NULL OR (m.mark IS NOT NULL AND f.revision_id=
                 (SELECT h.revision_id FROM attendance_session_revision h WHERE h.session_id=v.session_id
                     ORDER BY h.revision_no DESC LIMIT 1)))
+            AND (? IS NULL OR v.school_day>=?) AND (? IS NULL OR v.school_day<=?)
             ORDER BY v.school_day DESC,v.starts_at DESC LIMIT 50",
-            [$student,$scope['placement'],$kind,$scope['school']])->fetchAll(PDO::FETCH_ASSOC);
+            [$student,$scope['placement'],$kind,$scope['school'],$from,$from,$to,$to])->fetchAll(PDO::FETCH_ASSOC);
         return array_values(array_filter($rows,static fn(array $row): bool =>
             academic_day_status($db,$scope['school'],$row['date']) === 'open'));
     });

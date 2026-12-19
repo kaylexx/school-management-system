@@ -167,6 +167,10 @@ if ($parent) {
     ui_card_end();
     $pending = school_query($db,'SELECT student_reference FROM pending_student_references WHERE parent_id=?',[$actor])->fetchColumn();
     ui_card_start(['title'=>'Ask to link another child']);
+    $reviewCount = (int)school_query($db,"SELECT COUNT(*) FROM parent_link_requests WHERE parentID=? AND status='pending'",[$actor])->fetchColumn();
+    if ($reviewCount > 0) {
+        echo '<p>A matched request is waiting for Principal review. Access begins only after approval.</p>';
+    }
     if ($pending !== false) {
         echo '<p>Request recorded. The school must verify the relationship.</p>';
     } else {

@@ -22,6 +22,17 @@ $title = $grades ? 'Grades' : ($schedule ? 'Schedule' : 'Attendance');
 if ($grades) {
     require_once __DIR__ . '/grade_work.php';
 }
+$week = new DateTimeImmutable('monday this week');
+$invalidWeek = false;
+if ($schedule && isset($_GET['week'])) {
+    $requested = is_string($_GET['week']) ? $_GET['week'] : '';
+    $chosen = preg_match('/^\d{4}-\d{2}-\d{2}$/D',$requested) ? DateTimeImmutable::createFromFormat('!Y-m-d',$requested) : false;
+    if (!$chosen || $chosen->format('Y-m-d') !== $requested) {
+        $invalidWeek = true;
+    } else {
+        $week = $chosen->modify('monday this week');
+    }
+}
 $rows = [];
 $failure = null;
 $student = isset($_GET['child']) ? auth_positive_id($_GET['child']) : ($role===ROLE_STUDENT ? $viewer['userID'] : null);
@@ -35,7 +46,8 @@ try {
             $scope = family_record_scope($database,$actor,$role,$student,$epoch);
             return grade_published_for_student($database,$student,null,$scope['school']);
         })
-        : family_lesson_releases($database,$actor,$role,$student,$epoch,$schedule ? 'timetable' : 'attendance');
+        : family_lesson_releases($database,$actor,$role,$student,$epoch,$schedule ? 'timetable' : 'attendance',
+            $schedule ? $week->format('Y-m-d') : null,$schedule ? $week->modify('+6 days')->format('Y-m-d') : null);
     if (!$grades && !$schedule) {
         $rows = array_merge($rows,family_released_attendance($database,$actor,$role,$student,$epoch));
         usort($rows,static fn(array $a,array $b): int => $b['date'] <=> $a['date']);
@@ -67,6 +79,17 @@ shell_start([
     ]))]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
+if ($schedule && $failure === null) {
+    $scheduleUrl = bs2_url('portal/v2/'.$portal.'/schedule.php').$query;
+    $weekQuery = $query ? '&week=' : '?week=';
+    echo '<nav aria-label="Schedule week"><p>'.bs2_e($week->format('M j').' ? '.$week->modify('+6 days')->format('M j, Y')).'</p>';
+    ui_link_button(['label'=>'Previous week','href'=>$scheduleUrl.$weekQuery.$week->modify('-7 days')->format('Y-m-d'),'variant'=>'secondary']);
+    ui_link_button(['label'=>'Next week','href'=>$scheduleUrl.$weekQuery.$week->modify('+7 days')->format('Y-m-d'),'variant'=>'secondary']);
+    echo '</nav>';
+    if ($invalidWeek) {
+        ui_alert(['kind'=>'info','title'=>'Showing the current week','text'=>'The requested week could not be read.']);
+    }
+}
 if ($failure !== null) {
     shell_state(['kind'=>$failure,'title'=>$title.' unavailable','text'=>'Choose a verified account and try again.']);
 } elseif (!$rows) {
@@ -81,7 +104,7 @@ if ($failure !== null) {
     echo '</tbody></table></section>';
 } elseif ($schedule) {
     echo '<ul>';
-    foreach ($rows as $row) {
+    foreach (array_reverse($rows) as $row) {
         $time = (new DateTimeImmutable($row['starts_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($row['timezone']));
         echo '<li>'.bs2_e($time->format('D, M j ? g:i a').' ? '.$row['period'].' ? '.$row['lesson']).'</li>';
     }
