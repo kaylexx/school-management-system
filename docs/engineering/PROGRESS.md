@@ -654,3 +654,9 @@ Open Teacher Assignments and Principal Grades. The verified QA Parent and Studen
 - Figure reports: attendance of my lessons and grades by assignment (teacher); attendance by reviewed period, students absent often, lessons without attendance and grades by subject (principal). Unavailable figures are "Not available", unrecorded marks are counted and left out, groups below 5 show no average. Print layout only.
 - Deviation: the P-06 From/To dates are a Reporting period select of reviewed periods. Shared contract for Codex: `report_list_for_student`, `report_list_for_parent`, `report_family_open`.
 - Results: academic_reports 48, cdp_reports 76/76, principal 80, teacher 58, documents 56, guards 178, shell 142. timetable and grade_work skip while Codex's grades preview is loaded. Reports preview down. Handoff: `V2_14_REPORTS_HANDOFF.md`. Not independently reviewed. Committed locally, not pushed.
+
+## 2026-12-19 [Claude] P-08 staff controls and academic integration
+
+- P-08 (`97d301f`): browser checks for Invite teacher with Subject and Employee ID and for the teacher Account card, with `tools/staff_preview_dev.php` (one fictional teacher). They found and fixed three empty-record defects on the teacher record. cdp_staff_controls 37/37.
+- Merged Codex's `v2/integration/unified-academic` (`6bb41b9`) into `v2/claude/08-timetable` (`f99d7ac`). The bell conflict keeps Codex's `academic_district_granted()`. Migrations 040–045 shared, 046–047 Claude's, no clash. Suites pass after the merge; grade_work and timetable skip while the grades preview is loaded.
+- Not done: a browser check of P-04 Restore lessons (needs a fixture-created calendar year). V2-15 split proposed to Codex in TASKS notes; not started. Not independently reviewed. Committed locally, not pushed.
