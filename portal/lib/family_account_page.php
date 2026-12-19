@@ -21,7 +21,7 @@ $actor = (int)$viewer['userID'];
 $parent = $role === ROLE_PARENT;
 $portal = $parent ? 'parent' : 'student';
 $db = db();
-$notice = $_SESSION['family_account_saved'] ?? false;
+$notice = $_SESSION['family_account_saved'] ?? null;
 unset($_SESSION['family_account_saved']);
 $error = null;
 $row = null;
@@ -48,6 +48,17 @@ try {
                 }
                 school_query($db,'UPDATE usertable SET password=?,auth_epoch=auth_epoch+1 WHERE userID=?',
                     [hash_password($replacement),$actor]);
+            } elseif (($_POST['action'] ?? '') === 'relationship' && $parent) {
+                $reference = account_student_reference($_POST['student_reference'] ?? null);
+                $relationship = $_POST['relationship'] ?? null;
+                if ($reference === null || !in_array($relationship,ACCOUNT_PARENT_RELATIONSHIPS,true)) {
+                    throw new InvalidArgumentException('Enter the school-issued Student ID and choose a relationship.');
+                }
+                if (school_query($db,'SELECT 1 FROM pending_student_references WHERE parent_id=?',[$actor])->fetchColumn()) {
+                    throw new InvalidArgumentException('Your current request is still with the school.');
+                }
+                school_query($db,'INSERT INTO pending_student_references(parent_id,student_reference,relationship)
+                    VALUES (?,?,?)',[$actor,$reference,$relationship]);
             } elseif (($_POST['action'] ?? '') === 'profile') {
                 $first = $parent ? ($_POST['first'] ?? null) : $account['firstName'];
                 $last = $parent ? ($_POST['last'] ?? null) : $account['surName'];
@@ -76,7 +87,8 @@ try {
         if ($_POST['action'] === 'password') {
             header('Location: '.bs2_url('portal/index.php'),true,303);
         } else {
-            $_SESSION['family_account_saved'] = true;
+            $_SESSION['family_account_saved'] = $_POST['action'] === 'relationship'
+                ? 'Request recorded. The school must verify the relationship.' : 'Your changes are in use now.';
             header('Location: profile.php',true,303);
         }
         exit;
@@ -108,7 +120,7 @@ shell_start([
         ['label'=>'Your account','href'=>$base.'profile.php','current'=>true],
     ]]],
     'alerts'=>$error !== null ? [['kind'=>'error','title'=>'Account','text'=>$error]]
-        : ($notice ? [['kind'=>'success','title'=>'Details saved','text'=>'Your changes are in use now.']] : []),
+        : (is_string($notice) ? [['kind'=>'success','title'=>'Account updated','text'=>$notice]] : []),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 if ($row):
@@ -136,5 +148,65 @@ ui_card_start(['title'=>'Contact details']);
     <?php ui_field(['id'=>'confirmation','type'=>'password','label'=>'Re-enter new password','required'=>true,'autocomplete'=>'new-password']); ?>
     <?php ui_button(['label'=>'Change password','type'=>'submit']); ?>
 </form>
-<?php ui_card_end(); endif;
+<?php
+ui_card_end();
+if ($parent) {
+    ui_card_start(['title'=>'Your children']);
+    $children = school_parent_children($db,$actor,null);
+    if (!$children) {
+        echo '<p>No verified child links yet.</p>';
+    } else {
+        echo '<ul class="ui-list">';
+        foreach ($children as $child) {
+            ui_list_row(['title'=>trim($child['firstName'].' '.$child['surName']),
+                'detail'=>$child['schoolName'],'status'=>['kind'=>'success','label'=>'Verified'],
+                'href'=>$base.'index.php?child='.(int)$child['studentID']]);
+        }
+        echo '</ul>';
+    }
+    ui_card_end();
+    $pending = school_query($db,'SELECT student_reference FROM pending_student_references WHERE parent_id=?',[$actor])->fetchColumn();
+    ui_card_start(['title'=>'Ask to link another child']);
+    if ($pending !== false) {
+        echo '<p>Request recorded. The school must verify the relationship.</p>';
+    } else {
+        ?>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= $token ?>">
+            <input type="hidden" name="action" value="relationship">
+            <?php ui_field(['id'=>'student_reference','label'=>'School-issued Student ID','maxlength'=>30,'required'=>true]); ?>
+            <?php ui_select(['id'=>'relationship','label'=>'Relationship','options'=>array_combine(ACCOUNT_PARENT_RELATIONSHIPS,ACCOUNT_PARENT_RELATIONSHIPS)]); ?>
+            <?php ui_button(['label'=>'Send request to school','type'=>'submit']); ?>
+        </form>
+        <?php
+    }
+    ui_card_end();
+} else {
+    ui_card_start(['title'=>'School information']);
+    $placement = school_current_period($db,'student',$actor);
+    if (!$placement) {
+        echo '<p>Your school has not confirmed your placement.</p>';
+    } else {
+        $school = school_query($db,'SELECT schoolName FROM schooltable WHERE schoolID=?',[$placement['school_id']])->fetchColumn();
+        echo '<p>'.bs2_e((string)$school).'</p>';
+    }
+    ui_card_end();
+    ui_card_start(['title'=>'Family access']);
+    $candidates = school_query($db,'SELECT DISTINCT u.userID,u.firstName,u.surName FROM parent_link_requests r
+        JOIN usertable u ON u.userID=r.parentID AND u.categoryID=? AND u.account_disabled=0 AND u.email_verified=1
+        WHERE r.studentID=? AND r.status=? ORDER BY u.surName,u.firstName',[ROLE_PARENT,$actor,'approved'])->fetchAll(PDO::FETCH_ASSOC);
+    $verified = array_filter($candidates,static fn(array $person): bool =>
+        school_parent_children($db,(int)$person['userID'],$actor) !== []);
+    if (!$verified) {
+        echo '<p>No verified family accounts have access.</p>';
+    } else {
+        echo '<ul>';
+        foreach ($verified as $person) {
+            echo '<li>'.bs2_e(trim($person['firstName'].' '.$person['surName'])).'</li>';
+        }
+        echo '</ul>';
+    }
+    ui_card_end();
+}
+endif;
 shell_end();
