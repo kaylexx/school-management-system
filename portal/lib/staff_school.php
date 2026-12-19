@@ -75,6 +75,43 @@ function confirm_teacher_school_membership(PDO $db, int $actor, int $school, int
     });
 }
 
+/** End an existing verified period without changing its historical authority. */
+function end_teacher_school_membership(PDO $db, int $actor, int $school, int $teacher, int $membership,
+    string $end, string $reference): void
+{
+    academic_date(['end'=>$end],'end');
+    if ($end <= date('Y-m-d')) {
+        throw new InvalidArgumentException('The membership can end tomorrow or later.');
+    }
+    $reference = academic_approval_reference(['approval'=>$reference]);
+    school_transaction($db,[$actor,$teacher],static function () use ($db,$actor,$school,$teacher,$membership,$end,$reference): void {
+        $grant = academic_scope($db,$actor,$school,true);
+        if (!$grant) {
+            throw new SchoolScopeDenied();
+        }
+        $scope = school_query($db,'SELECT scope_id FROM organization_school_scope WHERE current_school_id=? AND organization_id=? FOR UPDATE',
+            [$school,$grant['organization_id']])->fetchColumn();
+        $period = $scope ? school_query($db,'SELECT starts_on,ends_before FROM verified_staff_school
+            WHERE membership_id=? AND teacher_id=? AND scope_id=? AND revoked_at IS NULL FOR UPDATE',
+            [$membership,$teacher,$scope])->fetch(PDO::FETCH_ASSOC) : false;
+        if (!$period) {
+            throw new SchoolScopeDenied();
+        }
+        if ($end <= $period['starts_on'] || ($period['ends_before'] !== null && $end >= $period['ends_before'])) {
+            throw new SchoolStateConflict('Choose a date after the start that shortens this membership.');
+        }
+        if (school_query($db,'SELECT 1 FROM teacher_assignment WHERE school_id=? AND teacher_id=?
+            AND (last_day IS NULL OR last_day>=?) LIMIT 1',[$school,$teacher,$end])->fetchColumn()
+            || school_query($db,'SELECT 1 FROM verified_class_session WHERE scope_id=? AND teacher_id=?
+                AND school_day>=? AND revoked_at IS NULL LIMIT 1',[$scope,$teacher,$end])->fetchColumn()) {
+            throw new SchoolStateConflict('Resolve teaching assignments and scheduled lessons before shortening this membership.');
+        }
+        school_query($db,'UPDATE verified_staff_school SET ends_before=? WHERE membership_id=?',[$end,$membership]);
+        academic_audit($db,(int)$grant['organization_id'],$school,$actor,'staff-membership-end',$membership,
+            ['teacher_id'=>$teacher,'old_end'=>$period['ends_before'],'ends_before'=>$end,'evidence_ref'=>$reference]);
+    });
+}
+
 function teacher_has_future_lesson_outside_schools(PDO $db, int $teacher, array $schools): bool
 {
     if (!$schools) return true;

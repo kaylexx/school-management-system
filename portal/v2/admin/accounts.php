@@ -68,13 +68,20 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-refe
         $error = 'The reference could not be matched.';
         error_log('[admin accounts] Student reference reconciliation failed.');
     }
-} else if ($method === 'POST' && in_array($_POST['action'] ?? null,['confirm-membership','decline-teacher-request'],true)) {
+} else if ($method === 'POST' && in_array($_POST['action'] ?? null,['confirm-membership','end-membership','decline-teacher-request'],true)) {
     $action = $_POST['action'];
     try {
         if ($view !== 'users' || !$scope || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
             throw new SchoolScopeDenied();
         }
-        if ($action === 'confirm-membership') {
+        if ($action === 'end-membership') {
+            $membership = auth_positive_id($_POST['membership'] ?? null);
+            if (!$account || !$membership) {
+                throw new SchoolScopeDenied();
+            }
+            end_teacher_school_membership($db,$actor,(int)$school,$account,$membership,academic_date($_POST,'end'),academic_approval_reference($_POST));
+            $_SESSION['admin_account_notice'] = 'Verified Teacher school membership end saved.';
+        } elseif ($action === 'confirm-membership') {
             $teacher = auth_positive_id($_POST['teacher'] ?? null);
             $start = academic_date($_POST,'start');
             $end = ($_POST['end'] ?? '') === '' ? null : academic_date($_POST,'end');
@@ -336,6 +343,24 @@ shell_start([
     <?php } else { ?>
       <p><?= bs2_e($schools[$school]) ?> has an active Principal with a verified assignment.</p>
     <?php } ?>
+    <?php
+    try {
+        $attention = array_slice(teacher_invitation_pending($db,$actor,(int)$school),0,3);
+        if ($attention) {
+            echo '<h3>Teacher invitation requests</h3><ul>';
+            foreach ($attention as $request) {
+                echo '<li>'.bs2_e(trim($request['first_name'].' '.$request['last_name'])).' ? Pending district review</li>';
+            }
+            echo '</ul>';
+            ui_link_button(['href'=>$base.'?view=users'.$schoolQuery.'&invite=1','label'=>'Review invitation requests','variant'=>'secondary']);
+        } elseif ($activePrincipalCount !== null && $activePrincipalCount > 0) {
+            echo '<p>No teacher invitation requests need review.</p>';
+        }
+    } catch (Throwable) {
+        echo '<p>Teacher invitation requests could not be loaded.</p>';
+        error_log('[Administrator dashboard] Invitation queue unavailable.');
+    }
+    ?>
 </section>
 <section class="academic-panel">
     <h3>School workflows</h3>
@@ -344,6 +369,7 @@ shell_start([
       <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=schools' . $schoolQuery)) ?>">School settings and grading scales</a></li>
       <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=years' . $schoolQuery)) ?>">School years and terms</a></li>
       <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=classes' . $schoolQuery)) ?>">Grades and classes</a></li>
+      <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/reports.php?school='.(int)$school)) ?>">District publication activity</a></li>
     </ul>
   </section>
 <?php } else { ?>
@@ -478,7 +504,7 @@ shell_start([
           </section>
         <?php } ?>
         <?php if ((int)$row['categoryID'] === ROLE_TEACHER) {
-            $membership = school_query($db,'SELECT m.starts_on,m.ends_before,m.revoked_at
+            $membership = school_query($db,'SELECT m.membership_id,m.starts_on,m.ends_before,m.revoked_at
                 FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
                 JOIN active_verified_school_grant g ON g.school_id=s.school_id
                 WHERE m.teacher_id=? AND s.current_school_id=? AND g.administrator_id=?
@@ -490,7 +516,21 @@ shell_start([
                 <ul><?php foreach ($membership as $period): ?>
                     <li><?= bs2_e($period['starts_on']) ?>
                         <?= $period['ends_before'] !== null ? ' to before '.bs2_e($period['ends_before']) : '' ?>
-                        <?= $period['revoked_at'] !== null ? ' ? Revoked' : '' ?></li>
+                        <?= $period['revoked_at'] !== null ? ' ? Revoked' : '' ?>
+                        <?php if ($period['revoked_at'] === null && ($period['ends_before'] === null || $period['ends_before'] > date('Y-m-d',strtotime('tomorrow')))): ?>
+                            <details>
+                                <summary>End membership</summary>
+                                <form method="post" action="<?= bs2_e($url.'&account='.$target) ?>">
+                                    <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+                                    <input type="hidden" name="action" value="end-membership">
+                                    <input type="hidden" name="membership" value="<?= (int)$period['membership_id'] ?>">
+                                    <label>Ends before <input name="end" type="date" required></label>
+                                    <label>Staffing evidence reference <input name="approval" maxlength="96" required></label>
+                                    <?php ui_button(['label'=>'Save membership end','type'=>'submit','variant'=>'secondary']); ?>
+                                </form>
+                            </details>
+                        <?php endif; ?>
+                    </li>
                 <?php endforeach; ?></ul>
             </section>
         <?php } ?>

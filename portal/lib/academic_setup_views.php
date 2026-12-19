@@ -247,17 +247,54 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
 function academic_classes_view(PDO $db, int $org, int $school, array $years, bool $district, string $url): void
 {
     $grades = school_query($db, 'SELECT grade_id,grade_name,display_order FROM academic_grade WHERE organization_id=? ORDER BY display_order', [$org])->fetchAll(PDO::FETCH_ASSOC);
-    $classes = school_query($db, 'SELECT c.*,g.grade_name,y.year_name,y.status FROM academic_class c
+    $classes = school_query($db, 'SELECT c.*,g.grade_name,y.year_name,y.status,y.begins,y.ends FROM academic_class c
         JOIN academic_grade g ON g.grade_id=c.grade_id JOIN academic_year y ON y.year_id=c.year_id
         WHERE c.school_id=? AND g.organization_id=? AND y.organization_id=? ORDER BY c.archived_at IS NOT NULL,y.begins DESC,g.display_order,c.class_name',
         [$school,$org,$org])->fetchAll(PDO::FETCH_ASSOC);
     echo '<section class="academic-panel"><h2>Grades</h2>';
     academic_table(['Grade','Order'],array_map(static fn(array $g):array=>[$g['grade_name'],$g['display_order']],$grades));
     echo '<h2>Classes</h2>';
-    academic_table(['Class','Grade','School year','Status'],array_map(static fn(array $c):array=>[
-        !$c['archived_at'] && $c['status']!=='closed' ? [$c['class_name'],$url.'&class='.$c['class_id']] : $c['class_name'],
-        $c['grade_name'],$c['year_name'],$c['archived_at'] ? 'Archived' : ($c['status']==='closed' ? 'Closed year' : 'Active'),
-    ],$classes));
+    $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']),0,60) : '';
+    $grade = auth_positive_id($_GET['grade_filter'] ?? null);
+    $yearFilter = auth_positive_id($_GET['year_filter'] ?? null);
+    $status = in_array($_GET['status_filter'] ?? null,['active','archived','closed'],true) ? $_GET['status_filter'] : '';
+    $classStatus = static fn(array $row): string => $row['archived_at'] ? 'archived' : ($row['status']==='closed' ? 'closed' : 'active');
+    $visible = array_filter($classes,static fn(array $row): bool =>
+        ($search==='' || mb_stripos($row['class_name'],$search)!==false)
+        && ($grade===null || (int)$row['grade_id']===$grade)
+        && ($yearFilter===null || (int)$row['year_id']===$yearFilter)
+        && ($status==='' || $classStatus($row)===$status));
+    echo '<form method="get" class="academic-toolbar"><input type="hidden" name="view" value="classes">'
+        .'<input type="hidden" name="school" value="'.$school.'">';
+    ui_field(['id'=>'q','label'=>'Class name','type'=>'search','value'=>$search,'maxlength'=>60]);
+    ui_select(['id'=>'grade_filter','label'=>'Grade','options'=>[''=>'All grades']+array_column($grades,'grade_name','grade_id'),'selected'=>$grade]);
+    ui_select(['id'=>'year_filter','label'=>'Year','options'=>[''=>'All years']+array_column($years,'year_name','year_id'),'selected'=>$yearFilter]);
+    ui_select(['id'=>'status_filter','label'=>'Status','options'=>[''=>'All statuses','active'=>'Active','archived'=>'Archived','closed'=>'Closed year'],'selected'=>$status]);
+    ui_button(['label'=>'Apply filters','type'=>'submit','variant'=>'secondary']);
+    ui_link_button(['label'=>'Clear filters','href'=>$url,'variant'=>'secondary']);
+    echo '</form>';
+    if ($visible === []) {
+        echo '<p>'.($classes === [] ? 'No classes in this school yet.' : 'No class matches. Clear the filters to see all classes.').'</p>';
+    } else {
+        require_once __DIR__.'/academic_enrollment.php';
+        $now = new DateTimeImmutable('now');
+        $day = $now->format('Y-m-d');
+        $data = [];
+        foreach ($visible as $class) {
+            $count = 'Not available';
+            if ($class['status'] === 'current' && !$class['archived_at'] && $day >= $class['begins'] && $day <= $class['ends']) {
+                try {
+                    $count = count(academic_class_roster_on($db,$school,(int)$class['class_id'],$day,$now));
+                } catch (SchoolStateConflict) {
+                    // Unreconciled enrollment is unknown, not zero.
+                }
+            }
+            $state = $classStatus($class);
+            $data[] = [$state==='active' ? [$class['class_name'],$url.'&class='.$class['class_id']] : $class['class_name'],
+                $class['grade_name'],$class['year_name'],$count,$state==='closed' ? 'Closed year' : ucfirst($state)];
+        }
+        academic_table(['Class','Grade','School year','Verified students','Status'],$data);
+    }
     echo '</section>';
     if ($district) {
         academic_form($url,$school,'grade-add','Add grade');
