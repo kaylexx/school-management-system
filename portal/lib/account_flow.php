@@ -6,7 +6,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/config.php';
 
 const ACCOUNT_PARENT_RELATIONSHIPS = ['Parent' => 'Parent', 'Guardian' => 'Guardian', 'Other' => 'Other'];
-const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff', 'academic-subject', 'academic-setup', 'admin-own-password', 'admin-account-status', 'admin-staff-invite', 'admin-contact-edit', 'teacher-invitation-request', 'district-documents'];
+const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff', 'academic-subject', 'academic-setup', 'admin-own-password', 'admin-account-status', 'admin-staff-invite', 'admin-contact-edit', 'teacher-invitation-request', 'district-documents', 'family-account'];
 
 function account_csrf_token(string $action): string
 {
