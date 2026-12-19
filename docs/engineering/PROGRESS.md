@@ -731,3 +731,12 @@ This creates synthetic data from the seed, without copying the original or previ
 - Separate synthetic schema creation still returns MariaDB 1044. The prior scoped DBA grant instructions remain current. No migrations were added.
 
 Unfinished cross-role dependencies include V2-15 preferences and messaging, Principal publication controls, early assignment visibility where there is no release contract, and an authoritative designation for the optional class teacher. Full district analytics and remaining Administrator design states are still open. The [coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) distinguishes implementation from independent and visual acceptance.
+
+
+### Administrator-only completion checkpoint
+
+The five partial Administrator screens were compared with frozen Figma references, including separate mobile frames for Documents and Grading scale. The Administrator navigation now uses shared shell groups. Dashboard and District reports use deduplicated verified account and school counts. School search, contact dialogs, structured grading scales, class dialogs, document filters and Rules use the existing domain services.
+
+Synthetic browser verification covered the document draft, edit, release and audited withdrawal path. The grading-band parser accepted valid rows and rejected duplicate thresholds. The district reporting role boundary remains restricted to verified full-district grants. No schema migration was added. A-02, A-03 and A-06 retain institutional and service dependencies recorded in the coverage inventory. No separate visual or independent acceptance is recorded.
+
+The configured MariaDB account still returns 1044 for regression schema creation. The owner was asked for the scoped DBA grant. Claude's worktrees and the Parent, Student, Principal and Teacher portals were untouched.
