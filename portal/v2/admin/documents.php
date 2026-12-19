@@ -44,8 +44,8 @@ try {
                 document_create($db,$district,$input,document_upload($_FILES['file'] ?? null,$rules));
             } else {
                 $id = auth_positive_id($_POST['document'] ?? null);
-                $revision = auth_positive_id($_POST['revision'] ?? null);
-                if (!$id || !$revision) {
+                $revision = filter_var($_POST['revision'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+                if ($id === null || $revision === false) {
                     throw new InvalidArgumentException('Choose a valid document revision.');
                 }
                 $upload = $_FILES['file'] ?? null;
@@ -70,8 +70,8 @@ try {
 
         } elseif (in_array($action,['release','withdraw','replace','new-version'],true)) {
             $id = auth_positive_id($_POST['document'] ?? null);
-            $revision = auth_positive_id($_POST['revision'] ?? null);
-            if ($id === null || $revision === null) {
+            $revision = filter_var($_POST['revision'] ?? null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+            if ($id === null || $revision === false) {
                 throw new InvalidArgumentException('Choose a valid document revision.');
             }
             if ($action === 'release') {
