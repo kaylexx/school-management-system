@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
@@ -29,6 +29,8 @@ const PRINCIPAL_PAGES = [
     'administration' => 'portal/v2/principal/administration.php',
     'grades' => 'portal/v2/principal/grades.php',
     'grade' => 'portal/v2/principal/grade.php',
+    'documents' => 'portal/v2/principal/documents.php',
+    'document' => 'portal/v2/principal/document.php',
     'account' => 'portal/v2/principal/account.php',
 ];
 
@@ -145,11 +147,11 @@ function principal_nav(string $current): array
     $item = static fn(string $key, string $label, string $icon): array => [
         'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon,
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
-            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade'),
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document'),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart'), $item('documents', 'Documents', 'book')]],
         ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'), $item('administration', 'Administration', 'settings')]],
     ];
 }
@@ -183,9 +185,13 @@ function principal_page_start(array $context, string $title, string $current, ar
     ]);
 }
 
-function principal_page_end(): void
+/** $scripts: extra files under public/assets/bs2/js, loaded after the shared portal behaviours. */
+function principal_page_end(array $scripts = []): void
 {
     echo '<script src="' . bs2_e(bs2_asset('js/bs2-portal.js')) . '" defer></script>';
+    foreach ($scripts as $script) {
+        echo '<script src="' . bs2_e(bs2_asset('js/' . $script)) . '" defer></script>';
+    }
     shell_end();
 }
 

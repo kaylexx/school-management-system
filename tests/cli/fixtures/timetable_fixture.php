@@ -29,6 +29,8 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
     }
     $f = ['year' => $year, 'school' => $school, 'tag' => $tag, 'grade' => null, 'classes' => [], 'subjects' => [], 'periods' => [],
         'rooms' => [], 'placements' => [], 'enrollments' => [], 'intake' => [], 'audit_floor' => 0, 'memberships' => [], 'schedule_floor' => 0, 'schedule' => null];
+    // A failure part-way (for example a clash with a loaded preview) removes what was made so far.
+    try {
     $f['schedule_floor'] = (int) $db->query('SELECT COALESCE(MAX(schedule_id),0) FROM bell_schedule')->fetchColumn();
     $f['audit_floor'] = (int) $db->query('SELECT COALESCE(MAX(audit_id),0) FROM timetable_audit')->fetchColumn();
     $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
@@ -91,7 +93,7 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
     // One reviewed lesson per teacher, a year ahead at night, so each is a teacher of the school.
     $first = array_key_first($placements);
     foreach (array_values($teachers) as $i => $teacher) {
-        $start = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+400 days')->setTime(4 + $i, 0);
+        $start = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+' . (400 + crc32($tag) % 300) . ' days')->setTime(4 + $i, 0);
         $f['intake'][] = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $teacher, 'class_ref' => 'qa-link-' . $tag . '-' . $i,
             'subject_ref' => 'qa-link', 'lesson_label' => 'Fictional link lesson', 'period_label' => 'Link', 'timezone' => date_default_timezone_get(),
             'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $start->modify('+30 minutes')->format('Y-m-d\TH:i:s\Z'),
@@ -108,7 +110,21 @@ function bs2_fixture_timetable(PDO $db, int $school, int $principal, array $teac
             $f['memberships'][] = confirm_teacher_school_membership($db, $admin, $school, (int) $teacher, $today, null, 'qa-staff:' . $tag);
         }
     }
+    } catch (Throwable $e) {
+        bs2_fixture_timetable_drop($db, $f);
+        throw $e;
+    }
     return $f;
+}
+
+/**
+ * The tag of fixture data that a preview loaded into the shared dev database (from any worktree), or null.
+ * Tests that read whole-school state (bell periods in force, the review queue) skip while one is loaded.
+ */
+function bs2_fixture_loaded_preview(PDO $db): ?string
+{
+    $ref = $db->query("SELECT approval_ref FROM bell_schedule WHERE approval_ref LIKE 'qa-bell:%' AND cancelled_at IS NULL ORDER BY schedule_id LIMIT 1")->fetchColumn();
+    return $ref === false ? null : substr((string) $ref, 8);
 }
 
 /** Remove a timetable fixture and every lesson, mark, correction and timetable row made from it. */

@@ -27,6 +27,10 @@ if (is_file(app_root() . '/storage/dev/timetable-preview.json')) {
     fwrite(STDERR, 'Preview data is loaded: run tools/timetable_preview_dev.php down first.' . PHP_EOL);
     exit(1);
 }
+if (($loaded = bs2_fixture_loaded_preview($db)) !== null) {
+    echo "SKIP preview data '$loaded' is loaded in the shared dev database (possibly from another worktree); its bell periods and review queue would change the results.\n";
+    exit(0);
+}
 $passed = 0;
 $check = static function (bool $ok, string $label) use (&$passed): void {
     echo ($ok ? 'PASS ' : 'FAIL ') . $label . PHP_EOL;

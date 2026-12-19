@@ -1,0 +1,471 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "T-11 lists the 4 documents the teacher prepared",
+      "ok": true,
+      "detail": "{\"Lab safety rules\":\"51\",\"Science project: instructions\":\"50\",\"Reading list, spring\":\"49\",\"Forces and motion: worksheet\":\"48\"}"
+    },
+    {
+      "name": "T-11 statuses: Waiting for review, Returned, Draft, Released",
+      "ok": true,
+      "detail": "Waiting for review, Returned, Draft, Released"
+    },
+    {
+      "name": "the draft without a choice says Not chosen yet",
+      "ok": true
+    },
+    {
+      "name": "the Documents menu entry is current, under My classes",
+      "ok": true
+    },
+    {
+      "name": "T-11 at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "T-11 at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11 at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "T-11 at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-add at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "T-11-add at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-add at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "T-11-add at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-returned at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Science project: instructions\"]}"
+    },
+    {
+      "name": "T-11-returned at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-returned at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Science project: instructions\"]}"
+    },
+    {
+      "name": "T-11-returned at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-review at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "T-11-review at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11-review at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "T-11-review at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "T-11 status filter: returned only",
+      "ok": true
+    },
+    {
+      "name": "T-11 search without a match shows No document matches",
+      "ok": true
+    },
+    {
+      "name": "Who can see it is a radio group with nothing chosen",
+      "ok": true
+    },
+    {
+      "name": "sending an empty panel: 422 and an error summary naming the fields",
+      "ok": true,
+      "detail": "Check 5 fields Title, Type, File, Class, and Who can see it."
+    },
+    {
+      "name": "the chosen file name is announced beside the field",
+      "ok": true
+    },
+    {
+      "name": "a text file with a .pdf ending is refused: This type of file is not allowed",
+      "ok": true
+    },
+    {
+      "name": "Add document and Send for review: the document page says who reviews it",
+      "ok": true,
+      "detail": "Sent to Fictional Principal for review Students and parents cannot see it yet."
+    },
+    {
+      "name": "returned document: the reason, Change and Send for review",
+      "ok": true
+    },
+    {
+      "name": "changing a returned document and sending it makes version 2",
+      "ok": true
+    },
+    {
+      "name": "Take back: a draft again",
+      "ok": true
+    },
+    {
+      "name": "Send for review again from the document page",
+      "ok": true
+    },
+    {
+      "name": "the file is sent through PHP: PDF, attachment, nosniff, no-store",
+      "ok": true,
+      "detail": "{\"status\":200,\"type\":\"application/pdf\",\"disposition\":\"attachment; filename=\\\"lab-safety.pdf\\\"; filename*=UTF-8''lab-safety.pdf\",\"nosniff\":\"nosniff\",\"cache\":\"private, no-store, max-age=0\",\"start\":\"%PDF-\"}"
+    },
+    {
+      "name": "the storage folder is not listed by the web server",
+      "ok": true,
+      "detail": "{\"status\":404,\"type\":\"text/html; charset=UTF-8\",\"disposition\":null,\"nosniff\":null,\"cache\":null,\"start\":\"<!doc\"}"
+    },
+    {
+      "name": "a guessed document address: 404 You cannot open this document",
+      "ok": true
+    },
+    {
+      "name": "a guessed file address: 404 as well",
+      "ok": true
+    },
+    {
+      "name": "P-12 To review lists the sent documents, not the drafts",
+      "ok": true,
+      "detail": "[\"Lab safety rules\",\"Science project: instructions\",\"Magnets: worksheet\",\"Geometry: practice set\"]"
+    },
+    {
+      "name": "a teacher cannot open another teacher's document",
+      "ok": true
+    },
+    {
+      "name": "From the district lists the district calendar",
+      "ok": true,
+      "detail": "[\"District calendar 2026-27\"]"
+    },
+    {
+      "name": "P-12-review at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-review at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-review at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-review at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-school at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-school at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-school at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-school at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-district at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-district at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-district at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-district at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-add at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-add at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-add at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Documents\"]}"
+    },
+    {
+      "name": "P-12-add at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-document at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "P-12-document at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-document at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "P-12-document at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-release at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "P-12-release at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-12-release at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":[\"Lab safety rules\"]}"
+    },
+    {
+      "name": "P-12-release at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "Who will see it: 8 students of Class 8C, 4 parents, 4 without an approved link",
+      "ok": true,
+      "detail": "Who will see it Counted now. Access is checked again whenever somebody opens it Students of Class 8C 8 Parents with an approved link 4 4 students have no approved family link Their parents do not see the document until a link is approved. Change who can see it"
+    },
+    {
+      "name": "the release dialog starts at its title and names the people",
+      "ok": true
+    },
+    {
+      "name": "Release: \"Lab safety rules is released. 8 students and 4 parents can open it now.\"",
+      "ok": true,
+      "detail": "Lab safety rules is released. 8 students and 4 parents can open it now."
+    },
+    {
+      "name": "released: read only for the teacher",
+      "ok": true
+    },
+    {
+      "name": "two people at once: the second decision gets Already decided and the current status",
+      "ok": true,
+      "detail": "{\"other\":303,\"a\":\"Already decided This document was returned at 2:22 PM. It is with the teacher again.\"}"
+    },
+    {
+      "name": "the returned teacher document is no longer the principal's to open",
+      "ok": true
+    },
+    {
+      "name": "returning without a reason: 422 with a field error",
+      "ok": true
+    },
+    {
+      "name": "return with a reason goes back to Documents with a notice",
+      "ok": true
+    },
+    {
+      "name": "the withdraw dialog says who loses access",
+      "ok": true
+    },
+    {
+      "name": "Withdraw: access stops, the record stays",
+      "ok": true
+    },
+    {
+      "name": "Replace the file: version 2 is the one people open",
+      "ok": true
+    },
+    {
+      "name": "a withdrawn document comes back only as a new version: a draft with the panel open",
+      "ok": true
+    },
+    {
+      "name": "Families of chosen students: only parents is chosen and fixed",
+      "ok": true
+    },
+    {
+      "name": "Release from the panel opens the one confirmation with the number of parents",
+      "ok": true,
+      "detail": "For Families of 1 student Who can see it 0 parents"
+    },
+    {
+      "name": "a district document is read only for the principal",
+      "ok": true
+    },
+    {
+      "name": "a teacher cannot open P-12",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "T-11",
+      "width": 1440,
+      "file": "T-11-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-11",
+      "width": 390,
+      "file": "T-11-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-add",
+      "width": 1440,
+      "file": "T-11-add-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-add",
+      "width": 390,
+      "file": "T-11-add-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-returned",
+      "width": 1440,
+      "file": "T-11-returned-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-returned",
+      "width": 390,
+      "file": "T-11-returned-390.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-review",
+      "width": 1440,
+      "file": "T-11-review-1440.png",
+      "status": 200
+    },
+    {
+      "name": "T-11-review",
+      "width": 390,
+      "file": "T-11-review-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-review",
+      "width": 1440,
+      "file": "P-12-review-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-review",
+      "width": 390,
+      "file": "P-12-review-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-school",
+      "width": 1440,
+      "file": "P-12-school-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-school",
+      "width": 390,
+      "file": "P-12-school-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-district",
+      "width": 1440,
+      "file": "P-12-district-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-district",
+      "width": 390,
+      "file": "P-12-district-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-add",
+      "width": 1440,
+      "file": "P-12-add-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-add",
+      "width": 390,
+      "file": "P-12-add-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-document",
+      "width": 1440,
+      "file": "P-12-document-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-document",
+      "width": 390,
+      "file": "P-12-document-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-release",
+      "width": 1440,
+      "file": "P-12-release-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-12-release",
+      "width": 390,
+      "file": "P-12-release-390.png",
+      "status": 200
+    }
+  ]
+}
