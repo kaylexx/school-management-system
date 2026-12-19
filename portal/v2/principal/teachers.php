@@ -14,6 +14,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_directory.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/teacher_invitation_request.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/staff_recovery.php';
 
 principal_precheck();
 $context = principal_context(require_role(ROLE_PRINCIPAL));
@@ -36,14 +37,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $inviteForm[$key] = is_string($_POST[$key] ?? null) ? mb_substr($_POST[$key], 0, 254, 'UTF-8') : '';
     }
     try {
-        $subjectId = $inviteForm['subject'] === '' ? null : auth_positive_id($inviteForm['subject']);
-        if ($inviteForm['subject'] !== '' && $subjectId === null) {
-            throw new InvalidArgumentException('Choose a subject from the list.');
+        if (!recovery_budget($context['db'],'teacher-invitation-request:' . (int)$context['viewer']['userID'],20)) {
+            http_response_code(429);
+            $inviteError = 'Too many requests. Try again later.';
+        } else {
+            $subjectId = $inviteForm['subject'] === '' ? null : auth_positive_id($inviteForm['subject']);
+            if ($inviteForm['subject'] !== '' && $subjectId === null) {
+                throw new InvalidArgumentException('Choose a subject from the list.');
+            }
+            teacher_invitation_request($context['db'], (int) $context['viewer']['userID'], $inviteForm['first'], $inviteForm['last'], $inviteForm['email'],
+                (int) ($_SESSION['auth_epoch'] ?? -1), $subjectId, trim($inviteForm['employee']) === '' ? null : $inviteForm['employee']);
+            principal_redirect(principal_url('teachers') . '#invitations-title', 'Invitation requested for ' . trim($inviteForm['first']) . ' ' . trim($inviteForm['last'])
+                . '. The district office checks it and sends it; its state is shown below.');
         }
-        teacher_invitation_request($context['db'], (int) $context['viewer']['userID'], $inviteForm['first'], $inviteForm['last'], $inviteForm['email'],
-            (int) ($_SESSION['auth_epoch'] ?? -1), $subjectId, trim($inviteForm['employee']) === '' ? null : $inviteForm['employee']);
-        principal_redirect(principal_url('teachers') . '#invitations-title', 'Invitation requested for ' . trim($inviteForm['first']) . ' ' . trim($inviteForm['last'])
-            . '. The district office checks it and sends it; its state is shown below.');
     } catch (InvalidArgumentException $error) {
         http_response_code(422);
         $inviteError = $error->getMessage();
