@@ -19,6 +19,7 @@ $schools = array_column(academic_subject_schools($db,$actor),'schoolName','schoo
 $school = auth_positive_id($_GET['school'] ?? array_key_first($schools));
 $rows = [];
 $rules = null;
+$editing = null;
 $error = null;
 try {
     $scope = $school && isset($schools[$school]) ? academic_scope($db,$actor,$school) : null;
@@ -33,11 +34,38 @@ try {
             throw new SchoolScopeDenied();
         }
         $action = $_POST['action'] ?? '';
-        if ($action === 'create') {
+        if (in_array($action,['create','update'],true)) {
             $input = ['title'=>$_POST['title'] ?? null,'type'=>$_POST['type'] ?? null,'summary'=>$_POST['summary'] ?? '',
-                'visibility'=>$_POST['visibility'] ?? null,'audience'=>'district','schools_all'=>'1','grades_all'=>'1'];
-            $file = document_upload($_FILES['file'] ?? null,$rules);
-            document_create($db,$district,$input,$file);
+                'visibility'=>$_POST['visibility'] ?? null,'audience'=>'district','schools_all'=>$_POST['schools_all'] ?? '1','grades_all'=>$_POST['grades_all'] ?? '1',
+                'schools'=>$_POST['schools'] ?? [],'grades'=>$_POST['grades'] ?? []];
+            if ($action === 'create') {
+                document_create($db,$district,$input,document_upload($_FILES['file'] ?? null,$rules));
+            } else {
+                $id = auth_positive_id($_POST['document'] ?? null);
+                $revision = auth_positive_id($_POST['revision'] ?? null);
+                if (!$id || !$revision) {
+                    throw new InvalidArgumentException('Choose a valid document revision.');
+                }
+                $upload = $_FILES['file'] ?? null;
+                $file = is_array($upload) && ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE
+                    ? document_upload($upload,$rules) : null;
+                document_update($db,$district,$id,$revision,$input,$file);
+            }
+        } elseif ($action === 'rules') {
+            $files = [];
+            foreach (preg_split('/\R/',(string)($_POST['accepted_files'] ?? '')) as $line) {
+                if (trim($line) === '') {
+                    continue;
+                }
+                $parts = explode('=',trim($line),2);
+                if (count($parts) !== 2) {
+                    throw new InvalidArgumentException('Enter file types as mime=extensions.');
+                }
+                $files[trim($parts[0])] = preg_split('/\s*,\s*/',trim($parts[1]));
+            }
+            document_rules_save($db,$actor,$org,['types'=>$_POST['types'] ?? [],'file_types'=>$files,
+                'max_bytes'=>$_POST['max_bytes'] ?? null]);
+
         } elseif ($action === 'release' || $action === 'withdraw') {
             $id = auth_positive_id($_POST['document'] ?? null);
             $revision = auth_positive_id($_POST['revision'] ?? null);
@@ -55,6 +83,11 @@ try {
         header('Location: documents.php?school='.$school,true,303);
         exit;
     }
+    $rows = document_district_list($db,$district);
+    $edit = auth_positive_id($_GET['edit'] ?? null);
+    if ($edit !== null) {
+        $editing = document_staff_open($db,$district,$edit)['doc'];
+    }
 } catch (SchoolScopeDenied) {
     http_response_code(403);
     $error = 'A verified district grant is required.';
@@ -67,9 +100,6 @@ try {
     $error = 'District documents are temporarily unavailable.';
     $rules = null;
     error_log('[district documents] Request failed.');
-}
-if ($rules !== null) {
-    $rows = document_district_list($db,$district);
 }
 define('BS2_TEMPLATE',true);
 require dirname(__DIR__,3).'/templates/shell/app.php';
@@ -92,20 +122,44 @@ shell_start([
     <?php ui_button(['label'=>'Open district','type'=>'submit','variant'=>'secondary']); ?>
 </form>
 <?php if ($rules !== null): ?>
-<?php ui_card_start(['title'=>'Add a district-wide draft']); ?>
+<?php
+$districtSchools = school_query($db,'SELECT s.schoolID,s.schoolName FROM schooltable s
+    JOIN organization_school_scope o ON o.current_school_id=s.schoolID
+    WHERE o.organization_id=? AND o.confirmed_at<=UTC_TIMESTAMP(6) ORDER BY s.schoolName',[$org])->fetchAll(PDO::FETCH_KEY_PAIR);
+$grades = school_query($db,'SELECT grade_id,grade_name FROM academic_grade WHERE organization_id=? ORDER BY grade_name',[$org])->fetchAll(PDO::FETCH_KEY_PAIR);
+$selected = $editing['targets'] ?? [];
+ui_card_start(['title'=>$editing ? 'Edit district document' : 'Add a district document']);
+?>
 <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= $token ?>">
-    <input type="hidden" name="action" value="create">
-    <?php ui_field(['id'=>'title','label'=>'Title','required'=>true]); ?>
-    <?php ui_select(['id'=>'type','label'=>'Document type','options'=>array_map(static fn(array $type): string => $type['label'],$rules['types']),'required'=>true]); ?>
-    <?php ui_select(['id'=>'visibility','label'=>'Visibility','options'=>['both'=>'Parents and students','parents'=>'Parents','students'=>'Students']]); ?>
-    <?php ui_field(['id'=>'summary','label'=>'Summary']); ?>
-    <?php document_file_field($rules,null); ?>
-    <?php ui_button(['label'=>'Save draft','type'=>'submit']); ?>
+    <input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
+    <?php if ($editing): ?>
+        <input type="hidden" name="document" value="<?= (int)$editing['document_id'] ?>">
+        <input type="hidden" name="revision" value="<?= (int)$editing['revision'] ?>">
+    <?php endif; ?>
+    <?php ui_field(['id'=>'title','label'=>'Title','required'=>true,'value'=>$editing['title'] ?? '']); ?>
+    <?php ui_select(['id'=>'type','label'=>'Document type','options'=>array_map(static fn(array $type): string => $type['label'],$rules['types']),'selected'=>$editing['doc_type'] ?? null,'required'=>true]); ?>
+    <?php ui_select(['id'=>'visibility','label'=>'Visibility','options'=>['both'=>'Parents and students','parents'=>'Parents','students'=>'Students'],'selected'=>$editing['visibility'] ?? 'both']); ?>
+    <?php ui_field(['id'=>'summary','label'=>'Summary','value'=>$editing['summary'] ?? '']); ?>
+    <?php document_file_field($rules,$editing,'',$editing === null);
+    foreach (['schools'=>[$districtSchools,'school'],'grades'=>[$grades,'grade']] as $group=>[$choices,$kind]): ?>
+        <fieldset>
+            <legend><?= ucfirst($group) ?></legend>
+            <label><select name="<?= $group ?>_all" aria-label="<?= ucfirst($group) ?> audience">
+                <option value="1">All <?= $group ?></option>
+                <option value="0"<?= $editing && !(int)$editing['all_'.$group] ? ' selected' : '' ?>>Selected <?= $group ?></option>
+            </select></label>
+            <?php foreach ($choices as $id=>$name): ?>
+                <label><input type="checkbox" name="<?= $group ?>[]" value="<?= (int)$id ?>"<?= in_array((int)$id,array_map('intval',$selected[$kind] ?? []),true) ? ' checked' : '' ?>><?= bs2_e($name) ?></label>
+            <?php endforeach; ?>
+        </fieldset>
+    <?php endforeach; ?>
+    <?php ui_button(['label'=>$editing ? 'Save changes' : 'Save draft','type'=>'submit']); ?>
 </form>
 <?php ui_card_end(); ?>
 <?php foreach ($rows as $row): ?>
     <?php ui_card_start(['title'=>$row['title'],'sub'=>ucfirst($row['state'])]); ?>
+    <?php ui_link_button(['label'=>'Edit document','href'=>'documents.php?school='.$school.'&edit='.(int)$row['document_id']]); ?>
     <?php if (in_array($row['state'],['draft','released'],true)): ?>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= $token ?>">
@@ -124,5 +178,27 @@ shell_start([
     <?php endif; ?>
     <?php ui_card_end(); ?>
 <?php endforeach; ?>
+<details>
+    <summary>Document rules</summary>
+    <?php if ($rules['example']): ?><p>Example settings are in use.</p><?php endif; ?>
+    <form method="post">
+        <input type="hidden" name="csrf" value="<?= $token ?>">
+        <input type="hidden" name="action" value="rules">
+        <?php foreach ($rules['types'] as $key=>$type): ?>
+            <fieldset>
+                <legend><?= bs2_e($key) ?></legend>
+                <label>Name <input name="types[<?= bs2_e($key) ?>][label]" required maxlength="60" value="<?= bs2_e($type['label']) ?>"></label>
+                <label><input type="checkbox" name="types[<?= bs2_e($key) ?>][teacher]" value="1"<?= $type['teacher'] ? ' checked' : '' ?>> Teachers may prepare</label>
+            </fieldset>
+        <?php endforeach; ?>
+        <label>File types (one MIME type and its extensions per line)
+            <textarea name="accepted_files" required><?php foreach ($rules['file_types'] as $mime=>$types) {
+                echo bs2_e($mime.'='.implode(',',$types))."\n";
+            } ?></textarea>
+        </label>
+        <label>Maximum file size in bytes <input type="number" name="max_bytes" min="1024" max="41943040" required value="<?= (int)$rules['max_bytes'] ?>"></label>
+        <?php ui_button(['label'=>'Save rules','type'=>'submit']); ?>
+    </form>
+</details>
 <?php endif;
 shell_end();

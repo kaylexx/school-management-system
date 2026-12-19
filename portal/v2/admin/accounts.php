@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../lib/academic_setup.php';
 require_once __DIR__ . '/../../lib/staff_recovery.php';
 require_once __DIR__ . '/../../lib/staff_credential_authority.php';
 require_once __DIR__ . '/../../lib/teacher_invitation_request.php';
+require_once __DIR__ . '/../../lib/staff_school.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
@@ -41,7 +42,43 @@ $error = null;
 if (isset($_GET['school']) && !$scope) {
     http_response_code(403);
 }
-if ($method === 'POST' && ($_POST['action'] ?? null) === 'edit-contact') {
+if ($method === 'POST' && in_array($_POST['action'] ?? null,['confirm-membership','decline-teacher-request'],true)) {
+    $action = $_POST['action'];
+    try {
+        if ($view !== 'users' || !$scope || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
+            throw new SchoolScopeDenied();
+        }
+        if ($action === 'confirm-membership') {
+            $teacher = auth_positive_id($_POST['teacher'] ?? null);
+            $start = academic_date($_POST,'start');
+            $end = ($_POST['end'] ?? '') === '' ? null : academic_date($_POST,'end');
+            if (!$teacher) {
+                throw new InvalidArgumentException('Enter the verified Teacher account reference.');
+            }
+            confirm_teacher_school_membership($db,$actor,(int)$school,$teacher,$start,$end,academic_approval_reference($_POST));
+            $_SESSION['admin_account_notice'] = 'Verified Teacher school membership saved.';
+        } else {
+            $request = auth_positive_id($_POST['teacher_request'] ?? null);
+            if (!$request) {
+                throw new InvalidArgumentException('Choose a pending request.');
+            }
+            teacher_invitation_decline($db,$actor,(int)$school,$request);
+            $_SESSION['admin_account_notice'] = 'Teacher request declined.';
+        }
+        header('Location: accounts.php?view=users&school='.$school,true,303);
+        exit;
+    } catch (SchoolScopeDenied) {
+        http_response_code(403);
+        $error = 'The account or school is unavailable for this action.';
+    } catch (InvalidArgumentException | SchoolStateConflict $issue) {
+        http_response_code(422);
+        $error = $issue->getMessage();
+    } catch (Throwable) {
+        http_response_code(503);
+        $error = 'The staff change could not be saved.';
+        error_log('[admin accounts] Staff action failed.');
+    }
+} else if ($method === 'POST' && ($_POST['action'] ?? null) === 'edit-contact') {
     if ($view !== 'users' || !$scope || $account === null || !account_csrf_valid('admin-contact-edit',$_POST['csrf'] ?? null)) {
         http_response_code(403);
         $error = 'Open an authorized account and try again.';
@@ -289,6 +326,21 @@ shell_start([
       <h2>Verified account</h2>
     <?php } else { ?>
       <h2>Verified school accounts</h2>
+      <?php if ($scope): ?>
+        <details>
+          <summary>Confirm Teacher school membership</summary>
+          <form method="post" action="<?= bs2_e($url) ?>">
+            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+            <input type="hidden" name="action" value="confirm-membership">
+            <p>Use the independently verified district staffing record for this school.</p>
+            <?php ui_field(['id'=>'teacher-membership-id','name'=>'teacher','label'=>'Verified Teacher account reference','required'=>true]); ?>
+            <?php ui_field(['id'=>'membership-start','name'=>'start','type'=>'date','label'=>'Starts on','required'=>true]); ?>
+            <?php ui_field(['id'=>'membership-end','name'=>'end','type'=>'date','label'=>'Ends before']); ?>
+            <?php ui_field(['id'=>'membership-reference','name'=>'approval','label'=>'Staffing evidence reference','required'=>true]); ?>
+            <?php ui_button(['label'=>'Confirm school membership','type'=>'submit']); ?>
+          </form>
+        </details>
+      <?php endif; ?>
       <?php if (notify_is_simulated() && ($_GET['invite'] ?? null) === '1') { ?>
         <dialog open class="academic-panel academic-editor academic-dialog" aria-labelledby="invite-staff-title"
           data-academic-dialog-dismiss="<?= bs2_e($url) ?>">
