@@ -155,13 +155,13 @@ ui_card_start(['class' => 'ui-record']);
     <span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
     <span class="ui-identity__text">
       <h1 class="ui-record__title"><?= bs2_e($name) ?></h1>
-      <span class="ui-record__sub"><?= bs2_e('Teacher · ' . implode(', ', array_map('bs2_subject_label', $teacher['subjects']))) ?></span>
+      <span class="ui-record__sub"><?= bs2_e($teacher['subjects'] !== [] ? 'Teacher · ' . implode(', ', array_map('bs2_subject_label', $teacher['subjects'])) : 'Teacher') ?></span>
     </span>
   </div>
   <?php ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off'] : ((int) $teacher['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed'])); ?>
 </div>
 <?php
-ui_facts(['Employee ID' => null, 'Classes' => implode(', ', array_map('bs2_class_name', $teacher['classes'])), 'Students' => number_format($teacher['students']),
+ui_facts(['Employee ID' => null, 'Classes' => $teacher['classes'] !== [] ? implode(', ', array_map('bs2_class_name', $teacher['classes'])) : 'None yet', 'Students' => number_format($teacher['students']),
     'Email' => (string) $teacher['email'] !== '' ? $teacher['email'] : null], 'ui-facts--row');
 ui_card_end();
 
@@ -306,6 +306,9 @@ if ($statusAsk !== null) {
 }
 
 ui_card_start(['title' => 'Reviewed lessons', 'id' => 'lessons', 'sub' => 'The newest 20 lessons at ' . $context['school_name']]);
+if ($teacher['lessons'] === []) {
+    ui_state(['kind' => 'empty', 'heading_level' => 3, 'title' => 'No reviewed lessons yet', 'text' => 'Lessons appear here after they are planned and reviewed for this school.']);
+} else {
 ?>
 <div class="ui-table-wrap">
   <table class="ui-table ui-table--stack">
@@ -328,5 +331,6 @@ ui_card_start(['title' => 'Reviewed lessons', 'id' => 'lessons', 'sub' => 'The n
   </table>
 </div>
 <?php
+}
 ui_card_end();
 principal_page_end();

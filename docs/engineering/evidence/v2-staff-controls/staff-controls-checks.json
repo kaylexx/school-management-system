@@ -1,0 +1,239 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "Invite teacher opens as a dialog with Subject (optional) and Employee ID (optional)",
+      "ok": true,
+      "detail": "{\"open\":true,\"subjectLabel\":\"Subject (optional)\",\"options\":4,\"disabled\":false,\"employeeLabel\":\"Employee ID (optional)\",\"hint\":\"As on the district record. It does not confirm employment.\"}"
+    },
+    {
+      "name": "the Employee ID hint says it does not confirm employment",
+      "ok": true,
+      "detail": "As on the district record. It does not confirm employment."
+    },
+    {
+      "name": "the subject list offers the district subjects",
+      "ok": true,
+      "detail": "{\"open\":true,\"subjectLabel\":\"Subject (optional)\",\"options\":4,\"disabled\":false,\"employeeLabel\":\"Employee ID (optional)\",\"hint\":\"As on the district record. It does not confirm employment.\"}"
+    },
+    {
+      "name": "a non-fictional address is refused (422) and the fields keep their values",
+      "ok": true,
+      "detail": "Invitation not requested Enter a fictional email address."
+    },
+    {
+      "name": "Send invitation with a subject and an Employee ID: Invitation requested",
+      "ok": true,
+      "detail": "Invitation requested for Ada Example. The district office checks it and sends it; its state is shown below."
+    },
+    {
+      "name": "the waiting request shows the subject and Employee ID",
+      "ok": true,
+      "detail": "Ada Example qa-invite-c6b9ae-1@example.test · History · Employee ID EMP-QA-0042 · asked on 19 December 2026 Waiting"
+    },
+    {
+      "name": "a second request for the same waiting address is refused (409)",
+      "ok": true,
+      "detail": "Invitation not requested An invitation request for this address is already pending."
+    },
+    {
+      "name": "without the optional fields the request shows neither",
+      "ok": true,
+      "detail": "Bo Sample qa-invite-c6b9ae-2@example.test · asked on 19 December 2026 Waiting"
+    },
+    {
+      "name": "P-08-invite at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":true}"
+    },
+    {
+      "name": "P-08-invite at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-invite at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":true}"
+    },
+    {
+      "name": "P-08-invite at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-invitations at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-invitations at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-invitations at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-invitations at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "the Account card shows Active and Turn off account",
+      "ok": true,
+      "detail": "Account Active Turn the account off when the teacher leaves the school or stops teaching here. Records stay. Turn off account"
+    },
+    {
+      "name": "a teacher without lessons: \"Teacher\" with no trailing dot, Classes \"None yet\", and an empty state instead of an empty table",
+      "ok": true,
+      "detail": "Teacher"
+    },
+    {
+      "name": "P-08-account at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-account at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-account at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-account at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-turn-off at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":true}"
+    },
+    {
+      "name": "P-08-turn-off at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-turn-off at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":true}"
+    },
+    {
+      "name": "P-08-turn-off at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "Turn off asks first: \"Turn off this account?\" says records stay, with a reason list",
+      "ok": true
+    },
+    {
+      "name": "turning off without a reason is refused (422) on the dialog",
+      "ok": true,
+      "detail": "Nothing was changed Choose why the account is turned off."
+    },
+    {
+      "name": "with a reason the account is turned off and the card says so",
+      "ok": true,
+      "detail": "Account turned off. Rowan Fieldstone can no longer sign in."
+    },
+    {
+      "name": "P-08-turned-off at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-turned-off at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "P-08-turned-off at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1,\"dialog\":false}"
+    },
+    {
+      "name": "P-08-turned-off at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "turning off an account that is already off answers 409 and changes nothing",
+      "ok": true,
+      "detail": "Nothing was changed This account is already turned off."
+    },
+    {
+      "name": "Turn on asks first: \"Turn on this account?\"",
+      "ok": true
+    },
+    {
+      "name": "the account is on again",
+      "ok": true,
+      "detail": "Account turned on. Rowan Fieldstone can sign in again."
+    },
+    {
+      "name": "a teacher id outside the school answers 404",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "name": "P-08-invite",
+      "width": 1440,
+      "file": "P-08-invite-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-invite",
+      "width": 390,
+      "file": "P-08-invite-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-invitations",
+      "width": 1440,
+      "file": "P-08-invitations-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-invitations",
+      "width": 390,
+      "file": "P-08-invitations-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-account",
+      "width": 1440,
+      "file": "P-08-account-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-account",
+      "width": 390,
+      "file": "P-08-account-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-turn-off",
+      "width": 1440,
+      "file": "P-08-turn-off-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-turn-off",
+      "width": 390,
+      "file": "P-08-turn-off-390.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-turned-off",
+      "width": 1440,
+      "file": "P-08-turned-off-1440.png",
+      "status": 200
+    },
+    {
+      "name": "P-08-turned-off",
+      "width": 390,
+      "file": "P-08-turned-off-390.png",
+      "status": 200
+    }
+  ]
+}
