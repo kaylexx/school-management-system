@@ -679,3 +679,12 @@ Administrator district document editing, targeting and rule changes use the exis
 
 
 The synthetic demo refresh preserved the preview Teacher referenced by V2-15 and retained a shared QA year so another fixture's classes remained intact. The restored demo returned published timetable and released final attendance rows for both the verified Parent and Student. This checkpoint leaves the Principal publisher UI, district reporting and unapproved promotion open.
+
+
+### Independent Administrator and family follow-up
+
+Teacher name edits reuse the lifecycle grant check across the Teacher's verified school footprint. The scoped account record shows verified membership periods. District document history, file replacement and preparation of a new version reuse the existing audited services. Parent accounts show verified children and collect one unverified school-issued reference at a time. Student accounts show verified family viewers. Printed references still require institutional reconciliation. No V2-15 services were changed.
+
+The isolated CLI bootstrap is `tools/regression_database.php`. It accepts only a loopback synthetic development configuration with simulated notifications, targets the fixed `baltimoreschool_regression` schema, and uses separate fixture locks and document storage. The configured database account could not create that schema. Once the local database owner provisions the schema and grants the development account access to it, initialize with `php -d auto_prepend_file=tools/regression_database.php database/migrate.php up` and the same command with `seed`. Never use the approved dev account against the institutional schema.
+
+Profile form submissions and viewport checks passed for Parent and Student at 1440px and 390px. An existing synthetic attendance revision was corrected under the fixture lock. The old release stopped being visible until publication of the new revision. The original demonstration mark was restored and published as a subsequent revision. Parent account comparison with the frozen Figma reference leaves address, emergency contact, messaging preferences and layout parity outstanding.
