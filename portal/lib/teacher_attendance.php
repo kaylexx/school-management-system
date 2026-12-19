@@ -236,14 +236,6 @@ function teacher_finalize_attendance(PDO $db, array $context, int $sessionId, in
             throw new InvalidArgumentException('Every student needs a mark before attendance is final.');
         }
         $revision = write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', $expected, $marks, null);
-        if ($facts['school_day'] < $context['today']) {
-            // The permission is used by this final revision; it cannot be used again.
-            $used = school_query($db, 'UPDATE attendance_late_permission SET used_revision=?, used_at=UTC_TIMESTAMP(6)
-                WHERE session_id=? AND open_permission=1 AND valid_until>=?', [$revision, $sessionId, $context['today']])->rowCount();
-            if ($used !== 1) {
-                throw new SchoolStateConflict('not_today');
-            }
-        }
         $counts = array_count_values($marks);
         return ['revision' => $revision, 'state' => 'finalized', 'marked' => count($marks),
             'present' => $counts['present'] ?? 0, 'late' => $counts['late'] ?? 0, 'absent' => $counts['absent'] ?? 0];

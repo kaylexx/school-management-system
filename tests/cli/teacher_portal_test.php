@@ -227,6 +227,10 @@ try {
             'a new permission closes the expired one; the history keeps every permission');
         $lateDraft = teacher_save_attendance($db, $context, $earlier, 0, [$s0 => 'present', $s1 => 'absent', $s2 => 'late']);
         $check($lateDraft['state'] === 'draft' && $lateDraft['school_day'] === $yesterday, 'with the permission the teacher saves the earlier lesson as a draft');
+        $check($conflict(static fn() => school_transaction($db,[$teacher],static fn() =>
+            write_attendance_revision($db,['session_id'=>$earlier],$teacher,ROLE_TEACHER,'finalized',1,
+                [$s0=>'absent',$s1=>'absent',$s2=>'late'],null))) !== null
+            && $revisions($earlier) === 1, 'the shared writer refuses to finalize modified marks');
         $lateFinal = teacher_finalize_attendance($db, $context, $earlier, 1);
         $used = school_query($db, 'SELECT used_revision, used_at FROM attendance_late_permission WHERE permission_id=?', [$again['permission']])->fetch(PDO::FETCH_ASSOC);
         $check($lateFinal['state'] === 'finalized' && (int) $used['used_revision'] === $lateFinal['revision'] && $used['used_at'] !== null,
@@ -277,7 +281,7 @@ try {
     $expect = [$s0, $s1, $s2];
     sort($expect);
     $check($ids === $expect && !in_array($s3, $ids, true), "the roster holds the teacher's students only");
-    $record = teacher_student($db, $context, $s1, $monday, $friday);
+    $record = teacher_student($db, $context, $s1, $context['today'], $context['today']);
     $check($record['counts']['late'] === 1 && count($record['lessons']) >= 1, 'the record counts the final marks of the teacher\'s own lessons');
     $check($throws(static fn() => teacher_student($db, $context, $s3, $monday, $friday), SchoolScopeDenied::class),
         'a student of another class is denied');

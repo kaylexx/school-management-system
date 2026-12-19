@@ -544,15 +544,17 @@ function grade_correct(PDO $db, array $context, int $workId, int $student, mixed
  * checked that the viewer may read this student's released records (family authority, V2-09/V2-10);
  * this function adds no access of its own and returns nothing unpublished.
  */
-function grade_published_for_student(PDO $db, int $student, ?int $year = null): array
+function grade_published_for_student(PDO $db, int $student, ?int $year = null, ?int $school = null): array
 {
     $rows = school_query($db, 'SELECT w.work_id, w.title, w.work_type, w.due_day, w.max_points, w.term_share, w.term_id, w.year_id, w.scale_bands,
             w.published_at, c.class_name, s.subject_name, g.points
         FROM grade_work w JOIN academic_class c ON c.class_id=w.class_id JOIN academic_subject_catalogue s ON s.subject_id=w.subject_id
         JOIN grade_score_revision r ON r.work_id=w.work_id AND r.revision_no=(SELECT MAX(x.revision_no) FROM grade_score_revision x WHERE x.work_id=w.work_id)
         JOIN grade_score g ON g.revision_id=r.revision_id AND g.student_id=?
-        WHERE w.review_state=\'approved\' AND w.published_at IS NOT NULL AND w.withdrawn_at IS NULL AND w.closed_at IS NULL'
-        . ($year !== null ? ' AND w.year_id=?' : '') . ' ORDER BY w.due_day DESC, w.work_id DESC', $year !== null ? [$student, $year] : [$student])->fetchAll(PDO::FETCH_ASSOC);
+        WHERE w.review_state=\'approved\' AND w.published_at<=UTC_TIMESTAMP(6) AND w.withdrawn_at IS NULL AND w.closed_at IS NULL'
+        . ($year !== null ? ' AND w.year_id=?' : '') . ($school !== null ? ' AND w.school_id=?' : '')
+        . ' ORDER BY w.due_day DESC, w.work_id DESC',
+        [$student, ...($year !== null ? [$year] : []), ...($school !== null ? [$school] : [])])->fetchAll(PDO::FETCH_ASSOC);
     return array_map(static function (array $r): array {
         $bands = $r['scale_bands'] !== null ? json_decode((string) $r['scale_bands'], true) : null;
         $points = $r['points'] === null ? null : (string) $r['points'];

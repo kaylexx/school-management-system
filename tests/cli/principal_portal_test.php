@@ -141,8 +141,14 @@ try {
         'lesson_label' => 'Fictional history', 'starts_at' => $start->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->modify('+2 hours')->format('Y-m-d\TH:i:s\Z'),
         'roster' => [$manifest['roster'][0]]]));
     school_transaction($db, [$teacher], static function () use ($db, $saved, $teacher, $student, $classmate): void {
-        $lesson = verified_attendance_session($db, $saved, $teacher, ROLE_TEACHER);
-        write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, 'finalized', 0, [$student => 'late', $classmate => 'present'], null);
+        // Seed the historical finalized record these correction tests start from.
+        school_query($db,"INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,changed_at)
+            VALUES (?,1,?,'finalized',UTC_TIMESTAMP(6))",[$saved,$teacher]);
+        $revision = (int)$db->lastInsertId();
+        foreach ([$student=>'late',$classmate=>'present'] as $id=>$mark) {
+            school_query($db,'INSERT INTO attendance_session_mark(session_id,revision_id,student_id,mark) VALUES (?,?,?,?)',
+                [$saved,$revision,$id,$mark]);
+        }
     });
     $markOf = static function (array $lesson, int $id): ?string {
         foreach ($lesson['roster'] as $row) {
