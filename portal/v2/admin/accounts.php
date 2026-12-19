@@ -430,7 +430,7 @@ shell_start([
         } ?>
       </nav>
     <?php } else { foreach ($rows as $row) {
-        $canEditContact = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT],true);
+        $canEditContact = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT,ROLE_TEACHER],true);
         $canManageStatus = $canEditContact || in_array((int)$row['categoryID'],[ROLE_PARENT,ROLE_TEACHER],true) || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
         $disabled = (bool)$row['account_disabled'];
         $name = trim($row['firstName'].' '.$row['surName']);
@@ -449,6 +449,23 @@ shell_start([
               <?php } ?>
             </ul>
           </section>
+        <?php } ?>
+        <?php if ((int)$row['categoryID'] === ROLE_TEACHER) {
+            $membership = school_query($db,'SELECT m.starts_on,m.ends_before,m.revoked_at
+                FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
+                JOIN active_verified_school_grant g ON g.school_id=s.school_id
+                WHERE m.teacher_id=? AND s.current_school_id=? AND g.administrator_id=?
+                ORDER BY m.starts_on DESC',[$target,$school,$actor])->fetchAll(PDO::FETCH_ASSOC);
+            ?>
+            <section aria-labelledby="staff-memberships">
+                <h4 id="staff-memberships">Verified school memberships</h4>
+                <?php if (!$membership): ?><p>No verified memberships at this school.</p><?php endif; ?>
+                <ul><?php foreach ($membership as $period): ?>
+                    <li><?= bs2_e($period['starts_on']) ?>
+                        <?= $period['ends_before'] !== null ? ' to before '.bs2_e($period['ends_before']) : '' ?>
+                        <?= $period['revoked_at'] !== null ? ' ? Revoked' : '' ?></li>
+                <?php endforeach; ?></ul>
+            </section>
         <?php } ?>
         <?php if ($account !== null && $canEditContact) { ?>
           <section aria-labelledby="principal-contact">

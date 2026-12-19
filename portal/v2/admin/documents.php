@@ -20,6 +20,8 @@ $school = auth_positive_id($_GET['school'] ?? array_key_first($schools));
 $rows = [];
 $rules = null;
 $editing = null;
+$history = [];
+$available = [];
 $error = null;
 try {
     $scope = $school && isset($schools[$school]) ? academic_scope($db,$actor,$school) : null;
@@ -66,7 +68,7 @@ try {
             document_rules_save($db,$actor,$org,['types'=>$_POST['types'] ?? [],'file_types'=>$files,
                 'max_bytes'=>$_POST['max_bytes'] ?? null]);
 
-        } elseif ($action === 'release' || $action === 'withdraw') {
+        } elseif (in_array($action,['release','withdraw','replace','new-version'],true)) {
             $id = auth_positive_id($_POST['document'] ?? null);
             $revision = auth_positive_id($_POST['revision'] ?? null);
             if ($id === null || $revision === null) {
@@ -74,8 +76,12 @@ try {
             }
             if ($action === 'release') {
                 document_release($db,$district,$id,$revision);
-            } else {
+            } elseif ($action === 'withdraw') {
                 document_withdraw($db,$district,$id,$revision,is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '');
+            } elseif ($action === 'replace') {
+                document_replace_file($db,$district,$id,$revision,document_upload($_FILES['file'] ?? null,$rules));
+            } else {
+                document_new_version($db,$district,$id,$revision);
             }
         } else {
             throw new InvalidArgumentException('Choose a valid action.');
@@ -86,7 +92,10 @@ try {
     $rows = document_district_list($db,$district);
     $edit = auth_positive_id($_GET['edit'] ?? null);
     if ($edit !== null) {
-        $editing = document_staff_open($db,$district,$edit)['doc'];
+        $opened = document_staff_open($db,$district,$edit);
+        $editing = $opened['doc'];
+        $history = $opened['history'];
+        $available = $opened['actions'];
     }
 } catch (SchoolScopeDenied) {
     http_response_code(403);
@@ -128,8 +137,10 @@ $districtSchools = school_query($db,'SELECT s.schoolID,s.schoolName FROM schoolt
     WHERE o.organization_id=? AND o.confirmed_at<=UTC_TIMESTAMP(6) ORDER BY s.schoolName',[$org])->fetchAll(PDO::FETCH_KEY_PAIR);
 $grades = school_query($db,'SELECT grade_id,grade_name FROM academic_grade WHERE organization_id=? ORDER BY grade_name',[$org])->fetchAll(PDO::FETCH_KEY_PAIR);
 $selected = $editing['targets'] ?? [];
-ui_card_start(['title'=>$editing ? 'Edit district document' : 'Add a district document']);
+$canEdit = $editing === null || in_array('change',$available,true);
+ui_card_start(['title'=>$editing ? $editing['title'] : 'Add a district document']);
 ?>
+<?php if ($canEdit): ?>
 <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="<?= $token ?>">
     <input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
@@ -141,7 +152,8 @@ ui_card_start(['title'=>$editing ? 'Edit district document' : 'Add a district do
     <?php ui_select(['id'=>'type','label'=>'Document type','options'=>array_map(static fn(array $type): string => $type['label'],$rules['types']),'selected'=>$editing['doc_type'] ?? null,'required'=>true]); ?>
     <?php ui_select(['id'=>'visibility','label'=>'Visibility','options'=>['both'=>'Parents and students','parents'=>'Parents','students'=>'Students'],'selected'=>$editing['visibility'] ?? 'both']); ?>
     <?php ui_field(['id'=>'summary','label'=>'Summary','value'=>$editing['summary'] ?? '']); ?>
-    <?php document_file_field($rules,$editing,'',$editing === null);
+    <?php $currentFile = $editing === null ? null : ['name'=>$editing['file_name'],'bytes'=>$editing['file_bytes']];
+    document_file_field($rules,$currentFile,'',$editing === null);
     foreach (['schools'=>[$districtSchools,'school'],'grades'=>[$grades,'grade']] as $group=>[$choices,$kind]): ?>
         <fieldset>
             <legend><?= ucfirst($group) ?></legend>
@@ -156,10 +168,37 @@ ui_card_start(['title'=>$editing ? 'Edit district document' : 'Add a district do
     <?php endforeach; ?>
     <?php ui_button(['label'=>$editing ? 'Save changes' : 'Save draft','type'=>'submit']); ?>
 </form>
+<?php endif; ?>
+<?php if ($editing): ?>
+    <h3>Version history</h3>
+    <?php if (!$history): ?><p>No versions available.</p><?php endif; ?>
+    <ul>
+        <?php foreach ($history as $version): ?>
+            <li><?= $version['version_no'] === null ? '' : 'Version '.(int)$version['version_no'].' ? ' ?>
+                <?= bs2_e(ucfirst(str_replace(['_','-'],' ',$version['action']))) ?>
+                ? <?= bs2_e(document_time_label($version['occurred_at'])) ?></li>
+        <?php endforeach; ?>
+    </ul>
+    <?php if (array_intersect($available,['replace','new_version'])): ?>
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf" value="<?= $token ?>">
+            <input type="hidden" name="document" value="<?= (int)$editing['document_id'] ?>">
+            <input type="hidden" name="revision" value="<?= (int)$editing['revision'] ?>">
+            <?php if (in_array('replace',$available,true)): ?>
+                <input type="hidden" name="action" value="replace">
+                <?php document_file_field($rules,null); ?>
+                <?php ui_button(['label'=>'Prepare a replacement file','type'=>'submit']); ?>
+            <?php else: ?>
+                <input type="hidden" name="action" value="new-version">
+                <?php ui_button(['label'=>'Prepare a new version','type'=>'submit']); ?>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
+<?php endif; ?>
 <?php ui_card_end(); ?>
 <?php foreach ($rows as $row): ?>
     <?php ui_card_start(['title'=>$row['title'],'sub'=>ucfirst($row['state'])]); ?>
-    <?php ui_link_button(['label'=>'Edit document','href'=>'documents.php?school='.$school.'&edit='.(int)$row['document_id']]); ?>
+    <?php ui_link_button(['label'=>'Open document','href'=>'documents.php?school='.$school.'&edit='.(int)$row['document_id']]); ?>
     <?php if (in_array($row['state'],['draft','released'],true)): ?>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= $token ?>">

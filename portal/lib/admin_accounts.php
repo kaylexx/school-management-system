@@ -130,21 +130,7 @@ function admin_change_school_account_status(PDO $db, int $actor, int $school, in
                 throw new SchoolScopeDenied();
             }
         } elseif ($role === ROLE_TEACHER) {
-            $today = date('Y-m-d');
-            $schools = verified_teacher_schools($db,$target,$today);
-            if (!in_array($school,$schools,true)) {
-                throw new SchoolScopeDenied();
-            }
-            foreach ($schools as $staffSchool) {
-                if (!school_query($db,'SELECT grant_id FROM active_verified_school_grant
-                    WHERE administrator_id=? AND school_id=? LIMIT 1 FOR UPDATE',[$actor,$staffSchool])->fetchColumn()) {
-                    throw new SchoolScopeDenied();
-                }
-            }
-            // An outstanding future lesson at another school signals an incomplete staffing footprint.
-            if (teacher_has_future_lesson_outside_schools($db,$target,$schools)) {
-                throw new SchoolScopeDenied();
-            }
+            admin_assert_teacher_scope($db,$actor,$school,$target);
         } elseif ($role === ROLE_PARENT) {
             if ($reason === 'duty_ended' || !$parentChildren || $parentChildren !== admin_parent_scope_candidates($db,$target)
                 || school_query($db,"SELECT 1 FROM parent_link_requests WHERE parentID=? AND status='pending' LIMIT 1",[$target])->fetchColumn()
@@ -192,6 +178,25 @@ function admin_change_school_account_status(PDO $db, int $actor, int $school, in
     });
 }
 
+function admin_assert_teacher_scope(PDO $db, int $actor, int $school, int $target): void
+{
+    $today = date('Y-m-d');
+    $schools = verified_teacher_schools($db,$target,$today);
+    if (!in_array($school,$schools,true)) {
+        throw new SchoolScopeDenied();
+    }
+    foreach ($schools as $staffSchool) {
+        if (!school_query($db,'SELECT grant_id FROM active_verified_school_grant
+            WHERE administrator_id=? AND school_id=? LIMIT 1 FOR UPDATE',[$actor,$staffSchool])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+    }
+    // An outstanding future lesson at another school signals an incomplete staffing footprint.
+    if (teacher_has_future_lesson_outside_schools($db,$target,$schools)) {
+        throw new SchoolScopeDenied();
+    }
+}
+
 /** Update names and the supported contact fields within one current verified school. */
 function admin_edit_school_contact(PDO $db, int $actor, int $school, int $target, mixed $first, mixed $last, mixed $phone): bool
 {
@@ -205,20 +210,27 @@ function admin_edit_school_contact(PDO $db, int $actor, int $school, int $target
         $grant = school_query($db, 'SELECT 1 FROM active_verified_school_grant g JOIN usertable u ON u.userID=g.administrator_id
             WHERE g.administrator_id=? AND g.school_id=? AND u.account_disabled=0 FOR UPDATE', [$actor,$school])->fetchColumn();
         $role = (int)school_query($db,'SELECT categoryID FROM usertable WHERE userID=?',[$target])->fetchColumn();
-        $kind = match ($role) {
-            ROLE_PRINCIPAL => 'principal',
-            ROLE_STUDENT => 'student',
-            default => throw new SchoolScopeDenied(),
-        };
-        $period = school_current_period($db,$kind,$target);
-        if (!$grant || !$period || (int)$period['school_id'] !== $school) {
+        if (!$grant) {
             throw new SchoolScopeDenied();
+        }
+        if ($role === ROLE_TEACHER) {
+            admin_assert_teacher_scope($db,$actor,$school,$target);
+        } else {
+            $kind = match ($role) {
+                ROLE_PRINCIPAL => 'principal',
+                ROLE_STUDENT => 'student',
+                default => throw new SchoolScopeDenied(),
+            };
+            $period = school_current_period($db,$kind,$target);
+            if (!$period || (int)$period['school_id'] !== $school) {
+                throw new SchoolScopeDenied();
+            }
         }
         if ($role === ROLE_PRINCIPAL && (!is_string($phone)
             || (trim($phone)!=='' && !preg_match('/\A(?:410|443|667)-555-01[0-9]{2}\z/',trim($phone))))) {
             throw new InvalidArgumentException('Use a fictional number such as 410-555-0142, or leave it blank.');
         }
-        if ($role === ROLE_STUDENT && $phone !== null) {
+        if ($role !== ROLE_PRINCIPAL && $phone !== null) {
             throw new SchoolScopeDenied();
         }
         $changed = school_query($db, 'UPDATE usertable SET firstName=?,surName=?,phone=COALESCE(?,phone)

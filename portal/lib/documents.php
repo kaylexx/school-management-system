@@ -823,7 +823,7 @@ function document_reason(mixed $reason): string
 
 /* ---------------------------------------------------------------- staff reads */
 
-const DOCUMENT_ROW_SQL = 'SELECT d.document_id, d.school_id, d.class_id, d.prepared_by, d.prepared_role, d.state, d.revision, d.sent_at, d.returned_at, d.return_reason,
+const DOCUMENT_ROW_SQL = 'SELECT d.document_id, d.organization_id, d.school_id, d.class_id, d.prepared_by, d.prepared_role, d.state, d.revision, d.sent_at, d.returned_at, d.return_reason,
         d.released_at, d.withdrawn_at, d.changed_at, d.created_at, v.version_id, v.version_no, v.title, v.doc_type, v.summary, v.audience, v.visibility,
         v.all_schools, v.all_grades, v.file_name, v.file_bytes, v.file_mime, v.storage_key, u.firstName AS preparer_first, u.surName AS preparer_last, c.class_name
     FROM document d JOIN document_version v ON v.version_id=d.current_version_id JOIN usertable u ON u.userID=d.prepared_by
