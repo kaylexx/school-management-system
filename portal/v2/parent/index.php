@@ -79,7 +79,6 @@ if ($state === 'not_found') {
         echo '</form>';
     }
     echo '<section aria-label="Verified school"><h2>' . bs2_e($selected['schoolName']) . '</h2></section>';
-    shell_state(['kind'=>'unavailable','title'=>'School records are unavailable',
-        'text'=>'Only records released by the school can appear here.']);
+    echo '<p>Open Attendance or Grades to see records released by the school.</p>';
 }
 shell_end();

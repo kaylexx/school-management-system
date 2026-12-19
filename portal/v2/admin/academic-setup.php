@@ -23,7 +23,7 @@ $actions = [
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
-    'bell'=>['district-bell-save'],
+    'bell'=>['district-bell-save','bell-authorization-issue','bell-authorization-revoke'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -49,6 +49,18 @@ if ($method === 'POST') {
         try {
             if ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,$_POST);
+            } elseif ($action === 'bell-authorization-issue') {
+                if (bell_authorization_mode() !== 'registered') {
+                    throw new SchoolScopeDenied();
+                }
+                bell_grant_school_authorization($db,$actor,$school,$_POST);
+            } elseif ($action === 'bell-authorization-revoke') {
+                $authorization = auth_positive_id($_POST['authorization'] ?? null);
+                if (bell_authorization_mode() !== 'registered' || $authorization === null
+                    || !in_array($authorization,array_map('intval',array_column(bell_school_authorizations($db,$school),'authorization_id')),true)) {
+                    throw new SchoolScopeDenied();
+                }
+                bell_revoke_school_authorization($db,$actor,$authorization,is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '');
             } else {
                 academic_setup_change($db,$actor,$school,$action,$_POST);
             }
@@ -135,7 +147,10 @@ if ($view === 'schools') {
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
 } elseif ($view === 'bell') {
     require __DIR__ . '/../../lib/admin_bell_view.php';
-    admin_bell_view($db,$school,$url,$district,$_POST);
+    admin_bell_view($school,$url,$district,$_POST);
+    if (bell_authorization_mode() === 'registered') {
+        admin_bell_authorizations($db,$school,$url);
+    }
 } elseif ($view === 'rooms') {
     academic_rooms_view($db,$school,$actor,$url);
 } else {
