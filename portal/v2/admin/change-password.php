@@ -63,10 +63,11 @@ require dirname(__DIR__, 3) . '/templates/shell/app.php';
 $url = bs2_url('portal/v2/admin/change-password.php');
 $alerts = $error !== null ? [['kind'=>'error','title'=>'Password change','text'=>$error]]
     : ($success ? [['kind'=>'success','title'=>'Password changed','text'=>'All other sessions were signed out.']] : []);
+require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title'=>'Change password','portal'=>'admin',
     'person'=>['name'=>trim($viewer['firstName'] . ' ' . $viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null],
-    'nav'=>[['label'=>'Account','items'=>[['label'=>'Change password','href'=>$url,'icon'=>'lock','current'=>true]]]],
+    'nav'=>admin_portal_navigation('password',null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'alerts'=>$alerts,
 ]);

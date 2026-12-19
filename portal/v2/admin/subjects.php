@@ -64,17 +64,13 @@ $yearName = $allowed ? school_query($db, "SELECT y.year_name FROM academic_year 
     WHERE g.administrator_id=? AND g.school_id=? AND y.status='current' LIMIT 1", [$actor,$school])->fetchColumn() : null;
 $alerts = $error !== null ? [['kind' => 'error', 'title' => 'Subject change', 'text' => $error]]
     : (is_string($notice) ? [['kind' => 'success', 'title' => 'Subjects', 'text' => $notice]] : []);
+require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title' => 'Subjects',
     'portal' => 'admin',
     'person' => ['name' => trim($viewer['firstName'] . ' ' . $viewer['surName']) ?: 'Account',
         'role_label' => 'Administrator', 'school_label' => null],
-    'nav' => [['label' => 'Academic setup', 'items' => [
-        ['label'=>'Schools','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=schools'),'icon'=>'school'],
-        ['label'=>'School years','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=years'),'icon'=>'calendar'],
-        ['label'=>'Grades and classes','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=classes'),'icon'=>'layers'],
-        ['label'=>'Subjects','href'=>$actionUrl,'icon'=>'book','current'=>true],
-    ]]],
+    'nav'=>admin_portal_navigation('subjects',null),
     'sign_out' => ['action' => bs2_url('portal/v2/sign-out.php'), 'csrf_field' => 'csrf', 'csrf_token' => account_csrf_token('sign-out')],
     'header' => [
         'description' => $allowed ? $schools[$school] . ' · ' . ($yearName ?: 'School year not configured') : null,

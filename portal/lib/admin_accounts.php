@@ -37,15 +37,15 @@ function admin_own_password_change(PDO $db, int $actor, string $current, string 
 
 const ADMIN_USERS_PAGE_SIZE = 8;
 
-function admin_managed_accounts(PDO $db, int $actor, int $school, string $search = '', ?int $role = null, bool $totals = false, ?int $account = null, ?int $page = null): array
+function admin_managed_accounts(PDO $db, int $actor, int $school, string $search = '', ?int $role = null, bool $totals = false, ?int $account = null, ?int $page = null, bool $summaryKeys = false, ?bool $disabled = null): array
 {
     if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=?', [$actor,$school])->fetchColumn()) {
         throw new SchoolScopeDenied();
     }
-    $columns = $totals ? 'u.categoryID,COUNT(*) AS total,SUM(u.account_disabled=0) AS active' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled,CASE WHEN u.categoryID=2 AND u.userID=? THEN u.phone ELSE NULL END AS contact_phone';
-    $values = $totals ? [] : [$account];
-    $order = $totals ? 'GROUP BY u.categoryID' : 'ORDER BY u.surName,u.firstName,u.userID LIMIT '
-        . ($page === null ? '100' : ADMIN_USERS_PAGE_SIZE . ' OFFSET ' . (max(1,min($page,1000000))-1)*ADMIN_USERS_PAGE_SIZE);
+    $columns = $summaryKeys ? 'u.userID,u.categoryID,u.account_disabled' : ($totals ? 'u.categoryID,COUNT(*) AS total,SUM(u.account_disabled=0) AS active' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled,u.email_verified,CASE WHEN u.categoryID=2 AND u.userID=? THEN u.phone ELSE NULL END AS contact_phone');
+    $values = $totals || $summaryKeys ? [] : [$account];
+    $order = $summaryKeys ? '' : ($totals ? 'GROUP BY u.categoryID' : 'ORDER BY u.surName,u.firstName,u.userID LIMIT '
+        . ($page === null ? '100' : ADMIN_USERS_PAGE_SIZE . ' OFFSET ' . (max(1,min($page,1000000))-1)*ADMIN_USERS_PAGE_SIZE));
     return school_query($db, "SELECT $columns
         FROM usertable u
         WHERE (u.categoryID=1 AND EXISTS(SELECT 1 FROM active_verified_school_grant g
@@ -85,8 +85,40 @@ function admin_managed_accounts(PDO $db, int $actor, int $school, string $search
         AND EXISTS(SELECT 1 FROM active_verified_school_grant access_grant WHERE access_grant.administrator_id=? AND access_grant.school_id=?)
         AND (? IS NULL OR u.userID=?)
         AND (? IS NULL OR u.categoryID=?)
+        AND (? IS NULL OR u.account_disabled=?)
         AND LOCATE(?, CONCAT_WS(' ',u.firstName,u.surName,u.email))>0
-        $order", [...$values,$school,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$search])->fetchAll(PDO::FETCH_ASSOC);
+        $order", [...$values,$school,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$disabled === null ? null : (int)$disabled,(int)$disabled,$search])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Aggregate only account keys visible through the actor's current verified school grants. */
+function admin_dashboard_summary(PDO $db, int $actor, ?int $organization = null): array
+{
+    $summarize = static function () use ($db,$actor,$organization): array {
+        if ($organization !== null && !academic_district_granted($db,$actor,$organization,true)) {
+            throw new SchoolScopeDenied();
+        }
+        $schools = academic_subject_schools($db,$actor);
+        $keys = $missing = [];
+        $schoolCount = 0;
+        foreach ($schools as $school) {
+            $id = (int)$school['schoolID'];
+            if ($organization !== null && (int)(academic_scope($db,$actor,$id)['organization_id'] ?? 0) !== $organization) {
+                continue;
+            }
+            ++$schoolCount;
+            $hasPrincipal = false;
+            foreach (admin_managed_accounts($db,$actor,$id,summaryKeys:true) as $account) {
+                $role = (int)$account['categoryID'];
+                $keys[$role][(int)$account['userID']] = true;
+                $hasPrincipal = $hasPrincipal || ($role === ROLE_PRINCIPAL && !(bool)$account['account_disabled']);
+            }
+            if (!$hasPrincipal) {
+                $missing[$id] = $school['schoolName'];
+            }
+        }
+        return ['schools'=>$schoolCount,'counts'=>array_map('count',$keys),'missing'=>$missing];
+    };
+    return $db->inTransaction() ? $summarize() : school_transaction($db,[$actor],$summarize);
 }
 
 /** Include unreconciled legacy projections in the lock set, never as proof of authority. */

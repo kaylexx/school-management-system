@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../../lib/account_flow.php';
 require_once __DIR__.'/../../lib/db.php';
 require_once __DIR__.'/../../lib/academic_reports.php';
+require_once __DIR__.'/../../lib/admin_accounts.php';
 
 $viewer = require_role(ROLE_ADMIN);
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? '',['GET','HEAD'],true)) {
@@ -17,17 +18,19 @@ $schools = array_column(academic_subject_schools($db,$actor),'schoolName','schoo
 $school = auth_positive_id($_GET['school'] ?? array_key_first($schools));
 $terms = $rows = [];
 $term = null;
+$summary = null;
 $error = false;
 try {
-    [$terms,$term,$rows] = school_transaction($db,[$actor],static function () use ($db,$actor,$school): array {
+    [$terms,$term,$rows,$summary] = school_transaction($db,[$actor],static function () use ($db,$actor,$school): array {
         $scope = $school ? academic_scope($db,$actor,$school) : null;
         if (!$scope || !academic_district_granted($db,$actor,(int)$scope['organization_id'],true)) {
             throw new SchoolScopeDenied();
         }
+        $summary = admin_dashboard_summary($db,$actor,(int)$scope['organization_id']);
         $terms = report_terms($db,$school);
         $term = report_pick_term($terms,$_GET['term'] ?? null);
         if ($term === null) {
-            return [$terms,null,[]];
+            return [$terms,null,[],$summary];
         }
         $districtSchools = school_query($db,'SELECT s.schoolID,s.schoolName FROM organization_school_scope o
             JOIN schooltable s ON s.schoolID=o.current_school_id
@@ -38,7 +41,7 @@ try {
             $activity = report_publications($db,(int)$id,(int)$term['term_id'],1);
             $rows[] = ['name'=>$name,'published'=>$activity[0]['published_at'] ?? null];
         }
-        return [$terms,$term,$rows];
+        return [$terms,$term,$rows,$summary];
     });
 } catch (SchoolScopeDenied) {
     http_response_code(403);
@@ -51,13 +54,11 @@ try {
 define('BS2_TEMPLATE',true);
 require dirname(__DIR__,3).'/templates/shell/app.php';
 require_once dirname(__DIR__,3).'/templates/ui/portal.php';
+require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title'=>'District reports','portal'=>'admin','css'=>['css/bs2-portal.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>'Administrator'],
-    'nav'=>[['label'=>'Administration','items'=>[
-        ['label'=>'Dashboard','href'=>bs2_url('portal/v2/admin/accounts.php')],
-        ['label'=>'District reports','href'=>bs2_url('portal/v2/admin/reports.php'),'current'=>true],
-    ]]],
+    'nav'=>admin_portal_navigation('reports',$error ? null : $school),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 ?>
@@ -69,6 +70,14 @@ shell_start([
     <?php ui_button(['label'=>'Show publication activity','type'=>'submit','variant'=>'secondary']); ?>
 </form>
 <?php
+if ($summary !== null) {
+    $counts = $summary['counts'];
+    ui_card_start(['title'=>'District schools and accounts','sub'=>'Accounts are counted once across the verified schools in this district.']);
+    ui_facts(['Schools'=>(string)$summary['schools'],'Schools without an active Principal'=>(string)count($summary['missing']),
+        'Staff accounts'=>(string)array_sum(array_intersect_key($counts,array_flip([ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER]))),
+        'Family accounts'=>(string)($counts[ROLE_PARENT] ?? 0),'Student accounts'=>(string)($counts[ROLE_STUDENT] ?? 0)]);
+    ui_card_end();
+}
 if ($error) {
     shell_state(['kind'=>'unavailable','title'=>'District reports unavailable','text'=>'Check that you have verified access to the full district.']);
 } elseif (!$rows) {

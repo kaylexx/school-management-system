@@ -102,22 +102,18 @@ if ($method === 'POST') {
 
 define('BS2_TEMPLATE', true);
 require dirname(__DIR__, 3) . '/templates/shell/app.php';
+require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 require __DIR__ . '/../../lib/academic_setup_views.php';
 $base = bs2_url('portal/v2/admin/academic-setup.php');
 $url = $base . '?view=' . $view . ($scope ? '&school=' . $school : '');
 $notice = $_SESSION['academic_setup_notice'] ?? null;
 unset($_SESSION['academic_setup_notice']);
-$nav = [];
-foreach ($pages as $key => $title) {
-    $nav[] = ['label'=>$title,'href'=>$base . '?view=' . $key . ($scope ? '&school=' . $school : ''),'current'=>$key===$view,'icon'=>'book'];
-}
-$nav[] = ['label'=>'Subjects','href'=>bs2_url('portal/v2/admin/subjects.php'),'icon'=>'book'];
-$nav[] = ['label'=>'District documents','href'=>bs2_url('portal/v2/admin/documents.php')];
+require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title'=>$pages[$view], 'portal'=>'admin',
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null],
-    'nav'=>[['label'=>'Academic setup','items'=>$nav]],
+    'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'header'=>['description'=>$scope['schoolName'] ?? null],
     'alerts'=>$error ? [['kind'=>'error','title'=>'Academic setup','text'=>$error]]
@@ -148,6 +144,7 @@ foreach ($years as $entry) {
     }
 }
 if ($view === 'schools') {
+    academic_school_directory($db,$actor,$schools,$base);
     academic_school_view($db,$school,$scope,$years,$year,$district,$url);
 } elseif ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;

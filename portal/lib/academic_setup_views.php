@@ -98,23 +98,76 @@ function academic_year_links(array $years, string $url): void
     ],$years));
 }
 
+function academic_school_directory(PDO $db, int $actor, array $schools, string $base): void
+{
+    require_once __DIR__.'/admin_accounts.php';
+    $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']),0,100) : '';
+    echo '<section class="academic-panel"><h2>Schools covered by your grants</h2>';
+    echo '<form method="get" action="'.bs2_e($base).'" class="academic-toolbar"><input type="hidden" name="view" value="schools">';
+    ui_field(['id'=>'q','label'=>'Search schools','type'=>'search','value'=>$search,'maxlength'=>100]);
+    ui_button(['label'=>'Search','type'=>'submit','variant'=>'secondary']);
+    if ($search !== '') {
+        ui_link_button(['href'=>$base.'?view=schools','label'=>'Clear search','variant'=>'secondary']);
+    }
+    echo '</form>';
+    $rows = [];
+    try {
+        foreach ($schools as $id=>$name) {
+            if ($search !== '' && mb_stripos($name,$search) === false) {
+                continue;
+            }
+            $active = array_column(admin_managed_accounts($db,$actor,(int)$id,totals:true),'active','categoryID');
+            $contact = school_query($db,'SELECT phone FROM academic_school_contact WHERE school_id=?
+                ORDER BY confirmed_on DESC, contact_id DESC LIMIT 1',[$id])->fetchColumn();
+            $rows[] = [[$name,$base.'?view=schools&school='.(int)$id],
+                $contact ?: 'Not confirmed',
+                (int)($active[ROLE_PRINCIPAL] ?? 0) > 0
+                    ? ['kind'=>'success','label'=>'Principal assigned']
+                    : ['kind'=>'warning','label'=>'Needs a Principal']];
+        }
+        if ($rows === []) {
+            echo '<p>'.($schools === [] ? 'No verified schools available.' : 'No schools match this search.').'</p>';
+        } else {
+            academic_table(['School','Confirmed phone','Status'],$rows);
+        }
+    } catch (Throwable) {
+        echo '<p>The school list could not be loaded. Try again.</p>';
+        error_log('[academic setup] Scoped school directory unavailable.');
+    }
+    echo '</section>';
+}
+
 function academic_school_view(PDO $db, int $school, array $scope, array $years, ?array $year, bool $district, string $url): void
 {
     $contact = school_query($db, 'SELECT * FROM academic_school_contact WHERE school_id=? ORDER BY contact_id DESC LIMIT 1', [$school])->fetch(PDO::FETCH_ASSOC);
     echo '<section class="academic-panel"><h2>' . bs2_e($scope['schoolName']) . '</h2><p>' . bs2_e($scope['location']) . '</p>';
     if ($contact) {
         echo '<p>Contact details confirmed on ' . bs2_e($contact['confirmed_on']) . '.</p>';
+    } else {
+        echo '<p>Contact details are unconfirmed. The public website does not show them.</p>';
     }
+    ui_facts(['Website'=>$scope['website'] ?: null,'Confirmed phone'=>$contact['phone'] ?? null,
+        'Confirmed email'=>$contact['email'] ?? null,'Office hours'=>$contact['office_hours'] ?? null]);
+    $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : '';
+    ui_link_button(['href'=>$url.'&panel=school-edit','label'=>'Edit website','variant'=>'secondary']);
+    ui_link_button(['href'=>$url.'&panel=contact-confirm','label'=>'Confirm contact details','variant'=>'secondary']);
     echo '</section>';
-    academic_form($url,$school,'school-details-save','School website');
-    academic_field('school-details','website','Website',['type'=>'url','required'=>false,'value'=>$scope['website']]);
-    academic_submit('Save website');
-    academic_form($url,$school,'contact-confirm','Confirm contact details');
-    academic_field('contact','phone','Phone',['type'=>'tel','required'=>false,'value'=>$contact['phone'] ?? '']);
-    academic_field('contact','email','Email',['type'=>'email','required'=>false,'value'=>$contact['email'] ?? '']);
-    academic_field('contact','hours','Office hours',['required'=>false,'value'=>$contact['office_hours'] ?? '']);
-    academic_field('contact','confirmed_on','Date confirmed',['placeholder'=>'YYYY-MM-DD']);
-    academic_submit('Confirm contact details');
+    if ($panel === 'school-edit') {
+        ui_dialog_start(['id'=>'school-website','title'=>'Edit school website','return'=>$url]);
+        academic_form($url.'&panel=school-edit',$school,'school-details-save','Website');
+        academic_field('school-details','website','Website',['type'=>'url','required'=>false,'value'=>$scope['website']]);
+        academic_submit('Save website');
+        ui_dialog_end();
+    } elseif ($panel === 'contact-confirm') {
+        ui_dialog_start(['id'=>'school-contact','title'=>'Confirm contact details','return'=>$url]);
+        academic_form($url.'&panel=contact-confirm',$school,'contact-confirm','School office details');
+        academic_field('contact','phone','Phone',['type'=>'tel','required'=>false,'value'=>$contact['phone'] ?? '']);
+        academic_field('contact','email','Email',['type'=>'email','required'=>false,'value'=>$contact['email'] ?? '']);
+        academic_field('contact','hours','Office hours',['required'=>false,'value'=>$contact['office_hours'] ?? '']);
+        academic_field('contact','confirmed_on','Date confirmed',['placeholder'=>'YYYY-MM-DD']);
+        academic_submit('Confirm contact details');
+        ui_dialog_end();
+    }
 
     echo '<section class="academic-panel"><h2>Grading scales by school year</h2>';
     academic_year_links($years,$url);
@@ -137,6 +190,12 @@ function academic_school_view(PDO $db, int $school, array $scope, array $years, 
                 $rows[] = [$name,$minimum.'%'];
             }
             academic_table(['Grade','Minimum'], $rows);
+            require_once __DIR__.'/grade_work.php';
+            echo '<h3>'.($scale['approved_at'] ? 'Approved scale examples' : 'Draft examples').'</h3><ul>';
+            foreach ([92,86,74,61] as $percent) {
+                echo '<li>'.(int)$percent.'% ? '.bs2_e(grade_letter((float)$percent,$bands) ?? 'Percentage only').'</li>';
+            }
+            echo '</ul>';
             if ($scale['approved_at']) {
                 echo '<p>Approved from ' . bs2_e($scale['effective_on']) . '.</p>';
             }
@@ -146,13 +205,25 @@ function academic_school_view(PDO $db, int $school, array $scope, array $years, 
             continue;
         }
         academic_form($url,$school,$prefix.'-save','Save '.$label.' draft',['year'=>$year['year_id']]);
-        echo '<label for="' . bs2_e($prefix) . '-bands">Grades and minimum percentages</label>';
-        echo '<p>Use one entry per line, for example A: 90.</p>';
-        $text = [];
-        foreach ($scale ? json_decode($scale['bands'], true, 512, JSON_THROW_ON_ERROR) : [] as $name=>$minimum) {
-            $text[] = $name . ': ' . $minimum;
+        $bands = $scale ? json_decode($scale['bands'],true,512,JSON_THROW_ON_ERROR) : [];
+        $entries = [];
+        $end = 100;
+        foreach ($bands as $name=>$minimum) {
+            $entries[] = [$name,(string)$minimum,$end.'%'];
+            $end = (int)$minimum-1;
         }
-        echo '<textarea id="' . bs2_e($prefix) . '-bands" name="bands" required rows="5" maxlength="500">' . bs2_e(implode("\n", $text)) . '</textarea>';
+        $entries = array_pad($entries,max(8,count($entries)+1),['','','Determined after saving']);
+        echo '<p>Enter the letter and its starting percentage. The next band determines where it ends.</p>';
+        echo '<div class="academic-table-wrap"><table class="academic-table"><thead><tr><th scope="col">Letter</th>'
+            .'<th scope="col">Starts at</th><th scope="col">Ends at</th></tr></thead><tbody>';
+        foreach ($entries as $index=>[$letter,$minimum,$maximum]) {
+            $row = $index+1;
+            echo '<tr><td data-label="Letter"><input name="band_rows['.$index.'][label]" aria-label="Letter '.$row
+                .'" maxlength="10" value="'.bs2_e($letter).'"></td><td data-label="Starts at">'
+                .'<input name="band_rows['.$index.'][minimum]" type="number" min="0" max="100" aria-label="Starting percentage '.$row
+                .'" value="'.bs2_e($minimum).'"></td><td data-label="Ends at">'.bs2_e($maximum).'</td></tr>';
+        }
+        echo '</tbody></table></div>';
         if ($target !== null) {
             academic_field($prefix,'reason','Reason',['value'=>$scale['reason'] ?? '']);
         }
@@ -251,9 +322,12 @@ function academic_classes_view(PDO $db, int $org, int $school, array $years, boo
         JOIN academic_grade g ON g.grade_id=c.grade_id JOIN academic_year y ON y.year_id=c.year_id
         WHERE c.school_id=? AND g.organization_id=? AND y.organization_id=? ORDER BY c.archived_at IS NOT NULL,y.begins DESC,g.display_order,c.class_name',
         [$school,$org,$org])->fetchAll(PDO::FETCH_ASSOC);
-    echo '<section class="academic-panel"><h2>Grades</h2>';
-    academic_table(['Grade','Order'],array_map(static fn(array $g):array=>[$g['grade_name'],$g['display_order']],$grades));
-    echo '<h2>Classes</h2>';
+    $activeYears = array_column(array_filter($years, static fn(array $y):bool=>$y['status']!=='closed'),'year_name','year_id');
+    $gradeOptions = array_column($grades,'grade_name','grade_id');
+    echo '<section class="academic-panel"><h2>Classes</h2>';
+    if ($gradeOptions !== [] && $activeYears !== []) {
+        ui_link_button(['href'=>$url.'&panel=class-add','label'=>'Add class']);
+    }
     $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']),0,60) : '';
     $grade = auth_positive_id($_GET['grade_filter'] ?? null);
     $yearFilter = auth_positive_id($_GET['year_filter'] ?? null);
@@ -296,14 +370,22 @@ function academic_classes_view(PDO $db, int $org, int $school, array $years, boo
         academic_table(['Class','Grade','School year','Verified students','Status'],$data);
     }
     echo '</section>';
+    $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : '';
+    echo '<section class="academic-panel"><h2>Grades</h2>';
+    academic_table(['Grade','Order'],array_map(static fn(array $g):array=>[$g['grade_name'],$g['display_order']],$grades));
     if ($district) {
-        academic_form($url,$school,'grade-add','Add grade');
-        academic_field('grade','name','Grade name');
-        academic_field('grade','order','Order',['inputmode'=>'numeric']);
-        academic_submit('Add grade');
+        ui_link_button(['href'=>$url.'&panel=grade-add','label'=>'Add grade','variant'=>'secondary']);
     }
-    $activeYears = array_column(array_filter($years, static fn(array $y):bool=>$y['status']!=='closed'),'year_name','year_id');
-    $gradeOptions = array_column($grades,'grade_name','grade_id');
+    echo '</section>';
+    if ($panel === 'grade-add' && $district) {
+        ui_dialog_start(['id'=>'add-grade','title'=>'Add grade','return'=>$url]);
+        academic_form($url.'&panel=grade-add',$school,'grade-add','Grade details');
+        academic_field('grade','name','Grade name');
+        academic_field('grade','order','Place in list',['inputmode'=>'numeric']);
+        academic_submit('Add grade');
+        ui_dialog_end();
+        return;
+    }
     if ($gradeOptions === [] || $activeYears === []) {
         echo '<section class="academic-panel"><p>Add a grade and an open school year before creating a class.</p></section>';
         return;
@@ -316,22 +398,38 @@ function academic_classes_view(PDO $db, int $org, int $school, array $years, boo
             break;
         }
     }
+    if ($editing === null && $classId !== null) {
+        shell_state(['kind'=>'not_found','title'=>'Class unavailable','text'=>'Choose a class from this school.']);
+        return;
+    }
+    if (!$editing && $panel !== 'class-add') {
+        return;
+    }
     $action = $editing ? 'class-save' : 'class-add';
+    $target = $editing ? $url.'&class='.(int)$editing['class_id'] : $url.'&panel=class-add';
+    if ($editing && $panel === 'class-archive') {
+        ui_dialog_start(['id'=>'archive-class','title'=>'Archive '.$editing['class_name'].'?','return'=>$target]);
+        academic_form($target.'&panel=class-archive',$school,'class-archive','Keep class history',['class'=>$editing['class_id']]);
+        academic_confirm('class-archive','Keep this class and its history as archived.');
+        academic_submit('Archive class');
+        ui_dialog_end();
+        return;
+    }
+    ui_dialog_start(['id'=>'edit-class','title'=>$editing ? 'Edit class' : 'Add class','return'=>$url]);
     $hidden = $editing ? ['class'=>$editing['class_id'],'grade'=>$editing['grade_id'],'year'=>$editing['year_id']] : [];
-    academic_form($url,$school,$action,$editing ? 'Edit class' : 'Add class',$hidden);
+    academic_form($target,$school,$action,'Class details',$hidden);
     academic_field('class','name','Class name',['value'=>$editing['class_name'] ?? '']);
     if (!$editing) {
         academic_options('class','grade','Grade',$gradeOptions);
         academic_options('class','year','School year',$activeYears);
     } else {
-        echo '<p>' . bs2_e($editing['grade_name'].' · '.$editing['year_name']) . '</p>';
+        echo '<p>' . bs2_e($editing['grade_name'].' ? '.$editing['year_name']) . '</p>';
     }
     academic_submit($editing ? 'Save class' : 'Add class');
     if ($editing) {
-        academic_form($url,$school,'class-archive','Archive class',['class'=>$editing['class_id']]);
-        academic_confirm('class-archive','Keep this class and its history as archived.');
-        academic_submit('Archive class');
+        ui_link_button(['href'=>$target.'&panel=class-archive','label'=>'Archive class','variant'=>'secondary']);
     }
+    ui_dialog_end();
 }
 function academic_rooms_view(PDO $db, int $school, int $actor, string $url): void
 {

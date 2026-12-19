@@ -93,6 +93,27 @@ function academic_audit(PDO $db, int $org, ?int $school, int $actor, string $act
 
 function academic_bands(array $input): array
 {
+    if (isset($input['band_rows'])) {
+        if (!is_array($input['band_rows']) || count($input['band_rows']) > 101) {
+            throw new InvalidArgumentException('Enter a valid set of grading bands.');
+        }
+        $lines = [];
+        foreach ($input['band_rows'] as $row) {
+            if (!is_array($row) || !is_string($row['label'] ?? null) || !is_string($row['minimum'] ?? null)) {
+                throw new InvalidArgumentException('Enter a letter and starting percentage for each row.');
+            }
+            $label = trim($row['label']);
+            $minimum = trim($row['minimum']);
+            if ($label === '' && $minimum === '') {
+                continue;
+            }
+            if (!preg_match('/\A[A-Za-z][A-Za-z0-9+-]{0,9}\z/',$label) || !preg_match('/\A(?:100|[0-9]{1,2})\z/',$minimum)) {
+                throw new InvalidArgumentException('Enter a letter and a whole starting percentage from 0 to 100.');
+            }
+            $lines[] = $label.': '.$minimum;
+        }
+        $input['bands'] = implode("\n",$lines);
+    }
     $value = academic_value($input, 'bands', 500);
     $bands = [];
     foreach (preg_split('/\r?\n/', $value) ?: [] as $line) {
