@@ -99,6 +99,14 @@ try {
         $made += timetable_save_lesson($db, $context, null, ['subject' => (string) $subject, 'teacher' => (string) $who, 'class' => (string) $class,
             'day' => (string) $day, 'period' => (string) $p[$period], 'room' => (string) $r[$room]], timetable_version($db, $school))['lessons'];
     }
+    // A district authorization for the school's own bell periods (045), issued through the service by an
+    // Administrator with a verified grant for the school; P-10 lists it in the editor.
+    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    if ($admin) {
+        $until = min((new DateTimeImmutable($today))->modify('+30 days')->format('Y-m-d'), (string) school_query($db, 'SELECT ends FROM academic_year WHERE year_id=?', [$f['year']['year_id']])->fetchColumn());
+        bell_grant_school_authorization($db, $admin, $school, ['reference' => 'qa-district-approval-browser', 'valid_from' => (new DateTimeImmutable($today))->format('m/d/Y'),
+            'valid_until' => (new DateTimeImmutable($until))->format('m/d/Y'), 'reason' => 'Fictional authorization for the local preview.']);
+    }
     echo "Timetable preview added: 14 weekly lessons, $made planned lessons to the end of the term. Sign in as the QA principal and open Schedule.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Preview stopped (' . get_class($error) . ': ' . $error->getMessage() . '). Run down to remove it.' . PHP_EOL);

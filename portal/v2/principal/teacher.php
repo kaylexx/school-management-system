@@ -4,7 +4,9 @@ declare(strict_types=1);
 /*
  * P-08 teacher record (frames 161:21937 at 1440, 161:22342 at 390): a teacher of reviewed lessons at
  * the principal's school, with those lessons. Any other id answers "not found".
- * Deferred, recorded in the handoff: account help (Administrator portal).
+ * Account: Turn off and Turn on (?status=off|on) through Codex's principal_change_school_teacher_status()
+ * (7dab71b). It is refused unless the verified staffing is this school's alone and no lesson is ahead
+ * elsewhere; the district office handles the rest. Reasons: Left the school, Teaching duty ended, Approved hold.
  * V2-08 (P-08 update "Teachers, subjects and classes"): the card Subjects and classes with the panel
  * ?assign=1&subject=<id> (subject, classes, from which day). Clearing a class asks for the last day in
  * the dialog "End <subject> in Class <name>?" before anything is saved (portal/lib/principal_timetable.php).
@@ -14,6 +16,7 @@ require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_directory.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_attendance.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_timetable.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/admin_accounts.php';
 
 principal_precheck();
 $context = principal_context(require_role(ROLE_PRINCIPAL));
@@ -48,8 +51,42 @@ $assignPanel = isset($_GET['assign']) || $_SERVER['REQUEST_METHOD'] === 'POST';
 $assignErrors = [];
 $ending = null; // [assignment ids, class names] while the end dialog asks for the last day
 $posted = ['classes' => [], 'from' => null, 'last_day' => null];
+$disabled = (int) ($teacher['account_disabled'] ?? 0) === 1;
+$statusAsk = in_array($_GET['status'] ?? null, ['off', 'on'], true) ? $_GET['status'] : null;
+$statusError = null;
+$reasons = ['left_school' => 'Left the school', 'duty_ended' => 'Teaching duty ended', 'approved_hold' => 'Approved hold'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? null) === 'teacher-status') {
+    $assignPanel = false;
+    $turnOff = ($_POST['turn'] ?? null) === 'off';
+    $statusAsk = $turnOff ? 'off' : 'on';
+    $reason = $turnOff ? (is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '') : 'approved_restore';
+    if (!principal_csrf_valid('teacher-status', $_POST['csrf'] ?? null)) {
+        http_response_code(400);
+        $statusError = 'This form has expired. Repeat the change.';
+    } elseif ($turnOff === $disabled) {
+        http_response_code(409);
+        $statusError = $disabled ? 'This account is already turned off.' : 'This account is already on.';
+    } elseif ($turnOff && !isset($reasons[$reason])) {
+        http_response_code(422);
+        $statusError = 'Choose why the account is turned off.';
+    } else {
+        try {
+            principal_change_school_teacher_status($db, (int) $context['viewer']['userID'], (int) ($_SESSION['auth_epoch'] ?? -1), $id, $turnOff, $reason);
+            principal_redirect($here . '#account-title', $turnOff ? 'Account turned off. ' . $name . ' can no longer sign in.' : 'Account turned on. ' . $name . ' can sign in again.');
+        } catch (SchoolStateConflict $error) {
+            http_response_code(409);
+            $statusError = $error->getMessage();
+        } catch (SchoolScopeDenied) {
+            http_response_code(403);
+            $statusError = 'You can change this account only while the teacher works at your school alone and has no lessons at another school. Otherwise the district office changes it.';
+        } catch (Throwable $error) {
+            error_log('[principal] Teacher status not changed (' . get_class($error) . ').');
+            http_response_code(503);
+            $statusError = 'Nothing was changed. Try again in a few minutes.';
+        }
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['action'] ?? null) !== 'assignments' || !principal_csrf_valid('assignments', $_POST['csrf'] ?? null) || $panelSubject === null) {
         http_response_code(400);
         principal_page_start($context, $name, 'teacher');
@@ -121,7 +158,7 @@ ui_card_start(['class' => 'ui-record']);
       <span class="ui-record__sub"><?= bs2_e('Teacher · ' . implode(', ', array_map('bs2_subject_label', $teacher['subjects']))) ?></span>
     </span>
   </div>
-  <?php ui_status((int) $teacher['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed']); ?>
+  <?php ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off'] : ((int) $teacher['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed'])); ?>
 </div>
 <?php
 ui_facts(['Employee ID' => null, 'Classes' => implode(', ', array_map('bs2_class_name', $teacher['classes'])), 'Students' => number_format($teacher['students']),
@@ -236,6 +273,36 @@ if ($assignPanel && $assignView !== null && ($assignView['state'] ?? '') !== 'no
         }
         ui_dialog_end();
     }
+}
+
+// Account (Codex's principal-scoped staff service).
+ui_card_start(['title' => 'Account', 'id' => 'account', 'aside' => static fn() => ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off'] : ['kind' => 'success', 'label' => 'Active'])]);
+echo '<p class="ui-text-muted">' . bs2_e($disabled ? 'The account is turned off. Records stay.' : 'Turn the account off when the teacher leaves the school or stops teaching here. Records stay.') . '</p>';
+echo '<div class="ui-card__foot">';
+ui_link_button($disabled
+    ? ['href' => principal_url('teacher', ['id' => $id, 'status' => 'on']) . '#status-dialog', 'label' => 'Turn on account', 'variant' => 'secondary']
+    : ['href' => principal_url('teacher', ['id' => $id, 'status' => 'off']) . '#status-dialog', 'label' => 'Turn off account', 'variant' => 'secondary']);
+echo '</div>';
+ui_card_end();
+if ($statusAsk !== null) {
+    $off = $statusAsk === 'off';
+    ui_dialog_start(['id' => 'status-dialog', 'title' => $off ? 'Turn off this account?' : 'Turn on this account?', 'return' => $here . '#account-title',
+        'text' => $off ? $name . ' can no longer sign in. Records stay.' : $name . ' can sign in again. Turn the account on only when the return is approved.']);
+    if ($statusError !== null) {
+        ui_alert(['kind' => 'error', 'title' => 'Nothing was changed', 'text' => $statusError]);
+    }
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack" novalidate>';
+    ui_csrf_input('csrf', principal_csrf_token('teacher-status'));
+    echo '<input type="hidden" name="action" value="teacher-status"><input type="hidden" name="turn" value="' . ($off ? 'off' : 'on') . '">';
+    if ($off) {
+        ui_select(['id' => 'reason', 'label' => 'Reason', 'required' => true, 'options' => ['' => 'Choose a reason'] + $reasons,
+            'selected' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : null]);
+    }
+    echo '<div class="ui-dialog__actions">';
+    ui_link_button(['href' => $here . '#account-title', 'label' => $off ? 'Keep account' : 'Keep turned off', 'variant' => 'secondary']);
+    ui_button(['label' => $off ? 'Turn off account' : 'Turn on account', 'variant' => $off ? 'danger' : 'primary']);
+    echo '</div></form>';
+    ui_dialog_end();
 }
 
 ui_card_start(['title' => 'Reviewed lessons', 'id' => 'lessons', 'sub' => 'The newest 20 lessons at ' . $context['school_name']]);

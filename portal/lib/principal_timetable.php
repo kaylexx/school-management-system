@@ -80,13 +80,7 @@ function timetable_periods(PDO $db, int $school, string $day): array
     return bell_lesson_periods_on($db, $school, $day);
 }
 
-/**
- * SQL condition: account u is a teacher the principal may assign at school ? (bound three times).
- * There is no verified teacher-to-school membership yet (a Codex dependency, reported). Until there
- * is, a teacher belongs to the school when they hold a reviewed lesson or an assignment there, or an
- * invitation from this school was issued and used for their account.
- */
-
+/** Teachers the principal may assign: verified, dated school membership only (school_teachers.php, Codex migration 037). */
 function timetable_teachers(PDO $db, int $school, string $day): array
 {
     return school_query($db, 'SELECT u.userID AS teacher_id, u.firstName AS first_name, u.surName AS last_name FROM usertable u
@@ -594,6 +588,27 @@ function timetable_sync(PDO $db, array $context, int $version): array
 }
 
 /**
+ * Lesson days the calendar reopened. Codex's calendar write revokes future lessons when a day closes
+ * (7dab71b) but never adds them back when it opens again; those are revoked future lessons of a slot
+ * still in force on a day that is not closed now and has no lesson in that slot. Returns the days, sorted.
+ */
+function timetable_calendar_gaps(PDO $db, int $school): array
+{
+    $rows = school_query($db, "SELECT DISTINCT v.school_day FROM verified_class_session v
+        JOIN timetable_slot t ON v.timetable_ref=CONCAT('timetable-slot:',t.slot_id)
+        JOIN teacher_assignment a ON a.assignment_id=t.assignment_id
+        JOIN school_period p ON p.period_id=t.period_id JOIN bell_schedule b ON b.schedule_id=p.schedule_id
+        WHERE t.school_id=? AND v.revoked_at IS NOT NULL AND v.starts_at>UTC_TIMESTAMP(6)
+          AND t.first_day<=v.school_day AND (t.ends_before IS NULL OR t.ends_before>v.school_day)
+          AND (a.last_day IS NULL OR a.last_day>=v.school_day) AND (b.ends_before IS NULL OR b.ends_before>v.school_day)
+          AND b.cancelled_at IS NULL
+          AND NOT EXISTS(SELECT 1 FROM attendance_session_revision r WHERE r.session_id=v.session_id)
+          AND NOT EXISTS(SELECT 1 FROM verified_class_session w WHERE w.timetable_ref=v.timetable_ref AND w.school_day=v.school_day AND w.revoked_at IS NULL)
+        ORDER BY v.school_day", [$school])->fetchAll(PDO::FETCH_COLUMN);
+    return array_values(array_filter($rows, static fn(string $day): bool => academic_day_status($db, $school, $day) !== 'closed'));
+}
+
+/**
  * P-08 panel: assign $teacher to $subject in each of $classes from $from. Classes already assigned
  * to the same teacher are kept. Refuses when another teacher holds the class and subject then.
  * Returns ['added' => n, 'classes' => total classes now held for the subject].
@@ -720,6 +735,7 @@ function timetable_view(PDO $db, array $context): array
             'rooms' => timetable_rooms($db, $school, $actor),
             'assignments' => timetable_assignments($db, $school, $today),
             'decisions' => timetable_decisions($slots),
+            'reopened' => timetable_calendar_gaps($db, $school),
             'version' => timetable_version($db, $school),
         ];
     });

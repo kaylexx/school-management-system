@@ -294,12 +294,28 @@ function grade_teacher_works(PDO $db, array $context): array
                 JOIN academic_subject_catalogue s ON s.subject_id=w.subject_id WHERE w.school_id=? AND w.class_id=? AND w.subject_id=? AND w.closed_at IS NULL',
                 [$school, $p['class_id'], $p['subject_id']])->fetchAll(PDO::FETCH_ASSOC) as $w) {
                 $d = grade_work_detail($db, $w);
-                $out[] = $w + ['roster' => count($d['rows']), 'scored' => $d['scored'], 'missing' => $d['missing']];
+                $out[] = $w + ['roster' => count($d['rows']), 'scored' => $d['scored'], 'missing' => $d['missing'], 'revision' => $d['revision'],
+                    'returned' => grade_return_reason($d), 'average' => $d['average']];
             }
         }
         usort($out, static fn(array $a, array $b): int => [$b['due_day'], $b['work_id']] <=> [$a['due_day'], $a['work_id']]);
         return ['works' => $out, 'classes' => $pairs];
     });
+}
+
+/** The Principal's reason when the work's latest review step was a return to the teacher, else null. */
+function grade_return_reason(array $detail): ?string
+{
+    foreach ($detail['history'] as $e) {
+        if (in_array($e['kind'], ['submit', 'approve', 'publish', 'withdraw', 'correct'], true)) {
+            return null;
+        }
+        if ($e['kind'] === 'return') {
+            $d = json_decode((string) $e['detail'], true);
+            return is_array($d) && is_string($d['reason'] ?? null) ? $d['reason'] : '';
+        }
+    }
+    return null;
 }
 
 /** T-04 for the teacher. */
@@ -417,7 +433,10 @@ function grade_review_list(PDO $db, array $context): array
             LEFT JOIN usertable u ON u.userID=w.submitted_by
             WHERE w.school_id=? AND w.closed_at IS NULL AND w.review_state IN ('submitted','approved')
             ORDER BY w.review_state='approved', w.submitted_at, w.work_id", [$school])->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(static fn(array $w): array => $w + ['stage' => grade_stage($w)], $rows);
+        return array_map(static function (array $w) use ($db): array {
+            $d = grade_work_detail($db, $w);
+            return $w + ['stage' => grade_stage($w), 'roster' => count($d['rows']), 'scored' => $d['scored'], 'average' => $d['average']];
+        }, $rows);
     });
 }
 
@@ -562,4 +581,56 @@ function grade_published_for_student(PDO $db, int $student, ?int $year = null, ?
         unset($r['scale_bands']);
         return ['points' => $points, 'percent' => $percent, 'letter' => grade_letter($percent, is_array($bands) ? $bands : null)] + $r;
     }, $rows);
+}
+
+/**
+ * The status chip of a work for lists (T-05, Principal Grades): kind and label. $w needs review_state,
+ * published_at, withdrawn_at, and for drafts scored, missing and returned (from grade_teacher_works()).
+ */
+function grade_work_status(array $w): array
+{
+    return match (grade_stage($w)) {
+        'published' => ['kind' => 'success', 'label' => 'Published'],
+        'withdrawn' => ['kind' => 'neutral', 'label' => 'Withdrawn'],
+        'approved' => ['kind' => 'success', 'label' => 'Approved'],
+        'submitted' => ['kind' => 'info', 'label' => 'In review'],
+        default => match (true) {
+            ($w['returned'] ?? null) !== null => ['kind' => 'warning', 'label' => 'Returned'],
+            (int) ($w['scored'] ?? 0) === 0 => ['kind' => 'info', 'label' => 'Open'],
+            (int) ($w['missing'] ?? 0) > 0 => ['kind' => 'warning', 'label' => $w['missing'] . ' to grade'],
+            default => ['kind' => 'neutral', 'label' => 'Ready to send'],
+        },
+    };
+}
+
+/** "4 Dec" as the frames write due days; "4 December 2026" with $long. */
+function grade_day_label(string $day, bool $long = false): string
+{
+    return (new DateTimeImmutable($day))->format($long ? 'j F Y' : 'j M');
+}
+
+/** "92%" or "92.5%"; '' without a score. */
+function grade_percent_label(?float $percent): string
+{
+    return $percent === null ? '' : rtrim(rtrim(number_format($percent, 1, '.', ''), '0'), '.') . '%';
+}
+
+/** What a history event says, for T-04 Results and the Principal review page. */
+function grade_event_label(array $e): string
+{
+    $d = json_decode((string) $e['detail'], true);
+    $d = is_array($d) ? $d : [];
+    return match ($e['kind']) {
+        'create' => 'Created',
+        'change' => 'Details changed',
+        'save' => 'Scores saved' . (isset($d['changed']) ? ' (' . (int) $d['changed'] . ((int) $d['changed'] === 1 ? ' change)' : ' changes)') : ''),
+        'submit' => 'Sent for review',
+        'return' => 'Returned to the teacher: ' . ($d['reason'] ?? ''),
+        'approve' => 'Approved' . (($d['scale'] ?? null) === null ? ' without an approved grading scale' : ' on the approved grading scale'),
+        'publish' => 'Published to families',
+        'withdraw' => 'Publication withdrawn: ' . ($d['reason'] ?? ''),
+        'correct' => 'Score corrected from ' . grade_points_label(isset($d['from']) ? (string) $d['from'] : null) . ' to ' . grade_points_label(isset($d['to']) ? (string) $d['to'] : null) . ': ' . ($d['reason'] ?? ''),
+        'close' => 'Closed',
+        default => ucfirst((string) $e['kind']),
+    };
 }

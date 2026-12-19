@@ -162,6 +162,12 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
     // Every bell schedule made during the run for this school or its district in the fixture's year (tests add some).
     $made = school_query($db, 'SELECT schedule_id FROM bell_schedule WHERE schedule_id>? AND year_id=? AND (school_id=? OR school_id IS NULL)',
         [$f['schedule_floor'], $f['year']['year_id'], $school])->fetchAll(PDO::FETCH_COLUMN);
+    // District authorizations (045) issued for the school in the fixture's year, before the schedules that used them.
+    $auths = school_query($db, 'SELECT authorization_id FROM bell_authorization WHERE school_id=? AND year_id=? AND reference LIKE \'qa-%\'', [$school, $f['year']['year_id']])->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($auths as $auth) {
+        school_query($db, "DELETE FROM timetable_audit WHERE action IN ('bell_authorization','revoke_bell_authorization') AND entity_id=?", [$auth]);
+        school_query($db, 'DELETE FROM bell_authorization WHERE authorization_id=?', [$auth]);
+    }
     foreach ($made as $schedule) {
         // A district schedule is audited for every school of the organization.
         school_query($db, "DELETE FROM timetable_audit WHERE action IN ('bell_schedule','cancel_bell_schedule') AND entity_id=?", [$schedule]);

@@ -5,14 +5,15 @@ declare(strict_types=1);
  * P-10 Administration (frames 119:15878 at 1440, 119:16758 at 390): what a principal may set for one school.
  * - Rooms: places and shared-use eligibility, through Codex's principal_update_school_room(), with the
  *   confirmation reference that service requires. "Room saved: Lab 2 now has 30 places."
- * - Staff accounts: the school's verified staff (Codex's principal_verified_staff(), read only) and Invite staff, which opens the P-08 invitation
- *   panel (teachers are the only role a principal may ask for).
+ * - Staff accounts: the school's verified staff (Codex's principal_verified_staff()); each row opens the teacher
+ *   record, whose Account card turns the account off or on through principal_change_school_teacher_status().
+ *   Invite staff opens the P-08 invitation panel (teachers are the only role a principal may ask for).
  * - Grading scale, School and "What you can do here": read only, and say who can change them.
  * - Bell periods (authorized design extension, owner decision 2026-12-18; V2-07 P-10 handoff §Bell periods):
  *   the schedule in force (district default or the school's own), planned changes, and "Plan school bell
  *   periods" (?bell=edit), which saves through bell_save_school_schedule() with the district authorization.
- * Deviations, recorded in the V2-07 P-10 handoff: Manage account and Turn off account for staff are left
- * out (no principal-scoped staff service); the room dialog has a Confirmation reference field, which
+ * Deviations, recorded in the V2-07 P-10 handoff: Manage account and Turn off account live on the teacher
+ * record (one place for the reason dialog); the room dialog has a Confirmation reference field, which
  * the service requires; Backup, security and system health are left out, as the frame says.
  */
 
@@ -213,7 +214,10 @@ if ($bellEdit && $bellForm !== null):
         'value' => $bellForm['effective_from'], 'hint' => 'Tomorrow or later, in this school year' . ($bell['year'] !== null ? ' (ends ' . $us($bell['year']['ends']) . ')' : ''),
         'error' => $bellErrors['effective_from'] ?? '']);
     ui_field(['id' => 'approval_ref', 'label' => 'District authorization reference', 'required' => true, 'maxlength' => 96, 'autocomplete' => 'off',
-        'value' => $bellForm['approval_ref'], 'hint' => 'The reference of the district office\'s approval.', 'error' => $bellErrors['approval_ref'] ?? '']);
+        'value' => $bellForm['approval_ref'], 'error' => $bellErrors['approval_ref'] ?? '',
+        'hint' => ($bell['mode'] ?? 'registered') !== 'registered' ? 'The reference of the district office\'s approval.'
+            : (($bell['authorizations'] ?? []) === [] ? 'The district office has issued no open authorization for your school. Ask it for one first.'
+                : 'Open authorizations: ' . implode('; ', array_map(static fn(array $a): string => $a['reference'] . ' (' . $us($a['valid_from']) . ' to ' . $us($a['valid_until']) . ')', $bell['authorizations'])) . '. Each is used once.')]);
     ui_field(['id' => 'reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'value' => $bellForm['reason'],
         'hint' => 'Your name, the time and the reason are recorded.', 'error' => $bellErrors['reason'] ?? '']);
     echo '</div>';
@@ -382,7 +386,7 @@ ui_card_end();
 
 // What you can do here.
 ui_card_start(['title' => 'What you can do here', 'id' => 'rights', 'sub' => 'For this school only']);
-ui_facts(['Staff accounts' => 'Invite teachers', 'Rooms' => 'Yes', 'Bell periods' => 'With a district authorization', 'Grading scale' => 'Read only']);
+ui_facts(['Staff accounts' => 'Invite teachers, turn teacher accounts off or on', 'Rooms' => 'Yes', 'Bell periods' => 'With a district authorization', 'Grading scale' => 'Read only']);
 ui_card_end();
 ?>
   </div>

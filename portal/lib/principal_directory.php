@@ -170,7 +170,7 @@ function principal_teacher(PDO $db, array $context, int $teacher): array
 
 function principal_teacher_rows(PDO $db, int $school, ?int $teacher): array
 {
-    $rows = school_query($db, "SELECT t.userID AS teacher_id, t.firstName AS first_name, t.surName AS last_name, t.email, t.email_verified,
+    $rows = school_query($db, "SELECT t.userID AS teacher_id, t.firstName AS first_name, t.surName AS last_name, t.email, t.email_verified, t.account_disabled,
             GROUP_CONCAT(DISTINCT v.subject_ref ORDER BY v.subject_ref SEPARATOR '\n') AS subjects,
             GROUP_CONCAT(DISTINCT v.class_ref ORDER BY v.class_ref SEPARATOR '\n') AS classes,
             COUNT(DISTINCT r.student_id) AS students
@@ -179,13 +179,13 @@ function principal_teacher_rows(PDO $db, int $school, ?int $teacher): array
         JOIN usertable t ON t.userID=v.teacher_id AND t.categoryID=3
         LEFT JOIN verified_class_roster r ON r.session_id=v.session_id
         WHERE v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)" . ($teacher !== null ? ' AND v.teacher_id=?' : '') . "
-        GROUP BY t.userID, t.firstName, t.surName, t.email, t.email_verified
+        GROUP BY t.userID, t.firstName, t.surName, t.email, t.email_verified, t.account_disabled
         ORDER BY t.surName, t.firstName, t.userID", $teacher !== null ? [$school, $teacher] : [$school])->fetchAll(PDO::FETCH_ASSOC);
     // Verified staff of the school (Codex, 037) without a reviewed lesson yet are teachers of the school too.
     $today = (new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get())))->format('Y-m-d');
     $known = array_map('intval', array_column($rows, 'teacher_id'));
-    $staff = school_query($db, 'SELECT u.userID AS teacher_id, u.firstName AS first_name, u.surName AS last_name, u.email, u.email_verified,
-            NULL AS subjects, NULL AS classes, 0 AS students FROM usertable u WHERE ' . timetable_teacher_sql() . ($teacher !== null ? ' AND u.userID=?' : ''),
+    $staff = school_query($db, 'SELECT u.userID AS teacher_id, u.firstName AS first_name, u.surName AS last_name, u.email, u.email_verified, u.account_disabled,
+            NULL AS subjects, NULL AS classes, 0 AS students FROM usertable u WHERE ' . school_staff_sql() . ($teacher !== null ? ' AND u.userID=?' : ''),
         array_merge(timetable_teacher_params($school, $today), $teacher !== null ? [$teacher] : []))->fetchAll(PDO::FETCH_ASSOC);
     foreach ($staff as $member) {
         if (!in_array((int) $member['teacher_id'], $known, true)) {
@@ -212,7 +212,20 @@ function principal_invitation_requests(PDO $db, array $context): array
     $school = (int) $context['school'];
     return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school): array {
         verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
-        return school_query($db, 'SELECT request_id, first_name, last_name, email, state, requested_at, decided_at FROM teacher_invitation_request
-            WHERE school_id=? AND principal_id=? ORDER BY requested_at DESC, request_id DESC LIMIT 20', [$school, $viewer])->fetchAll(PDO::FETCH_ASSOC);
+        return school_query($db, 'SELECT r.request_id, r.first_name, r.last_name, r.email, r.state, r.requested_at, r.decided_at, r.employee_reference, s.subject_name
+            FROM teacher_invitation_request r LEFT JOIN academic_subject_catalogue s ON s.subject_id=r.requested_subject_id
+            WHERE r.school_id=? AND r.principal_id=? ORDER BY r.requested_at DESC, r.request_id DESC LIMIT 20', [$school, $viewer])->fetchAll(PDO::FETCH_ASSOC);
+    });
+}
+
+/** P-08 Invite teacher: the school's active catalogue subjects, the ones Codex's request accepts (038). */
+function principal_invite_subjects(PDO $db, array $context): array
+{
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school): array {
+        verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        return school_query($db, 'SELECT subject_id, subject_name FROM academic_subject_catalogue WHERE school_id=? AND archived_at IS NULL
+            ORDER BY subject_name, subject_id', [$school])->fetchAll(PDO::FETCH_KEY_PAIR);
     });
 }

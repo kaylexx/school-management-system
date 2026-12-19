@@ -307,11 +307,16 @@ function bell_schedule_write(PDO $db, int $actor, int $org, ?int $school, array 
         array_merge([$org, $year['year_id']], $sameArgs, [$today]))->fetchColumn()) {
         throw new TimetableConflict('bell_planned', 'A change of these bell periods is already planned. Cancel it first, then plan the new one.');
     }
+    $authorization = $school !== null && bell_authorization_mode() === 'registered'
+        ? bell_open_authorization($db, $school, (string) $data['approval'], $data['from'], $actor) : null;
     school_query($db, "UPDATE bell_schedule SET ends_before=? WHERE organization_id=? AND year_id=? AND $same AND cancelled_at IS NULL
         AND effective_from<? AND (ends_before IS NULL OR ends_before>?)", array_merge([$data['from'], $org, $year['year_id']], $sameArgs, [$data['from'], $data['from']]));
     school_query($db, 'INSERT INTO bell_schedule(organization_id,school_id,year_id,schedule_name,effective_from,approval_ref,reason,created_by,created_at)
         VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))', [$org, $school, $year['year_id'], $data['name'], $data['from'], $data['approval'], $data['reason'], $actor]);
     $schedule = (int) $db->lastInsertId();
+    if ($authorization !== null) {
+        school_query($db, 'UPDATE bell_authorization SET used_schedule_id=? WHERE authorization_id=? AND used_schedule_id IS NULL', [$schedule, $authorization]);
+    }
     foreach ($data['periods'] as [$label, $kind, $starts, $ends, $mask]) {
         school_query($db, 'INSERT INTO school_period(schedule_id,school_id,year_id,period_label,period_kind,starts_time,ends_time,weekdays,confirmed_by,confirmed_at,evidence_ref)
             VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6),?)', [$schedule, $school, $year['year_id'], $label, $kind, $starts, $ends, $mask, $actor,
@@ -345,6 +350,8 @@ function bell_schedule_cancel(PDO $db, int $actor, int $org, ?int $school, int $
     }
     $same = ($school === null ? 'school_id IS NULL' : 'school_id=?');
     school_query($db, 'UPDATE bell_schedule SET cancelled_by=?, cancelled_at=UTC_TIMESTAMP(6) WHERE schedule_id=?', [$actor, $schedule]);
+    // The authorization it used is open again (unless revoked meanwhile).
+    school_query($db, 'UPDATE bell_authorization SET used_schedule_id=NULL WHERE used_schedule_id=?', [$schedule]);
     school_query($db, "UPDATE bell_schedule SET ends_before=? WHERE organization_id=? AND year_id=? AND $same AND cancelled_at IS NULL AND ends_before=?",
         array_merge([$row['ends_before'], $org, $row['year_id']], $school === null ? [] : [$school], [$row['effective_from']]));
     foreach ($locks as $s) {
@@ -379,15 +386,14 @@ function bell_cancel_school_schedule(PDO $db, array $context, int $schedule): vo
 }
 
 /**
- * District defaults require a verified district grant for the target organization.
+ * District default for Codex's Administrator portal. The caller authorizes the administrator for the
+ * organization (as for academic_calendar_write); this checks only that the actor is an active administrator.
  */
 function bell_save_district_schedule(PDO $db, int $administrator, int $org, array $input): array
 {
     return school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $input): array {
         bell_assert_active($db, $administrator, 1);
-        if (!academic_district_granted($db,$administrator,$org)) {
-            throw new SchoolScopeDenied();
-        }
+        bell_assert_district_grants($db, $administrator, $org);
         return bell_schedule_write($db, $administrator, $org, null, $input);
     });
 }
@@ -396,9 +402,7 @@ function bell_cancel_district_schedule(PDO $db, int $administrator, int $org, in
 {
     school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $schedule): void {
         bell_assert_active($db, $administrator, 1);
-        if (!academic_district_granted($db,$administrator,$org)) {
-            throw new SchoolScopeDenied();
-        }
+        bell_assert_district_grants($db, $administrator, $org);
         bell_schedule_cancel($db, $administrator, $org, null, $schedule);
     });
 }
@@ -408,4 +412,122 @@ function bell_assert_active(PDO $db, int $actor, ?int $category = null): void
     if (!school_query($db, 'SELECT 1 FROM usertable WHERE userID=? AND account_disabled=0' . ($category !== null ? ' AND categoryID=' . (int) $category : ''), [$actor])->fetchColumn()) {
         throw new SchoolScopeDenied();
     }
+}
+
+/* District authorizations for a school's own bell periods (migration 045). */
+
+/** 'registered' (an issued authorization is required; always in production) or 'reference' (a reference alone; local only). */
+function bell_authorization_mode(): string
+{
+    return app_env() !== 'production' && config('bell.authorization') === 'reference' ? 'reference' : 'registered';
+}
+
+/** A district default changes every school's periods: the Administrator needs a verified grant at each current school of the district. */
+function bell_assert_district_grants(PDO $db, int $administrator, int $org): void
+{
+    $schools = school_query($db, 'SELECT current_school_id FROM organization_school_scope WHERE organization_id=? AND confirmed_at<=UTC_TIMESTAMP(6)', [$org])->fetchAll(PDO::FETCH_COLUMN);
+    if ($schools === []) {
+        throw new SchoolScopeDenied();
+    }
+    foreach ($schools as $school) {
+        if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? LIMIT 1', [$administrator, (int) $school])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+    }
+}
+
+/** The open authorization of $school named $reference covering $from, locked; refused otherwise. Its issuer cannot use it. */
+function bell_open_authorization(PDO $db, int $school, string $reference, string $from, int $actor): int
+{
+    $row = school_query($db, 'SELECT authorization_id, granted_by FROM bell_authorization WHERE school_id=? AND reference=? AND revoked_at IS NULL
+        AND used_schedule_id IS NULL AND valid_from<=? AND valid_until>=? FOR UPDATE', [$school, $reference, $from, $from])->fetch(PDO::FETCH_ASSOC);
+    if (!$row || (int) $row['granted_by'] === $actor) {
+        throw new BellScheduleInvalid('approval_ref', 'This reference is not an open district authorization for your school that covers the first day. The district office issues authorizations; each is used once.');
+    }
+    return (int) $row['authorization_id'];
+}
+
+/** Open (unused, unrevoked, not ended) authorizations of a school, for the P-10 editor. */
+function bell_school_authorizations(PDO $db, int $school): array
+{
+    return school_query($db, 'SELECT authorization_id, reference, valid_from, valid_until, reason FROM bell_authorization
+        WHERE school_id=? AND revoked_at IS NULL AND used_schedule_id IS NULL AND valid_until>=? ORDER BY valid_from, authorization_id',
+        [$school, timetable_today()])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * A district Administrator with a verified grant for $school issues an authorization. $input: reference, valid_from and
+ * valid_until (MM/DD/YYYY, from today, inside the current year), reason. Returns its id.
+ */
+function bell_grant_school_authorization(PDO $db, int $administrator, int $school, array $input): int
+{
+    $reference = is_string($input['reference'] ?? null) ? trim($input['reference']) : '';
+    if (preg_match('/\A[A-Za-z0-9._:-]{1,96}\z/', $reference) !== 1) {
+        throw new BellScheduleInvalid('reference', 'Enter the reference using letters, numbers, dots, underscores, colons or hyphens.');
+    }
+    $reason = is_string($input['reason'] ?? null) ? trim($input['reason']) : '';
+    if ($reason === '' || mb_strlen($reason, 'UTF-8') > 240) {
+        throw new BellScheduleInvalid('reason', 'Give the reason in up to 240 characters.');
+    }
+    $day = static function (string $field) use ($input): string {
+        $raw = is_string($input[$field] ?? null) ? trim($input[$field]) : '';
+        $d = DateTimeImmutable::createFromFormat('!m/d/Y', $raw);
+        if ($d === false || $d->format('m/d/Y') !== $raw) {
+            throw new BellScheduleInvalid($field, 'Enter the date as MM/DD/YYYY.');
+        }
+        return $d->format('Y-m-d');
+    };
+    $from = $day('valid_from');
+    $until = $day('valid_until');
+    return school_transaction($db, [$administrator], static function () use ($db, $administrator, $school, $reference, $reason, $from, $until): int {
+        bell_assert_active($db, $administrator, 1);
+        if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? LIMIT 1', [$administrator, $school])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+        $org = school_query($db, 'SELECT organization_id FROM organization_school_scope WHERE current_school_id=? AND confirmed_at<=UTC_TIMESTAMP(6) FOR UPDATE', [$school])->fetchColumn();
+        if ($org === false) {
+            throw new SchoolScopeDenied();
+        }
+        $today = timetable_today();
+        $year = school_query($db, "SELECT year_id, ends FROM academic_year WHERE organization_id=? AND status='current' AND ? BETWEEN begins AND ends", [$org, $today])->fetch(PDO::FETCH_ASSOC);
+        if (!$year) {
+            throw new TimetableConflict('no_year', 'The school year is not set up yet.');
+        }
+        if ($from < $today || $until < $from || $until > $year['ends']) {
+            throw new BellScheduleInvalid('valid_from', 'The days must start today or later, end on or after the first day and stay inside this school year.');
+        }
+        try {
+            school_query($db, 'INSERT INTO bell_authorization(organization_id,school_id,year_id,reference,valid_from,valid_until,reason,granted_by,granted_at)
+                VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))', [(int) $org, $school, (int) $year['year_id'], $reference, $from, $until, $reason, $administrator]);
+        } catch (PDOException $error) {
+            if ($error->getCode() === '23000') {
+                throw new BellScheduleInvalid('reference', 'This reference is already used for this school.');
+            }
+            throw $error;
+        }
+        $id = (int) $db->lastInsertId();
+        timetable_audit($db, $school, $administrator, 'bell_authorization', $id, ['reference' => $reference, 'from' => $from, 'until' => $until]);
+        return $id;
+    });
+}
+
+/** The issuing district withdraws an authorization that no planned or running schedule uses. */
+function bell_revoke_school_authorization(PDO $db, int $administrator, int $authorization, string $reason): void
+{
+    $reason = trim($reason);
+    if ($reason === '' || mb_strlen($reason, 'UTF-8') > 240) {
+        throw new BellScheduleInvalid('reason', 'Give the reason in up to 240 characters.');
+    }
+    school_transaction($db, [$administrator], static function () use ($db, $administrator, $authorization, $reason): void {
+        bell_assert_active($db, $administrator, 1);
+        $row = school_query($db, 'SELECT * FROM bell_authorization WHERE authorization_id=? FOR UPDATE', [$authorization])->fetch(PDO::FETCH_ASSOC);
+        if (!$row || !school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? LIMIT 1', [$administrator, (int) $row['school_id']])->fetchColumn()) {
+            throw new SchoolScopeDenied();
+        }
+        if ($row['revoked_at'] !== null || $row['used_schedule_id'] !== null) {
+            throw new TimetableConflict('bell_authorization_used', 'This authorization is already used by a schedule or withdrawn. Cancel the planned schedule first.');
+        }
+        school_query($db, 'UPDATE bell_authorization SET revoked_by=?, revoked_at=UTC_TIMESTAMP(6), revoke_reason=? WHERE authorization_id=?', [$administrator, $reason, $authorization]);
+        timetable_audit($db, (int) $row['school_id'], $administrator, 'revoke_bell_authorization', $authorization, ['reason' => $reason]);
+    });
 }

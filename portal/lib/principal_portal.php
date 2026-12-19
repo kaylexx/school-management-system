@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
@@ -27,6 +27,8 @@ const PRINCIPAL_PAGES = [
     'teachers' => 'portal/v2/principal/teachers.php',
     'teacher' => 'portal/v2/principal/teacher.php',
     'administration' => 'portal/v2/principal/administration.php',
+    'grades' => 'portal/v2/principal/grades.php',
+    'grade' => 'portal/v2/principal/grade.php',
     'account' => 'portal/v2/principal/account.php',
 ];
 
@@ -143,11 +145,11 @@ function principal_nav(string $current): array
     $item = static fn(string $key, string $label, string $icon): array => [
         'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon,
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
-            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher'),
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade'),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart')]],
         ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'), $item('administration', 'Administration', 'settings')]],
     ];
 }

@@ -209,6 +209,13 @@ try {
         $added = timetable_save_lesson($db, $context, null, $lesson($science, $teacher, $c7b, (int) (new DateTimeImmutable($closed))->format('N'), $p['Period 6']), $version());
         $check(!in_array($closed, array_column($active($sessionsOf($added['slot'])), 'school_day'), true), 'no lesson is planned on a closed day');
         timetable_remove_lesson($db, $context, $added['slot'], $version());
+        // Reopening: the closed entry goes, the gap is reported and Restore lessons plans the day again.
+        $check(timetable_calendar_gaps($db, $f['school']) === [], 'no reopened day while the day is still closed');
+        school_query($db, 'DELETE FROM academic_calendar_day WHERE day_id=?', [array_pop($days)]);
+        $check(in_array($closed, timetable_calendar_gaps($db, $f['school']), true), 'a reopened day with lessons taken off is reported');
+        $restored = timetable_sync($db, $context, $version());
+        $check($restored['created'] >= 1 && in_array($closed, array_column($active($sessionsOf($first['slot'])), 'school_day'), true)
+            && timetable_calendar_gaps($db, $f['school']) === [], 'Restore lessons plans the reopened day again and clears the notice');
     } else {
         echo "SKIP calendar checks: the current year was not created by this test\n";
     }
@@ -265,6 +272,19 @@ try {
         return 'none';
     };
     $schedules = static fn(): int => (int) school_query($db, 'SELECT COUNT(*) FROM bell_schedule WHERE schedule_id>? AND schedule_id<>?', [$f['schedule_floor'], $f['schedule']])->fetchColumn();
+    // District authorization (045, registered mode): issued by an Administrator with a grant for the school.
+    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    $check(bell_authorization_mode() === 'registered', 'bell authorizations are registered by default');
+    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full))) === 'approval_ref' && $schedules() === 0,
+        'a reference the district has not issued is refused');
+    $authUntil = min((new DateTimeImmutable($from))->modify('+14 days')->format('Y-m-d'), $f['year']['ends'] ?? (new DateTimeImmutable($from))->format('Y-m-d'));
+    $authForm = ['reference' => 'qa-district-approval-' . $tag, 'valid_from' => (new DateTimeImmutable($today))->format('m/d/Y'),
+        'valid_until' => (new DateTimeImmutable(max($from, $authUntil)))->format('m/d/Y'), 'reason' => 'Winter start (fictional).'];
+    $check($raises(static fn() => bell_grant_school_authorization($db, $principal, $school, $authForm)) === SchoolScopeDenied::class,
+        'a principal cannot issue a district authorization');
+    $auth = bell_grant_school_authorization($db, $admin, $school, $authForm);
+    $check($invalid(static fn() => bell_grant_school_authorization($db, $admin, $school, $authForm)) === 'reference'
+        && count(bell_school_authorizations($db, $school)) >= 1, 'an authorization is issued once per reference and listed as open');
     $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['approval_ref' => '']))) === 'approval_ref'
         && $invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['effective_from' => date('m/d/Y', strtotime($today))]))) === 'effective_from'
         && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '09:00'), $row('Period 2', '08:30', '09:30')]))) === 'period_1_starts'
@@ -282,6 +302,9 @@ try {
     $check($raises(static fn() => bell_save_school_schedule($db, ['viewer' => ['userID' => $teacher], 'school' => $school], $form($full))) === SchoolScopeDenied::class,
         'a teacher cannot set bell periods');
     $saved = bell_save_school_schedule($db, $context, $form($full));
+    $check((int) school_query($db, 'SELECT used_schedule_id FROM bell_authorization WHERE authorization_id=?', [$auth])->fetchColumn() === $saved['schedule']
+        && $raises(static fn() => bell_revoke_school_authorization($db, $admin, $auth, 'No longer needed (fictional).')) === 'bell_authorization_used',
+        'the schedule uses the authorization, which then cannot be withdrawn');
     $planned = bell_planned($db, $school, $today);
     $check($saved['from'] === $from && $saved['moved'] >= 3 && count($planned) === 1 && $planned[0]['schedule_name'] === 'Winter bell periods'
         && bell_schedule_on($db, $school, $today)['schedule_id'] == $f['schedule'] && bell_schedule_on($db, $school, $from)['source'] === 'school',
@@ -315,8 +338,10 @@ try {
         WHERE t.school_id=? AND t.ended_at IS NULL AND p.schedule_id=?', [$school, $saved['schedule']])->fetchColumn();
     $check(bell_planned($db, $school, $today) === [] && bell_schedule_on($db, $school, $from)['schedule_id'] == $f['schedule'] && $onOld === 0,
         'cancelling the planned change keeps the current periods; no weekly lesson stays on the cancelled schedule');
+    bell_revoke_school_authorization($db, $admin, $auth, 'No longer needed (fictional).');
+    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full))) === 'approval_ref',
+        'cancelling frees the authorization; once withdrawn it cannot be used');
     // District default (Codex's Administrator portal calls this service).
-    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
     $check($raises(static fn() => bell_save_district_schedule($db, $principal, (int) $f['year']['org'], $form($full))) === SchoolScopeDenied::class,
         'only an administrator sets the district default');
     $check($raises(static fn() => bell_save_district_schedule($db, $admin, 0, $form($full))) === SchoolScopeDenied::class,
@@ -330,6 +355,24 @@ try {
     $check($fallback !== null && $fallback['source'] === 'district' && (int) $fallback['schedule_id'] === $district['schedule'],
         'without its own schedule a school follows the district default');
     bell_cancel_district_schedule($db, $admin, (int) $f['year']['org'], $district['schedule']);
+
+    // Teacher account status (Codex's principal_change_school_teacher_status, consumed on the P-08 record).
+    require_once dirname(__DIR__, 2) . '/portal/lib/admin_accounts.php';
+    $epoch = (int) school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=?', [$principal])->fetchColumn();
+    $inList = static fn(string $sql, int $who): bool => (bool) school_query($db, 'SELECT 1 FROM usertable u WHERE u.userID=? AND ' . $sql,
+        [$who, ...timetable_teacher_params($school, $today)])->fetchColumn();
+    if (verified_teacher_schools($db, $other, $today) === [$school] && !teacher_has_future_lesson_outside_schools($db, $other, [$school])) {
+        principal_change_school_teacher_status($db, $principal, $epoch, $other, true, 'left_school');
+        $check(!$inList(timetable_teacher_sql(), $other) && $inList(school_staff_sql(), $other)
+            && (int) school_query($db, 'SELECT account_disabled FROM usertable WHERE userID=?', [$other])->fetchColumn() === 1,
+            'a turned-off teacher cannot be assigned but stays on the record, so the account can be turned on');
+        principal_change_school_teacher_status($db, $principal, $epoch, $other, false, 'approved_restore');
+        $check($inList(timetable_teacher_sql(), $other), 'turning the account on makes the teacher assignable again');
+    } else {
+        echo "SKIP teacher status checks: the second QA teacher is staffed at more than this school\n";
+    }
+    $check($raises(static fn() => principal_change_school_teacher_status($db, $principal, $epoch + 1, $other, true, 'left_school')) === 'SchoolScopeDenied',
+        'a stale sign-in cannot change a teacher account');
 
     // Audit trail.
     $actions = school_query($db, 'SELECT DISTINCT action FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']])->fetchAll(PDO::FETCH_COLUMN);

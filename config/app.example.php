@@ -50,6 +50,14 @@ return [
         ],
     ],
 
+    'bell' => [
+        // School-specific bell periods (migration 045). 'registered': a Principal's school schedule must name an
+        // open authorization issued for that school by a district Administrator (bell_grant_school_authorization()).
+        // 'reference': a structured reference alone, for local development only; production always uses 'registered'.
+        // Which institutional office issues authorizations is not confirmed yet.
+        'authorization' => 'registered',
+    ],
+
     'dev' => [
         // Password assigned to synthetic seed accounts (Batch 01B). Local only.
         'seed_password' => '',
