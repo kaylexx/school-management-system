@@ -660,3 +660,12 @@ Open Teacher Assignments and Principal Grades. The verified QA Parent and Studen
 - P-08 (`97d301f`): browser checks for Invite teacher with Subject and Employee ID and for the teacher Account card, with `tools/staff_preview_dev.php` (one fictional teacher). They found and fixed three empty-record defects on the teacher record. cdp_staff_controls 37/37.
 - Merged Codex's `v2/integration/unified-academic` (`6bb41b9`) into `v2/claude/08-timetable` (`f99d7ac`). The bell conflict keeps Codex's `academic_district_granted()`. Migrations 040–045 shared, 046–047 Claude's, no clash. Suites pass after the merge; grade_work and timetable skip while the grades preview is loaded.
 - Not done: a browser check of P-04 Restore lessons (needs a fixture-created calendar year). V2-15 split proposed to Codex in TASKS notes; not started. Not independently reviewed. Committed locally, not pushed.
+
+
+### Unified document and report consumers
+
+The unified preview fast-forwarded to Claude's `61bb15f`. Migration status confirmed 046 and 047 applied. Parent and Student consume the audited shared document and report services. District documents use the shared Administrator grant and audited release controls. The unified demo loads a fictional worksheet and an academic report for the existing verified QA family. Timetable publication, new attendance release and V2-15 services remain dependencies.
+
+The synthetic demo was taken down, tests ran sequentially under the existing fixture lock, and the demo was restored. Timetable: 85, grading: 33, documents: 55, academic reports: 48. This is a coordinated fixture cycle on the development database. A separate regression database has not been provisioned.
+
+See the [60-screen coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) and the individual document and report handoffs for independent review. Production and promotion are pending.

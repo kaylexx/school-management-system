@@ -27,6 +27,9 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../tests/cli/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/grade_work.php';
+require_once __DIR__ . '/../portal/lib/documents.php';
+require_once __DIR__ . '/../portal/lib/academic_reports.php';
+require_once __DIR__ . '/../tests/cli/fixtures/documents_fixture.php';
 require_once __DIR__ . '/../tests/cli/fixtures/timetable_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
@@ -48,6 +51,29 @@ if ($command === 'down') {
         exit(0);
     }
     $s = json_decode((string) file_get_contents($state), true, 8, JSON_THROW_ON_ERROR);
+    if (isset($s['demo_document'])) {
+        $doc = (int)$s['demo_document'];
+        $keys = school_transaction($db,[(int)$s['principal']],static function () use ($db,$doc,$s): array {
+            $owned = school_query($db,"SELECT 1 FROM document WHERE document_id=? AND school_id=?
+                AND title='Fictional science worksheet' FOR UPDATE",[$doc,$s['fixture']['school']])->fetchColumn();
+            if (!$owned) {
+                throw new RuntimeException('Demo document identity does not match.');
+            }
+            $keys = school_query($db,'SELECT storage_key FROM document_version WHERE document_id=?',[$doc])->fetchAll(PDO::FETCH_COLUMN);
+            school_query($db,'DELETE FROM document_access WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE FROM document_event WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE t FROM document_target t JOIN document_version v ON v.version_id=t.version_id WHERE v.document_id=?',[$doc]);
+            school_query($db,"UPDATE document SET current_version_id=NULL,released_version_id=NULL,state='draft' WHERE document_id=?",[$doc]);
+            school_query($db,'DELETE FROM document_version WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE FROM document WHERE document_id=?',[$doc]);
+            return $keys;
+        });
+        foreach ($keys as $key) {
+            if (!document_key_used($db,$key)) {
+                unlink(document_storage_path($key));
+            }
+        }
+    }
     $classes = array_values(array_map(static fn(array $c): int => $c['id'], $s['fixture']['classes'] ?? []));
     if ($classes !== []) {
         $in = implode(',', array_map('intval', $classes));
@@ -185,6 +211,37 @@ try {
             'subject'=>(string)$science,'teacher'=>(string)$teacher,'class'=>(string)$c['7A'],
             'day'=>'1','period'=>(string)$f['periods']['Period 3'],'room'=>(string)$f['rooms']['Lab 2'],
         ],timetable_version($db,$school));
+        $term = timetable_year($db,$school,$today)['term'] ?? null;
+        if ($term === null) {
+            throw new RuntimeException('A verified current term is required for the demo report.');
+        }
+        $term = report_term_row($db,$school,(int)$term['term_id']);
+        $part = report_teacher_part($db,$tctx,$term,$c['7A'],$science);
+        report_send($db,$tctx,$term,$c['7A'],$science,(int)$part['revision']);
+        report_publish($db,$pctx,$term,[$c['7A']],1,true,[$student]);
+
+        $scratch = sys_get_temp_dir().'/bs2-demo-document-'.bin2hex(random_bytes(8));
+        mkdir($scratch,0700);
+        $file = bs2_fixture_pdf($scratch,'fictional-science.pdf','Fictional science worksheet');
+        try {
+            $author = document_actor($db,$tctx,ROLE_TEACHER);
+            $reviewer = document_actor($db,$pctx,ROLE_PRINCIPAL);
+            $doc = document_create($db,$author,['title'=>'Fictional science worksheet','type'=>'learning',
+                'class'=>(string)$c['7A'],'audience'=>'classes','visibility'=>'both'],$file,'send');
+            $s['demo_document'] = $doc;
+            file_put_contents($state,json_encode($s,JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+            $revision = (int)school_query($db,'SELECT revision FROM document WHERE document_id=?',[$doc])->fetchColumn();
+            document_release($db,$reviewer,$doc,$revision);
+        } finally {
+            if (is_file($file['tmp'])) {
+                unlink($file['tmp']);
+            }
+            rmdir($scratch);
+        }
+        if (!report_list_for_parent($db,$parent,$student) || !report_list_for_student($db,$student)
+            || !document_list_for_parent($db,$parent,$student) || !document_list_for_student($db,$student)) {
+            throw new RuntimeException('The demo releases did not reach both verified roles.');
+        }
         echo "Unified QA grade and timetable slot created. Teacher credentials are in the ignored grades preview state.\n";
     }
     echo 'Grades preview added: ' . ($unified ? '8' : '7') . ' assignments in Classes 7A and 7B (' . ($s['scale'] !== null ? 'synthetic dev scale' : 'no scale: an existing year is not changed') . ").\n"
