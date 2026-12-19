@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../lib/staff_recovery.php';
 require_once __DIR__ . '/../../lib/staff_credential_authority.php';
 require_once __DIR__ . '/../../lib/teacher_invitation_request.php';
 require_once __DIR__ . '/../../lib/staff_school.php';
+require_once __DIR__ . '/../../lib/admin_family_reconciliation.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
@@ -42,7 +43,32 @@ $error = null;
 if (isset($_GET['school']) && !$scope) {
     http_response_code(403);
 }
-if ($method === 'POST' && in_array($_POST['action'] ?? null,['confirm-membership','decline-teacher-request'],true)) {
+if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-reference') {
+    try {
+        if ($view !== 'users' || !$scope || $account === null || !account_csrf_valid('admin-reference-reconcile',$_POST['csrf'] ?? null)) {
+            throw new SchoolScopeDenied();
+        }
+        $parent = auth_positive_id($_POST['parent'] ?? null);
+        $reference = account_student_reference($_POST['student_reference'] ?? null);
+        if (!$parent || $reference === null) {
+            throw new InvalidArgumentException('Enter the Parent account reference and the original Student ID.');
+        }
+        admin_reconcile_student_reference($db,(int)$actor,(int)$school,$parent,$account,$reference,academic_approval_reference($_POST));
+        $_SESSION['admin_account_notice'] = 'Reference matched. The relationship is pending Principal review.';
+        header('Location: accounts.php?view=users&school='.$school.'&account='.$account,true,303);
+        exit;
+    } catch (SchoolScopeDenied) {
+        http_response_code(403);
+        $error = 'This request is unavailable for the selected school and student.';
+    } catch (InvalidArgumentException | SchoolStateConflict $issue) {
+        http_response_code(422);
+        $error = $issue->getMessage();
+    } catch (Throwable) {
+        http_response_code(503);
+        $error = 'The reference could not be matched.';
+        error_log('[admin accounts] Student reference reconciliation failed.');
+    }
+} else if ($method === 'POST' && in_array($_POST['action'] ?? null,['confirm-membership','decline-teacher-request'],true)) {
     $action = $_POST['action'];
     try {
         if ($view !== 'users' || !$scope || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
@@ -254,6 +280,7 @@ shell_start([
         ['label'=>'Dashboard','href'=>$base.'?view=dashboard'.$schoolQuery,'icon'=>'home','current'=>$view==='dashboard'],
         ['label'=>'Users','href'=>$base.'?view=users'.$schoolQuery,'icon'=>'people','current'=>$view==='users'],
         ['label'=>'Schools','href'=>bs2_url('portal/v2/admin/academic-setup.php?view=schools'),'icon'=>'school'],
+        ['label'=>'District reports','href'=>bs2_url('portal/v2/admin/reports.php')],
         ['label'=>'Change password','href'=>bs2_url('portal/v2/admin/change-password.php'),'icon'=>'lock'],
     ]]],
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
@@ -467,6 +494,20 @@ shell_start([
                 <?php endforeach; ?></ul>
             </section>
         <?php } ?>
+        <?php if ($account !== null && (int)$row['categoryID'] === ROLE_STUDENT): ?>
+          <details>
+            <summary>Match a school-issued Student ID</summary>
+            <p>Use the authorized enrollment and intake records. Matching sends the request for Principal review.</p>
+            <form method="post" action="<?= bs2_e($url.'&account='.$account) ?>">
+              <?php ui_csrf_input('csrf',account_csrf_token('admin-reference-reconcile')); ?>
+              <input type="hidden" name="action" value="reconcile-student-reference">
+              <?php ui_field(['id'=>'reference-parent','name'=>'parent','label'=>'Parent account reference','required'=>true]); ?>
+              <?php ui_field(['id'=>'reference-student','name'=>'student_reference','label'=>'Original school-issued Student ID','required'=>true,'maxlength'=>30]); ?>
+              <?php ui_field(['id'=>'reference-evidence','name'=>'approval','label'=>'Enrollment evidence reference','required'=>true,'maxlength'=>96]); ?>
+              <?php ui_button(['label'=>'Send for Principal review','type'=>'submit']); ?>
+            </form>
+          </details>
+        <?php endif; ?>
         <?php if ($account !== null && $canEditContact) { ?>
           <section aria-labelledby="principal-contact">
             <h4 id="principal-contact">Edit contact details</h4>

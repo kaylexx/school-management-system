@@ -23,7 +23,7 @@ $actions = [
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
-    'bell'=>['district-bell-save','bell-authorization-issue','bell-authorization-revoke'],
+    'bell'=>['district-bell-save','district-bell-cancel','bell-authorization-issue','bell-authorization-revoke'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -49,6 +49,12 @@ if ($method === 'POST') {
         try {
             if ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,$_POST);
+            } elseif ($action === 'district-bell-cancel') {
+                $schedule = auth_positive_id($_POST['schedule'] ?? null);
+                if (!$schedule) {
+                    throw new InvalidArgumentException('Choose a planned district schedule.');
+                }
+                bell_cancel_district_schedule($db,$actor,$org,$schedule);
             } elseif ($action === 'bell-authorization-issue') {
                 if (bell_authorization_mode() !== 'registered') {
                     throw new SchoolScopeDenied();
@@ -148,7 +154,7 @@ if ($view === 'schools') {
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
 } elseif ($view === 'bell') {
     require __DIR__ . '/../../lib/admin_bell_view.php';
-    admin_bell_view($school,$url,$district,$_POST);
+    admin_bell_view($db,$school,$url,$district,$_POST);
     if (bell_authorization_mode() === 'registered') {
         admin_bell_authorizations($db,$school,$url);
     }
