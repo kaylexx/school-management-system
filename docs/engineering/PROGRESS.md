@@ -721,3 +721,13 @@ Then, from the Codex worktree:
 ```
 
 This creates synthetic data from the seed, without copying the original or preview database. Suites requiring the persistent QA identities also need their own regression fixtures before use. No global grants and no changes to `baltimoreschool` or the preview schema are required. MariaDB refused schema creation with code 1044 using the current development account, so initialization and isolated suites are pending.
+
+
+### Independent portal work from 8c3b4f1
+
+- Administrator Teacher membership ending records evidence and an audit event, preserves earlier authority and refuses remaining teaching assignments or reviewed future lessons. Verified class counts, class filters and the dashboard attention panel use existing scoped services. Academic setup regression passed, including school-year rollover and closed-year restrictions.
+- Parent and Student can filter released assignments and open only authorized detail. Draft and unreleased work remain excluded. Student courses derive from verified current enrollment and teaching assignments, and use the existing family release reader for course lessons and attendance.
+- Figma connection succeeded and the frozen A-01 and S-04 references were retrieved. Functional desktop/mobile checks do not establish visual acceptance.
+- Separate synthetic schema creation still returns MariaDB 1044. The prior scoped DBA grant instructions remain current. No migrations were added.
+
+Unfinished cross-role dependencies include V2-15 preferences and messaging, Principal publication controls, early assignment visibility where there is no release contract, and an authoritative designation for the optional class teacher. Full district analytics and remaining Administrator design states are still open. The [coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) distinguishes implementation from independent and visual acceptance.
