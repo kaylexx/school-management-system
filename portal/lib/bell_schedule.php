@@ -379,13 +379,15 @@ function bell_cancel_school_schedule(PDO $db, array $context, int $schedule): vo
 }
 
 /**
- * District default for Codex's Administrator portal. The caller authorizes the administrator for the
- * organization (as for academic_calendar_write); this checks only that the actor is an active administrator.
+ * District defaults require a verified district grant for the target organization.
  */
 function bell_save_district_schedule(PDO $db, int $administrator, int $org, array $input): array
 {
     return school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $input): array {
         bell_assert_active($db, $administrator, 1);
+        if (!academic_district_granted($db,$administrator,$org)) {
+            throw new SchoolScopeDenied();
+        }
         return bell_schedule_write($db, $administrator, $org, null, $input);
     });
 }
@@ -394,6 +396,9 @@ function bell_cancel_district_schedule(PDO $db, int $administrator, int $org, in
 {
     school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $schedule): void {
         bell_assert_active($db, $administrator, 1);
+        if (!academic_district_granted($db,$administrator,$org)) {
+            throw new SchoolScopeDenied();
+        }
         bell_schedule_cancel($db, $administrator, $org, null, $schedule);
     });
 }

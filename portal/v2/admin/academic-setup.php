@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
+require_once __DIR__ . '/../../lib/bell_schedule.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $actor = $viewer['userID'];
@@ -16,12 +17,13 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
     exit;
 }
 
-$pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms'];
+$pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms','bell'=>'Bell periods'];
 $actions = [
     'schools'=>['school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
+    'bell'=>['district-bell-save'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -45,7 +47,11 @@ if ($method === 'POST') {
         $error = 'Choose a valid action.';
     } else {
         try {
-            academic_setup_change($db, $actor, $school, $action, $_POST);
+            if ($action === 'district-bell-save') {
+                bell_save_district_schedule($db,$actor,$org,$_POST);
+            } else {
+                academic_setup_change($db,$actor,$school,$action,$_POST);
+            }
             $_SESSION['academic_setup_notice'] = 'Change saved.';
             $year = auth_positive_id($_POST['year'] ?? null);
             $yearQuery = $year === null ? '' : '&year=' . $year;
@@ -127,6 +133,9 @@ if ($view === 'schools') {
 } elseif ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
+} elseif ($view === 'bell') {
+    require __DIR__ . '/../../lib/admin_bell_view.php';
+    admin_bell_view($db,$school,$url,$district,$_POST);
 } elseif ($view === 'rooms') {
     academic_rooms_view($db,$school,$actor,$url);
 } else {

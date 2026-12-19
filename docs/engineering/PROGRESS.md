@@ -612,3 +612,13 @@ The selective release passed the 64-check Principal run, 43 Teacher checks with 
 - Bell schedules (043, `f71593b`): district defaults and authorized school schedules with lesson periods, breaks, weekdays and dates. Weekly lessons move by period name or the change is refused and names them. P-10 card and editor are an authorized design extension, using existing components and tokens. District entry point for Codex: `bell_save_district_schedule()`.
 - V2-13 (044, `ce6034a`): grade work, score revisions, Principal return/approve/publish/withdraw, corrections with reasons, scale fixed at approval. Family read contract for Codex: `grade_published_for_student()`. Screens T-04, T-05 and the Principal review page are next.
 - Merged Codex's `56822be`. Results: timetable 72/72, grade_work 32/32, teacher 56/56, principal 77/77, cdp_principal 69/69, cdp_teacher 66/66, cdp_timetable 63/63, guards 178. Previews down, no leftover rows. Handoff: `V2_ACADEMIC_POLICY_HANDOFF.md`. Not independently reviewed. Committed locally, not pushed.
+
+
+### 2026-12-19 ? Attendance, family grades and district bell defaults
+
+Branch `v2/codex/academic-family-contracts` combines the local Claude academic handoff at `92c362d` with Codex's attendance and family grade slice at `02a7a34`. These changes are queued for independent review before promotion. The accepted `redesign-v2` release remains at its prior checkpoint.
+
+- The legacy verified-session endpoint is read-only. The shared revision writer checks the stored lesson, calendar and revision, consumes late permission in the same transaction as finalization, and requires a matching pending request for corrections. Verify normal Teacher save and finalization and Principal correction on the combined branch.
+- Parent and Student grades use the single published grade reader scoped to the verified school. Verify authorized access, a different child or student identifier, and the empty state with no published records.
+- Administrator district bell defaults use the existing bell service and require a verified district grant at the service boundary. The Principal school exception interface remains Claude-owned. The existing school exception contract records the district authorization reference and reason.
+- Local preview uses port 8082. CLI verification uses the shared synthetic database fixture lock. Authenticated browser verification and frozen-design comparison remain outstanding.

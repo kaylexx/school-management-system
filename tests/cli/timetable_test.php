@@ -319,6 +319,8 @@ try {
     $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
     $check($raises(static fn() => bell_save_district_schedule($db, $principal, (int) $f['year']['org'], $form($full))) === SchoolScopeDenied::class,
         'only an administrator sets the district default');
+    $check($raises(static fn() => bell_save_district_schedule($db, $admin, 0, $form($full))) === SchoolScopeDenied::class,
+        'an active administrator cannot change district defaults outside their verified organization');
     $district = bell_save_district_schedule($db, $admin, (int) $f['year']['org'], ['schedule_name' => 'District bell periods', 'effective_from' => $us, 'periods' => $full]);
     $check(bell_schedule_on($db, $school, $from)['source'] === 'school' && $district['moved'] === 0,
         "a school with its own schedule keeps it when the district default changes; none of its lessons move");
