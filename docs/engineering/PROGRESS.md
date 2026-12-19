@@ -692,3 +692,32 @@ Profile form submissions and viewport checks passed for Parent and Student at 14
 District browser verification passed synthetic draft upload, revision-zero editing, version history, release and audited withdrawal after fixes at f3d270d and 5ddaeb4. The Teacher contact service accepted the authorized synthetic record and denied an out-of-scope school. The local MariaDB account returned error 1044 when asked to create the isolated regression schema. Provisioning and whole-suite regression runs remain open.
 
 Frozen Figma references F-08 and S-07 were retrieved. The school information and verified family panels cover only available authoritative facts. Desktop and mobile visual acceptance remains open, including the approved account panel layout and the unimplemented preference controls.
+
+
+### Portal continuation from 97c0b3b
+
+- Administrator Student ID reconciliation matches the exact submitted reference against independently checked enrollment evidence and an already confirmed placement in the actor's granted school. It creates or reuses a pending relationship request, retains an audit event, and grants no family access. Principal approval remains in the existing review service.
+- District reports shows the last publication event per school for an available term, with no names, individual records or outcome metrics. It requires verified grants for the full district. It does not count historical publication as current family availability.
+- Bell periods lists upcoming district defaults and uses the shared audited cancellation service. Parent and Student schedules support scoped week navigation. A Parent can see that a matched request is awaiting Principal review.
+- The synthetic reconciliation exercise denied the wrong school and an incorrect ID, preserved leading zeros, created the pending request without granting access, and verified the audit record before removing the disposable fixture. Existing preview data was retained.
+- Account preferences depend on Claude's shared communications contract. Frozen Figma session creation returned a transport error; previous approved account references remain the reference. These additions have no visual acceptance or promotion yet.
+
+#### MariaDB 1044 ? local DBA provisioning
+
+Run `C:/xampp/php/php.exe tools/regression_database.php identity` from this checkout to identify the authenticated MariaDB `user@host` grant account. The command prints the identity only; it does not print a password. In local phpMyAdmin, connect to the same loopback MariaDB instance as a database administrator. Substitute that exact user and host in the grant. Keep the grant scoped to the new regression schema.
+
+```sql
+CREATE DATABASE IF NOT EXISTS `baltimoreschool_regression` CHARACTER SET utf8mb4;
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW
+ON `baltimoreschool_regression`.* TO '<development-user>'@'<matched-host>';
+```
+
+Then, from the Codex worktree:
+
+```powershell
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php up
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php seed
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php status
+```
+
+This creates synthetic data from the seed, without copying the original or preview database. Suites requiring the persistent QA identities also need their own regression fixtures before use. No global grants and no changes to `baltimoreschool` or the preview schema are required. MariaDB refused schema creation with code 1044 using the current development account, so initialization and isolated suites are pending.

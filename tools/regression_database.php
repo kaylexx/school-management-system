@@ -20,13 +20,18 @@ if (!app_config_present() || app_env() !== 'local'
     exit(1);
 }
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
-    if (($argv[1] ?? '') !== 'create') {
-        fwrite(STDERR,"Use: php tools/regression_database.php create\n");
+    $command = $argv[1] ?? '';
+    if (!in_array($command,['create','identity'],true)) {
+        fwrite(STDERR,"Use: php tools/regression_database.php create|identity\n");
         exit(1);
     }
     try {
         $server = new PDO(sprintf('mysql:host=%s;port=%d;charset=utf8mb4',$local['db']['host'],$local['db']['port']),
             $local['db']['user'],$local['db']['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        if ($command === 'identity') {
+            echo $server->query('SELECT CURRENT_USER()')->fetchColumn().PHP_EOL;
+            exit;
+        }
         $server->exec('CREATE DATABASE IF NOT EXISTS baltimoreschool_regression CHARACTER SET utf8mb4');
         echo "Synthetic regression schema available.\n";
     } catch (PDOException $failure) {
