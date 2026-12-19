@@ -41,10 +41,30 @@ if ($view === 'users' && isset($_GET['account']) && $account === null) {
     exit;
 }
 $error = null;
+$assistedCode = null;
 if (isset($_GET['school']) && !$scope) {
     http_response_code(403);
 }
-if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-reference') {
+if ($method === 'POST' && ($_POST['action'] ?? null) === 'assisted-recovery') {
+    try {
+        $approval = auth_positive_id($_POST['authority'] ?? null);
+        if ($view !== 'users' || !$scope || !$account || !$approval || ($_POST['confirm'] ?? null) !== '1'
+            || !account_csrf_valid('admin-assisted-recovery',$_POST['csrf'] ?? null)
+            || !recovery_budget($db,'assisted-recovery-admin:'.(int)$actor,10)) {
+            throw new SchoolScopeDenied();
+        }
+        $result = staff_issue_authorized_code($db,(int)$actor,$approval,assisted:['school'=>(int)$school,'target'=>$account]);
+        $assistedCode = $result['code'];
+        header('Cache-Control: private, no-store');
+    } catch (SchoolScopeDenied) {
+        http_response_code(403);
+        $error = 'This approved recovery request is unavailable.';
+    } catch (Throwable) {
+        http_response_code(503);
+        $error = 'Recovery could not be initiated.';
+        error_log('[admin accounts] Assisted recovery unavailable.');
+    }
+} else if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-reference') {
     try {
         if ($view !== 'users' || !$scope || $account === null || !account_csrf_valid('admin-reference-reconcile',$_POST['csrf'] ?? null)) {
             throw new SchoolScopeDenied();
@@ -151,7 +171,7 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-refe
                 http_response_code(429);
                 $error = 'Too many invitations. Try again later.';
             } else {
-                $result = staff_issue_authorized_code($db,$actor,$authority,null,(int)$school,$requestId);
+                $result = staff_issue_authorized_code($db,$actor,$authority,null,(int)$school,$requestId,$_POST);
                 if ($result['state'] !== 'simulated') {
                     throw new RuntimeException('Simulated delivery unavailable.');
                 }
@@ -162,6 +182,9 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-refe
         } catch (SchoolScopeDenied) {
             http_response_code(403);
             $error = 'This approved invitation reference is unavailable.';
+        } catch (InvalidArgumentException $issue) {
+            http_response_code(422);
+            $error = $issue->getMessage();
         } catch (Throwable) {
             error_log('[admin accounts] Teacher invitation could not be completed.');
             http_response_code(503);
@@ -188,7 +211,7 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'reconcile-student-refe
                 http_response_code(429);
                 $error = 'Too many invitations. Try again later.';
             } else {
-                staff_invite_principal($db,$actor,(int)$school,$email,$first,$last);
+                staff_invite_principal($db,$actor,(int)$school,$email,$first,$last,null,$_POST);
                 $_SESSION['admin_account_notice'] = 'Invitation created. Test email delivery was simulated.';
                 header('Location: accounts.php?view=users&school=' . $school,true,303);
                 exit;
@@ -429,6 +452,8 @@ shell_start([
             ui_select(['id'=>'teacher-request','name'=>'teacher_request','label'=>'Principal request','options'=>$requests]);
             ?>
             <?php ui_field(['id'=>'authority','label'=>'Approved activation reference','type'=>'text','inputmode'=>'numeric','required'=>true]); ?>
+            <?php ui_field(['id'=>'teacher-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
+            <?php ui_field(['id'=>'teacher-phone','name'=>'phone','label'=>'Fictional phone (optional)','type'=>'tel']); ?>
             <?php ui_button(['label'=>'Send teacher invitation','type'=>'submit']); ?>
           </form>
           <?php if (count($requests)>1) { ?>
@@ -450,6 +475,8 @@ shell_start([
             <?php ui_field(['id'=>'first_name','label'=>'First name','type'=>'text','autocomplete'=>'given-name','required'=>true]); ?>
             <?php ui_field(['id'=>'last_name','label'=>'Last name','type'=>'text','autocomplete'=>'family-name','required'=>true]); ?>
             <?php ui_field(['id'=>'email','label'=>'Email address','type'=>'email','autocomplete'=>'email','required'=>true]); ?>
+            <?php ui_field(['id'=>'principal-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
+            <?php ui_field(['id'=>'principal-phone','name'=>'phone','label'=>'Fictional phone (optional)','type'=>'tel']); ?>
             <?php ui_button(['label'=>'Send invitation','type'=>'submit']); ?>
           </form>
         </details>
@@ -585,6 +612,22 @@ shell_start([
             <?php if (in_array((int)$row['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER],true)): ?>
                 <p>Staff can request recovery through their verified sign-in channel.</p>
                 <?php ui_link_button(['href'=>bs2_url('portal/staff_recover.php'),'label'=>'Open staff recovery','variant'=>'secondary']); ?>
+                <?php if (!$disabled && in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_TEACHER],true)
+                    && app_env()==='local' && notify_is_simulated() && config('staff.assisted_recovery_mode','synthetic')==='synthetic'): ?>
+                    <?php if ($assistedCode !== null): ?>
+                        <p>One-time recovery code for private synthetic handoff. It expires within 15 minutes.</p>
+                        <p><code><?= bs2_e($assistedCode) ?></code></p>
+                    <?php else: ?>
+                        <details><summary>Initiate assisted recovery</summary>
+                        <form method="post" action="<?= bs2_e($url.'&account='.$target) ?>">
+                            <?php ui_csrf_input('csrf',account_csrf_token('admin-assisted-recovery')); ?>
+                            <input type="hidden" name="action" value="assisted-recovery">
+                            <?php ui_field(['id'=>'recovery-authority','name'=>'authority','label'=>'Approved recovery reference','required'=>true]); ?>
+                            <label><input type="checkbox" name="confirm" value="1" required> Identity check and private handoff are confirmed.</label>
+                            <?php ui_button(['label'=>'Issue one-time code','type'=>'submit','variant'=>'secondary']); ?>
+                        </form></details>
+                    <?php endif; ?>
+                <?php endif; ?>
             <?php else: ?>
                 <p>Refer the account holder to their school office for help.</p>
             <?php endif; ?>

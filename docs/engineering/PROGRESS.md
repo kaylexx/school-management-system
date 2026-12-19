@@ -740,3 +740,16 @@ The five partial Administrator screens were compared with frozen Figma reference
 Synthetic browser verification covered the document draft, edit, release and audited withdrawal path. The grading-band parser accepted valid rows and rejected duplicate thresholds. The district reporting role boundary remains restricted to verified full-district grants. No schema migration was added. A-02, A-03 and A-06 retain institutional and service dependencies recorded in the coverage inventory. No separate visual or independent acceptance is recorded.
 
 The configured MariaDB account still returns 1044 for regression schema creation. The owner was asked for the scoped DBA grant. Claude's worktrees and the Parent, Student, Principal and Teacher portals were untouched.
+
+
+### Administrator final independent checkpoint
+
+A-02 validates optional middle name and synthetic phone, saves them when creating a new staff identity and audits the action without storing those values in the event. Assisted recovery accepts an independently attested authority entry for the selected Teacher or Principal. It checks current role and school authority, and presents only the newly issued code for private handoff. The code never enters the URL. The member must sign in after recovery; existing secrets are not returned.
+
+A-03 synthetic provisioning requires a verified grant across the district and a recorded evidence reference. Adding a school creates its verified scope but does not grant access. A separate authorized issuer must grant school access through the existing authority process. A replacement closes the old appointment, retains its history, and invalidates affected Principal sessions. Unresolved or overlapping appointments fail closed.
+
+A-06 migration 050 adds a single current designation per class and retained designation history. Claude can call `class_teacher_designate(PDO $db, int $principal, int $epoch, int $class, ?int $teacher, string $evidence)`. Null ends the designation; only an active Teacher with verified membership can be designated. Administrators use the read-only projection. No Principal portal files were changed.
+
+Before real use, the owner must approve who certifies enrollment/school identity and Principal appointments, which evidence sources qualify, and the identity check and private recovery-code handoff procedure (especially for Administrator targets). Production school governance and assisted recovery remain gated. In the synthetic environment `staff.assisted_recovery_mode='synthetic'` enables the supported private handoff; another value disables it. Real notifications remain outside this checkpoint.
+
+The disposable school test passed independent grant issuance, identity update and replacement. A-06 rejected Administrator and stale-epoch writes and displayed a verified synthetic designation. Authenticated browser checks passed at 1440 and 390 for the changed workflows. Visual acceptance and integration review remain open.

@@ -224,6 +224,12 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
     foreach ($f['placements'] as $placement) {
         school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$placement]);
     }
+    if (school_query($db,'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',
+        ['class_teacher_designation'])->fetchColumn()) {
+        foreach ($classIds as $class) {
+            school_query($db,'DELETE FROM class_teacher_designation WHERE class_id=?',[$class]);
+        }
+    }
     foreach ($classIds as $class) {
         school_query($db, 'DELETE FROM academic_class WHERE class_id=?', [$class]);
     }

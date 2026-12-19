@@ -237,6 +237,48 @@ function academic_school_view(PDO $db, int $school, array $scope, array $years, 
     }
 }
 
+function admin_school_governance_view(PDO $db, int $school, array $scope, bool $district, string $url): void
+{
+    if (!$district || !admin_school_governance_enabled()) {
+        return;
+    }
+    $actions = ['school-create'=>'Register a school','school-identity'=>'Update verified school identity',
+        'principal-appoint'=>'Appoint or replace Principal'];
+    echo '<div class="academic-toolbar">';
+    foreach ($actions as $action=>$label) {
+        ui_link_button(['label'=>$label,'href'=>$url.'&panel='.$action,'variant'=>'secondary']);
+    }
+    echo '</div>';
+    $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : '';
+    if (!isset($actions[$panel])) {
+        return;
+    }
+    ui_dialog_start(['id'=>'school-governance','title'=>$actions[$panel],'return'=>$url]);
+    $hidden = [];
+    if ($panel === 'principal-appoint') {
+        $current = school_query($db,'SELECT p.principal_id,u.firstName,u.surName FROM principal_school_review_assignment p
+            JOIN usertable u ON u.userID=p.principal_id WHERE p.school_id=? AND p.effective_to IS NULL',[$school])->fetchAll(PDO::FETCH_ASSOC);
+        if (count($current)>1) {
+            ui_alert(['kind'=>'warning','title'=>'Appointment reconciliation required','text'=>'Resolve the overlapping assignments before proceeding.']);
+            ui_dialog_end();
+            return;
+        }
+        $hidden = ['previous'=>$current[0]['principal_id'] ?? 0];
+        echo '<p>Current appointment: '.bs2_e($current ? trim($current[0]['firstName'].' '.$current[0]['surName']) : 'None').'</p>';
+    }
+    academic_form($url.'&panel='.$panel,$school,$panel,'Verified district record',$hidden);
+    if ($panel === 'principal-appoint') {
+        academic_field('principal','principal','Verified Principal account reference');
+    } else {
+        academic_field('school-governance','name','School name',['value'=>$panel==='school-identity' ? $scope['schoolName'] : '']);
+        academic_field('school-governance','address','School address',['value'=>$panel==='school-identity' ? $scope['location'] : '']);
+    }
+    academic_field('school-governance','approval','District evidence reference');
+    academic_confirm('school-governance','I verified the district record and confirm this change.');
+    academic_submit($actions[$panel]);
+    ui_dialog_end();
+}
+
 function academic_display_date(string $value): string
 {
     return (new DateTimeImmutable($value))->format('M j, Y');
@@ -315,7 +357,7 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
     echo '</form></dialog><script defer src="' . bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) . '"></script>';
 }
 
-function academic_classes_view(PDO $db, int $org, int $school, array $years, bool $district, string $url): void
+function academic_classes_view(PDO $db, int $actor, int $org, int $school, array $years, bool $district, string $url): void
 {
     $grades = school_query($db, 'SELECT grade_id,grade_name,display_order FROM academic_grade WHERE organization_id=? ORDER BY display_order', [$org])->fetchAll(PDO::FETCH_ASSOC);
     $classes = school_query($db, 'SELECT c.*,g.grade_name,y.year_name,y.status,y.begins,y.ends FROM academic_class c
@@ -353,6 +395,8 @@ function academic_classes_view(PDO $db, int $org, int $school, array $years, boo
         require_once __DIR__.'/academic_enrollment.php';
         $now = new DateTimeImmutable('now');
         $day = $now->format('Y-m-d');
+        require_once __DIR__.'/class_teacher_designation.php';
+        $teachers = admin_class_teachers($db,$actor,$school);
         $data = [];
         foreach ($visible as $class) {
             $count = 'Not available';
@@ -365,9 +409,9 @@ function academic_classes_view(PDO $db, int $org, int $school, array $years, boo
             }
             $state = $classStatus($class);
             $data[] = [$state==='active' ? [$class['class_name'],$url.'&class='.$class['class_id']] : $class['class_name'],
-                $class['grade_name'],$class['year_name'],$count,$state==='closed' ? 'Closed year' : ucfirst($state)];
+                $class['grade_name'],$class['year_name'],$teachers[(int)$class['class_id']] ?? 'Not designated',$count,$state==='closed' ? 'Closed year' : ucfirst($state)];
         }
-        academic_table(['Class','Grade','School year','Verified students','Status'],$data);
+        academic_table(['Class','Grade','School year','Class teacher','Verified students','Status'],$data);
     }
     echo '</section>';
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : '';

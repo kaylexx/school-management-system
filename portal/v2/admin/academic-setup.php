@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
 require_once __DIR__ . '/../../lib/bell_schedule.php';
+require_once __DIR__.'/../../lib/admin_school_governance.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $actor = $viewer['userID'];
@@ -19,7 +20,7 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
 
 $pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms','bell'=>'Bell periods'];
 $actions = [
-    'schools'=>['school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
+    'schools'=>['school-create','school-identity','principal-appoint','school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
@@ -47,7 +48,9 @@ if ($method === 'POST') {
         $error = 'Choose a valid action.';
     } else {
         try {
-            if ($action === 'district-bell-save') {
+            if (in_array($action,['school-create','school-identity','principal-appoint'],true)) {
+                admin_school_governance($db,(int)$actor,(int)$school,$action,$_POST);
+            } elseif ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,$_POST);
             } elseif ($action === 'district-bell-cancel') {
                 $schedule = auth_positive_id($_POST['schedule'] ?? null);
@@ -70,7 +73,8 @@ if ($method === 'POST') {
             } else {
                 academic_setup_change($db,$actor,$school,$action,$_POST);
             }
-            $_SESSION['academic_setup_notice'] = 'Change saved.';
+            $_SESSION['academic_setup_notice'] = $action === 'school-create'
+                ? 'School registered. A separate verified grant is required before managing the new school.' : 'Change saved.';
             $year = auth_positive_id($_POST['year'] ?? null);
             $yearQuery = $year === null ? '' : '&year=' . $year;
             header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
@@ -146,6 +150,7 @@ foreach ($years as $entry) {
 if ($view === 'schools') {
     academic_school_directory($db,$actor,$schools,$base);
     academic_school_view($db,$school,$scope,$years,$year,$district,$url);
+    admin_school_governance_view($db,$school,$scope,$district,$url);
 } elseif ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
@@ -158,6 +163,6 @@ if ($view === 'schools') {
 } elseif ($view === 'rooms') {
     academic_rooms_view($db,$school,$actor,$url);
 } else {
-    academic_classes_view($db,$org,$school,$years,$district,$url);
+    academic_classes_view($db,(int)$actor,$org,$school,$years,$district,$url);
 }
 shell_end();
