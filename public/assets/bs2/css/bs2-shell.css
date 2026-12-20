@@ -68,6 +68,13 @@
   padding: 20px 14px 20px 16px; /* pilot values */
   background: var(--bs2-surface-sidebar);
   box-shadow: inset -1px 0 var(--bs2-border-divider);
+  /* Stays in view while the page scrolls (owner, 2026-12-19); a long menu scrolls inside it. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
 }
 
 /* Navigation (board 4.1) */
