@@ -14,7 +14,7 @@ $db = db();
 if (app_env() !== 'local' || $db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     throw new RuntimeException('Local synthetic database required.');
 }
-$base = 'http://127.0.0.1:8082/pgcps/portal/';
+$base = rtrim(getenv('BS2_PARENT_BASE') ?: 'http://127.0.0.1:8082/pgcps', '/') . '/portal/';
 function overview_request(CurlHandle $client, string $path, ?array $data = null): array
 {
     global $base;
@@ -67,3 +67,26 @@ try {
     school_query($db,'DELETE FROM pending_student_references WHERE parent_id=?',[$parent]);
     school_query($db,'DELETE FROM usertable WHERE userID=?',[$parent]);
 }
+
+// F-01 with a verified child: the QA parent of the dev dataset (credentials are read, never printed).
+$accounts = getenv('BS2_QA_ACCOUNTS') ?: app_root() . '/storage/dev/qa-accounts.json';
+$qa = is_file($accounts) ? (json_decode((string) file_get_contents($accounts), true)['parent'] ?? null) : null;
+if (!is_array($qa) || !isset($qa['email'], $qa['password'])) {
+    echo 'SKIP Linked overview: no QA parent in this environment' . PHP_EOL;
+    exit(0);
+}
+$client = curl_init();
+curl_setopt_array($client,[CURLOPT_COOKIEFILE=>'',CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>6,CURLOPT_PROXY=>'']);
+[, $html] = overview_request($client,'index.php');
+preg_match('/name="csrf"\s+value="([a-f0-9]{64})"/',$html,$token);
+overview_request($client,'login.php',['username'=>$qa['email'],'password'=>$qa['password'],'csrf'=>$token[1] ?? '']);
+[$status,$html] = overview_request($client,$route);
+overview_expect($status===200 && preg_match('#<title>[^<]*’s week#u',$html)===1,'Linked overview puts the child’s name in the page title');
+foreach (['Present','Late','Absent','New grades','Today’s lessons','Latest grades','Work due soon'] as $label) {
+    overview_expect(str_contains($html,'>'.$label.'<'),'Linked overview shows '.$label);
+}
+overview_expect(!str_contains($html,'Excused'),'Only Present, Absent and Late are used (D-030)');
+overview_expect(str_contains($html,'>School<') && str_contains($html,'schedule.php?child='),'Navigation has the School group for the chosen child');
+overview_expect(!str_contains($html,'Choose a child'),'One child is shown without a list');
+[$status] = overview_request($client,$route,['child'=>'1']);
+overview_expect($status===405,'Overview refuses POST');

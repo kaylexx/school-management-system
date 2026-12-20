@@ -580,3 +580,33 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 .ui-messages__back { color: var(--bs2-text-link); font: var(--bs2-type-label-default); }
 .ui-card__title[tabindex="-1"]:focus { outline: none; }
 .ui-card__title[tabindex="-1"]:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+
+/* F-01 Parent Overview */
+.ui-child { margin: calc(-1 * var(--bs2-space-stack-xs)) 0 var(--bs2-layout-grid-gutter); }
+.ui-child__form { display: flex; align-items: flex-end; gap: var(--bs2-space-inline-xs); max-width: 420px; }
+.ui-child__form .ui-field { flex: 1 1 auto; margin: 0; }
+.ui-child__one { display: grid; gap: var(--bs2-space-stack-2xs); margin: 0; }
+.ui-child__one span { font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.ui-child__one strong { font: var(--bs2-type-body-strong); }
+.ui-family-week + .ui-grid { margin-top: var(--bs2-layout-grid-gutter); }
+.ui-grades { list-style: none; margin: 0 0 var(--bs2-space-stack-s); padding: 0; display: grid; gap: var(--bs2-space-stack-s); }
+.ui-grades li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--bs2-space-inline-m); font: var(--bs2-type-body-default); }
+.ui-grades__score { display: inline-flex; gap: var(--bs2-space-inline-xs); white-space: nowrap; }
+.ui-grades__score strong { font: var(--bs2-type-body-strong); }
+.ui-grades__score span { min-width: 1.5em; color: var(--bs2-text-secondary); }
+.ui-grades__none { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-grades__none .ui-icon { color: var(--bs2-icon-subdued); }
+.ui-request { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bs2-space-inline-m);
+  padding: var(--bs2-space-inset-s) var(--bs2-space-inset-m); margin-bottom: var(--bs2-space-stack-s); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); }
+.ui-request__who { display: grid; gap: 2px; margin: 0; }
+.ui-request__who span, .ui-request__who strong { font: var(--bs2-type-body-strong); }
+.ui-request__who small { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+@media (max-width: 767.98px) {
+  .ui-child__form { max-width: none; }
+}
+.ui-card .ui-muted { margin: 0 0 var(--bs2-space-stack-s); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+@media (max-width: 767.98px) {
+  .ui-grid--4.ui-family-week { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bs2-space-inline-s); }
+  .ui-family-week .ui-metric__icon { display: none; }
+  .ui-family-week .ui-metric__label { padding-right: 0; }
+}

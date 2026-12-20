@@ -776,3 +776,11 @@ The disposable school test passed independent grant issuance, identity update an
 A focused synthetic invitation exercise persisted validated optional fields. Approved scoped assisted recovery issued a one-time reset code, rejected a mismatched target, and refused repeat issuance. The code was neither printed nor used to alter a demonstration password. Staff offline identity, Administrator lifecycle and academic setup regressions passed.
 
 Parent work resumed with migration 051. The Parent can save optional address and emergency contact fields under the existing own-account transaction. Other roles have no consumer for the private record, and the profile audit event does not include the contact values. Communication preferences still use the existing V2-15 ownership and review boundary.
+
+## 2026-12-19 [Claude] Parent portal: F-01 Overview
+
+The owner moved the Parent portal to Claude and asked for F-01 Overview first. The page now follows Figma 122:12989 (1440) and 122:13593 (390): the child's week in the title, class and week dates, the child, four figures (Present, Late, Absent, New grades), Today's lessons with Now, Latest grades and Work due soon. Each section is read on its own through `family_record_scope()`, so a failing section leaves the rest of the page working. The first visit follows 122:13923 without the proposed Cancel request and Ask for another child actions, which have no service yet, and without the office phone number, which the institution must supply.
+
+Deviations: the Present detail says "lessons released this week" (it counts released marks only); rooms are not shown, because released lessons carry no room; with one child the name is shown without a list (spec C-04); Reports stays in the School group until F-07 Messages exists; the child list uses a Show button instead of changing on selection.
+
+Checks on the preview server (port 8091): parent_overview 19/19 (7 existing plus 12 new checks of the linked view), shell 142, route_guards 178. Screenshots: `docs/engineering/evidence/parent-f01/`. The dev QA child has few released records (one lesson mark, one grade) and today is a Saturday, so the screenshots show the empty Today's lessons state. Not independently reviewed.

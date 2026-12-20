@@ -50,17 +50,27 @@ function family_portal_nav(string $portal, ?int $child, string $current): array
 {
     $base = bs2_url('portal/v2/'.$portal.'/');
     $query = $portal === 'parent' && $child ? '?child='.$child : '';
-    $links = ['index'=>'Overview'];
-    if ($portal === 'student' || $child !== null) {
-        $links += ['grades'=>'Grades','attendance'=>'Attendance','assignments'=>'Assignments',
-            'schedule'=>'Schedule','documents'=>'Documents','reports'=>'Reports'];
+    $icons = ['index'=>'home','attendance'=>'calendar-check','grades'=>'chart','assignments'=>'file-text',
+        'schedule'=>'calendar','documents'=>'book','reports'=>'note','courses'=>'bookshelf'];
+    $item = static fn(string $route, string $label): array => ['label'=>$label,'href'=>$base.$route.'.php'.$query,
+        'icon'=>$icons[$route],'current'=>$route === $current];
+    if ($portal === 'parent') {
+        // F-01 to F-08 navigation: Family and School groups. Messages joins School when F-07 is built.
+        $family = [$item('index','Overview')];
+        if ($child === null) {
+            return [['label'=>'Family','items'=>$family]];
+        }
+        $family[] = $item('attendance','Attendance');
+        $family[] = $item('grades','Grades');
+        $family[] = $item('assignments','Assignments');
+        return [['label'=>'Family','items'=>$family],
+            ['label'=>'School','items'=>[$item('schedule','Schedule'),$item('documents','Documents'),$item('reports','Reports')]]];
     }
-    if ($portal === 'student') {
-        $links['courses'] = 'Courses';
-    }
+    $links = ['index'=>'Overview','grades'=>'Grades','attendance'=>'Attendance','assignments'=>'Assignments',
+        'schedule'=>'Schedule','documents'=>'Documents','reports'=>'Reports','courses'=>'Courses'];
     $items = [];
     foreach ($links as $route=>$label) {
-        $items[] = ['label'=>$label,'href'=>$base.$route.'.php'.$query,'current'=>$route === $current];
+        $items[] = $item($route,$label);
     }
-    return [['label'=>$portal === 'parent' ? 'Family' : 'My school','items'=>$items]];
+    return [['label'=>'My school','items'=>$items]];
 }
