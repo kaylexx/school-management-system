@@ -93,6 +93,27 @@ function academic_audit(PDO $db, int $org, ?int $school, int $actor, string $act
 
 function academic_bands(array $input): array
 {
+    if (isset($input['band_rows'])) {
+        if (!is_array($input['band_rows']) || count($input['band_rows']) > 101) {
+            throw new InvalidArgumentException('Enter a valid set of grading bands.');
+        }
+        $lines = [];
+        foreach ($input['band_rows'] as $row) {
+            if (!is_array($row) || !is_string($row['label'] ?? null) || !is_string($row['minimum'] ?? null)) {
+                throw new InvalidArgumentException('Enter a letter and starting percentage for each row.');
+            }
+            $label = trim($row['label']);
+            $minimum = trim($row['minimum']);
+            if ($label === '' && $minimum === '') {
+                continue;
+            }
+            if (!preg_match('/\A[A-Za-z][A-Za-z0-9+-]{0,9}\z/',$label) || !preg_match('/\A(?:100|[0-9]{1,2})\z/',$minimum)) {
+                throw new InvalidArgumentException('Enter a letter and a whole starting percentage from 0 to 100.');
+            }
+            $lines[] = $label.': '.$minimum;
+        }
+        $input['bands'] = implode("\n",$lines);
+    }
     $value = academic_value($input, 'bands', 500);
     $bands = [];
     foreach (preg_split('/\r?\n/', $value) ?: [] as $line) {
@@ -238,6 +259,9 @@ function academic_calendar_write(PDO $db, int $org, int $school, string $action,
     [$start,$end] = academic_range($input, $year);
     $name = academic_value($input, 'name', $action === 'term-add' ? 60 : 100);
     if ($action === 'term-add') {
+        if ($start === $end) {
+            throw new InvalidArgumentException('The last day of a term must be after its first day.');
+        }
         if (school_query($db, 'SELECT 1 FROM academic_term WHERE year_id=? AND begins<=? AND ends>=?',
             [$id,$end,$start])->fetchColumn()) {
             throw new SchoolStateConflict('Terms within a school year cannot overlap.');
@@ -311,6 +335,18 @@ function academic_class_write(PDO $db, int $org, int $school, string $action, ar
         if ($action === 'class-archive') {
             if (($input['confirm'] ?? null) !== '1') {
                 throw new InvalidArgumentException('Confirm archiving the class.');
+            }
+            $scope = school_query($db,'SELECT scope_id FROM organization_school_scope
+                WHERE current_school_id=? AND organization_id=? FOR UPDATE',[$school,$org])->fetchColumn();
+            if (school_query($db,'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',
+                ['teacher_assignment'])->fetchColumn()
+                && school_query($db,'SELECT 1 FROM teacher_assignment WHERE class_id=? AND school_id=?
+                    AND (last_day IS NULL OR last_day>=CURDATE()) LIMIT 1',[$id,$school])->fetchColumn()) {
+                throw new SchoolStateConflict('End the active teaching assignments before archiving this class.');
+            }
+            if (school_query($db,'SELECT 1 FROM verified_class_session WHERE scope_id=? AND class_ref=? AND revoked_at IS NULL
+                AND starts_at>UTC_TIMESTAMP(6) LIMIT 1',[$scope,'academic-class:'.$id])->fetchColumn()) {
+                throw new SchoolStateConflict('Resolve scheduled lessons before archiving this class.');
             }
             school_query($db, 'UPDATE academic_class SET archived_at=UTC_TIMESTAMP(6) WHERE class_id=?', [$id]);
             return [$id, ['name'=>$existing['class_name']]];

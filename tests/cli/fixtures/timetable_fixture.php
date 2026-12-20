@@ -146,6 +146,10 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         $sessions = array_merge($sessions, array_map('intval', school_query($db, "SELECT session_id FROM verified_class_session WHERE class_ref IN ($marks)", $refs)->fetchAll(PDO::FETCH_COLUMN)));
     }
     foreach (array_unique($sessions) as $session) {
+        if (school_query($db,"SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()
+            AND TABLE_NAME='family_lesson_release'",[])->fetchColumn()) {
+            school_query($db,'DELETE FROM family_lesson_release WHERE session_id=?',[$session]);
+        }
         school_query($db, 'DELETE FROM attendance_late_permission WHERE session_id=?', [$session]);
         school_query($db, 'DELETE FROM attendance_correction WHERE session_id=?', [$session]);
         school_query($db, 'DELETE FROM attendance_session_mark WHERE session_id=?', [$session]);
@@ -225,6 +229,12 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
     }
     foreach ($f['placements'] as $placement) {
         school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$placement]);
+    }
+    if (school_query($db,'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',
+        ['class_teacher_designation'])->fetchColumn()) {
+        foreach ($classIds as $class) {
+            school_query($db,'DELETE FROM class_teacher_designation WHERE class_id=?',[$class]);
+        }
     }
     foreach ($classIds as $class) {
         school_query($db, 'DELETE FROM academic_class WHERE class_id=?', [$class]);

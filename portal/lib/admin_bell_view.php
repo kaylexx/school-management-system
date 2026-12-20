@@ -1,11 +1,32 @@
 <?php
 declare(strict_types=1);
 
-function admin_bell_view(int $school, string $url, bool $district, array $values): void
+function admin_bell_view(PDO $db, int $school, string $url, bool $district, array $values): void
 {
     if (!$district) {
         shell_state(['kind'=>'denied','title'=>'District grant required','text'=>'District bell periods require a verified district administration grant.']);
         return;
+    }
+    $planned = array_filter(bell_planned($db,$school,timetable_today()),static fn(array $schedule): bool =>
+        $schedule['school_id'] === null);
+    if ($planned) {
+        ?>
+        <section class="academic-panel" aria-labelledby="district-planned">
+            <h2 id="district-planned">Planned district changes</h2>
+            <?php foreach ($planned as $schedule): ?>
+                <details>
+                    <summary><?= bs2_e($schedule['schedule_name'].' ? '.$schedule['effective_from']) ?></summary>
+                    <form method="post" action="<?= bs2_e($url) ?>">
+                        <input type="hidden" name="school" value="<?= $school ?>">
+                        <input type="hidden" name="action" value="district-bell-cancel">
+                        <input type="hidden" name="schedule" value="<?= (int)$schedule['schedule_id'] ?>">
+                        <?php ui_csrf_input('csrf',account_csrf_token('academic-setup')); ?>
+                        <?php ui_button(['label'=>'Cancel planned district change','type'=>'submit','variant'=>'secondary']); ?>
+                    </form>
+                </details>
+            <?php endforeach; ?>
+        </section>
+        <?php
     }
     $text = static fn(mixed $value): string => is_string($value) ? bs2_e($value) : '';
     $periods = is_array($values['periods'] ?? null) ? array_values($values['periods']) : [];

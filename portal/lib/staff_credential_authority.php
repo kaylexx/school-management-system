@@ -17,8 +17,9 @@ function staff_authorization(PDO $db, int $id): array
     return $row;
 }
 
-function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null, ?int $teacherRequest = null): array
+function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $handoff = null, ?int $teacherSchool = null, ?int $teacherRequest = null, array $profile = [], ?array $assisted = null): array
 {
+    $profile = staff_invitation_profile($profile);
     $token = bin2hex(random_bytes(32));
     $candidate = school_query($db, 'SELECT witness_id,target_id FROM staff_credential_authority
         WHERE authority_id=? AND officer_id=?', [$id,$officer])->fetch(PDO::FETCH_ASSOC);
@@ -29,13 +30,39 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
     if ($candidate['target_id'] !== null) {
         $locks[] = (int)$candidate['target_id'];
     }
-    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool,$teacherRequest): array {
+    $authorization = school_transaction($db, $locks, static function () use ($db,$id,$officer,$candidate,$token,$teacherSchool,$teacherRequest,$profile,$assisted): array {
         $a = staff_authorization($db,$id);
         if ((int)$a['officer_id'] !== $officer || $a['issued_at'] !== null
             || $candidate['witness_id'] !== $a['witness_id'] || $candidate['target_id'] !== $a['target_id']) {
             throw new SchoolScopeDenied();
         }
         $activation = $a['purpose'] === 'activate';
+        if ($assisted !== null) {
+            $school = (int)$assisted['school'];
+            $role = (int)$a['staff_role'];
+            $target = (int)$a['target_id'];
+            if ($activation || $target !== (int)$assisted['target'] || app_env() !== 'local'
+                || config('db.name') !== DEV_DATABASE_NAME || config('notify.driver') !== 'log'
+                || config('notify.live_enabled') !== false || config('staff.assisted_recovery_mode','synthetic') !== 'synthetic'
+                || !str_ends_with($a['email'],'@example.test')
+                || (int)school_query($db,'SELECT COUNT(*) FROM usertable WHERE userID IN (?,?) AND account_disabled=0',
+                    [$officer,$a['witness_id']])->fetchColumn() !== 2
+                || !school_query($db,'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? AND organization_id=?',
+                    [$officer,$school,$a['organization_id']])->fetchColumn()) {
+                throw new SchoolScopeDenied();
+            }
+            if ($role === ROLE_PRINCIPAL) {
+                if ((int)(school_current_period($db,'principal',$target)['school_id'] ?? 0) !== $school) {
+                    throw new SchoolScopeDenied();
+                }
+            } elseif ($role === ROLE_TEACHER) {
+                require_once __DIR__.'/admin_accounts.php';
+                admin_assert_teacher_scope($db,$officer,$school,$target);
+            } else {
+                // Administrator recovery stays with the existing authorized institutional handoff.
+                throw new SchoolScopeDenied();
+            }
+        }
         if ($teacherSchool !== null) {
             $grant = school_query($db, 'SELECT grant_id FROM active_verified_school_grant
                 WHERE administrator_id=? AND school_id=? AND organization_id=? LIMIT 1 FOR UPDATE',
@@ -55,10 +82,14 @@ function staff_issue_authorized_code(PDO $db, int $officer, int $id, ?callable $
             if (!$activation || school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$a['email']])->fetchColumn()) {
                 throw new SchoolScopeDenied();
             }
-            school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,phone,gender,title,email_verified)
-                VALUES (?,?,?,?,?,'','0','',0)", [$a['email'],hash_password(bin2hex(random_bytes(32))),
-                $a['staff_role'],$a['first_name'],$a['last_name']]);
+            school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,middleName,phone,gender,title,email_verified)
+                VALUES (?,?,?,?,?,?,?,'0','',0)", [$a['email'],hash_password(bin2hex(random_bytes(32))),
+                $a['staff_role'],$a['first_name'],$a['last_name'],$profile['middle'],$profile['phone']]);
             $a['target_id'] = (int)$db->lastInsertId();
+            if ($profile['middle'] !== '' || $profile['phone'] !== '') {
+                school_query($db,"INSERT INTO account_security_event(actor_id,account_id,event_kind,reason_code,occurred_at)
+                    VALUES (?,?,'profile_changed','invitation_metadata',UTC_TIMESTAMP(6))",[$officer,$a['target_id']]);
+            }
         }
         $epoch = school_query($db, 'SELECT auth_epoch FROM usertable WHERE userID=? AND categoryID=?
             AND BINARY email=BINARY ? AND account_disabled=0 AND (?=0 OR email_verified=0)',

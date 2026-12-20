@@ -27,6 +27,12 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../tests/cli/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/grade_work.php';
+require_once __DIR__ . '/../portal/lib/documents.php';
+require_once __DIR__ . '/../portal/lib/academic_reports.php';
+require_once __DIR__ . '/../portal/lib/family_lesson_release.php';
+require_once __DIR__ . '/../portal/lib/principal_attendance.php';
+require_once __DIR__ . '/../portal/lib/reviewed_intake.php';
+require_once __DIR__ . '/../tests/cli/fixtures/documents_fixture.php';
 require_once __DIR__ . '/../tests/cli/fixtures/timetable_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
@@ -40,14 +46,41 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
 $state = app_root() . '/storage/dev/grades-preview.json';
 $command = $argv[1] ?? '';
 $unified = ($argv[2] ?? '') === '--unified';
+$preserved = null;
 $id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
 
-if ($command === 'down') {
+if (in_array($command,['down','refresh'],true)) {
     if (!is_file($state)) {
         echo "Nothing to remove.\n";
         exit(0);
     }
     $s = json_decode((string) file_get_contents($state), true, 8, JSON_THROW_ON_ERROR);
+    if (isset($s['demo_document'])) {
+        $doc = (int)$s['demo_document'];
+        $keys = school_transaction($db,[(int)$s['principal']],static function () use ($db,$doc,$s): array {
+            $owned = school_query($db,"SELECT 1 FROM document d JOIN document_version v ON v.version_id=d.current_version_id
+                WHERE d.document_id=? AND d.school_id=? AND v.title='Fictional science worksheet' FOR UPDATE",[$doc,$s['fixture']['school']])->fetchColumn();
+            if (!$owned && !school_query($db,'SELECT 1 FROM document WHERE document_id=?',[$doc])->fetchColumn()) {
+                return [];
+            }
+            if (!$owned) {
+                throw new RuntimeException('Demo document identity does not match.');
+            }
+            $keys = school_query($db,'SELECT storage_key FROM document_version WHERE document_id=?',[$doc])->fetchAll(PDO::FETCH_COLUMN);
+            school_query($db,'DELETE FROM document_access WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE FROM document_event WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE t FROM document_target t JOIN document_version v ON v.version_id=t.version_id WHERE v.document_id=?',[$doc]);
+            school_query($db,"UPDATE document SET current_version_id=NULL,released_version_id=NULL,state='draft' WHERE document_id=?",[$doc]);
+            school_query($db,'DELETE FROM document_version WHERE document_id=?',[$doc]);
+            school_query($db,'DELETE FROM document WHERE document_id=?',[$doc]);
+            return $keys;
+        });
+        foreach ($keys as $key) {
+            if (!document_key_used($db,$key)) {
+                unlink(document_storage_path($key));
+            }
+        }
+    }
     $classes = array_values(array_map(static fn(array $c): int => $c['id'], $s['fixture']['classes'] ?? []));
     if ($classes !== []) {
         $in = implode(',', array_map('intval', $classes));
@@ -57,24 +90,38 @@ if ($command === 'down') {
         school_query($db, 'UPDATE grade_work SET scale_id=NULL, scale_bands=NULL WHERE scale_id=?', [(int) $s['scale']]);
         school_query($db, "DELETE FROM academic_grading_scale WHERE scale_id=? AND approval_ref='SYNTHETIC-DEV-ONLY'", [(int) $s['scale']]);
     }
-    bs2_fixture_timetable_drop($db, $s['fixture']);
-    if (!empty($s['preview_teacher'])) {
+    $fixture = $s['fixture'];
+    if ($fixture['year']['created']) {
+        $yearId = (int)$fixture['year']['year_id'];
+        $foreignClasses = school_query($db,'SELECT class_id FROM academic_class WHERE year_id=?',[$yearId])->fetchAll(PDO::FETCH_COLUMN);
+        if (array_diff(array_map('intval',$foreignClasses),$classes)) {
+            $fixture['year']['created'] = false;
+        }
+    }
+    bs2_fixture_timetable_drop($db, $fixture);
+    if ($command === 'refresh') {
+        $preserved = $s;
+    } elseif (!empty($s['preview_teacher'])) {
         school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id IN (?,?)', [(int) $s['access_floor'], (int) $s['preview_teacher'], (int) $s['principal']]);
         school_query($db, "DELETE FROM usertable WHERE userID=? AND email='qa-preview-teacher@example.test'", [(int) $s['preview_teacher']]);
     }
-    unlink($state);
-    echo "Grades preview removed.\n";
-    exit(0);
+    if ($preserved === null) {
+        unlink($state);
+        echo "Grades preview removed.\n";
+        exit(0);
+    }
+    $command = 'up';
+    $unified = true;
 }
 if ($command !== 'up') {
     fwrite(STDERR, "Usage: grades_preview_dev.php up [--unified] | down\n");
     exit(1);
 }
-if (is_file($state)) {
+if (is_file($state) && $preserved === null) {
     fwrite(STDERR, "Preview data exists already; run down first.\n");
     exit(1);
 }
-if (is_file(app_root() . '/storage/dev/teacher-preview.json') || $id('qa-preview-teacher@example.test')) {
+if (is_file(app_root() . '/storage/dev/teacher-preview.json') || ($preserved === null && $id('qa-preview-teacher@example.test'))) {
     fwrite(STDERR, "The teacher preview is loaded; run tools/teacher_preview_dev.php down first. Nothing was added.\n");
     exit(1);
 }
@@ -89,14 +136,24 @@ if (school_query($db, "SELECT 1 FROM academic_class WHERE school_id=? AND class_
     fwrite(STDERR, "Classes 7A or 7B exist at the QA school (the timetable preview?); run its down first. Nothing was added.\n");
     exit(1);
 }
-$password = bin2hex(random_bytes(12));
-school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,phone,gender,title,email_verified,schoolID)
-    VALUES ('qa-preview-teacher@example.test',?,3,'Alex','Rivera','555-0134','0','',1,?)", [hash_password($password), $school]);
-$teacher = (int) $db->lastInsertId();
+if ($preserved === null) {
+    $password = bin2hex(random_bytes(12));
+    school_query($db,"INSERT INTO usertable(email,password,categoryID,firstName,surName,phone,gender,title,email_verified,schoolID)
+        VALUES ('qa-preview-teacher@example.test',?,3,'Alex','Rivera','555-0134','0','',1,?)",[hash_password($password),$school]);
+    $teacher = (int)$db->lastInsertId();
+} else {
+    $teacher = $id('qa-preview-teacher@example.test');
+    if (!$teacher || $teacher !== (int)$preserved['preview_teacher']) {
+        throw new RuntimeException('The demo Teacher identity does not match.');
+    }
+    $password = $preserved['password'];
+}
 $floor = (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn();
 $f = bs2_fixture_timetable($db, $school, $principal, [$teacher, $other], ['7A' => 26, '7B' => 24], 'grades-' . bin2hex(random_bytes(3)), ['Lab 2' => 30, 'Room 114' => 32], false);
 if ($f === null) {
-    school_query($db, 'DELETE FROM usertable WHERE userID=?', [$teacher]);
+    if ($preserved === null) {
+        school_query($db, 'DELETE FROM usertable WHERE userID=?', [$teacher]);
+    }
     fwrite(STDERR, "A current year that does not cover today exists, or too few synthetic students; nothing was added.\n");
     exit(1);
 }
@@ -112,7 +169,9 @@ try {
     foreach ($f['placements'] as $placement) {
         school_query($db, 'UPDATE student_school_placement SET effective_from=?, confirmed_at=? WHERE period_id=? AND evidence_ref=?', [$week, $week, $placement, 'qa-placement:' . $f['tag']]);
     }
-    if ($f['year']['created']) {
+    $yearName = (string)school_query($db,'SELECT year_name FROM academic_year WHERE year_id=?',[$f['year']['year_id']])->fetchColumn();
+    if ($f['year']['created'] || ($unified && str_starts_with($yearName,'QA grades-')
+        && !school_query($db,'SELECT 1 FROM academic_grading_scale WHERE year_id=?',[$f['year']['year_id']])->fetchColumn())) {
         school_query($db, "INSERT INTO academic_grading_scale(year_id,school_id,bands,approval_ref,effective_on,approved_at) VALUES (?,NULL,?,'SYNTHETIC-DEV-ONLY',?,UTC_TIMESTAMP(6))",
             [$f['year']['year_id'], json_encode(['A' => 90, 'B' => 80, 'C' => 70, 'D' => 60, 'F' => 0]), (new DateTimeImmutable($today))->modify('-30 days')->format('Y-m-d')]);
         $s['scale'] = (int) $db->lastInsertId();
@@ -185,6 +244,76 @@ try {
             'subject'=>(string)$science,'teacher'=>(string)$teacher,'class'=>(string)$c['7A'],
             'day'=>'1','period'=>(string)$f['periods']['Period 3'],'room'=>(string)$f['rooms']['Lab 2'],
         ],timetable_version($db,$school));
+        $lesson = (int)school_query($db,'SELECT v.session_id FROM verified_class_session v
+            JOIN verified_class_roster r ON r.session_id=v.session_id AND r.placement_period_id=?
+            WHERE v.teacher_id=? AND v.revoked_at IS NULL AND v.school_day>=? ORDER BY v.starts_at LIMIT 1',
+            [$placement['period_id'],$teacher,$today])->fetchColumn();
+        if ($lesson) {
+            $epoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
+            family_lesson_publication($db,$principal,$epoch,$lesson,'timetable');
+        }
+        $zone = timetable_zone();
+        $day = new DateTimeImmutable($today,$zone);
+        for ($daysBack = 1; $daysBack <= 14; ++$daysBack) {
+            $past = $day->modify('-'.$daysBack.' days')->setTime(10,15);
+            if (academic_day_status($db,$school,$past->format('Y-m-d')) !== 'open'
+                || !school_query($db,'SELECT 1 FROM student_school_placement WHERE period_id=? AND effective_from<=?',
+                    [$placement['period_id'],$past->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')])->fetchColumn()) {
+                continue;
+            }
+            $reference = 'qa-unified:'.$f['tag'];
+            $utc = new DateTimeZone('UTC');
+            $prior = intake_verified_session($db,$principal,[
+                'school_id'=>$school,'teacher_id'=>$teacher,'class_ref'=>'academic-class:'.$c['7A'],
+                'subject_ref'=>'academic-subject:'.$science,'lesson_label'=>'Fictional science walkthrough',
+                'period_label'=>'Science demonstration','timezone'=>$zone->getName(),
+                'starts_at'=>$past->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'),
+                'ends_at'=>$past->modify('+30 minutes')->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'),
+                'calendar_ref'=>$reference,'timetable_ref'=>$reference,'assignment_ref'=>$reference,
+                'roster'=>[['student_id'=>$student,'placement_period_id'=>(int)$placement['period_id'],'enrollment_ref'=>$reference]],
+            ]);
+            $s['fixture']['intake'][] = $prior;
+            file_put_contents($state,json_encode($s,JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+            principal_allow_late_finalization($db,$pctx,$prior,'Fictional attendance walkthrough.');
+            school_transaction($db,[$teacher],static function () use ($db,$teacher,$prior,$student): void {
+                write_attendance_revision($db,['session_id'=>$prior],$teacher,ROLE_TEACHER,'draft',0,[$student=>'present'],null);
+                write_attendance_revision($db,['session_id'=>$prior],$teacher,ROLE_TEACHER,'finalized',1,[$student=>'present'],null);
+            });
+            $principalEpoch = (int)school_query($db,'SELECT auth_epoch FROM usertable WHERE userID=?',[$principal])->fetchColumn();
+            family_lesson_publication($db,$principal,$principalEpoch,$prior,'attendance');
+            break;
+        }
+        $term = timetable_year($db,$school,$today)['term'] ?? null;
+        if ($term === null) {
+            throw new RuntimeException('A verified current term is required for the demo report.');
+        }
+        $term = report_term_row($db,$school,(int)$term['term_id']);
+        $part = report_teacher_part($db,$tctx,$term,$c['7A'],$science);
+        report_send($db,$tctx,$term,$c['7A'],$science,(int)$part['revision']);
+        report_publish($db,$pctx,$term,[$c['7A']],1,true,[$student]);
+
+        $scratch = sys_get_temp_dir().'/bs2-demo-document-'.bin2hex(random_bytes(8));
+        mkdir($scratch,0700);
+        $file = bs2_fixture_pdf($scratch,'fictional-science.pdf','Fictional science worksheet');
+        try {
+            $author = document_actor($db,$tctx,ROLE_TEACHER);
+            $reviewer = document_actor($db,$pctx,ROLE_PRINCIPAL);
+            $doc = document_create($db,$author,['title'=>'Fictional science worksheet','type'=>'learning',
+                'class'=>(string)$c['7A'],'audience'=>'classes','visibility'=>'both'],$file,'send');
+            $s['demo_document'] = $doc;
+            file_put_contents($state,json_encode($s,JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+            $revision = (int)school_query($db,'SELECT revision FROM document WHERE document_id=?',[$doc])->fetchColumn();
+            document_release($db,$reviewer,$doc,$revision);
+        } finally {
+            if (is_file($file['tmp'])) {
+                unlink($file['tmp']);
+            }
+            rmdir($scratch);
+        }
+        if (!report_list_for_parent($db,$parent,$student) || !report_list_for_student($db,$student)
+            || !document_list_for_parent($db,$parent,$student) || !document_list_for_student($db,$student)) {
+            throw new RuntimeException('The demo releases did not reach both verified roles.');
+        }
         echo "Unified QA grade and timetable slot created. Teacher credentials are in the ignored grades preview state.\n";
     }
     echo 'Grades preview added: ' . ($unified ? '8' : '7') . ' assignments in Classes 7A and 7B (' . ($s['scale'] !== null ? 'synthetic dev scale' : 'no scale: an existing year is not changed') . ").\n"

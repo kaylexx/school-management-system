@@ -43,3 +43,24 @@ function family_released_attendance(PDO $db, int $actor, int $role, int $student
         return $rows;
     });
 }
+
+
+/** Shell links for the current verified child or the signed-in Student. Call after the shell loads. */
+function family_portal_nav(string $portal, ?int $child, string $current): array
+{
+    $base = bs2_url('portal/v2/'.$portal.'/');
+    $query = $portal === 'parent' && $child ? '?child='.$child : '';
+    $links = ['index'=>'Overview'];
+    if ($portal === 'student' || $child !== null) {
+        $links += ['grades'=>'Grades','attendance'=>'Attendance','assignments'=>'Assignments',
+            'schedule'=>'Schedule','documents'=>'Documents','reports'=>'Reports'];
+    }
+    if ($portal === 'student') {
+        $links['courses'] = 'Courses';
+    }
+    $items = [];
+    foreach ($links as $route=>$label) {
+        $items[] = ['label'=>$label,'href'=>$base.$route.'.php'.$query,'current'=>$route === $current];
+    }
+    return [['label'=>$portal === 'parent' ? 'Family' : 'My school','items'=>$items]];
+}

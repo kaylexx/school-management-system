@@ -102,3 +102,21 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+.admin-dashboard-details {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.admin-dashboard-details > .academic-panel {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .admin-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1080px) {
+  .admin-dashboard-details { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.academic-table input { width: 100%; min-width: 0; }

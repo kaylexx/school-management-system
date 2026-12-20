@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/academic_setup.php';
 require_once __DIR__ . '/../../lib/bell_schedule.php';
+require_once __DIR__.'/../../lib/admin_school_governance.php';
 
 $viewer = require_role(ROLE_ADMIN);
 $actor = $viewer['userID'];
@@ -19,11 +20,11 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
 
 $pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms','bell'=>'Bell periods'];
 $actions = [
-    'schools'=>['school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
+    'schools'=>['school-create','school-identity','principal-appoint','school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
-    'bell'=>['district-bell-save','bell-authorization-issue','bell-authorization-revoke'],
+    'bell'=>['district-bell-save','district-bell-cancel','bell-authorization-issue','bell-authorization-revoke'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -47,8 +48,16 @@ if ($method === 'POST') {
         $error = 'Choose a valid action.';
     } else {
         try {
-            if ($action === 'district-bell-save') {
+            if (in_array($action,['school-create','school-identity','principal-appoint'],true)) {
+                admin_school_governance($db,(int)$actor,(int)$school,$action,$_POST);
+            } elseif ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,$_POST);
+            } elseif ($action === 'district-bell-cancel') {
+                $schedule = auth_positive_id($_POST['schedule'] ?? null);
+                if (!$schedule) {
+                    throw new InvalidArgumentException('Choose a planned district schedule.');
+                }
+                bell_cancel_district_schedule($db,$actor,$org,$schedule);
             } elseif ($action === 'bell-authorization-issue') {
                 if (bell_authorization_mode() !== 'registered') {
                     throw new SchoolScopeDenied();
@@ -64,7 +73,8 @@ if ($method === 'POST') {
             } else {
                 academic_setup_change($db,$actor,$school,$action,$_POST);
             }
-            $_SESSION['academic_setup_notice'] = 'Change saved.';
+            $_SESSION['academic_setup_notice'] = $action === 'school-create'
+                ? 'School registered. A separate verified grant is required before managing the new school.' : 'Change saved.';
             $year = auth_positive_id($_POST['year'] ?? null);
             $yearQuery = $year === null ? '' : '&year=' . $year;
             header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
@@ -96,21 +106,18 @@ if ($method === 'POST') {
 
 define('BS2_TEMPLATE', true);
 require dirname(__DIR__, 3) . '/templates/shell/app.php';
+require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 require __DIR__ . '/../../lib/academic_setup_views.php';
 $base = bs2_url('portal/v2/admin/academic-setup.php');
 $url = $base . '?view=' . $view . ($scope ? '&school=' . $school : '');
 $notice = $_SESSION['academic_setup_notice'] ?? null;
 unset($_SESSION['academic_setup_notice']);
-$nav = [];
-foreach ($pages as $key => $title) {
-    $nav[] = ['label'=>$title,'href'=>$base . '?view=' . $key . ($scope ? '&school=' . $school : ''),'current'=>$key===$view,'icon'=>'book'];
-}
-$nav[] = ['label'=>'Subjects','href'=>bs2_url('portal/v2/admin/subjects.php'),'icon'=>'book'];
+require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title'=>$pages[$view], 'portal'=>'admin',
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null],
-    'nav'=>[['label'=>'Academic setup','items'=>$nav]],
+    'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'header'=>['description'=>$scope['schoolName'] ?? null],
     'alerts'=>$error ? [['kind'=>'error','title'=>'Academic setup','text'=>$error]]
@@ -141,19 +148,21 @@ foreach ($years as $entry) {
     }
 }
 if ($view === 'schools') {
+    academic_school_directory($db,$actor,$schools,$base);
     academic_school_view($db,$school,$scope,$years,$year,$district,$url);
+    admin_school_governance_view($db,$school,$scope,$district,$url);
 } elseif ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
 } elseif ($view === 'bell') {
     require __DIR__ . '/../../lib/admin_bell_view.php';
-    admin_bell_view($school,$url,$district,$_POST);
+    admin_bell_view($db,$school,$url,$district,$_POST);
     if (bell_authorization_mode() === 'registered') {
         admin_bell_authorizations($db,$school,$url);
     }
 } elseif ($view === 'rooms') {
     academic_rooms_view($db,$school,$actor,$url);
 } else {
-    academic_classes_view($db,$org,$school,$years,$district,$url);
+    academic_classes_view($db,(int)$actor,$org,$school,$years,$district,$url);
 }
 shell_end();

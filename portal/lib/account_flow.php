@@ -6,7 +6,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/config.php';
 
 const ACCOUNT_PARENT_RELATIONSHIPS = ['Parent' => 'Parent', 'Guardian' => 'Guardian', 'Other' => 'Other'];
-const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff', 'academic-subject', 'academic-setup', 'admin-own-password', 'admin-account-status', 'admin-staff-invite', 'admin-contact-edit', 'teacher-invitation-request'];
+const ACCOUNT_CSRF_ACTIONS = ['sign-in', 'sign-out', 'register', 'verify-email', 'resend-email', 'activate-staff', 'recover-staff', 'academic-subject', 'academic-setup', 'admin-own-password', 'admin-account-status', 'admin-staff-invite', 'admin-contact-edit', 'teacher-invitation-request', 'district-documents', 'family-account', 'admin-reference-reconcile', 'admin-assisted-recovery'];
 
 function account_csrf_token(string $action): string
 {
@@ -43,6 +43,9 @@ function account_new_password_valid(mixed $password): bool
 function account_landing(array $identity, ?PDO $db = null): string
 {
     $role = $identity['categoryID'] ?? null;
+    if ($db !== null && ($destination = account_unified_preview_landing($identity,$db)) !== null) {
+        return $destination;
+    }
     $scopedStaff = ($identity['scoped_staff_only'] ?? false) === true;
     $portal = match ($role) {
         ROLE_PRINCIPAL => 'principal',
@@ -74,6 +77,60 @@ function account_landing(array $identity, ?PDO $db = null): string
         return 'staff_account.php';
     }
     return 'v2/account-home.php';
+}
+
+/** The loopback preview can open the protected V2 entry points for named, verified demo identities. */
+function account_unified_preview_landing(array $identity, PDO $db): ?string
+{
+    if (app_env() !== 'local' || config('db.name') !== 'baltimoreschool_dev'
+        || config('notify.driver') !== 'log' || config('notify.live_enabled') !== false
+        || (string)($_SERVER['SERVER_PORT'] ?? '') !== '8082'
+        || !in_array($_SERVER['REMOTE_ADDR'] ?? null,['127.0.0.1','::1'],true)) {
+        return null;
+    }
+    $role = $identity['categoryID'] ?? null;
+    $id = auth_positive_id($identity['userID'] ?? null);
+    $preview = [
+        ROLE_ADMIN=>['qa-administrator@example.test','v2/admin/accounts.php?view=dashboard'],
+        ROLE_PRINCIPAL=>['qa-principal@example.test','v2/principal/index.php'],
+        ROLE_TEACHER=>['qa-preview-teacher@example.test','v2/teacher/index.php'],
+        ROLE_PARENT=>['qa-parent@example.test','v2/parent/index.php'],
+        ROLE_STUDENT=>['qa-student@example.test','v2/student/index.php'],
+    ];
+    if ($id === null || !isset($preview[$role])) {
+        return null;
+    }
+    [$email,$path] = $preview[$role];
+    require_once __DIR__.'/school_authority.php';
+    try {
+        if (!school_query($db,'SELECT 1 FROM usertable WHERE userID=? AND categoryID=? AND BINARY email=?
+            AND email_verified=1 AND account_disabled=0',[$id,$role,$email])->fetchColumn()) {
+            return null;
+        }
+        $authorized = match ($role) {
+            ROLE_ADMIN => (bool)school_query($db,'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? LIMIT 1',[$id])->fetchColumn(),
+            ROLE_PRINCIPAL => school_current_period($db,'principal',$id) !== null,
+            ROLE_TEACHER => account_preview_teacher_has_school($db,$id),
+            ROLE_PARENT => school_parent_children($db,$id,null) !== [],
+            ROLE_STUDENT => school_current_period($db,'student',$id) !== null,
+        };
+        return $authorized && is_file(dirname(__DIR__).'/'.explode('?',$path,2)[0]) ? $path : null;
+    } catch (Throwable) {
+        error_log('[account] Unified preview landing authority unavailable.');
+        return null;
+    }
+}
+
+function account_preview_teacher_has_school(PDO $db, int $teacher): bool
+{
+    require_once __DIR__.'/teacher_portal.php';
+    require_once __DIR__.'/staff_school.php';
+    foreach (verified_teacher_schools($db,$teacher,date('Y-m-d')) as $school) {
+        if (teacher_assigned_to($school)($db,$teacher)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function account_mask_email(string $email): string

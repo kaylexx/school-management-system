@@ -46,22 +46,39 @@ function local_simulated_activation_handoff(?callable $handoff, string $email, s
     $handoff($token);
 }
 
-function staff_invite_principal(PDO $db, int $issuer, int $school, string $email, string $first, string $last, ?callable $handoff = null): void
+function staff_invitation_profile(array $input): array
 {
+    $middle = $input['middle_name'] ?? '';
+    $phone = $input['phone'] ?? '';
+    if (!is_string($middle) || !mb_check_encoding($middle,'UTF-8') || mb_strlen(trim($middle))>50
+        || preg_match('/[\p{C}<>]/u',$middle) || !is_string($phone)
+        || (trim($phone)!=='' && !preg_match('/\A(?:410|443|667)-555-01[0-9]{2}\z/',trim($phone)))) {
+        throw new InvalidArgumentException('Enter a middle name of up to 50 characters and a fictional phone such as 410-555-0142.');
+    }
+    return ['middle'=>trim($middle),'phone'=>trim($phone)];
+}
+
+function staff_invite_principal(PDO $db, int $issuer, int $school, string $email, string $first, string $last, ?callable $handoff = null, array $profile = []): void
+{
+    $profile = staff_invitation_profile($profile);
     $token = bin2hex(random_bytes(32));
     $digest = hash('sha256', $token);
     $existing = auth_positive_id(school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn());
     $locks = $existing === null ? [$issuer] : [$issuer, $existing];
-    $recipient = school_transaction($db, $locks, function () use ($db,$issuer,$school,$email,$first,$last,$existing,$digest): string {
+    $recipient = school_transaction($db, $locks, function () use ($db,$issuer,$school,$email,$first,$last,$existing,$digest,$profile): string {
         $grant = school_query($db, 'SELECT grant_id FROM active_verified_school_grant WHERE administrator_id=? AND school_id=? ORDER BY grant_id LIMIT 1 FOR UPDATE', [$issuer,$school])->fetchColumn();
         if (!$grant) {
             throw new SchoolScopeDenied();
         }
         if ($existing === null) {
             // Random, undisclosed credential cannot be used to sign in before activation.
-            school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,phone,gender,title,email_verified,schoolID)
-                VALUES (?,?,2,?,?,'','0','',0,?)", [$email,hash_password(bin2hex(random_bytes(32))),$first,$last,$school]);
+            school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,middleName,phone,gender,title,email_verified,schoolID)
+                VALUES (?,?,2,?,?,?,?,'0','',0,?)", [$email,hash_password(bin2hex(random_bytes(32))),$first,$last,$profile['middle'],$profile['phone'],$school]);
             $target = (int) $db->lastInsertId();
+            if ($profile['middle'] !== '' || $profile['phone'] !== '') {
+                school_query($db,"INSERT INTO account_security_event(actor_id,account_id,event_kind,reason_code,occurred_at)
+                    VALUES (?,?,'profile_changed','invitation_metadata',UTC_TIMESTAMP(6))",[$issuer,$target]);
+            }
         } else {
             $account = school_query($db, 'SELECT email FROM usertable WHERE userID=? AND email=? AND categoryID=2 AND account_disabled=0 AND email_verified=0',
                 [$existing,$email])->fetchColumn();

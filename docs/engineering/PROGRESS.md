@@ -679,3 +679,100 @@ Open Teacher Assignments and Principal Grades. The verified QA Parent and Studen
   - my preview teardown probably removed timetable audit rows and `qa-` bell authorizations of Codex's preview; the fixture cleanup is fixed and `check` holds the lock for the whole run;
   - I printed Codex's preview state file, including a fictional preview password; rotation was asked for in the TASKS note.
 - Not done: P-04 Restore lessons browser check; screen readers and real devices. Not independently reviewed. Committed locally, not pushed.
+
+### Unified document and report consumers
+
+The unified preview fast-forwarded to Claude's `61bb15f`. Migration status confirmed 046 and 047 applied. Parent and Student consume the audited shared document and report services. District documents use the shared Administrator grant and audited release controls. The unified demo loads a fictional worksheet and an academic report for the existing verified QA family. Timetable publication, new attendance release and V2-15 services remain dependencies.
+
+The synthetic demo was taken down, tests ran sequentially under the existing fixture lock, and the demo was restored. Timetable: 85, grading: 33, documents: 55, academic reports: 48. This is a coordinated fixture cycle on the development database. A separate regression database has not been provisioned.
+
+See the [60-screen coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) and the individual document and report handoffs for independent review. Production and promotion are pending.
+
+
+### Family release and independent Administrator and account slices
+
+Migration 049 adds the explicit timetable and final-attendance release register. The Principal-side integration contract is `family_lesson_publication($db, $principal, $epoch, $session, $kind, $withdraw)` in `portal/lib/family_lesson_release.php`. `$kind` is `timetable` or `attendance`. Authorization uses the live Principal school appointment and session epoch. Attendance publication requires an elapsed, finalized lesson with a verified roster and open calendar. A subsequent correction hides the released attendance until the new revision is explicitly released. A revoked lesson or no-longer-verified placement is excluded. Claude owns the Principal publication interface.
+
+Administrator district document editing, targeting and rule changes use the existing V2-12 services. Teacher membership confirmation and invitation decline use the existing audit and grant boundaries. Parent and Student profile pages are own-account only. V2-15 migration 048 and its UI remain on Claude's branch. No separate regression database was provisioned because the existing migration and fixture entry points pin the approved synthetic schema name. The original database was untouched.
+
+
+The synthetic demo refresh preserved the preview Teacher referenced by V2-15 and retained a shared QA year so another fixture's classes remained intact. The restored demo returned published timetable and released final attendance rows for both the verified Parent and Student. This checkpoint leaves the Principal publisher UI, district reporting and unapproved promotion open.
+
+
+### Independent Administrator and family follow-up
+
+Teacher name edits reuse the lifecycle grant check across the Teacher's verified school footprint. The scoped account record shows verified membership periods. District document history, file replacement and preparation of a new version reuse the existing audited services. Parent accounts show verified children and collect one unverified school-issued reference at a time. Student accounts show verified family viewers. Printed references still require institutional reconciliation. No V2-15 services were changed.
+
+The isolated CLI bootstrap is `tools/regression_database.php`. It accepts only a loopback synthetic development configuration with simulated notifications, targets the fixed `baltimoreschool_regression` schema, and uses separate fixture locks and document storage. The configured database account could not create that schema. Once the local database owner provisions the schema and grants the development account access to it, initialize with `php -d auto_prepend_file=tools/regression_database.php database/migrate.php up` and the same command with `seed`. Never use the approved dev account against the institutional schema.
+
+Profile form submissions and viewport checks passed for Parent and Student at 1440px and 390px. An existing synthetic attendance revision was corrected under the fixture lock. The old release stopped being visible until publication of the new revision. The original demonstration mark was restored and published as a subsequent revision. Parent account comparison with the frozen Figma reference leaves address, emergency contact, messaging preferences and layout parity outstanding.
+
+District browser verification passed synthetic draft upload, revision-zero editing, version history, release and audited withdrawal after fixes at f3d270d and 5ddaeb4. The Teacher contact service accepted the authorized synthetic record and denied an out-of-scope school. The local MariaDB account returned error 1044 when asked to create the isolated regression schema. Provisioning and whole-suite regression runs remain open.
+
+Frozen Figma references F-08 and S-07 were retrieved. The school information and verified family panels cover only available authoritative facts. Desktop and mobile visual acceptance remains open, including the approved account panel layout and the unimplemented preference controls.
+
+
+### Portal continuation from 97c0b3b
+
+- Administrator Student ID reconciliation matches the exact submitted reference against independently checked enrollment evidence and an already confirmed placement in the actor's granted school. It creates or reuses a pending relationship request, retains an audit event, and grants no family access. Principal approval remains in the existing review service.
+- District reports shows the last publication event per school for an available term, with no names, individual records or outcome metrics. It requires verified grants for the full district. It does not count historical publication as current family availability.
+- Bell periods lists upcoming district defaults and uses the shared audited cancellation service. Parent and Student schedules support scoped week navigation. A Parent can see that a matched request is awaiting Principal review.
+- The synthetic reconciliation exercise denied the wrong school and an incorrect ID, preserved leading zeros, created the pending request without granting access, and verified the audit record before removing the disposable fixture. Existing preview data was retained.
+- Account preferences depend on Claude's shared communications contract. Frozen Figma session creation returned a transport error; previous approved account references remain the reference. These additions have no visual acceptance or promotion yet.
+
+#### MariaDB 1044 ? local DBA provisioning
+
+Run `C:/xampp/php/php.exe tools/regression_database.php identity` from this checkout to identify the authenticated MariaDB `user@host` grant account. The command prints the identity only; it does not print a password. In local phpMyAdmin, connect to the same loopback MariaDB instance as a database administrator. Substitute that exact user and host in the grant. Keep the grant scoped to the new regression schema.
+
+```sql
+CREATE DATABASE IF NOT EXISTS `baltimoreschool_regression` CHARACTER SET utf8mb4;
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW
+ON `baltimoreschool_regression`.* TO '<development-user>'@'<matched-host>';
+```
+
+Then, from the Codex worktree:
+
+```powershell
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php up
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php seed
+& C:/xampp/php/php.exe -d auto_prepend_file=tools/regression_database.php database/migrate.php status
+```
+
+This creates synthetic data from the seed, without copying the original or preview database. Suites requiring the persistent QA identities also need their own regression fixtures before use. No global grants and no changes to `baltimoreschool` or the preview schema are required. MariaDB refused schema creation with code 1044 using the current development account, so initialization and isolated suites are pending.
+
+
+### Independent portal work from 8c3b4f1
+
+- Administrator Teacher membership ending records evidence and an audit event, preserves earlier authority and refuses remaining teaching assignments or reviewed future lessons. Verified class counts, class filters and the dashboard attention panel use existing scoped services. Academic setup regression passed, including school-year rollover and closed-year restrictions.
+- Parent and Student can filter released assignments and open only authorized detail. Draft and unreleased work remain excluded. Student courses derive from verified current enrollment and teaching assignments, and use the existing family release reader for course lessons and attendance.
+- Figma connection succeeded and the frozen A-01 and S-04 references were retrieved. Functional desktop/mobile checks do not establish visual acceptance.
+- Separate synthetic schema creation still returns MariaDB 1044. The prior scoped DBA grant instructions remain current. No migrations were added.
+
+Unfinished cross-role dependencies include V2-15 preferences and messaging, Principal publication controls, early assignment visibility where there is no release contract, and an authoritative designation for the optional class teacher. Full district analytics and remaining Administrator design states are still open. The [coverage inventory](V2_IMPLEMENTATION_COVERAGE.md) distinguishes implementation from independent and visual acceptance.
+
+
+### Administrator-only completion checkpoint
+
+The five partial Administrator screens were compared with frozen Figma references, including separate mobile frames for Documents and Grading scale. The Administrator navigation now uses shared shell groups. Dashboard and District reports use deduplicated verified account and school counts. School search, contact dialogs, structured grading scales, class dialogs, document filters and Rules use the existing domain services.
+
+Synthetic browser verification covered the document draft, edit, release and audited withdrawal path. The grading-band parser accepted valid rows and rejected duplicate thresholds. The district reporting role boundary remains restricted to verified full-district grants. No schema migration was added. A-02, A-03 and A-06 retain institutional and service dependencies recorded in the coverage inventory. No separate visual or independent acceptance is recorded.
+
+The configured MariaDB account still returns 1044 for regression schema creation. The owner was asked for the scoped DBA grant. Claude's worktrees and the Parent, Student, Principal and Teacher portals were untouched.
+
+
+### Administrator final independent checkpoint
+
+A-02 validates optional middle name and synthetic phone, saves them when creating a new staff identity and audits the action without storing those values in the event. Assisted recovery accepts an independently attested authority entry for the selected Teacher or Principal. It checks current role and school authority, and presents only the newly issued code for private handoff. The code never enters the URL. The member must sign in after recovery; existing secrets are not returned.
+
+A-03 synthetic provisioning requires a verified grant across the district and a recorded evidence reference. Adding a school creates its verified scope but does not grant access. A separate authorized issuer must grant school access through the existing authority process. A replacement closes the old appointment, retains its history, and invalidates affected Principal sessions. Unresolved or overlapping appointments fail closed.
+
+A-06 migration 050 adds a single current designation per class and retained designation history. Claude can call `class_teacher_designate(PDO $db, int $principal, int $epoch, int $class, ?int $teacher, string $evidence)`. Null ends the designation; only an active Teacher with verified membership can be designated. Administrators use the read-only projection. No Principal portal files were changed.
+
+Before real use, the owner must approve who certifies enrollment/school identity and Principal appointments, which evidence sources qualify, and the identity check and private recovery-code handoff procedure (especially for Administrator targets). Production school governance and assisted recovery remain gated. In the synthetic environment `staff.assisted_recovery_mode='synthetic'` enables the supported private handoff; another value disables it. Real notifications remain outside this checkpoint.
+
+The disposable school test passed independent grant issuance, identity update and replacement. A-06 rejected Administrator and stale-epoch writes and displayed a verified synthetic designation. Authenticated browser checks passed at 1440 and 390 for the changed workflows. Visual acceptance and integration review remain open.
+
+
+A focused synthetic invitation exercise persisted validated optional fields. Approved scoped assisted recovery issued a one-time reset code, rejected a mismatched target, and refused repeat issuance. The code was neither printed nor used to alter a demonstration password. Staff offline identity, Administrator lifecycle and academic setup regressions passed.
+
+Parent work resumed with migration 051. The Parent can save optional address and emergency contact fields under the existing own-account transaction. Other roles have no consumer for the private record, and the profile audit event does not include the contact values. Communication preferences still use the existing V2-15 ownership and review boundary.

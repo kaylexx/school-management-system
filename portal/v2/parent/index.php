@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
-require_once __DIR__ . '/../../lib/school_authority.php';
+require_once __DIR__ . '/../../lib/family_attendance.php';
 
 $parent = require_role(ROLE_PARENT);
 if (!isset($_SESSION['auth_epoch'])) {
@@ -45,12 +45,8 @@ $name = $selected === null ? null : trim($selected['firstName'] . ' ' . $selecte
 shell_start([
     'title'=>$name === null ? 'Welcome' : $name . "’s week",
     'portal'=>'parent',
-    'person'=>['name'=>trim($parent['firstName'].' '.$parent['surName']),'role_label'=>'Parent','school_label'=>$selected['schoolName'] ?? null],
-    'nav'=>[['label'=>'Family','items'=>array_values(array_filter([
-        ['label'=>'Overview','href'=>$address,'icon'=>'home','current'=>true],
-        $selected !== null ? ['label'=>'Attendance','href'=>bs2_url('portal/v2/parent/attendance.php') . '?child=' . (int)$selected['studentID'],'icon'=>'calendar'] : null,
-        $selected !== null ? ['label'=>'Grades','href'=>bs2_url('portal/v2/parent/grades.php') . '?child=' . (int)$selected['studentID']] : null,
-    ]))]],
+    'person'=>['name'=>trim($parent['firstName'].' '.$parent['surName']),'role_label'=>'Parent','account_href'=>bs2_url('portal/v2/parent/profile.php'),'school_label'=>$selected['schoolName'] ?? null],
+    'nav'=>family_portal_nav('parent',$selected === null ? null : (int)$selected['studentID'],'index'),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 if ($state === 'not_found') {

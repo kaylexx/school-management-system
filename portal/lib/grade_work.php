@@ -565,7 +565,7 @@ function grade_correct(PDO $db, array $context, int $workId, int $student, mixed
  */
 function grade_published_for_student(PDO $db, int $student, ?int $year = null, ?int $school = null): array
 {
-    $rows = school_query($db, 'SELECT w.work_id, w.title, w.work_type, w.due_day, w.max_points, w.term_share, w.term_id, w.year_id, w.scale_bands,
+    $rows = school_query($db, 'SELECT w.work_id, w.subject_id, w.title, w.instructions, w.work_type, w.due_day, w.max_points, w.term_share, w.term_id, w.year_id, w.scale_bands,
             w.published_at, c.class_name, s.subject_name, g.points
         FROM grade_work w JOIN academic_class c ON c.class_id=w.class_id JOIN academic_subject_catalogue s ON s.subject_id=w.subject_id
         JOIN grade_score_revision r ON r.work_id=w.work_id AND r.revision_no=(SELECT MAX(x.revision_no) FROM grade_score_revision x WHERE x.work_id=w.work_id)
