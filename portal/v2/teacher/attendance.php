@@ -16,11 +16,17 @@ declare(strict_types=1);
  * and keeps the unsaved ones on the page (409), with JavaScript and without it.
  *
  * Deviations, recorded in the handoff: Auto-marked rows do not exist (no auto-absence service), so the
- * Record source is Manual, Not marked yet or Unsaved change; the "Leave without saving?" dialog covers
+ * Record source is Manual, Not marked yet or Unsaved change (V2-15 suggestions live on T-03 Auto-absence and write
+ * Manual draft marks); the "Leave without saving?" dialog covers
  * links in the page and the class and period choice, and the browser's own prompt covers the rest.
+ *
+ * V2-15: a final lesson of today with Absent students shows "Tell families". Nothing goes to families unless the
+ * teacher chooses it there (owner rule); each text waits 30 minutes after the last save and goes only if the mark
+ * is still Absent (comm_absence_confirm(), re-checked by tools/notify_worker.php).
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/teacher_attendance.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/communications.php';
 
 teacher_precheck();
 $context = teacher_context(require_role(ROLE_TEACHER));
@@ -69,7 +75,7 @@ function teacher_saved_by(array $lesson): string
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = is_string($_POST['action'] ?? null) ? $_POST['action'] : '';
-    if (!in_array($action, ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction'], true)
+    if (!in_array($action, ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'tell-families'], true)
         || !teacher_csrf_valid($action, $_POST['csrf'] ?? null) || $sessionId === null) {
         if ($fetch) {
             $answer(400, ['ok' => false, 'title' => 'This page has expired', 'text' => 'Your marks are still on this page. Copy them down, open the page again and repeat the change.']);
@@ -108,6 +114,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             teacher_redirect($back, 'Attendance is final', $result['marked'] . ' students at '
                 . teacher_clock(gmdate('Y-m-d H:i:s'), $context['timezone']) . ': ' . $result['present'] . ' Present, ' . $result['late'] . ' Late, '
                 . $result['absent'] . ' Absent. Only the principal can change a mark now. No message was sent.');
+        }
+        if ($action === 'tell-families') {
+            $chosen = array_map('intval', array_filter((array) ($_POST['students'] ?? []), 'is_string'));
+            try {
+                $queued = comm_absence_confirm($db, $context, $sessionId, $chosen);
+            } catch (CommInputInvalid) {
+                throw new SchoolStateConflict('Choose at least one student whose family should be told.');
+            } catch (SchoolStateConflict $e) {
+                throw new SchoolStateConflict(match ($e->getMessage()) {
+                    'already' => 'The family of one of these students was already told. Nothing more was queued.',
+                    'not_absent' => 'One of these students is no longer Absent. Nothing was queued.',
+                    default => 'Families can be told only after the final save. Nothing was queued.',
+                });
+            }
+            $due = teacher_clock(comm_absence_due($db, $sessionId), $context['timezone']);
+            teacher_redirect($back, 'Families will be told',
+                $queued === 0 ? 'No family of these students chose text messages or has a phone number. Nothing will be sent as a text.'
+                    : $queued . ($queued === 1 ? ' text message waits' : ' text messages wait') . ' until ' . $due . ' and goes only if the mark is still Absent.'
+                        . (notify_is_simulated() ? ' Test environment: nothing is sent.' : ''));
         }
         if ($action === 'ask-correction') {
             $student = auth_positive_id($_POST['student'] ?? null) ?? throw new SchoolScopeDenied();
@@ -417,6 +442,43 @@ foreach ($lesson['waiting'] as $w) {
     ui_csrf_input('csrf', teacher_csrf_token('withdraw-correction'));
     echo '<input type="hidden" name="action" value="withdraw-correction"><input type="hidden" name="session" value="' . (int) $sessionId . '">'
         . '<input type="hidden" name="request" value="' . (int) $w['correction_id'] . '"></form>';
+}
+
+// Tell families (V2-15): a final lesson of today with Absent students. Only what the teacher chooses is queued.
+$absentees = $final && $lesson['today'] ? comm_absence_candidates($db, $context, (int) $sessionId) : [];
+if ($absentees !== []) {
+    $open = array_filter($absentees, static fn(array $a): bool => $a['notice'] === null && $a['families'] > 0);
+    ui_card_start(['title' => 'Tell families', 'id' => 'tell', 'class' => 'ui-tell-card', 'sub' => 'Absent students of this lesson. Nothing is sent unless you choose']);
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
+    ui_csrf_input('csrf', teacher_csrf_token('tell-families'));
+    echo '<input type="hidden" name="action" value="tell-families"><input type="hidden" name="session" value="' . (int) $sessionId . '">';
+    echo '<ul class="ui-list ui-tell">';
+    foreach ($absentees as $student => $a) {
+        echo '<li class="ui-list__row"><div class="ui-list__link">';
+        $reach = $a['families'] === 0 ? 'No family account. Call the school office if needed.'
+            : ($a['texts'] === 0 ? 'No family chose texts with a phone number: shown in the portal only.'
+                : $a['texts'] . ($a['texts'] === 1 ? ' family gets' : ' families get') . ' a text message.');
+        if ($a['notice'] !== null) {
+            echo '<span class="ui-list__text"><strong>' . bs2_e($a['name']) . '</strong><small>Told at ' . bs2_e(teacher_clock($a['notice']['confirmed_at'], $context['timezone'])) . '</small></span>';
+            ui_status(comm_counts_status($a['results']));
+        } else {
+            ui_checkbox(['id' => 'tell-' . $student, 'name' => 'students[]', 'value' => (string) $student, 'label' => $a['name'], 'description' => $reach,
+                'checked' => $a['families'] > 0, 'disabled' => $a['families'] === 0]);
+        }
+        echo '</div></li>';
+    }
+    echo '</ul>';
+    if ($open !== []) {
+        echo '<p class="ui-text-muted">A text goes 30 minutes after the last save of this lesson, and only if the mark is still Absent then.</p>';
+        if (notify_is_simulated()) {
+            ui_alert(['kind' => 'info', 'title' => 'Test environment', 'text' => 'Messages are simulated. No SMS or email is sent.']);
+        }
+        echo '<div>';
+        ui_button(['label' => 'Tell families', 'variant' => 'primary']);
+        echo '</div>';
+    }
+    echo '</form>';
+    ui_card_end();
 }
 
 if ($final || $lesson['corrections'] !== []) {

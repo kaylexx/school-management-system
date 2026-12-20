@@ -193,15 +193,21 @@ function bs2_fixture_timetable_drop(PDO $db, ?array $f): void
         school_query($db, "DELETE FROM teacher_assignment WHERE class_id IN ($marks)", $classIds);
         school_query($db, "DELETE FROM verified_class_enrollment WHERE class_id IN ($marks)", $classIds);
     }
-    school_query($db, 'DELETE FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']]);
+    // Another fixture loaded at the same school after this one (a long-lived preview of another agent, for example)
+    // owns the schedules, authorizations and audit rows made since: then only this fixture's own tagged rows go.
+    $others = (bool) school_query($db, "SELECT 1 FROM bell_schedule WHERE schedule_id>? AND school_id=? AND approval_ref LIKE 'qa-bell:%' AND approval_ref<>? AND cancelled_at IS NULL",
+        [$f['schedule_floor'], $school, 'qa-bell:' . $f['tag']])->fetchColumn();
+    if (!$others) {
+        school_query($db, 'DELETE FROM timetable_audit WHERE school_id=? AND audit_id>?', [$school, $f['audit_floor']]);
+    }
     foreach ($f['periods'] as $period) {
         school_query($db, 'DELETE FROM school_period WHERE period_id=?', [$period]);
     }
     // Every bell schedule made during the run for this school or its district in the fixture's year (tests add some).
-    $made = school_query($db, 'SELECT schedule_id FROM bell_schedule WHERE schedule_id>? AND year_id=? AND (school_id=? OR school_id IS NULL)',
-        [$f['schedule_floor'], $f['year']['year_id'], $school])->fetchAll(PDO::FETCH_COLUMN);
+    $made = school_query($db, 'SELECT schedule_id FROM bell_schedule WHERE schedule_id>? AND year_id=? AND (school_id=? OR school_id IS NULL)' . ($others ? ' AND approval_ref=?' : ''),
+        array_merge([$f['schedule_floor'], $f['year']['year_id'], $school], $others ? ['qa-bell:' . $f['tag']] : []))->fetchAll(PDO::FETCH_COLUMN);
     // District authorizations (045) issued for the school in the fixture's year, before the schedules that used them.
-    $auths = school_query($db, 'SELECT authorization_id FROM bell_authorization WHERE school_id=? AND year_id=? AND reference LIKE \'qa-%\'', [$school, $f['year']['year_id']])->fetchAll(PDO::FETCH_COLUMN);
+    $auths = $others ? [] : school_query($db, 'SELECT authorization_id FROM bell_authorization WHERE school_id=? AND year_id=? AND reference LIKE \'qa-%\'', [$school, $f['year']['year_id']])->fetchAll(PDO::FETCH_COLUMN);
     foreach ($auths as $auth) {
         school_query($db, "DELETE FROM timetable_audit WHERE action IN ('bell_authorization','revoke_bell_authorization') AND entity_id=?", [$auth]);
         school_query($db, 'DELETE FROM bell_authorization WHERE authorization_id=?', [$auth]);

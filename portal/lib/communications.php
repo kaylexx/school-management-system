@@ -188,6 +188,37 @@ function comm_parents_with_phone(PDO $db, array $parents): array
         $parents)->fetchAll(PDO::FETCH_COLUMN)), true);
 }
 
+/**
+ * How a message to these parents travels now: ['text' => [id => name], 'portal' => [id => name]]. A text needs the
+ * family's choice of texts and a phone on record; everyone else reads it in the portal. Numbers are never returned.
+ */
+function comm_family_reach(PDO $db, array $parents): array
+{
+    $phones = comm_parents_with_phone($db, array_keys($parents));
+    $out = ['text' => [], 'portal' => []];
+    foreach ($parents as $id => $name) {
+        $out[comm_family_choice($db, (int) $id)['texts'] && isset($phones[(int) $id]) ? 'text' : 'portal'][(int) $id] = $name;
+    }
+    return $out;
+}
+
+/** A stored UTC time for a list: "9:42 AM" today, "Yesterday", else "9 Dec" (local to the school). */
+function comm_when(string $utc, string $zone, bool $long = false): string
+{
+    $tz = new DateTimeZone($zone);
+    $at = (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone($tz);
+    $today = new DateTimeImmutable('today', $tz);
+    $day = $at->setTime(0, 0);
+    $time = $at->format('g:i A');
+    if ($day == $today) {
+        return $long ? 'Today, ' . $time : $time;
+    }
+    if ($day == $today->modify('-1 day')) {
+        return $long ? 'Yesterday, ' . $time : 'Yesterday';
+    }
+    return $long ? $at->format('j M, g:i A') : $at->format('j M');
+}
+
 /* ---------------------------------------------------------------- conversations */
 
 /**
@@ -221,10 +252,15 @@ function comm_relationship(PDO $db, int $user, int $role, int $student): array
  */
 function comm_start(PDO $db, int $user, int $role, int $student, string $topic, mixed $body, ?int $staff = null): int
 {
-    if (!isset(COMM_TOPICS[$topic])) {
-        throw new CommInputInvalid(['topic' => 'Choose a reason.']);
+    $errors = isset(COMM_TOPICS[$topic]) ? [] : ['topic' => 'Choose a reason.'];
+    try {
+        $text = comm_body($body);
+    } catch (CommInputInvalid $e) {
+        $errors += $e->fields;
     }
-    $text = comm_body($body);
+    if ($errors !== []) {
+        throw new CommInputInvalid($errors);
+    }
     return school_transaction($db, [$user], static function () use ($db, $user, $role, $student, $topic, $text, $staff): int {
         $rel = comm_relationship($db, $user, $role, $student);
         $parents = comm_student_parents($db, $student);
@@ -355,15 +391,15 @@ function comm_unread_count(PDO $db, int $user): int
 }
 
 /**
- * Contract (T-08, F-07): open a conversation as a participant and mark it read. Returns the summary (as in
+ * Contract (T-08, F-07): open a conversation as a participant and mark it read (unless $markRead is false). Returns the summary (as in
  * comm_list), 'items' (item_id, sender_id, sender_name, body, sent_at, mine), 'can_reply' and 'class_name'.
  */
-function comm_open(PDO $db, int $user, int $conversation): array
+function comm_open(PDO $db, int $user, int $conversation, bool $markRead = true): array
 {
-    return school_transaction($db, [$user], static function () use ($db, $user, $conversation): array {
+    return school_transaction($db, [$user], static function () use ($db, $user, $conversation, $markRead): array {
         $row = comm_participant($db, $user, $conversation);
         $items = comm_items($db, $conversation, $user);
-        if ($items !== []) {
+        if ($items !== [] && $markRead) {
             school_query($db, 'UPDATE message_participant SET last_read_item_id=? WHERE conversation_id=? AND user_id=?', [end($items)['item_id'], $conversation, $user]);
         }
         try {

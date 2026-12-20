@@ -1,0 +1,488 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * P-05 Communications (frame 161:19627; V2-15, portal/lib/communications.php). The principal sends one message
+ * to families, students or teachers of the school, a grade or a class: Review message opens the review dialog with
+ * the real recipient count, and Send records it with that count (a different count is refused). Sent messages show
+ * the text results from the outbox (Simulated outside production). Families you can reach counts phones without
+ * showing any number. Review a conversation is offered only to reviewers named by an administrator; every look
+ * needs a reason and is recorded (DR-03). The principal's own conversations with families are listed too.
+ *
+ * Deviations, recorded in the V2-15 handoff: "Teachers of the school" is an added audience (principal to teachers);
+ * the "Chosen families" scope of the frame is left out; the Recipients column replaces Families because the
+ * audiences differ; "Your conversations" is added for the principal's own family conversations.
+ */
+
+require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/communications.php';
+
+principal_precheck();
+$context = principal_context(require_role(ROLE_PRINCIPAL));
+$db = $context['db'];
+$me = (int) $context['viewer']['userID'];
+$school = (int) $context['school'];
+$self = principal_url('communications');
+
+const P05_TO = [
+    'families-school' => 'All families', 'families-grade' => 'Families of one grade', 'families-class' => 'Families of one class',
+    'students-school' => 'All students', 'students-grade' => 'Students of one grade', 'students-class' => 'Students of one class',
+    'teachers-school' => 'Teachers of the school',
+];
+const P05_TEMPLATES = [
+    'general' => ['General announcement', ''],
+    'event' => ['Event reminder', 'Reminder: [event] is on [day] at [time] in [place].'],
+    'form' => ['Form reminder', 'Please return the signed [form] by [day].'],
+    'closing' => ['Early closing', 'School closes early on [day] at [time].'],
+];
+
+$errors = [];
+$formError = null;
+$review = null;
+$form = ['to' => 'families-class', 'class' => '', 'grade' => '', 'template' => 'general', 'body' => '', 'show_until' => ''];
+$detailId = auth_positive_id($_GET['a'] ?? null);
+$detailError = null;
+$reviewOpen = isset($_GET['review']);
+$reviewErrors = [];
+$reviewForm = ['person' => is_string($_GET['person'] ?? null) ? trim($_GET['person']) : '', 'conversation' => null, 'kind' => '', 'reason' => ''];
+
+/** [audience, scope, scope_id] from the form, or field errors. */
+$target = static function (array $form, array &$errors): array {
+    $to = isset(P05_TO[$form['to']]) ? $form['to'] : null;
+    if ($to === null) {
+        $errors['to'] = 'Choose who receives it.';
+        return ['', '', null];
+    }
+    [$audience, $scope] = explode('-', $to);
+    $id = $scope === 'class' ? auth_positive_id($form['class']) : ($scope === 'grade' ? auth_positive_id($form['grade']) : null);
+    if ($scope !== 'school' && $id === null) {
+        $errors[$scope] = $scope === 'class' ? 'Choose a class.' : 'Choose a grade.';
+    }
+    return [$audience, $scope, $id];
+};
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? null;
+    if ($action === 'announce') {
+        foreach (array_keys($form) as $k) {
+            $form[$k] = is_string($_POST[$k] ?? null) ? $_POST[$k] : $form[$k];
+        }
+        $op = in_array($_POST['op'] ?? null, ['send', 'edit'], true) ? $_POST['op'] : 'review';
+        if ($op === 'edit') {
+            // Keep editing: back to the form with the text, nothing checked or sent.
+        } elseif (!principal_csrf_valid('announce', $_POST['csrf'] ?? null)) {
+            http_response_code(400);
+            $formError = 'This form has expired. Your text is still here. Review it again.';
+        } else {
+            [$audience, $scope, $scopeId] = $target($form, $errors);
+            try {
+                comm_body($form['body']);
+            } catch (CommInputInvalid $e) {
+                $errors += $e->fields;
+            }
+            if (!isset($errors['body']) && preg_match('/\[[^\]]*\]/u', $form['body']) === 1) {
+                $errors['body'] = 'Replace the words in square brackets with the real details.';
+            }
+            if ($audience === 'students') {
+                comm_show_until($form['show_until'], $errors);
+            }
+            if ($errors !== []) {
+                http_response_code(422);
+            } else {
+                try {
+                    if ($op === 'send') {
+                        $sent = comm_announcement_send($db, $me, ['audience' => $audience, 'scope' => $scope, 'scope_id' => $scopeId, 'body' => $form['body'],
+                            'show_until' => $form['show_until'], 'expected' => (int) ($_POST['expected'] ?? -1)]);
+                        $who = ['families' => 'families', 'students' => 'students', 'teachers' => 'teachers'][$audience];
+                        principal_redirect(principal_url('communications', ['a' => $sent['announcement']]),
+                            'Sent to ' . $sent['recipients'] . ' ' . $who . ($audience === 'families' ? ': ' . $sent['texts'] . ($sent['texts'] === 1 ? ' text message queued' : ' text messages queued')
+                                . (notify_is_simulated() ? '. Test environment: nothing is sent' : '') : '') . '.');
+                    }
+                    $review = comm_announcement_preview($db, $me, $audience, $scope, $scopeId, trim($form['body'])) + ['audience' => $audience];
+                    if ($review['recipients'] === 0) {
+                        $review = null;
+                        $errors['to'] = 'Nobody is in this group yet. Choose another.';
+                        http_response_code(422);
+                    } elseif ($audience === 'students' && $review['recipients'] < COMM_MIN_STUDENTS) {
+                        $review = null;
+                        $errors['to'] = 'A message to students needs at least ' . COMM_MIN_STUDENTS . ' students. Write to one family instead.';
+                        http_response_code(422);
+                    }
+                } catch (SchoolStateConflict $e) {
+                    http_response_code(409);
+                    if ($e->getMessage() === 'count') {
+                        $review = comm_announcement_preview($db, $me, $audience, $scope, $scopeId, trim($form['body'])) + ['audience' => $audience];
+                        $formError = 'The number of recipients changed to ' . $review['recipients'] . '. Check it and send again.';
+                    } else {
+                        $errors['to'] = 'Nobody in this group can receive it now. Choose another.';
+                    }
+                } catch (CommInputInvalid $e) {
+                    http_response_code(422);
+                    $errors += $e->fields;
+                } catch (SchoolScopeDenied) {
+                    http_response_code(403);
+                    $errors['to'] = 'This class or grade is not at your school.';
+                } catch (Throwable $e) {
+                    error_log('[principal] Announcement failed (' . get_class($e) . ').');
+                    http_response_code(503);
+                    $formError = 'Nothing was sent. Try again in a few minutes.';
+                }
+            }
+        }
+    } elseif ($action === 'withdraw-announcement') {
+        $detailId = auth_positive_id($_POST['announcement'] ?? null);
+        if (!principal_csrf_valid('withdraw-announcement', $_POST['csrf'] ?? null) || $detailId === null) {
+            http_response_code(400);
+            $detailError = 'This form has expired. Nothing was changed.';
+        } else {
+            try {
+                comm_announcement_withdraw($db, $me, $detailId, $_POST['reason'] ?? null);
+                principal_redirect(principal_url('communications', ['a' => $detailId]), 'Message taken back. Readers no longer see it; waiting text messages were cancelled.');
+            } catch (CommInputInvalid) {
+                http_response_code(422);
+                $detailError = 'Write the reason for taking it back.';
+            } catch (SchoolStateConflict) {
+                http_response_code(409);
+                $detailError = 'This message was already taken back.';
+            } catch (Throwable $e) {
+                if (!$e instanceof SchoolScopeDenied) {
+                    error_log('[principal] Withdraw failed (' . get_class($e) . ').');
+                }
+                http_response_code($e instanceof SchoolScopeDenied ? 403 : 503);
+                $detailError = 'Nothing was changed. Try again in a few minutes.';
+            }
+        }
+    } elseif ($action === 'review-open') {
+        $reviewOpen = true;
+        $reviewForm = ['person' => is_string($_POST['person'] ?? null) ? trim($_POST['person']) : '', 'conversation' => auth_positive_id($_POST['conversation'] ?? null),
+            'kind' => is_string($_POST['reason_kind'] ?? null) ? $_POST['reason_kind'] : '', 'reason' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : ''];
+        if (!principal_csrf_valid('review-open', $_POST['csrf'] ?? null)) {
+            http_response_code(400);
+            $reviewErrors['form'] = 'This form has expired. Nothing was opened.';
+        } elseif ($reviewForm['conversation'] === null) {
+            http_response_code(422);
+            $reviewErrors['conversation'] = 'Choose a conversation.';
+        } else {
+            try {
+                $access = comm_review_request($db, $me, $school, $reviewForm['conversation'], $reviewForm['kind'], $reviewForm['reason']);
+                header('Location: ' . principal_url('conversation', ['access' => $access]), true, 303);
+                exit;
+            } catch (CommInputInvalid $e) {
+                http_response_code(422);
+                $reviewErrors = $e->fields;
+            } catch (SchoolScopeDenied) {
+                http_response_code(403);
+                $reviewErrors['form'] = 'You cannot open this conversation. Only named reviewers can, for a conversation of your school.';
+            } catch (Throwable $e) {
+                error_log('[principal] Review access failed (' . get_class($e) . ').');
+                http_response_code(503);
+                $reviewErrors['form'] = 'Nothing was opened. Try again in a few minutes.';
+            }
+        }
+    }
+}
+
+try {
+    $classes = document_school_classes($db, $school);
+    $grades = document_school_grades($db, $school);
+    $sent = comm_announcements_sent($db, $me);
+    $families = comm_audience($db, $school, 'families', 'school', null);
+    $phones = comm_parents_with_phone($db, array_keys($families));
+    $reviewer = comm_is_reviewer($db, $me, $school);
+    $org = document_school_org($db, $school);
+    $keep = $org !== null ? comm_retention_days($db, $org) : null;
+    $mine = comm_list($db, $me);
+    $detail = $detailId !== null ? comm_announcement_detail($db, $me, $detailId) : null;
+} catch (Throwable $e) {
+    if (!$e instanceof SchoolScopeDenied) {
+        error_log('[principal] Communications unavailable (' . get_class($e) . ').');
+    }
+    http_response_code($e instanceof SchoolScopeDenied ? 404 : 503);
+    principal_page_start($context, 'Communications', 'communications');
+    shell_state($e instanceof SchoolScopeDenied
+        ? ['kind' => 'not_found', 'title' => 'Message not found', 'text' => 'It may belong to another school.', 'action' => ['href' => $self, 'label' => 'Back to communications']]
+        : ['kind' => 'error', 'title' => 'Communications not available', 'text' => 'Nothing was changed. Try again in a few minutes.', 'action' => ['href' => $self, 'label' => 'Try again']]);
+    principal_page_end();
+    exit;
+}
+$classOptions = [];
+foreach ($classes as $id => $label) {
+    $classOptions[$id] = $label . ' · ' . count(document_class_students($db, $school, (int) $id)) . ' students';
+}
+$withPhone = count($phones);
+$allFamilies = count($families);
+$unreadMine = count(array_filter($mine, static fn(array $c): bool => $c['unread'] > 0));
+$audienceNow = explode('-', isset(P05_TO[$form['to']]) ? $form['to'] : 'families-class')[0];
+$cardSub = match ($audienceNow) {
+    'students' => 'Students see it on their Overview until the date you choose. They cannot answer.',
+    'teachers' => 'Teachers see it in Messages. They cannot answer.',
+    default => 'Families see it in the portal. Families who chose text messages also get a text.',
+};
+$hint = static fn(string $audience): string => $audience === 'families'
+    ? COMM_TEXT_LENGTH . ' characters fit in one text. Families who chose text messages get a text; the others read it in the portal.'
+    : 'Shown in the portal, not sent as a text message.';
+
+principal_page_start($context, 'Communications', 'communications', [
+    'description' => 'Messages from ' . $context['school_name'] . ' to families, students and teachers',
+    'alerts' => array_values(array_filter([
+        ($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null,
+        notify_is_simulated() ? ['kind' => 'info', 'title' => 'Test environment', 'text' => 'Messages are simulated. No SMS or email is sent.'] : null,
+    ])),
+]);
+?>
+<div class="ui-grid ui-grid--main-aside-wide">
+  <div class="ui-stack">
+<?php
+ui_card_start(['title' => 'Send a message', 'id' => 'send', 'sub' => $cardSub]);
+if ($formError !== null && $review === null) {
+    ui_alert(['kind' => 'error', 'title' => 'Not sent', 'text' => $formError]);
+}
+?>
+    <form method="post" action="<?= bs2_e($self) ?>#send-title" class="ui-compose" data-bs2-guard data-bs2-compose>
+      <?php ui_csrf_input('csrf', principal_csrf_token('announce')); ?>
+      <input type="hidden" name="action" value="announce">
+      <input type="hidden" name="op" value="review">
+      <div class="ui-form-pair">
+<?php
+ui_select(['id' => 'to', 'label' => 'To', 'options' => P05_TO, 'selected' => $form['to'], 'error' => $errors['to'] ?? '']);
+echo '<div class="ui-stack">';
+if ($classOptions !== []) {
+    echo '<div data-scope="class">';
+    ui_select(['id' => 'class', 'label' => 'Class', 'placeholder' => 'Choose a class', 'options' => $classOptions, 'selected' => $form['class'] !== '' ? $form['class'] : null,
+        'error' => $errors['class'] ?? '']);
+    echo '</div>';
+}
+if ($grades !== []) {
+    echo '<div data-scope="grade">';
+    ui_select(['id' => 'grade', 'label' => 'Grade', 'placeholder' => 'Choose a grade', 'options' => $grades, 'selected' => $form['grade'] !== '' ? $form['grade'] : null,
+        'error' => $errors['grade'] ?? '']);
+    echo '</div>';
+}
+echo '</div>';
+?>
+      </div>
+<?php
+echo '<div data-scope="students" class="ui-compose__until">';
+ui_field(['id' => 'show_until', 'name' => 'show_until', 'label' => 'Show until', 'value' => $form['show_until'], 'placeholder' => 'MM/DD/YYYY', 'maxlength' => 10,
+    'error' => $errors['show_until'] ?? '', 'hint' => 'Students only. At most ' . COMM_SHOW_DAYS_MAX . ' days.']);
+echo '</div>';
+ui_select(['id' => 'template', 'label' => 'Start from', 'options' => array_map(static fn(array $t): string => $t[0], P05_TEMPLATES), 'selected' => $form['template']]);
+ui_textarea(['id' => 'body', 'name' => 'body', 'label' => 'Message', 'value' => $form['body'], 'maxlength' => COMM_BODY_MAX, 'required' => true,
+    'error' => $errors['body'] ?? '', 'hint' => $hint($audienceNow)]);
+?>
+      <script type="application/json" id="compose-templates"><?= json_encode(array_map(static fn(array $t): string => $t[1], P05_TEMPLATES), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
+      <div><?php ui_button(['label' => 'Review message', 'variant' => 'primary']); ?></div>
+    </form>
+<?php
+ui_card_end();
+
+ui_card_start(['title' => 'Sent messages', 'id' => 'sent']);
+if ($sent === []) {
+    ui_state(['kind' => 'empty', 'title' => 'Nothing sent yet', 'text' => 'Messages you send appear here with their results.', 'heading_level' => 3]);
+} else {
+?>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table--stack">
+        <caption class="bs2-visually-hidden">Messages sent from your school, newest first</caption>
+        <thead><tr><th scope="col">Message</th><th scope="col">Sent</th><th scope="col" class="ui-num">Recipients</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+<?php foreach ($sent as $a):
+        $status = $a['withdrawn_at'] !== null ? ['kind' => 'neutral', 'label' => 'Taken back'] : ($a['audience'] === 'families' ? comm_counts_status($a['results']) : ['kind' => 'neutral', 'label' => 'Portal only']);
+        ?>
+          <tr>
+            <th scope="row"><a class="ui-identity__text" href="<?= bs2_e(principal_url('communications', ['a' => (int) $a['announcement_id']])) ?>#detail-dialog"><strong><?= bs2_e($a['title']) ?></strong><small><?= bs2_e($a['scope_label']) ?></small></a></th>
+            <td data-label="Sent" class="ui-nowrap"><?= bs2_e((new DateTimeImmutable($a['sent_at'], new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('j M')) ?></td>
+            <td class="ui-num" data-label="Recipients"><?= (int) $a['recipients'] ?></td>
+            <td data-label="Result"><?php ui_status($status); ?></td>
+          </tr>
+<?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+<?php
+}
+ui_card_end();
+
+ui_card_start(['title' => 'Your conversations', 'id' => 'mine', 'sub' => 'Conversations with families that include you']);
+if ($mine === []) {
+    echo '<p class="ui-text-muted">None yet. To write to the family of one student, open the student and choose Write to the family.</p>';
+} else {
+    echo '<ul class="ui-list">';
+    foreach ($mine as $c) {
+        ui_list_row(['href' => principal_url('conversation', ['c' => $c['conversation_id']]), 'title' => implode(', ', $c['others']) ?: 'Family',
+            'detail' => 'About ' . $c['student_name'] . ' · ' . $c['topic_label'] . ' · ' . comm_when($c['last_at'], timetable_zone()->getName()),
+            'status' => $c['unread'] > 0 ? ['kind' => 'info', 'label' => 'New'] : ($c['last_from_me'] ? ['kind' => 'success', 'label' => 'Responded'] : null)]);
+    }
+    echo '</ul>';
+}
+ui_card_end();
+?>
+  </div>
+  <div class="ui-stack">
+<?php
+ui_card_start(['title' => 'Families you can reach', 'id' => 'reach']);
+ui_facts(['With a phone number' => $withPhone . ' of ' . $allFamilies, 'Without a phone number' => (string) ($allFamilies - $withPhone)]);
+if ($allFamilies - $withPhone > 0) {
+    echo '<div class="ui-card__actions">';
+    ui_link_button(['href' => principal_url('communications', ['nophone' => 1]) . '#nophone-dialog', 'label' => 'See families without a number', 'variant' => 'secondary']);
+    echo '</div>';
+}
+ui_card_end();
+
+if ($reviewer) {
+    ui_card_start(['title' => 'Review a conversation', 'id' => 'review', 'sub' => 'Only named reviewers see this card. Every access is recorded.']);
+    echo '<div class="ui-card__actions">';
+    ui_link_button(['href' => principal_url('communications', ['review' => 1]) . '#review-dialog', 'label' => 'Open a conversation', 'variant' => 'secondary']);
+    echo '</div>';
+    ui_card_end();
+}
+
+ui_card_start(['title' => 'Message rules', 'id' => 'rules', 'sub' => 'Set by the approved policy']);
+echo '<p class="ui-card__foot">The people in a conversation can read it. Named reviewers need a reason.</p>';
+ui_facts(['Kept for' => $keep === null ? 'Not set yet' : $keep . ' days', 'Who can read' => 'People in it, reviewers']);
+ui_card_end();
+?>
+  </div>
+</div>
+<?php
+// Review dialog: the real count, who gets a text, and Send.
+if ($review !== null) {
+    [$audience] = explode('-', $form['to']);
+    $label = $review['label'];
+    $n = $review['recipients'];
+    ui_dialog_start(['id' => 'review-message', 'title' => 'Review message', 'return' => $self]);
+    if ($formError !== null) {
+        ui_alert(['kind' => 'warning', 'title' => 'Check before sending', 'text' => $formError]);
+    }
+    $facts = ['To' => $label];
+    if ($audience === 'families') {
+        $facts += ['Families' => (string) $n, 'Text messages' => $review['texts'] . ($review['texts'] === 1 ? ' family' : ' families') . ' · ' . $review['text_count'] . ($review['text_count'] === 1 ? ' text each' : ' texts each'),
+            'Portal only' => $review['portal_only'] . ($review['no_phone'] > 0 ? ', ' . $review['no_phone'] . ' without a phone number' : '')];
+    } elseif ($audience === 'students') {
+        $facts += ['Students' => (string) $n, 'Show until' => $form['show_until']];
+    } else {
+        $facts += ['Teachers' => (string) $n];
+    }
+    ui_facts($facts);
+    echo '<blockquote class="ui-quote">' . nl2br(bs2_e(trim($form['body']))) . '</blockquote>';
+    echo '<p class="ui-dialog__text">' . bs2_e(match ($audience) {
+        'students' => 'Only in the student portal. No text message is sent. Students cannot answer.',
+        'teachers' => 'Teachers read it in Messages. No text message is sent. They cannot answer.',
+        default => 'Families cannot answer this message. To talk with one family, write to that family.',
+    }) . '</p>';
+?>
+  <form method="post" action="<?= bs2_e($self) ?>">
+    <?php ui_csrf_input('csrf', principal_csrf_token('announce')); ?>
+    <input type="hidden" name="action" value="announce">
+    <input type="hidden" name="op" value="send">
+    <input type="hidden" name="expected" value="<?= (int) $n ?>">
+<?php foreach (['to', 'class', 'grade', 'template', 'body', 'show_until'] as $k): ?>
+    <input type="hidden" name="<?= $k ?>" value="<?= bs2_e($form[$k]) ?>">
+<?php endforeach; ?>
+    <div class="ui-dialog__actions">
+      <button class="ui-btn ui-btn--secondary" type="submit" name="op" value="edit" formaction="<?= bs2_e($self) ?>#send-title" formnovalidate><span class="ui-btn__label">Keep editing</span></button>
+      <?php ui_button(['label' => 'Send to ' . $n . ' ' . ['families' => 'families', 'students' => 'students', 'teachers' => 'teachers'][$audience], 'variant' => 'primary']); ?>
+    </div>
+  </form>
+<?php
+    ui_dialog_end();
+}
+
+// One sent message: results per recipient (names only) and Take back.
+if ($detail !== null) {
+    ui_dialog_start(['id' => 'detail-dialog', 'title' => $detail['title'], 'return' => $self]);
+    if ($detailError !== null) {
+        ui_alert(['kind' => 'error', 'title' => 'Not changed', 'text' => $detailError]);
+    }
+    $r = $detail['results'];
+    ui_facts(['To' => $detail['scope_label'], 'Sent by' => $detail['sender'], 'Sent' => comm_when($detail['sent_at'], timetable_zone()->getName(), true),
+        'Recipients' => (string) $detail['recipients'], 'Read in the portal' => (string) (int) school_query($db, 'SELECT COUNT(*) FROM announcement_recipient WHERE announcement_id=? AND read_at IS NOT NULL', [$detailId])->fetchColumn(),
+        'Text messages' => $r['total'] === 0 ? 'None' : implode(', ', array_filter([$r['waiting'] ? $r['waiting'] . ' waiting' : '', $r['simulated'] ? $r['simulated'] . ' simulated' : '',
+            $r['accepted'] ? $r['accepted'] . ' accepted' : '', $r['delivered'] ? $r['delivered'] . ' delivered' : '', $r['failed'] ? $r['failed'] . ' failed' : '', $r['not_sent'] ? $r['not_sent'] . ' not sent' : '']))]
+        + ($detail['show_until'] !== null ? ['Shown until' => (new DateTimeImmutable($detail['show_until']))->format('m/d/Y')] : [])
+        + ($detail['withdrawn_at'] !== null ? ['Taken back' => comm_when($detail['withdrawn_at'], timetable_zone()->getName(), true) . ' · ' . $detail['withdraw_reason']] : []));
+    echo '<blockquote class="ui-quote">' . nl2br(bs2_e($detail['body'])) . '</blockquote>';
+    if ($detail['rows'] !== []) {
+        echo '<h3 class="ui-dialog__subtitle">Text message results</h3><ul class="ui-list">';
+        foreach ($detail['rows'] as $row) {
+            ui_list_row(['title' => $row['name'], 'detail' => (string) ($row['detail'] ?? ''), 'status' => ['kind' => $row['kind'], 'label' => $row['label']]]);
+        }
+        echo '</ul>';
+    }
+    if ($detail['withdrawn_at'] === null) {
+        echo '<form method="post" action="' . bs2_e($self) . '" class="ui-stack">';
+        ui_csrf_input('csrf', principal_csrf_token('withdraw-announcement'));
+        echo '<input type="hidden" name="action" value="withdraw-announcement"><input type="hidden" name="announcement" value="' . (int) $detailId . '">';
+        ui_textarea(['id' => 'withdraw-reason', 'name' => 'reason', 'label' => 'Reason for taking it back', 'maxlength' => COMM_REASON_MAX,
+            'hint' => 'Readers no longer see it. Text messages already sent cannot be taken back.']);
+        echo '<div class="ui-dialog__actions">';
+        ui_link_button(['href' => $self, 'label' => 'Close', 'variant' => 'secondary']);
+        ui_button(['label' => 'Take back', 'variant' => 'danger']);
+        echo '</div></form>';
+    }
+    ui_dialog_end();
+}
+
+// Families without a phone number: names and their children only.
+if (isset($_GET['nophone'])) {
+    $students = document_school_student_ids($db, $school);
+    $links = $students === [] ? [] : document_linked_parents($db, $students);
+    $rows = [];
+    foreach ($links as $student => $parents) {
+        foreach ($parents as $p) {
+            if (!isset($phones[(int) $p])) {
+                $rows[(int) $p][] = comm_person($db, (int) $student)['name'];
+            }
+        }
+    }
+    ui_dialog_start(['id' => 'nophone-dialog', 'title' => 'Families without a phone number', 'return' => $self,
+        'text' => 'They read messages in the portal only. The school office can add a number with the family.']);
+    echo '<ul class="ui-list">';
+    foreach ($rows as $p => $children) {
+        ui_list_row(['title' => comm_person($db, $p)['name'], 'detail' => 'Family of ' . implode(', ', $children)]);
+    }
+    echo '</ul><div class="ui-dialog__actions">';
+    ui_link_button(['href' => $self, 'label' => 'Close', 'variant' => 'secondary']);
+    echo '</div>';
+    ui_dialog_end();
+}
+
+// Review a conversation (named reviewers only): find by a person's name, then a reason, then one recorded look.
+if ($reviewOpen && $reviewer) {
+    $matches = comm_review_search($db, $me, $school, $reviewForm['person']);
+    ui_dialog_start(['id' => 'review-dialog', 'title' => 'Open a conversation', 'return' => $self,
+        'text' => 'You read it once, without writing. The people in it can see that a reviewer opened it, and why.']);
+    if (isset($reviewErrors['form'])) {
+        ui_alert(['kind' => 'error', 'title' => 'Not opened', 'text' => $reviewErrors['form']]);
+    }
+    echo '<form method="get" action="' . bs2_e($self) . '#review-dialog" class="ui-filters" role="search"><input type="hidden" name="review" value="1"><div class="ui-filters__search">';
+    ui_field(['id' => 'person', 'name' => 'person', 'type' => 'search', 'label' => 'Person in the conversation', 'value' => $reviewForm['person'], 'maxlength' => 80,
+        'hint' => 'At least 2 letters of a name. Only names are searched, never the text.']);
+    echo '</div>';
+    ui_button(['label' => 'Search', 'variant' => 'secondary', 'icon' => 'search']);
+    echo '</form>';
+    if ($reviewForm['person'] !== '' && $matches === []) {
+        echo '<p class="ui-text-muted" role="status">No conversation at your school includes this name.</p>';
+    } elseif ($matches !== []) {
+        echo '<form method="post" action="' . bs2_e($self) . '" class="ui-stack">';
+        ui_csrf_input('csrf', principal_csrf_token('review-open'));
+        echo '<input type="hidden" name="action" value="review-open"><input type="hidden" name="person" value="' . bs2_e($reviewForm['person']) . '">';
+        echo '<fieldset class="ui-choice"' . (isset($reviewErrors['conversation']) ? ' aria-describedby="conversation-error"' : '') . '><legend>Conversation</legend><div class="ui-choice__options ui-choice__options--stack">';
+        foreach ($matches as $m) {
+            echo '<label class="ui-choice__option"><input type="radio" name="conversation" value="' . (int) $m['conversation_id'] . '" required'
+                . ($reviewForm['conversation'] === $m['conversation_id'] ? ' checked' : '') . '><span>' . bs2_e(implode(' and ', $m['people']) . ' · About ' . $m['student_name'] . ' · ' . $m['topic_label']
+                . ' · ' . comm_when($m['started_at'], timetable_zone()->getName())) . '</span></label>';
+        }
+        echo '</div>' . (isset($reviewErrors['conversation']) ? '<p class="ui-field__error" id="conversation-error">' . bs2_e($reviewErrors['conversation']) . '</p>' : '') . '</fieldset>';
+        ui_select(['id' => 'reason_kind', 'label' => 'Kind of reason', 'placeholder' => 'Choose', 'options' => COMM_REVIEW_REASONS, 'selected' => $reviewForm['kind'] !== '' ? $reviewForm['kind'] : null,
+            'error' => $reviewErrors['reason_kind'] ?? '']);
+        ui_textarea(['id' => 'reason', 'name' => 'reason', 'label' => 'Reason', 'value' => $reviewForm['reason'], 'maxlength' => COMM_REASON_MAX, 'required' => true,
+            'error' => $reviewErrors['reason'] ?? '', 'hint' => 'Recorded with your name. The access ends when you leave the conversation or after ' . COMM_REVIEW_MINUTES . ' minutes.']);
+        echo '<div class="ui-dialog__actions">';
+        ui_link_button(['href' => $self, 'label' => 'Cancel', 'variant' => 'secondary']);
+        ui_button(['label' => 'Open conversation', 'variant' => 'primary']);
+        echo '</div></form>';
+    }
+    ui_dialog_end();
+}
+principal_page_end(['bs2-messages.js']);

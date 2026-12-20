@@ -148,6 +148,27 @@ ui_link_button($disabled
     : ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'off']) . '#status-dialog', 'label' => 'Turn off account', 'variant' => 'secondary']);
 echo '</div>';
 ui_card_end();
+
+// V2-15: the verified family of the student and a conversation with it (P-05 conversation page).
+try {
+    require_once dirname(__DIR__, 3) . '/portal/lib/communications.php';
+    $family = comm_student_parents($context['db'], (int) $student['student_id']);
+} catch (Throwable $e) {
+    error_log('[principal] Family unavailable (' . get_class($e) . ').');
+    $family = null;
+}
+if ($family !== null) {
+    ui_card_start(['title' => 'Family', 'id' => 'family']);
+    if ($family === []) {
+        echo '<p class="ui-text-muted">No verified family account yet.</p>';
+    } else {
+        ui_facts(['Verified family' => implode(', ', $family)]);
+        echo '<div class="ui-card__foot">';
+        ui_link_button(['href' => principal_url('conversation', ['student' => $student['student_id']]), 'label' => 'Write to the family', 'variant' => 'secondary']);
+        echo '</div>';
+    }
+    ui_card_end();
+}
 ?>
   </div>
 </div>

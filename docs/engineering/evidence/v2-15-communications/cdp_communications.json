@@ -1,0 +1,540 @@
+{
+  "base": "http://localhost:8091",
+  "checks": [
+    {
+      "name": "T-08 lists the 4 family conversations; New (2) counts replies waiting for an answer",
+      "ok": true,
+      "detail": "New (2) Responded All"
+    },
+    {
+      "name": "the menu shows 2 conversations with unread messages",
+      "ok": true
+    },
+    {
+      "name": "unread rows carry the word New, not colour alone",
+      "ok": true
+    },
+    {
+      "name": "the first conversation shown by default is not marked read (it is not opened on a phone)",
+      "ok": true
+    },
+    {
+      "name": "new messages are announced politely in a status region",
+      "ok": true
+    },
+    {
+      "name": "opening a conversation shows the family, the student, the class and the reason",
+      "ok": true,
+      "detail": "About Emerson Kestrel · Class 9A · Correction"
+    },
+    {
+      "name": "opening it marks it read (menu count 1)",
+      "ok": true
+    },
+    {
+      "name": "the reply hint says how it travels: a text for a family who chose texts",
+      "ok": true,
+      "detail": "Goes to Jo Vale as a text message. 160 characters fit in one text."
+    },
+    {
+      "name": "an empty response is refused (422) with the reason",
+      "ok": true,
+      "detail": "Response not sent Write a message."
+    },
+    {
+      "name": "Send response: \"Response sent\", test environment named",
+      "ok": true,
+      "detail": "Response sent Test environment. Nothing was sent as a text message."
+    },
+    {
+      "name": "the response queued one text for Jo Vale (waiting for the simulated worker)",
+      "ok": true,
+      "detail": "[{\"state\":\"waiting\"}]"
+    },
+    {
+      "name": "the answered conversation moves under Responded",
+      "ok": true
+    },
+    {
+      "name": "Write to a family: a reason fills a first draft with the student’s first name",
+      "ok": true,
+      "detail": "About Kendall’s attendance: "
+    },
+    {
+      "name": "the panel names the family and how it travels, with a live length count",
+      "ok": true,
+      "detail": "Goes to Noa Brook as a text message. 27 of 160 characters."
+    },
+    {
+      "name": "Send message: \"Message sent to Noa Brook\" and the new conversation opens",
+      "ok": true,
+      "detail": "Message sent to Noa Brook Test environment. Nothing was sent as a text message."
+    },
+    {
+      "name": "a message without a reason and text is refused on its fields (422)",
+      "ok": true,
+      "detail": "Choose a reason. | Write a message."
+    },
+    {
+      "name": "students without a verified family are not offered, and the panel says how many",
+      "ok": true,
+      "detail": "4 students have no verified family account and are not listed."
+    },
+    {
+      "name": "on a phone an open conversation is its own view: list hidden, Back to messages, focus on its title",
+      "ok": true,
+      "detail": "{\"list\":\"none\",\"back\":\"inline-flex\",\"focus\":\"conversation-title\"}"
+    },
+    {
+      "name": "From the principal lists the message to teachers of the school",
+      "ok": true
+    },
+    {
+      "name": "T-03: 6 students without a mark, 10 minutes after the start",
+      "ok": true,
+      "detail": "Period 2 started at 6:44 PM. Auto-absence is possible since 6:54 PM."
+    },
+    {
+      "name": "nothing is written by the suggestion: the lesson has no saved marks",
+      "ok": true
+    },
+    {
+      "name": "Families: only when the teacher tells them (no automatic message)",
+      "ok": true
+    },
+    {
+      "name": "Mark 6 students absent? names every student before anything is written",
+      "ok": true
+    },
+    {
+      "name": "confirming writes Absent into a draft: \"6 students marked absent\"",
+      "ok": true,
+      "detail": "6 students marked absent Saved as a draft. Make the lesson final in Take attendance. Families are not told unless you choose Tell families after the final save."
+    },
+    {
+      "name": "the lesson stays a draft (Make final stays in Take attendance)",
+      "ok": true,
+      "detail": "[{\"change_kind\":\"draft\"}]"
+    },
+    {
+      "name": "Marked automatically today lists the 6 students",
+      "ok": true
+    },
+    {
+      "name": "no absence message was queued by the suggestion",
+      "ok": true
+    },
+    {
+      "name": "Tell families lists the 2 absent students of the final lesson",
+      "ok": true
+    },
+    {
+      "name": "each row says how the family is reached (a text, or the portal only)",
+      "ok": true
+    },
+    {
+      "name": "Tell families: one text waits 30 minutes and goes only if still Absent",
+      "ok": true,
+      "detail": "Families will be told 1 text message waits until 7:34 PM and goes only if the mark is still Absent. Test environment: nothing is sent."
+    },
+    {
+      "name": "the absence text is waiting, due about 30 minutes after the last save",
+      "ok": true,
+      "detail": "[{\"state\":\"waiting\",\"mins\":28}]"
+    },
+    {
+      "name": "told students show their result instead of a choice",
+      "ok": true
+    },
+    {
+      "name": "t08-messages at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-messages at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t08-messages at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-messages at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t08-conversation at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-conversation at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t08-conversation at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-conversation at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t08-write at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-write at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t08-write at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t08-write at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t03-auto-absence at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t03-auto-absence at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t03-auto-absence at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t03-auto-absence at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t02-tell-families at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t02-tell-families at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "t02-tell-families at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "t02-tell-families at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "a teacher cannot open P-05 (403)",
+      "ok": true
+    },
+    {
+      "name": "P-05: the menu counts 1 conversation with a new message",
+      "ok": true
+    },
+    {
+      "name": "Families you can reach: 5 of 8 with a phone number, no number shown",
+      "ok": true
+    },
+    {
+      "name": "Review a conversation is offered to the named reviewer",
+      "ok": true
+    },
+    {
+      "name": "Message rules: kept for \"Not set yet\" while the district has not set it",
+      "ok": true
+    },
+    {
+      "name": "words left in square brackets are refused (422)",
+      "ok": true,
+      "detail": "Replace the words in square brackets with the real details."
+    },
+    {
+      "name": "Review message shows the real numbers: 5 families, 3 get a text, 2 portal only",
+      "ok": true,
+      "detail": "To Families of Class 9A Families 5 Text messages 3 families · 1 text each Portal only 2, 1 without a phone number"
+    },
+    {
+      "name": "Send to 5 families: \"Sent to 5 families: 3 text messages\"",
+      "ok": true,
+      "detail": "Sent to 5 families: 3 text messages queued. Test environment: nothing is sent."
+    },
+    {
+      "name": "the detail of the message opens after sending, with its text results",
+      "ok": true,
+      "detail": "To Families of Class 9A Sent by Fictional Principal Sent Today, 7:07 PM Recipients 5 Read in the portal 0 Text messages 3 waiting"
+    },
+    {
+      "name": "Take back without a reason is refused",
+      "ok": true,
+      "detail": "Not changed Write the reason for taking it back."
+    },
+    {
+      "name": "Take back: readers lose it and the waiting texts are cancelled",
+      "ok": true
+    },
+    {
+      "name": "Sent messages marks it Taken back",
+      "ok": true,
+      "detail": "The class trip to the museum is on Friday Families of Class 9A 19 Dec 5 Taken back"
+    },
+    {
+      "name": "a message to students needs a Show until date (at most 30 days)",
+      "ok": true,
+      "detail": "Enter the date as MM/DD/YYYY."
+    },
+    {
+      "name": "Open a conversation finds conversations by a person’s name only",
+      "ok": true
+    },
+    {
+      "name": "opening without a kind of reason and a reason is refused",
+      "ok": true
+    },
+    {
+      "name": "the reviewer reads it once, read only, with the reason shown",
+      "ok": true,
+      "detail": "You read this as a reviewer Reason: Request of a parent: A parent asked the school to check the conversation. (fictional). Opened Today, 7:07 PM. You cannot write or delete."
+    },
+    {
+      "name": "This access and Earlier access are shown",
+      "ok": true
+    },
+    {
+      "name": "the look is recorded with its reason kind",
+      "ok": true
+    },
+    {
+      "name": "reloading needs a new reason: 403 \"This access has ended\"",
+      "ok": true
+    },
+    {
+      "name": "the principal reads a family’s message; the menu count clears",
+      "ok": true
+    },
+    {
+      "name": "the principal answers: \"Response sent\"",
+      "ok": true
+    },
+    {
+      "name": "the student record shows the verified family and Write to the family",
+      "ok": true
+    },
+    {
+      "name": "Write to the family starts a conversation with the verified family",
+      "ok": true
+    },
+    {
+      "name": "the principal cannot open a conversation they are not in (participants only)",
+      "ok": true
+    },
+    {
+      "name": "p05-communications at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-communications at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-communications at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-communications at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-families-without-number at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-families-without-number at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-families-without-number at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-families-without-number at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-detail at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-detail at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-detail at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-detail at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-conversation at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-conversation at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-conversation at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-conversation at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-write-family at 1440: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-write-family at 1440: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    },
+    {
+      "name": "p05-write-family at 390: 200, one h1, no overflow, labelled controls",
+      "ok": true,
+      "detail": "{\"code\":200,\"over\":false,\"unlabeled\":[],\"h1\":1}"
+    },
+    {
+      "name": "p05-write-family at 390: no console error or CSP violation, nothing outside localhost",
+      "ok": true
+    }
+  ],
+  "screens": [
+    {
+      "file": "t03-confirm-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t02-tell-families-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t08-messages-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t08-messages-390.png",
+      "width": 390
+    },
+    {
+      "file": "t08-conversation-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t08-conversation-390.png",
+      "width": 390
+    },
+    {
+      "file": "t08-write-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t08-write-390.png",
+      "width": 390
+    },
+    {
+      "file": "t03-auto-absence-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t03-auto-absence-390.png",
+      "width": 390
+    },
+    {
+      "file": "t02-tell-families-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "t02-tell-families-390.png",
+      "width": 390
+    },
+    {
+      "file": "p05-review-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-detail-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-open-conversation-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-reviewer-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-communications-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-communications-390.png",
+      "width": 390
+    },
+    {
+      "file": "p05-families-without-number-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-families-without-number-390.png",
+      "width": 390
+    },
+    {
+      "file": "p05-detail-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-detail-390.png",
+      "width": 390
+    },
+    {
+      "file": "p05-conversation-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-conversation-390.png",
+      "width": 390
+    },
+    {
+      "file": "p05-write-family-1440.png",
+      "width": 1440
+    },
+    {
+      "file": "p05-write-family-390.png",
+      "width": 390
+    }
+  ]
+}

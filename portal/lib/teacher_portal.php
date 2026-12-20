@@ -22,7 +22,7 @@ require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 require_once __DIR__ . '/principal_portal.php';
 
-const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password', 'work', 'save-grades', 'submit-grades', 'document', 'document-step', 'report'];
+const TEACHER_CSRF_ACTIONS = ['save-attendance', 'finalize-attendance', 'ask-correction', 'withdraw-correction', 'profile', 'password', 'work', 'save-grades', 'submit-grades', 'document', 'document-step', 'report', 'message', 'reply', 'auto-absence', 'tell-families'];
 const TEACHER_PAGES = [
     'overview' => 'portal/v2/teacher/index.php',
     'attendance' => 'portal/v2/teacher/attendance.php',
@@ -36,6 +36,8 @@ const TEACHER_PAGES = [
     'reports' => 'portal/v2/teacher/reports.php',
     'report' => 'portal/v2/teacher/report.php',
     'account' => 'portal/v2/teacher/account.php',
+    'messages' => 'portal/v2/teacher/messages.php',
+    'auto-absence' => 'portal/v2/teacher/auto-absence.php',
 ];
 const TEACHER_DEFAULT_TIMEZONE = 'America/New_York';
 
@@ -168,17 +170,17 @@ function teacher_context(array $viewer): array
 }
 
 /** Navigation: only the pages of V2-04 that exist; the others arrive with their batches. */
-function teacher_nav(string $current): array
+function teacher_nav(string $current, ?int $unread = null): array
 {
-    $item = static fn(string $key, string $label, string $icon): array => [
-        'key' => $key, 'label' => $label, 'href' => teacher_url($key), 'icon' => $icon,
+    $item = static fn(string $key, string $label, string $icon, ?int $count = null): array => [
+        'key' => $key, 'label' => $label, 'href' => teacher_url($key), 'icon' => $icon, 'count' => $count,
         'current' => $current === $key || ($key === 'students' && $current === 'student') || ($key === 'documents' && $current === 'document') || ($key === 'reports' && $current === 'report'),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('overview', 'Overview', 'home')]],
-        ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check')]],
+        ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check'), $item('auto-absence', 'Auto-absence', 'clock')]],
         ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'file-text'), $item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar'), $item('documents', 'Documents', 'book')]],
-        ['label' => 'Follow-up', 'items' => [$item('reports', 'Reports', 'note')]],
+        ['label' => 'Follow-up', 'items' => [$item('messages', 'Messages', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'note')]],
     ];
 }
 
@@ -197,7 +199,7 @@ function teacher_page_start(array $context, string $title, string $current, arra
             'school_label' => $context['school_name'],
             'account_href' => $context['school'] !== null ? teacher_url('account') : null,
         ],
-        'nav' => $context['school'] !== null ? teacher_nav($current) : [],
+        'nav' => $context['school'] !== null ? teacher_nav($current, portal_unread_messages($context)) : [],
         'sign_out' => ['action' => bs2_url('portal/v2/sign-out.php'), 'csrf_field' => 'csrf', 'csrf_token' => account_csrf_token('sign-out')],
         'header' => [
             'description' => $o['description'] ?? '',

@@ -420,7 +420,7 @@ try {
         $check(in_array(curl_getinfo($client, CURLINFO_RESPONSE_CODE), [302, 303, 401, 403], true)
             && (int) school_query($db, 'SELECT COUNT(*) FROM teacher_invitation_request WHERE email=?', ['signed-out-' . $inviteEmail])->fetchColumn() === 0,
             'signed out, an invitation post is refused and writes nothing');
-        foreach (['index.php', 'attendance.php', 'lesson.php?session=' . $saved, 'students.php', 'student.php?id=' . $student, 'teachers.php', 'teacher.php?id=' . $teacher, 'account.php', 'reports.php', 'academic.php', 'report.php?term=1&class=1&student=1'] as $page) {
+        foreach (['index.php', 'attendance.php', 'lesson.php?session=' . $saved, 'students.php', 'student.php?id=' . $student, 'teachers.php', 'teacher.php?id=' . $teacher, 'account.php', 'reports.php', 'academic.php', 'report.php?term=1&class=1&student=1', 'communications.php', 'conversation.php?c=1', 'conversation.php?access=1', 'conversation.php?student=1'] as $page) {
             $client = curl_init(rtrim($base, '/') . '/portal/v2/principal/' . $page);
             curl_setopt_array($client, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 15, CURLOPT_PROXY => '']);
             curl_exec($client);

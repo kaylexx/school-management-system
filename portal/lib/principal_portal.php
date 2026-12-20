@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'attendance' => 'portal/v2/principal/attendance.php',
@@ -35,6 +35,8 @@ const PRINCIPAL_PAGES = [
     'academic' => 'portal/v2/principal/academic.php',
     'report' => 'portal/v2/principal/report.php',
     'account' => 'portal/v2/principal/account.php',
+    'communications' => 'portal/v2/principal/communications.php',
+    'conversation' => 'portal/v2/principal/conversation.php',
 ];
 
 /** Form token for a Principal form; kept apart from the account tokens of the sign-in service. */
@@ -145,18 +147,33 @@ function principal_load_templates(): void
 }
 
 /** Navigation: only the pages of V2-05 that exist; the others arrive with their batches. */
-function principal_nav(string $current): array
+function principal_nav(string $current, ?int $unread = null): array
 {
-    $item = static fn(string $key, string $label, string $icon): array => [
-        'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon,
+    $item = static fn(string $key, string $label, string $icon, ?int $count = null): array => [
+        'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon, 'count' => $count,
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
-            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document') || ($key === 'reports' && in_array($current, ['academic', 'report'], true)),
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document') || ($key === 'communications' && $current === 'conversation') || ($key === 'reports' && in_array($current, ['academic', 'report'], true)),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('grades', 'Grades', 'chart'), $item('reports', 'Reports', 'note'), $item('documents', 'Documents', 'book')]],
+        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('communications', 'Communications', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('grades', 'Grades', 'chart'), $item('reports', 'Reports', 'note'), $item('documents', 'Documents', 'book')]],
         ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'), $item('administration', 'Administration', 'settings')]],
     ];
+}
+
+/**
+ * Conversations with unread items for the menu count (V2-15). Loads the communication service only here;
+ * without it (or before migration 048) the menu shows no count rather than failing the page.
+ */
+function portal_unread_messages(array $context): ?int
+{
+    try {
+        require_once __DIR__ . '/communications.php';
+        return comm_unread_count($context['db'], (int) $context['viewer']['userID']);
+    } catch (Throwable $e) {
+        error_log('[portal] Unread count unavailable (' . get_class($e) . ').');
+        return null;
+    }
 }
 
 /** The shell for a Principal page. $o: description, actions, tools, breadcrumbs, hidden, alerts. */
@@ -174,7 +191,7 @@ function principal_page_start(array $context, string $title, string $current, ar
             'school_label' => $context['school_name'],
             'account_href' => $context['school'] !== null ? principal_url('account') : null,
         ],
-        'nav' => $context['school'] !== null ? principal_nav($current) : [],
+        'nav' => $context['school'] !== null ? principal_nav($current, portal_unread_messages($context)) : [],
         'sign_out' => ['action' => bs2_url('portal/v2/sign-out.php'), 'csrf_field' => 'csrf', 'csrf_token' => account_csrf_token('sign-out')],
         'header' => [
             'description' => $o['description'] ?? '',

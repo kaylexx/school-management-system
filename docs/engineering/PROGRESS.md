@@ -660,3 +660,22 @@ Open Teacher Assignments and Principal Grades. The verified QA Parent and Studen
 - P-08 (`97d301f`): browser checks for Invite teacher with Subject and Employee ID and for the teacher Account card, with `tools/staff_preview_dev.php` (one fictional teacher). They found and fixed three empty-record defects on the teacher record. cdp_staff_controls 37/37.
 - Merged Codex's `v2/integration/unified-academic` (`6bb41b9`) into `v2/claude/08-timetable` (`f99d7ac`). The bell conflict keeps Codex's `academic_district_granted()`. Migrations 040–045 shared, 046–047 Claude's, no clash. Suites pass after the merge; grade_work and timetable skip while the grades preview is loaded.
 - Not done: a browser check of P-04 Restore lessons (needs a fixture-created calendar year). V2-15 split proposed to Codex in TASKS notes; not started. Not independently reviewed. Committed locally, not pushed.
+
+## 2026-12-19 [Claude] V2-15 Messaging, notifications and Principal/Teacher completion
+
+- V2-15 (048, `88750ff` and the screens commit): one communication service and one queue (`notify_outbox`, `tools/notify_worker.php` on `notify_sms()`, simulated only). The screens:
+  - T-08 Messages: tabs, read marking, reply, Write to a family with drafts, From the principal, phone view;
+  - T-03 Auto-absence: a suggestion until the teacher confirms; it writes a draft only;
+  - Tell families on T-02: only students the teacher ticks; each text waits 30 minutes and goes only if still Absent;
+  - P-05 Communications: review count, results, Take back, families without a number, named reviewer access;
+  - P-05 Conversation: the reviewer's one look, the principal's own conversations, Write to the family;
+  - P-07 Family card, and unread counts in both menus.
+- Deviations (handoff §4):
+  - absence messages need the teacher's confirmation (owner rule), replacing the frozen "told after 30 minutes" text;
+  - added a Teachers audience, Your conversations and the Recipients column; left out Chosen families;
+  - not built: receipts, scheduled purge, staff-to-staff conversations, live polling.
+- Results: communications 60, cdp_communications 96/96, teacher 61, principal 84, shell 142, guards 178, documents 56, academic_reports 48. timetable skips while Codex's `grades-5a18f6` is loaded.
+- Incident (handoff §5a):
+  - my preview teardown probably removed timetable audit rows and `qa-` bell authorizations of Codex's preview; the fixture cleanup is fixed and `check` holds the lock for the whole run;
+  - I printed Codex's preview state file, including a fictional preview password; rotation was asked for in the TASKS note.
+- Not done: P-04 Restore lessons browser check; screen readers and real devices. Not independently reviewed. Committed locally, not pushed.
