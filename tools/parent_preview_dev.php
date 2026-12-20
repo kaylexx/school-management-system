@@ -192,7 +192,7 @@ try {
         [$s['child'], 'qa-pp-child-' . $tag . '@example.test', $legacy['classID'], $legacy['gradeID'], $legacy['schoolyear']]);
     }
     $teachers = ['Mathematics' => ['Noor', 'Haddad'], 'Science' => ['Alex', 'Rivera'], 'English' => ['Theo', 'Marchetti'],
-        'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart'], 'Art' => ['Mara', 'Ellis']];
+        'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart'], 'Art' => ['Priya', 'Anand']];
     foreach ($teachers as $subject => [$first, $last]) {
         $s['teachers'][$subject] = $user('qa-pp-teacher-' . strtolower($last) . '-' . $tag . '@example.test', ROLE_TEACHER, $first, $last, bin2hex(random_bytes(12)));
     }
@@ -258,6 +258,13 @@ try {
     // Lessons: last week and this week, Monday to Friday, plus today on a weekend.
     $periods = [['Period 1', '08:00', '09:00', 'Mathematics'], ['Period 2', '09:15', '10:15', 'Science'], ['Period 3', '10:30', '11:30', 'English'],
         ['Period 4', '12:15', '13:15', 'History'], ['Period 5', '13:30', '14:30', 'Physical education']];
+    $weekPlan = [
+        1 => ['Mathematics', 'Science', 'English', 'History', 'Physical education'],
+        2 => ['Mathematics', 'English', 'History', 'Mathematics', 'Art'],
+        3 => ['Mathematics', 'Science', 'English', 'Art', 'Physical education'],
+        4 => ['Mathematics', 'History', 'English', 'Science', 'Art'],
+        5 => ['Mathematics', 'Science', 'English', 'History', 'Physical education'],
+    ];
     $thisMonday = (new DateTimeImmutable($today, $zone))->modify('monday this week');
     // Own family: every weekday from the history start to this Friday. QA family: only this week.
     $days = [];
@@ -282,11 +289,9 @@ try {
     $finalized = 0;
     $skipped = 0;
     foreach ($days as $day) {
-        foreach ($periods as [$label, $from, $to, $subject]) {
-            // Art takes Period 5 on Fridays (six subjects, as in the F-03 frame).
-            if ($label === 'Period 5' && (new DateTimeImmutable($day))->format('N') === '5') {
-                $subject = 'Art';
-            }
+        foreach ($periods as $p => [$label, $from, $to]) {
+            // The weekly plan of the approved F-05 frame; a weekend day follows Friday.
+            $subject = $weekPlan[min(5, (int) (new DateTimeImmutable($day))->format('N'))][$p];
             $start = (new DateTimeImmutable($day . ' ' . $from, $zone))->setTimezone($utc);
             $end = (new DateTimeImmutable($day . ' ' . $to, $zone))->setTimezone($utc);
             if ($placementFrom !== null && $start <= $placementFrom) {

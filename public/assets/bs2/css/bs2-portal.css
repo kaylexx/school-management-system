@@ -662,3 +662,14 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
   .ui-work-list.ui-narrow-block { display: grid; }
   form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 }
+
+/* F-05 Parent Schedule and the F-01 request dialogs (existing tokens only) */
+.ui-family-week-back { margin: 0 0 var(--bs2-space-stack-s); font: var(--bs2-type-body-supporting); }
+.ui-family-week-back a, .ui-request__more a, .ui-child__ask { color: var(--bs2-text-link); text-underline-offset: 2px; }
+.ui-family-week-back a:focus-visible, .ui-request__more a:focus-visible, .ui-child__ask:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-child { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--bs2-space-inline-m); }
+.ui-child__ask { font: var(--bs2-type-label-default); }
+.ui-request__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bs2-space-inline-s); }
+.ui-request__more { margin: var(--bs2-space-stack-s) 0 0; font: var(--bs2-type-label-default); }
+.ui-dialog__form .ui-field { margin: 0 0 var(--bs2-space-stack-s); }
+.ui-dialog__form .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }

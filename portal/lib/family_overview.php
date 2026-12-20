@@ -87,27 +87,46 @@ function family_week_attendance(PDO $db, int $actor, int $role, int $student, in
     return ['total' => count($rows), 'by' => $by];
 }
 
-/** Released lessons of one day, in time order, with "now" set for the lesson under way. */
-function family_day_lessons(PDO $db, int $actor, int $role, int $student, int $epoch, string $day): array
+/**
+ * Released timetable lessons between two days, earliest first: day, period, local time, subject,
+ * teacher and the room of the timetable slot (null when the lesson has no confirmed room).
+ */
+function family_lessons_between(PDO $db, int $actor, int $role, int $student, int $epoch, string $from, string $to): array
 {
-    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $utc = new DateTimeZone('UTC');
+    $now = new DateTimeImmutable('now', $utc);
     $lessons = [];
-    foreach (family_lesson_releases($db, $actor, $role, $student, $epoch, 'timetable', $day, $day) as $row) {
-        $utc = new DateTimeZone('UTC');
+    foreach (family_lesson_releases($db, $actor, $role, $student, $epoch, 'timetable', $from, $to, 500) as $row) {
         $zone = new DateTimeZone((string) $row['timezone']);
         $start = new DateTimeImmutable((string) $row['starts_at'], $utc);
         $end = new DateTimeImmutable((string) $row['ends_at'], $utc);
+        $room = trim((string) ($row['room'] ?? ''));
         $lessons[] = [
+            'date' => (string) $row['date'],
             'period' => family_period_label((string) $row['period']),
             'time' => $start->setTimezone($zone)->format('g:i') . '–' . $end->setTimezone($zone)->format('g:i'),
+            'clock' => $start->setTimezone($zone)->format('H:i'),
             'lesson' => (string) $row['lesson'],
             'teacher' => (string) $row['teacher'],
+            'room' => $room === '' ? null : $room,
             'now' => $start <= $now && $now < $end,
             'sort' => $start->getTimestamp(),
         ];
     }
     usort($lessons, static fn(array $a, array $b): int => $a['sort'] <=> $b['sort']);
     return $lessons;
+}
+
+/** "Noor Haddad · Room 210", or the teacher alone when the room is not confirmed. */
+function family_lesson_detail(array $lesson): string
+{
+    return implode(' · ', array_filter([(string) $lesson['teacher'], $lesson['room'] ?? null], static fn($v): bool => $v !== null && $v !== ''));
+}
+
+/** Released lessons of one day, earliest first; 'now' marks the lesson in progress. */
+function family_day_lessons(PDO $db, int $actor, int $role, int $student, int $epoch, string $day): array
+{
+    return family_lessons_between($db, $actor, $role, $student, $epoch, $day, $day);
 }
 
 /** Published work of the child at the current school (scores the school released), newest due first. */

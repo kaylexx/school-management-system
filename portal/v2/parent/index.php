@@ -15,13 +15,55 @@ $parent = require_role(ROLE_PARENT);
 if (!isset($_SESSION['auth_epoch'])) {
     auth_deny('session_expired','html');
 }
-if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET','HEAD'],true)) {
-    header('Allow: GET, HEAD');
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if (!in_array($method, ['GET','HEAD','POST'],true)) {
+    header('Allow: GET, HEAD, POST');
     http_response_code(405);
     exit;
 }
 header('Cache-Control: private, no-store');
 $actor = (int)$parent['userID'];
+
+// Ask for another child, or cancel the request that waits: the same store and rule as Your account (D-013).
+// One request waits at a time; the school decides. Nothing here gives access by itself.
+$askError = null;
+$askValue = ['student_reference'=>'','relationship'=>'Parent'];
+if ($method === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if (!account_csrf_valid('family-account',$_POST['csrf'] ?? null) || !in_array($action,['ask','cancel'],true)) {
+        http_response_code(403);
+        exit;
+    }
+    try {
+        if ($action === 'cancel') {
+            school_query(db(),'DELETE FROM pending_student_references WHERE parent_id=?',[$actor]);
+            header('Location: index.php?request=cancelled',true,303);
+            exit;
+        }
+        $askValue = ['student_reference'=>is_string($_POST['student_reference'] ?? null) ? trim($_POST['student_reference']) : '',
+            'relationship'=>is_string($_POST['relationship'] ?? null) ? $_POST['relationship'] : 'Parent'];
+        $reference = account_student_reference($_POST['student_reference'] ?? null);
+        if ($reference === null) {
+            $askError = 'Enter the Student ID as it is printed on letters from the school.';
+        } elseif (!in_array($askValue['relationship'],ACCOUNT_PARENT_RELATIONSHIPS,true)) {
+            $askError = 'Choose how you are related to the child.';
+        } elseif (school_query(db(),'SELECT 1 FROM pending_student_references WHERE parent_id=?',[$actor])->fetchColumn()) {
+            $askError = 'Your current request is still with the school. Cancel it first to ask for a different child.';
+        } else {
+            school_query(db(),'INSERT INTO pending_student_references(parent_id,student_reference,relationship) VALUES (?,?,?)',
+                [$actor,$reference,$askValue['relationship']]);
+            header('Location: index.php?request=sent',true,303);
+            exit;
+        }
+        http_response_code(422);
+    } catch (Throwable) {
+        error_log('[parent overview] Child request could not be saved.');
+        $askError = 'The request could not be sent. Try again in a few minutes.';
+        http_response_code(503);
+    }
+}
+$dialog = $askError !== null ? 'ask' : (in_array($_GET['dialog'] ?? null,['ask','cancel'],true) ? $_GET['dialog'] : null);
+$notice = in_array($_GET['request'] ?? null,['sent','cancelled'],true) ? $_GET['request'] : null;
 $epoch = (int)$_SESSION['auth_epoch'];
 $request = $_GET['child'] ?? null;
 $children = [];
@@ -36,7 +78,8 @@ try {
     if ($request !== null && $selected === null) {
         http_response_code(404);
         $state = 'not_found';
-    } elseif ($selected === null) {
+    }
+    if ($state === null) {
         $pending = school_query(db(),'SELECT student_reference,relationship FROM pending_student_references WHERE parent_id=?',
             [$actor])->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -92,6 +135,11 @@ shell_start([
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
 
+if ($notice === 'sent' && $state === null) {
+    ui_alert(['kind'=>'success','title'=>'Request sent','text'=>'The school checks every request. You see information after approval.']);
+} elseif ($notice === 'cancelled' && $state === null) {
+    ui_alert(['kind'=>'success','title'=>'Request cancelled','text'=>'The school will not decide on it. You can ask again later.']);
+}
 if ($state === 'not_found') {
     shell_state(['kind'=>'not_found','title'=>'Child overview unavailable',
         'text'=>'Choose a child whose link the school has confirmed.','action'=>['href'=>$address,'label'=>'Back to overview']]);
@@ -104,8 +152,10 @@ if ($state === 'not_found') {
     ui_card_start(['title'=>'Your request is with the school','id'=>'request']);
     echo '<div class="ui-request"><p class="ui-request__who"><span>Student ID</span><strong>' . bs2_e((string)$pending['student_reference']) . '</strong>'
         . '<small>You asked as ' . bs2_e(strtolower((string)$pending['relationship'])) . '</small></p>';
+    echo '<div class="ui-request__state">';
     ui_status(['kind'=>'info','label'=>'Waiting for approval']);
-    echo '</div>';
+    ui_link_button(['label'=>'Cancel request','href'=>$address . '?dialog=cancel','variant'=>'secondary']);
+    echo '</div></div>';
     ui_alert(['kind'=>'info','title'=>'What happens now','text'=>'The school compares your request with the enrolment record. You see information after approval.']);
     ui_card_end();
     ui_card_start(['title'=>'After approval you can see','id'=>'after']);
@@ -118,11 +168,13 @@ if ($state === 'not_found') {
     echo '</div>';
     ui_card_start(['title'=>'Questions?','id'=>'questions']);
     echo '<p>Call the school office. Have the student ID ready.</p>';
+    echo '<p class="ui-request__more"><a href="' . bs2_e($address . '?dialog=ask') . '">Ask for another child</a></p>';
     ui_card_end();
     echo '</div>';
 } elseif ($selected === null) {
     shell_state(['kind'=>'empty','title'=>'No child linked yet',
-        'text'=>'You can see information after the school approves your request.']);
+        'text'=>'You can see information after the school approves your request.',
+        'action'=>['href'=>$address . '?dialog=ask','label'=>'Ask for a child']]);
 } else {
     // Child: with one child the name is shown without a list (C-04).
     echo '<div class="ui-child">';
@@ -137,6 +189,9 @@ if ($state === 'not_found') {
         echo '</form>';
     } else {
         echo '<p class="ui-child__one"><span>Child</span><strong>' . bs2_e(trim($selected['firstName'].' '.$selected['surName'])) . '</strong></p>';
+    }
+    if ($pending === null) {
+        echo '<a class="ui-child__ask" href="' . bs2_e($address . '?' . http_build_query(['child'=>(int)$selected['studentID'],'dialog'=>'ask'])) . '">Ask for another child</a>';
     }
     echo '</div>';
 
@@ -186,8 +241,9 @@ if ($state === 'not_found') {
                 echo '<span class="ui-lesson__now">' . bs2_icon_svg('clock',null,14) . 'Now</span>';
             }
             echo '<strong>' . bs2_e($l['lesson']) . '</strong>';
-            if ($l['teacher'] !== '') {
-                echo '<small>' . bs2_e($l['teacher']) . '</small>';
+            $detail = family_lesson_detail($l);
+            if ($detail !== '') {
+                echo '<small>' . bs2_e($detail) . '</small>';
             }
             echo '</span></a></li>';
         }
@@ -244,5 +300,38 @@ if ($state === 'not_found') {
     }
     ui_card_end();
     echo '</div></div>';
+}
+$back = $address . $query;
+if ($dialog === 'ask' && $state === null) {
+    ui_dialog_start(['id'=>'ask-child','title'=>'Ask for another child','text'=>'The school checks every request','return'=>$back]);
+    if ($askError === null && $pending !== null) {
+        ui_alert(['kind'=>'info','title'=>'One request at a time','text'=>'Your request for ' . $pending['student_reference'] . ' is still with the school. Cancel it first to ask for a different child.']);
+        echo '<div class="ui-dialog__actions">';
+        ui_link_button(['label'=>'Close','href'=>$back,'variant'=>'secondary']);
+        echo '</div>';
+    } else {
+        echo '<form method="post" action="' . bs2_e($address) . '" class="ui-dialog__form" novalidate>';
+        echo '<input type="hidden" name="csrf" value="' . bs2_e(account_csrf_token('family-account')) . '"><input type="hidden" name="action" value="ask">';
+        ui_field(['id'=>'student_reference','label'=>'Student ID','placeholder'=>'For example S-20418','hint'=>'On letters from the school',
+            'value'=>$askValue['student_reference'],'maxlength'=>30,'required'=>true,'autocomplete'=>'off','error'=>$askError ?? '']);
+        ui_select(['id'=>'relationship','label'=>'You are the child’s','options'=>array_combine(ACCOUNT_PARENT_RELATIONSHIPS,ACCOUNT_PARENT_RELATIONSHIPS),
+            'selected'=>$askValue['relationship']]);
+        echo '<div class="ui-dialog__actions">';
+        ui_link_button(['label'=>'Cancel','href'=>$back,'variant'=>'secondary']);
+        ui_button(['type'=>'submit','label'=>'Send request']);
+        echo '</div></form>';
+    }
+    ui_dialog_end();
+} elseif ($dialog === 'cancel' && $state === null && $selected === null && $pending !== null) {
+    ui_dialog_start(['id'=>'cancel-request','title'=>'Cancel this request?','text'=>'The school will not decide on it. You can ask again later.']);
+    echo '<form method="post" action="' . bs2_e($address) . '">';
+    echo '<input type="hidden" name="csrf" value="' . bs2_e(account_csrf_token('family-account')) . '"><input type="hidden" name="action" value="cancel"><div class="ui-dialog__actions">';
+    ui_link_button(['label'=>'Keep request','href'=>$back,'variant'=>'secondary']);
+    ui_button(['type'=>'submit','label'=>'Cancel request']);
+    echo '</div></form>';
+    ui_dialog_end();
+}
+if ($dialog !== null) {
+    echo '<script src="' . bs2_e(bs2_asset('js/bs2-portal.js')) . '" defer></script>';
 }
 shell_end();

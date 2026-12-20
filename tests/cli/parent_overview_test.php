@@ -88,8 +88,14 @@ foreach (['Present','Late','Absent','New grades','Today’s lessons','Latest gra
 overview_expect(!str_contains($html,'Excused'),'Only Present, Absent and Late are used (D-030)');
 overview_expect(str_contains($html,'>School<') && str_contains($html,'schedule.php?child='),'Navigation has the School group for the chosen child');
 overview_expect(!str_contains($html,'Choose a child'),'One child is shown without a list');
-[$status] = overview_request($client,$route,['child'=>'1']);
-overview_expect($status===405,'Overview refuses POST');
+[$status] = overview_request($client,$route,['action'=>'cancel']);
+overview_expect($status===403,'Overview refuses a request change without a valid token');
+[$status,$html] = overview_request($client,'v2/parent/index.php?dialog=ask');
+overview_expect($status===200 && str_contains($html,'id="ask-child"') && (str_contains($html,'>Send request<') || str_contains($html,'One request at a time')),'Ask for another child opens as a dialog');
+if (preg_match('/name="csrf" value="([a-f0-9]{64})"><input type="hidden" name="action" value="ask"/',$html,$ask) === 1) {
+    [$status,$html] = overview_request($client,'v2/parent/index.php',['csrf'=>$ask[1],'action'=>'ask','student_reference'=>'not a valid id!','relationship'=>'Parent']);
+    overview_expect($status===422 && str_contains($html,'Enter the Student ID as it is printed'),'A malformed Student ID is refused and nothing is stored');
+}
 curl_setopt($client,CURLOPT_FOLLOWLOCATION,false);
 [$status] = overview_request($client,'v2/account-home.php');
 $location = (string) curl_getinfo($client,CURLINFO_REDIRECT_URL);
@@ -136,3 +142,15 @@ overview_expect($status===404 && str_contains($html,'Work not found'),'Assignmen
 overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Assignments refuses a child outside the family');
 [$status] = overview_request($client,$assignments,['child'=>'1']);
 overview_expect($status===405,'Assignments refuses POST');
+
+// F-05 Schedule for the same verified QA child.
+$schedule = 'v2/parent/schedule.php';
+[$status,$html] = overview_request($client,$schedule);
+overview_expect($status===200 && str_contains($html,'>This week<') && str_contains($html,'’s lessons, '),'Schedule shows the week as a table with a caption');
+overview_expect(str_contains($html,'scope="row"') && str_contains($html,'aria-label="Days"') && str_contains($html,'aria-current="page"'),'Schedule has period headers, day tabs and is current in the menu');
+[$status,$html] = overview_request($client,$schedule.'?week=not-a-week');
+overview_expect($status===200 && str_contains($html,'Showing the current week'),'An unknown week falls back to the current week with a notice');
+[$status,$html] = overview_request($client,$schedule.'?child=1');
+overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Schedule refuses a child outside the family');
+[$status] = overview_request($client,$schedule,['child'=>'1']);
+overview_expect($status===405,'Schedule refuses POST');
