@@ -11,6 +11,11 @@ if (current_user() === null) {
     exit;
 }
 $actor = require_role(...AUTH_ROLES);
+// The Parent portal exists (F-01): its Overview keeps its own guard and shows the linked, pending or unlinked state.
+if ($actor['categoryID'] === ROLE_PARENT && is_file(__DIR__ . '/parent/index.php')) {
+    header('Location: parent/index.php', true, 303);
+    exit;
+}
 $layout = dirname(__DIR__, 2) . '/templates/shell/app.php';
 if (!is_file($layout)) {
     http_response_code(503);

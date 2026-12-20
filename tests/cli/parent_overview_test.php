@@ -90,3 +90,7 @@ overview_expect(str_contains($html,'>School<') && str_contains($html,'schedule.p
 overview_expect(!str_contains($html,'Choose a child'),'One child is shown without a list');
 [$status] = overview_request($client,$route,['child'=>'1']);
 overview_expect($status===405,'Overview refuses POST');
+curl_setopt($client,CURLOPT_FOLLOWLOCATION,false);
+[$status] = overview_request($client,'v2/account-home.php');
+$location = (string) curl_getinfo($client,CURLINFO_REDIRECT_URL);
+overview_expect($status===303 && str_ends_with($location,'/portal/v2/parent/index.php'),'A signed-in Parent on the account page is sent to the Overview');

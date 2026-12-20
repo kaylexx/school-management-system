@@ -784,3 +784,9 @@ The owner moved the Parent portal to Claude and asked for F-01 Overview first. T
 Deviations: the Present detail says "lessons released this week" (it counts released marks only); rooms are not shown, because released lessons carry no room; with one child the name is shown without a list (spec C-04); Reports stays in the School group until F-07 Messages exists; the child list uses a Show button instead of changing on selection.
 
 Checks on the preview server (port 8091): parent_overview 19/19 (7 existing plus 12 new checks of the linked view), shell 142, route_guards 178. Screenshots: `docs/engineering/evidence/parent-f01/`. The dev QA child has few released records (one lesson mark, one grade) and today is a Saturday, so the screenshots show the empty Today's lessons state. Not independently reviewed.
+
+## 2026-12-19 [Claude] Parent portal: fictional preview and landing
+
+`tools/parent_preview_dev.php up|down` adds, in baltimoreschool_dev only and under the shared lock, the fictional parent Sam Quinn and child Avery Quinn at the QA school, five fictional teachers, two weeks of reviewed lessons (plus today on a weekend, preview only) released through `family_lesson_release`, finalized marks matching the F-01 frame (22 present, 2 late, 1 absent this week), and seven published pieces of work without a grading scale. The password is kept only in `storage/dev/parent-preview.json` and never printed. `down` removes exactly what `up` added; both were run. The class is 7C because a 7B already exists in the same year from another preview.
+
+A signed-in Parent who reaches `v2/account-home.php` ("Your portal is unavailable") is now sent to the Parent Overview, which keeps its own guard. Sign-in code is unchanged. Checks: parent_overview 20/20, account_flow 32, shell 142, route_guards 178. Screenshots with the preview: `docs/engineering/evidence/parent-f01/f01-overview-preview-*.png`. Not independently reviewed.
