@@ -11,6 +11,8 @@ declare(strict_types=1);
  *   existing lesson of the child is skipped, so the counts can be lower than in the frame.
  *
  * "up" adds, at the QA Principal's school and only there:
+ *   - a second parent "Jordan Lee" (qa-preview-pending@example.test) whose request for student ID S-20418 is still with
+ *     the school, for the F-01 first visit; password also only in the state file;
  *   - the parent "Sam Quinn" (qa-preview-parent@example.test, phone 555-0142) with a random password that is
  *     kept only in storage/dev/parent-preview.json (ignored by Git) and never printed;
  *   - the child "Avery Quinn", placed at the school from two weeks ago, enrolled in Class 7B, with a link
@@ -59,7 +61,8 @@ function pp_drop(PDO $db, array $s): void
     $sessions = $in($s['sessions'] ?? []);
     // The QA family belongs to the shared dataset: only a family this tool made is ever removed.
     $own = ($s['own_family'] ?? true) === true;
-    $users = $in(array_merge($own ? [$s['parent'] ?? 0, $s['child'] ?? 0] : [], array_values($s['teachers'] ?? [])));
+    $users = $in(array_merge($own ? [$s['parent'] ?? 0, $s['child'] ?? 0, $s['pending_parent'] ?? 0] : [], array_values($s['teachers'] ?? [])));
+    $db->exec("DELETE FROM pending_student_references WHERE parent_id IN ($users)");
     $db->exec("DELETE FROM grade_record_access WHERE viewer_id IN ($users)");
     $db->exec("DELETE FROM grade_work_event WHERE work_id IN ($works)");
     $db->exec("DELETE FROM grade_score WHERE work_id IN ($works)");
@@ -169,6 +172,15 @@ try {
         throw new RuntimeException('The preview parent email is already in use.');
     }
     $s['parent'] = $user($s['email'], ROLE_PARENT, 'Sam', 'Quinn', $password, '555-0142');
+    // A second parent whose request is still with the school: the F-01 first visit.
+    $s['pending_email'] = 'qa-preview-pending@example.test';
+    $s['pending_password'] = bin2hex(random_bytes(12));
+    if (school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$s['pending_email']])->fetchColumn()) {
+        throw new RuntimeException('The pending preview parent email is already in use.');
+    }
+    $s['pending_parent'] = $user($s['pending_email'], ROLE_PARENT, 'Jordan', 'Lee', $s['pending_password'], '555-0143');
+    $save();
+    school_query($db, "INSERT INTO pending_student_references(parent_id,student_reference,relationship) VALUES (?,'S-20418','Parent')", [$s['pending_parent']]);
     $s['child'] = $user('qa-pp-child-' . $tag . '@example.test', ROLE_STUDENT, 'Avery', 'Quinn', bin2hex(random_bytes(12)));
     // Legacy student row (required by placements), copying the legacy class fields of another fictional student.
     $legacy = school_query($db, "SELECT s.classID,s.gradeID,s.schoolyear FROM student s JOIN usertable u ON u.userID=s.studentID

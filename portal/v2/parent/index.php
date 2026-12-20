@@ -179,7 +179,8 @@ if ($state === 'not_found') {
         echo '<ol class="ui-lessons">';
         foreach ($lessons as $l) {
             echo '<li class="ui-lesson' . ($l['now'] ? ' ui-lesson--now' : '') . '"' . ($l['now'] ? ' aria-current="time"' : '') . '>';
-            echo '<div class="ui-lesson__link"><span class="ui-lesson__when"><strong>' . bs2_e($l['period']) . '</strong><small>' . bs2_e($l['time']) . '</small></span>';
+            // Each lesson opens its week in Schedule (F-05).
+            echo '<a class="ui-lesson__link" href="' . bs2_e($page('schedule','week=' . $monday)) . '"><span class="ui-lesson__when"><strong>' . bs2_e($l['period']) . '</strong><small>' . bs2_e($l['time']) . '</small></span>';
             echo '<span class="ui-lesson__what">';
             if ($l['now']) {
                 echo '<span class="ui-lesson__now">' . bs2_icon_svg('clock',null,14) . 'Now</span>';
@@ -188,7 +189,7 @@ if ($state === 'not_found') {
             if ($l['teacher'] !== '') {
                 echo '<small>' . bs2_e($l['teacher']) . '</small>';
             }
-            echo '</span></div></li>';
+            echo '</span></a></li>';
         }
         echo '</ol>';
     }
