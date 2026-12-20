@@ -179,3 +179,56 @@ function family_school_phone(PDO $db, int $school): ?string
     $phone = school_query($db, 'SELECT phone FROM academic_school_contact WHERE school_id=? ORDER BY contact_id DESC LIMIT 1', [$school])->fetchColumn();
     return is_string($phone) && trim($phone) !== '' ? trim($phone) : null;
 }
+
+/**
+ * F-03: the child's subjects at the current school. Subjects of released lessons and of published work,
+ * by catalogue id => name, in name order.
+ */
+function family_subjects(PDO $db, int $actor, int $role, int $student, int $epoch, array $work): array
+{
+    $subjects = array_column($work, 'subject_name', 'subject_id');
+    $ids = [];
+    foreach (family_lesson_releases($db, $actor, $role, $student, $epoch, 'timetable', null, null, 2000) as $lesson) {
+        if (preg_match('/^academic-subject:(\d+)$/D', (string) $lesson['subject_ref'], $m) === 1) {
+            $ids[(int) $m[1]] = true;
+        }
+    }
+    $placement = school_current_period($db, 'student', $student);
+    $missing = array_diff(array_keys($ids), array_map('intval', array_keys($subjects)));
+    if ($placement && $missing !== []) {
+        $marks = implode(',', array_fill(0, count($missing), '?'));
+        foreach (school_query($db, "SELECT subject_id, subject_name FROM academic_subject_catalogue WHERE school_id=? AND subject_id IN ($marks)",
+            [(int) $placement['school_id'], ...array_values($missing)])->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $name) {
+            $subjects[(int) $id] = (string) $name;
+        }
+    }
+    asort($subjects, SORT_NATURAL | SORT_FLAG_CASE);
+    return $subjects;
+}
+
+/** Name and dates of a school year and of the term that holds $day, from the year of the work (or null). */
+function family_year_and_term(PDO $db, ?int $year, string $day): array
+{
+    if ($year === null) {
+        return [null, null];
+    }
+    // "2026–27" from the year's own dates, so the label does not depend on how the year was named.
+    $dates = school_query($db, 'SELECT begins, ends FROM academic_year WHERE year_id=?', [$year])->fetch(PDO::FETCH_ASSOC);
+    $name = $dates ? substr((string) $dates['begins'], 0, 4) . (substr((string) $dates['begins'], 0, 4) === substr((string) $dates['ends'], 0, 4)
+        ? '' : '–' . substr((string) $dates['ends'], 2, 2)) : null;
+    $term = school_query($db, 'SELECT term_name, begins, ends FROM academic_term WHERE year_id=? AND ? BETWEEN begins AND ends ORDER BY begins LIMIT 1',
+        [$year, $day])->fetch(PDO::FETCH_ASSOC) ?: null;
+    return [is_string($name) ? $name : null, $term];
+}
+
+/** Mean of a list of numbers, or null. */
+function family_mean(array $values): ?float
+{
+    return $values === [] ? null : array_sum($values) / count($values);
+}
+
+/** "92" or "84.5": a percentage without trailing zeros. */
+function family_percent(float $value): string
+{
+    return rtrim(rtrim(number_format(round($value, 1), 1, '.', ''), '0'), '.');
+}

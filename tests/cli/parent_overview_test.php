@@ -108,3 +108,17 @@ overview_expect($status===200 && str_contains($html,'Showing the current week'),
 overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Attendance refuses a child outside the family');
 [$status] = overview_request($client,$attendance,['child'=>'1']);
 overview_expect($status===405,'Attendance refuses POST');
+
+// F-03 Grades for the same verified QA child.
+$grades = 'v2/parent/grades.php';
+[$status,$html] = overview_request($client,$grades);
+foreach (['Average','Graded','Waiting for a grade','Subjects','Graded work','By subject','How this is counted'] as $label) {
+    overview_expect($status===200 && str_contains($html,'>'.$label.'<'),'Grades shows '.$label);
+}
+overview_expect(str_contains($html,'Graded work, newest first</caption>') && str_contains($html,'Left out, never 0'),'Grades has a table caption and says ungraded work is left out');
+[$status,$html] = overview_request($client,$grades.'?subject=999999999');
+overview_expect($status===404 && str_contains($html,'Subject not found'),'Grades refuses a subject the child does not have');
+[$status,$html] = overview_request($client,$grades.'?child=1');
+overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Grades refuses a child outside the family');
+[$status] = overview_request($client,$grades,['child'=>'1']);
+overview_expect($status===405,'Grades refuses POST');

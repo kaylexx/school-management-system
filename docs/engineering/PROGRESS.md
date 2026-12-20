@@ -798,3 +798,11 @@ F-02 Attendance (`portal/v2/parent/attendance.php`) follows Figma 122:14845 and 
 `tools/parent_preview_dev.php` now also has `up --qa-family` / `down --qa-family`: the same fictional lessons, marks and work for the child of the existing QA parent. It never creates, changes or removes that parent, child, placement or link. Lessons start after that child's placement began (Monday 14 December, afternoon) and one slot that clashes with an existing lesson is skipped, so the QA family shows 19 present, 2 late, 1 absent. The Sam Quinn preview now has history from the start of the school year (330 lessons) for the month table; down and up were both run for both modes.
 
 Checks: parent_overview 27/27 (Overview and Attendance), shell 142, route_guards 178. Screenshots: `docs/engineering/evidence/parent-f02/`. Not independently reviewed.
+
+## 2026-12-19 [Claude] Parent portal: Overview lessons, first visit preview, F-03 Grades
+
+Overview lessons now open their week in Schedule. The Figma F-01 frame has no prototype link on lessons; the "Welcome / Your request is with the school" frame the owner pointed to is the first-visit state, which already existed. To make it visible, the preview adds a second fictional parent, Jordan Lee (qa-preview-pending@example.test), with a pending request for S-20418; password only in the state file.
+
+F-03 Grades (`portal/v2/parent/grades.php`) follows Figma 122:16480 and 122:17423: child and subject choice, Average (mean of subject averages, whole percent), Graded this term, Waiting for a grade (published, past due, no score), Subjects with no grade yet, Graded work (table with caption; list on phones; each opens the existing assignment detail), By subject (graded first), How this is counted. Letters appear only where the work carries an approved scale; otherwise percentage only (DR-02). The school year is labelled from its dates. The Student portal keeps the shared page.
+
+Preview work now matches the F-03 frame (six graded pieces, Quiz 3 waiting, Art on Friday afternoons). The QA-family mode reuses a subject the child already has published work in, so a name appears once. Checks: parent_overview 38/38, shell 142, route_guards 178. Screenshots: `docs/engineering/evidence/parent-f03/`. Not independently reviewed.

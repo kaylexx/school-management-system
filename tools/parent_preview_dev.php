@@ -192,7 +192,7 @@ try {
         [$s['child'], 'qa-pp-child-' . $tag . '@example.test', $legacy['classID'], $legacy['gradeID'], $legacy['schoolyear']]);
     }
     $teachers = ['Mathematics' => ['Noor', 'Haddad'], 'Science' => ['Alex', 'Rivera'], 'English' => ['Theo', 'Marchetti'],
-        'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart']];
+        'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart'], 'Art' => ['Mara', 'Ellis']];
     foreach ($teachers as $subject => [$first, $last]) {
         $s['teachers'][$subject] = $user('qa-pp-teacher-' . strtolower($last) . '-' . $tag . '@example.test', ROLE_TEACHER, $first, $last, bin2hex(random_bytes(12)));
     }
@@ -218,10 +218,17 @@ try {
     school_query($db, 'INSERT INTO academic_grade(organization_id,grade_name,display_order) VALUES (?,?,?)', [$year['org'], substr('QA Grade ' . $tag, 0, 40), $order]);
     $s['grade'] = (int) $db->lastInsertId();
     $code = strtoupper(substr($tag, -4));
+    // QA family: reuse a subject the child already has published work in, so one subject name appears once.
+    $use = $qa ? array_flip(array_map('strval', array_column(grade_published_for_student($db, $s['child'], null, $school), 'subject_id', 'subject_name'))) : [];
+    $use = array_map('intval', array_flip($use));
     foreach (array_keys($teachers) as $i => $name) {
+        if (isset($use[$name])) {
+            continue;
+        }
         school_query($db, 'INSERT INTO academic_subject_catalogue(school_id,grade_id,subject_name,subject_code,credits,catalogue_grade_id) VALUES (?,NULL,?,?,1,?)',
             [$school, $name, 'P' . $i . $code, $s['grade']]);
         $s['subjects'][$name] = (int) $db->lastInsertId();
+        $use[$name] = $s['subjects'][$name];
     }
     $className = '7B ' . $tag;
     foreach (['7B', '7C', '7D', '7E'] as $free) {
@@ -276,6 +283,10 @@ try {
     $skipped = 0;
     foreach ($days as $day) {
         foreach ($periods as [$label, $from, $to, $subject]) {
+            // Art takes Period 5 on Fridays (six subjects, as in the F-03 frame).
+            if ($label === 'Period 5' && (new DateTimeImmutable($day))->format('N') === '5') {
+                $subject = 'Art';
+            }
             $start = (new DateTimeImmutable($day . ' ' . $from, $zone))->setTimezone($utc);
             $end = (new DateTimeImmutable($day . ' ' . $to, $zone))->setTimezone($utc);
             if ($placementFrom !== null && $start <= $placementFrom) {
@@ -283,7 +294,7 @@ try {
             }
             try {
             $session = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $s['teachers'][$subject],
-                'class_ref' => 'qa-pp:' . $tag . ':class', 'subject_ref' => 'academic-subject:' . $s['subjects'][$subject],
+                'class_ref' => 'qa-pp:' . $tag . ':class', 'subject_ref' => 'academic-subject:' . $use[$subject],
                 'lesson_label' => $subject, 'period_label' => $label, 'timezone' => $zone->getName(),
                 'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
                 'calendar_ref' => 'qa-pp:' . $tag, 'timetable_ref' => 'qa-pp:' . $tag, 'assignment_ref' => 'qa-pp:' . $tag,
@@ -318,12 +329,15 @@ try {
         (new DateTimeImmutable($day . ' ' . $time, $zone))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
     $mon = $thisMonday->format('Y-m-d');
     $lastMon = $thisMonday->modify('-7 days')->format('Y-m-d');
+    // The F-03 frame: six graded pieces (Science, Mathematics, English), Quiz 3 waiting for a grade, two pieces due soon.
     $work = [
-        ['Science', 'Homework 2', 'homework', $thisMonday->modify('-3 days')->format('Y-m-d'), 100, 92, $thisMonday->modify('+1 day')->format('Y-m-d')],
-        ['English', 'Essay 1', 'project', $thisMonday->modify('-4 days')->format('Y-m-d'), 50, 38, $thisMonday->modify('+2 days')->format('Y-m-d')],
+        ['Science', 'Homework 2', 'homework', $thisMonday->modify('+1 days')->format('Y-m-d'), 50, 46, $thisMonday->modify('+2 days')->format('Y-m-d')],
+        ['English', 'Essay 1', 'homework', $thisMonday->modify('+0 days')->format('Y-m-d'), 100, 76, $thisMonday->modify('+1 days')->format('Y-m-d')],
+        ['Mathematics', 'Homework 4', 'homework', $thisMonday->modify('-6 days')->format('Y-m-d'), 50, 42, $thisMonday->modify('-5 days')->format('Y-m-d')],
+        ['Science', 'Quiz 2', 'quiz', $thisMonday->modify('-18 days')->format('Y-m-d'), 20, 18, $thisMonday->modify('-17 days')->format('Y-m-d')],
+        ['Mathematics', 'Test 1', 'exam', $thisMonday->modify('-25 days')->format('Y-m-d'), 100, 84, $thisMonday->modify('-24 days')->format('Y-m-d')],
+        ['Science', 'Homework 1', 'homework', $thisMonday->modify('-32 days')->format('Y-m-d'), 50, 47, $thisMonday->modify('-31 days')->format('Y-m-d')],
         ['Mathematics', 'Quiz 3', 'quiz', $thisMonday->modify('+3 days')->format('Y-m-d'), 20, null, $thisMonday->modify('+3 days')->format('Y-m-d')],
-        ['History', 'Map quiz', 'quiz', $lastMon, 25, 21, $thisMonday->modify('-6 days')->format('Y-m-d')],
-        ['Physical education', 'Fitness log', 'homework', $thisMonday->modify('-5 days')->format('Y-m-d'), 10, 10, $thisMonday->modify('-4 days')->format('Y-m-d')],
         ['Science', 'Science project', 'project', $today, 40, null, $lastMon],
         ['Mathematics', 'Homework 5', 'homework', (new DateTimeImmutable($today))->modify('+2 days')->format('Y-m-d'), 20, null, $mon],
     ];
@@ -333,7 +347,7 @@ try {
         school_query($db, "INSERT INTO grade_work(school_id,year_id,term_id,class_id,subject_id,title,work_type,due_day,max_points,instructions,
             created_by,created_at,review_state,submitted_by,submitted_at,approved_by,approved_at,published_by,published_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'approved',?,?,?,?,?,?)",
-            [$school, $year['year_id'], $year['term_id'], $class, $s['subjects'][$subject], $title, $type, $due, $max,
+            [$school, $year['year_id'], $year['term_id'], $class, $use[$subject], $title, $type, $due, $max,
                 'Fictional preview work for Class ' . $className . '.', $teacher, $publishedAt, $teacher, $publishedAt, $principal, $publishedAt, $principal, $publishedAt]);
         $id = (int) $db->lastInsertId();
         $s['works'][] = $id;

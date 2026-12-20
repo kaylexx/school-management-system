@@ -624,3 +624,11 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 }
 .ui-grid--dashboard-bottom.ui-family-attendance { align-items: start; }
 .ui-grid--dashboard-bottom.ui-family-attendance > .ui-card { height: auto; }
+
+/* F-03 Parent Grades */
+.ui-grades-table tbody th a { color: var(--bs2-text-primary); text-decoration: none; }
+.ui-grades-table tbody th a:hover { text-decoration: underline; }
+.ui-grades-table tbody th a:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-grades-table tbody th small { display: block; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-grades-table .ui-letter { color: var(--bs2-text-secondary); }
+.ui-grades .ui-grades--chosen span:first-child { font: var(--bs2-type-body-strong); }
