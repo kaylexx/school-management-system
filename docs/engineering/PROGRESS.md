@@ -822,3 +822,26 @@ Rooms: released lessons now carry the room of their timetable slot (`timetable_s
 The F-01 dialogs from the notes frame 122:14636 are built. "Ask for another child" (Student ID, "You are the child's" Parent / Guardian / Other) stores the request in `pending_student_references`, with the same checks and the same CSRF action as Your account (D-013). "Cancel this request?" removes the waiting request after asking. Both dialogs work without script and open as modals with it. Only one request can wait at a time (the table's key), so while one waits the dialog says so instead of showing the form. Still missing from the first-visit frame: the asked date (the table has no time column) and the school phone (no school is known before approval).
 
 Checks: parent_overview 51/51, route_guards 178, shell 142, account_flow 32. A walk-through as the fictional pending parent (cancel, then ask again) returned 303s and the expected notices, and left the data as it was. Screenshots: `docs/engineering/evidence/parent-f05/`. Not independently reviewed.
+
+## 2026-12-19 [Claude] Parent portal: fictional timetable with rooms, F-06 Documents
+
+Owner instruction, kept in my working notes: read each screen's Figma documentation frame (actions, states, dialogs and panels, accessibility) before building it.
+
+Preview timetable (`tools/parent_preview_dev.php`). Each preview family now gets a real weekly timetable for its class:
+- teacher assignments, plus one `timetable_slot` per weekday and period, with confirmed rooms: Room 210, 116, 105, 203, 108 and Gym;
+- every preview lesson points to its slot, so Overview and Schedule show "teacher · room" as in the frames;
+- the periods belong to the preview's own bell schedule, which is cancelled from the start, so it is never in force and school 3's bell schedule is unchanged;
+- Science uses Room 116, not 114, because "Room 114" already belongs to other fictional data, and sharing it would tie the two previews' clean-up together;
+- a weekend "today" lesson uses Friday's slot.
+
+The preview also adds the fictional school office phone 555-0100, and only when the school has none. `down` removes slots, assignments, periods, the schedule, the phone and any preview room no slot uses. I checked this: after `down` only the earlier fictional rows were left (1 slot, 1 schedule, 6 periods, 2 assignments, no preview rooms).
+
+F-06 Documents (`portal/v2/parent/documents.php`) follows Figma 123:4020 and 123:4254 and the notes 123:4906 ("Closed for now"):
+- a notice ("Documents are not available yet") with the school office phone, and only a phone the school confirmed;
+- no sample files, which was the change the notes asked for;
+- the proposed page with downloads is not built, because it needs real file storage and access checks (Codex); uploading is left out (product and privacy decision);
+- states: no child, not found (404) and unavailable. "Loading" and "No documents yet" only apply once documents exist.
+
+The menu still shows Reports instead of Messages until F-07. The Student portal keeps the shared page.
+
+Checks: parent_overview 55/55, route_guards 178, shell 142, account_flow 32. Screenshots: `docs/engineering/evidence/parent-f05/with-rooms-*` and `docs/engineering/evidence/parent-f06/`. Not independently reviewed.

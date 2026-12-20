@@ -74,6 +74,15 @@ function pp_drop(PDO $db, array $s): void
     $db->exec("DELETE FROM absence_suggestion WHERE session_id IN ($sessions)");
     $db->exec("DELETE FROM verified_class_roster WHERE session_id IN ($sessions)");
     $db->exec("DELETE FROM verified_class_session WHERE session_id IN ($sessions)");
+    // The fictional timetable: slots, assignments, periods and the never-in-force bell schedule; then any
+    // room of this tool that no slot uses any more (rooms are shared by the two preview modes).
+    $db->exec('DELETE FROM academic_school_contact WHERE contact_id IN (' . $in(array_filter([$s['contact'] ?? 0])) . ')');
+    $db->exec('DELETE FROM timetable_slot WHERE slot_id IN (' . $in($s['slots'] ?? []) . ')');
+    $db->exec('DELETE FROM teacher_assignment WHERE assignment_id IN (' . $in($s['assignments'] ?? []) . ')');
+    $db->exec('DELETE FROM school_period WHERE period_id IN (' . $in($s['periods'] ?? []) . ')');
+    $db->exec('DELETE FROM bell_schedule WHERE schedule_id IN (' . $in(array_filter([$s['bell'] ?? 0])) . ')');
+    $db->exec("DELETE FROM school_room WHERE confirmation_ref LIKE 'qa-pp-room:%'
+        AND NOT EXISTS (SELECT 1 FROM timetable_slot t WHERE t.school_id=school_room.school_id AND t.room_id=school_room.room_id)");
     $db->exec('DELETE FROM verified_class_enrollment WHERE enrollment_id IN (' . $in($s['enrollments'] ?? []) . ')');
     if (!empty($s['request'])) {
         $r = (int) $s['request'];
@@ -266,6 +275,62 @@ try {
         5 => ['Mathematics', 'Science', 'English', 'History', 'Physical education'],
     ];
     $thisMonday = (new DateTimeImmutable($today, $zone))->modify('monday this week');
+    // A fictional weekly timetable for the class, so lessons carry a teacher and a confirmed room (F-01, F-05).
+    // Its periods belong to a bell schedule that is cancelled from the start: it is never in force, so the
+    // school's own bell schedule is unchanged. Rooms are the tool's own; a room name already used by other
+    // data is left without a room rather than shared.
+    // The school office phone families are told to call (F-02, F-06, F-07), only when the school has none.
+    if (!school_query($db, 'SELECT 1 FROM academic_school_contact WHERE school_id=?', [$school])->fetchColumn()) {
+        school_query($db, "INSERT INTO academic_school_contact(school_id,phone,confirmed_on,confirmed_by,confirmed_at) VALUES (?,'555-0100',?,?,UTC_TIMESTAMP(6))",
+            [$school, $today, $principal]);
+        $s['contact'] = (int) $db->lastInsertId();
+    }
+    $roomOf = ['Mathematics' => 'Room 210', 'Science' => 'Room 116', 'English' => 'Room 105', 'History' => 'Room 203',
+        'Physical education' => 'Gym', 'Art' => 'Room 108'];
+    $rooms = [];
+    foreach (array_unique($roomOf) as $roomName) {
+        $room = school_query($db, "SELECT room_id FROM school_room WHERE school_id=? AND room_name=? AND confirmation_ref LIKE 'qa-pp-room:%'",
+            [$school, $roomName])->fetchColumn();
+        if ($room === false) {
+            if (school_query($db, 'SELECT 1 FROM school_room WHERE school_id=? AND room_name=?', [$school, $roomName])->fetchColumn()) {
+                $rooms[$roomName] = null;
+                continue;
+            }
+            school_query($db, 'INSERT INTO school_room(school_id,room_name,places,confirmation_ref,confirmed_by,confirmed_at) VALUES (?,?,30,?,?,UTC_TIMESTAMP(6))',
+                [$school, $roomName, 'qa-pp-room:' . $tag, $principal]);
+            $room = (int) $db->lastInsertId();
+            $s['rooms'][] = $room;
+        }
+        $rooms[$roomName] = (int) $room;
+    }
+    school_query($db, 'INSERT INTO bell_schedule(organization_id,school_id,year_id,schedule_name,effective_from,approval_ref,reason,created_by,created_at,cancelled_by,cancelled_at)
+        VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6),?,UTC_TIMESTAMP(6))', [$year['org'], $school, $year['year_id'], substr('Preview periods ' . $tag, 0, 60),
+        $yearBegins, 'qa-pp:' . $tag, 'Fictional parent preview. Never in force.', $principal, $principal]);
+    $s['bell'] = (int) $db->lastInsertId();
+    $periodIds = [];
+    foreach ($periods as [$label, $from, $to]) {
+        school_query($db, "INSERT INTO school_period(schedule_id,school_id,year_id,period_label,period_kind,starts_time,ends_time,weekdays,confirmed_by,confirmed_at,evidence_ref)
+            VALUES (?,?,?,?,'lesson',?,?,31,?,UTC_TIMESTAMP(6),?)", [$s['bell'], $school, $year['year_id'], $label, $from . ':00', $to . ':00', $principal, 'qa-pp:' . $tag]);
+        $periodIds[$label] = (int) $db->lastInsertId();
+        $s['periods'][] = $periodIds[$label];
+    }
+    $assignmentOf = [];
+    foreach (array_unique(array_merge(...array_values($weekPlan))) as $subject) {
+        school_query($db, 'INSERT INTO teacher_assignment(school_id,teacher_id,subject_id,class_id,first_day,assigned_by,assigned_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))',
+            [$school, $s['teachers'][$subject], $use[$subject], $class, $historyFrom, $principal]);
+        $assignmentOf[$subject] = (int) $db->lastInsertId();
+        $s['assignments'][] = $assignmentOf[$subject];
+    }
+    $slotOf = [];
+    foreach ($weekPlan as $weekday => $plan) {
+        foreach ($periods as $p => [$label]) {
+            school_query($db, 'INSERT INTO timetable_slot(school_id,year_id,assignment_id,weekday,period_id,room_id,first_day,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))',
+                [$school, $year['year_id'], $assignmentOf[$plan[$p]], $weekday, $periodIds[$label], $rooms[$roomOf[$plan[$p]]], $historyFrom, $principal]);
+            $slotOf[$weekday][$p] = (int) $db->lastInsertId();
+            $s['slots'][] = $slotOf[$weekday][$p];
+        }
+    }
+    $save();
     // Own family: every weekday from the history start to this Friday. QA family: only this week.
     $days = [];
     $cursor = new DateTimeImmutable($qa ? $thisMonday->format('Y-m-d') : $historyFrom);
@@ -302,7 +367,7 @@ try {
                 'class_ref' => 'qa-pp:' . $tag . ':class', 'subject_ref' => 'academic-subject:' . $use[$subject],
                 'lesson_label' => $subject, 'period_label' => $label, 'timezone' => $zone->getName(),
                 'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
-                'calendar_ref' => 'qa-pp:' . $tag, 'timetable_ref' => 'qa-pp:' . $tag, 'assignment_ref' => 'qa-pp:' . $tag,
+                'calendar_ref' => 'qa-pp:' . $tag, 'timetable_ref' => 'timetable-slot:' . $slotOf[min(5, (int) (new DateTimeImmutable($day))->format('N'))][$p], 'assignment_ref' => 'qa-pp:' . $tag,
                 'roster' => [['student_id' => $s['child'], 'placement_period_id' => $placement, 'enrollment_ref' => 'qa-pp:' . $tag]]]);
             } catch (SchoolStateConflict) {
                 $skipped++;

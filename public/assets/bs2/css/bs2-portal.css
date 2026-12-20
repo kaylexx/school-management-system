@@ -673,3 +673,12 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 .ui-request__more { margin: var(--bs2-space-stack-s) 0 0; font: var(--bs2-type-label-default); }
 .ui-dialog__form .ui-field { margin: 0 0 var(--bs2-space-stack-s); }
 .ui-dialog__form .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
+
+/* F-06 Parent Documents: the closed-for-now notice (existing tokens only) */
+.ui-closed__text { margin: 0; font: var(--bs2-type-body-default); }
+.ui-closed__contact { display: flex; justify-content: space-between; gap: var(--bs2-space-inline-m); margin: var(--bs2-space-stack-s) 0 0;
+  font: var(--bs2-type-body-default); }
+.ui-closed__contact > span:first-child { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-closed__contact a { color: var(--bs2-text-primary); text-decoration: none; }
+.ui-closed__contact a:hover { text-decoration: underline; }
+.ui-closed__contact a:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }

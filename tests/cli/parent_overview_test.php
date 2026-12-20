@@ -154,3 +154,13 @@ overview_expect($status===200 && str_contains($html,'Showing the current week'),
 overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Schedule refuses a child outside the family');
 [$status] = overview_request($client,$schedule,['child'=>'1']);
 overview_expect($status===405,'Schedule refuses POST');
+
+// F-06 Documents: closed for now, a notice and no sample files.
+$documents = 'v2/parent/documents.php';
+[$status,$html] = overview_request($client,$documents);
+overview_expect($status===200 && str_contains($html,'Documents are not available yet') && str_contains($html,'From the school, about '),'Documents shows the notice for the chosen child');
+overview_expect(!str_contains($html,'Download') && !str_contains($html,'.pdf'),'Documents shows no sample files');
+[$status,$html] = overview_request($client,$documents.'?child=1');
+overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Documents refuses a child outside the family');
+[$status] = overview_request($client,$documents,['child'=>'1']);
+overview_expect($status===405,'Documents refuses POST');
