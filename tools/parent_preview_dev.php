@@ -5,6 +5,10 @@ declare(strict_types=1);
  * Fictional preview data for the Parent portal (F-01 to F-05), in baltimoreschool_dev only, under the shared lock.
  *   C:\xampp\php\php.exe tools\parent_preview_dev.php up     add the fictional family, lessons, marks and work
  *   C:\xampp\php\php.exe tools\parent_preview_dev.php down   remove exactly what "up" added
+ *   ... up --qa-family / down --qa-family: the same lessons, marks and work for the child of the existing QA parent
+ *   (qa-parent@example.test). It never creates, changes or removes that parent, child, placement or link; it only adds
+ *   and removes its own rows. Lessons start after the child's placement began, and a slot that clashes with an
+ *   existing lesson of the child is skipped, so the counts can be lower than in the frame.
  *
  * "up" adds, at the QA Principal's school and only there:
  *   - the parent "Sam Quinn" (qa-preview-parent@example.test, phone 555-0142) with a random password that is
@@ -43,8 +47,9 @@ $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     exit(1);
 }
-$stateFile = app_root() . '/storage/dev/parent-preview.json';
 $command = $argv[1] ?? '';
+$qa = in_array('--qa-family', $argv, true);
+$stateFile = app_root() . '/storage/dev/parent-preview' . ($qa ? '-qa' : '') . '.json';
 
 /** Remove everything recorded in $s, children before parents. Safe to run on a partial state. */
 function pp_drop(PDO $db, array $s): void
@@ -52,7 +57,9 @@ function pp_drop(PDO $db, array $s): void
     $in = static fn(array $ids): string => $ids === [] ? '0' : implode(',', array_map('intval', $ids));
     $works = $in($s['works'] ?? []);
     $sessions = $in($s['sessions'] ?? []);
-    $users = $in(array_merge([$s['parent'] ?? 0, $s['child'] ?? 0], $s['teachers'] ?? []));
+    // The QA family belongs to the shared dataset: only a family this tool made is ever removed.
+    $own = ($s['own_family'] ?? true) === true;
+    $users = $in(array_merge($own ? [$s['parent'] ?? 0, $s['child'] ?? 0] : [], array_values($s['teachers'] ?? [])));
     $db->exec("DELETE FROM grade_record_access WHERE viewer_id IN ($users)");
     $db->exec("DELETE FROM grade_work_event WHERE work_id IN ($works)");
     $db->exec("DELETE FROM grade_score WHERE work_id IN ($works)");
@@ -80,7 +87,9 @@ function pp_drop(PDO $db, array $s): void
         'announcement_recipient' => 'user_id', 'document_access' => 'user_id', 'student_report_access' => 'user_id'] as $table => $column) {
         $db->exec("DELETE FROM $table WHERE $column IN ($users)");
     }
-    $db->exec('DELETE FROM student WHERE studentID=' . (int) ($s['child'] ?? 0));
+    if ($own) {
+        $db->exec('DELETE FROM student WHERE studentID=' . (int) ($s['child'] ?? 0));
+    }
     $db->exec("DELETE FROM usertable WHERE userID IN ($users) AND email LIKE 'qa-p%@example.test'");
     if (!empty($s['year']['created'])) {
         bs2_fixture_drop_year($db, $s['year']);
@@ -108,7 +117,7 @@ if (is_file($stateFile)) {
 
 $tag = 'pp-' . bin2hex(random_bytes(3));
 $s = ['tag' => $tag, 'parent' => 0, 'child' => 0, 'teachers' => [], 'sessions' => [], 'works' => [], 'enrollments' => [],
-    'placements' => [], 'classes' => [], 'subjects' => [], 'grade' => 0, 'request' => 0, 'year' => null];
+    'placements' => [], 'classes' => [], 'subjects' => [], 'grade' => 0, 'request' => 0, 'year' => null, 'own_family' => !$qa];
 $save = static function () use (&$s, $stateFile): void {
     if (!is_dir(dirname($stateFile))) {
         mkdir(dirname($stateFile), 0700, true);
@@ -139,7 +148,21 @@ try {
             VALUES (?,?,1,?,?,?,'',?,'','',?)", [$email, hash_password($password), $role, $first, $last, $phone, $school]);
         return (int) $db->lastInsertId();
     };
+    $placementFrom = null;
+    if ($qa) {
+        $s['parent'] = (int) school_query($db, 'SELECT userID FROM usertable WHERE email=? AND categoryID=4', ['qa-parent@example.test'])->fetchColumn();
+        $kids = $s['parent'] ? school_parent_children($db, $s['parent'], null, $school) : [];
+        if (count($kids) !== 1) {
+            throw new RuntimeException('The QA parent needs exactly one verified child at the QA school.');
+        }
+        $s['child'] = (int) $kids[0]['studentID'];
+        $current = school_current_period($db, 'student', $s['child']);
+        $placement = (int) $current['period_id'];
+        $placementFrom = new DateTimeImmutable((string) school_query($db, 'SELECT effective_from FROM student_school_placement WHERE period_id=?',
+            [$placement])->fetchColumn(), new DateTimeZone('UTC'));
+    }
     $password = bin2hex(random_bytes(12));
+    if (!$qa) {
     $s['password'] = $password;
     $s['email'] = 'qa-preview-parent@example.test';
     if (school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$s['email']])->fetchColumn()) {
@@ -155,6 +178,7 @@ try {
     }
     school_query($db, "INSERT INTO student(studentID,email,address,classID,gradeID,schoolyear) VALUES (?,?,'',?,?,?)",
         [$s['child'], 'qa-pp-child-' . $tag . '@example.test', $legacy['classID'], $legacy['gradeID'], $legacy['schoolyear']]);
+    }
     $teachers = ['Mathematics' => ['Noor', 'Haddad'], 'Science' => ['Alex', 'Rivera'], 'English' => ['Theo', 'Marchetti'],
         'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart']];
     foreach ($teachers as $subject => [$first, $last]) {
@@ -162,14 +186,20 @@ try {
     }
     $save();
 
-    // Placement from two weeks ago, so every lesson of last week has a valid placement.
-    $since = (new DateTimeImmutable('monday last week', new DateTimeZone('UTC')))->modify('-7 days')->format('Y-m-d H:i:s.u');
+    // History from the first of the month three months back (or the start of the school year), for the month table.
+    $historyFrom = (new DateTimeImmutable($today))->modify('first day of -3 months')->format('Y-m-d');
+    $yearBegins = (string) school_query($db, 'SELECT begins FROM academic_year WHERE year_id=?', [$year['year_id']])->fetchColumn();
+    $historyFrom = max($historyFrom, $yearBegins);
+    // Placement from the day before the history starts, so every lesson has a valid placement.
+    if (!$qa) {
+    $since = (new DateTimeImmutable($historyFrom . ' 00:00:00', new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d H:i:s.u');
     school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
         confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason) VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial')",
         [$s['child'], $school, $since, $since, $principal, 'qa-scope:' . $tag, 'qa-placement:' . $tag]);
     $placement = (int) $db->lastInsertId();
     $s['placements'][] = $placement;
     $save();
+    }
 
     // Grade, subjects and Class 7B.
     $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
@@ -191,6 +221,8 @@ try {
     school_query($db, 'INSERT INTO academic_class(school_id,year_id,grade_id,class_name) VALUES (?,?,?,?)', [$school, $year['year_id'], $s['grade'], $className]);
     $class = (int) $db->lastInsertId();
     $s['classes'][] = $class;
+    // The QA child keeps its own class; the preview class only holds the preview work.
+    if (!$qa) {
     $reviewed = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-1 second')->format('Y-m-d H:i:s.u');
     school_query($db, 'INSERT INTO verified_class_enrollment(class_id,placement_period_id,begins_on,reviewed_by,reviewed_at,evidence_ref) VALUES (?,?,?,?,?,?)',
         [$class, $placement, substr($since, 0, 10), $principal, $reviewed, 'qa-enrol:' . $tag]);
@@ -202,42 +234,62 @@ try {
     $s['request'] = (int) $db->lastInsertId();
     $save();
     school_review($db, $principal, $s['request'], 'approved', 'school_record', 'qa-pp:' . $tag);
+    }
 
     // Lessons: last week and this week, Monday to Friday, plus today on a weekend.
     $periods = [['Period 1', '08:00', '09:00', 'Mathematics'], ['Period 2', '09:15', '10:15', 'Science'], ['Period 3', '10:30', '11:30', 'English'],
         ['Period 4', '12:15', '13:15', 'History'], ['Period 5', '13:30', '14:30', 'Physical education']];
     $thisMonday = (new DateTimeImmutable($today, $zone))->modify('monday this week');
+    // Own family: every weekday from the history start to this Friday. QA family: only this week.
     $days = [];
-    foreach ([$thisMonday->modify('-7 days'), $thisMonday] as $monday) {
-        for ($d = 0; $d < 5; $d++) {
-            $days[] = $monday->modify("+$d days")->format('Y-m-d');
+    $cursor = new DateTimeImmutable($qa ? $thisMonday->format('Y-m-d') : $historyFrom);
+    $lastFriday = $thisMonday->modify('+4 days')->format('Y-m-d');
+    while ($cursor->format('Y-m-d') <= $lastFriday) {
+        if ((int) $cursor->format('N') <= 5) {
+            $days[] = $cursor->format('Y-m-d');
         }
+        $cursor = $cursor->modify('+1 day');
     }
     if (!in_array($today, $days, true)) {
         $days[] = $today;
     }
     // Marks of this week match the approved F-01 frame; last week has one late arrival.
-    $late = [[$thisMonday->format('Y-m-d'), 'Period 1'], [$thisMonday->modify('+1 day')->format('Y-m-d'), 'Period 1'],
+    $late = $qa ? [[$thisMonday->modify('+1 day')->format('Y-m-d'), 'Period 1'], [$thisMonday->modify('+2 days')->format('Y-m-d'), 'Period 1']]
+        : [[$thisMonday->format('Y-m-d'), 'Period 1'], [$thisMonday->modify('+1 day')->format('Y-m-d'), 'Period 1'],
         [$thisMonday->modify('-5 days')->format('Y-m-d'), 'Period 2']];
     $absent = [[$thisMonday->modify('+3 days')->format('Y-m-d'), 'Period 3']];
     $utc = new DateTimeZone('UTC');
     $now = new DateTimeImmutable('now', $utc);
     $finalized = 0;
+    $skipped = 0;
     foreach ($days as $day) {
         foreach ($periods as [$label, $from, $to, $subject]) {
             $start = (new DateTimeImmutable($day . ' ' . $from, $zone))->setTimezone($utc);
             $end = (new DateTimeImmutable($day . ' ' . $to, $zone))->setTimezone($utc);
+            if ($placementFrom !== null && $start <= $placementFrom) {
+                continue;
+            }
+            try {
             $session = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $s['teachers'][$subject],
                 'class_ref' => 'qa-pp:' . $tag . ':class', 'subject_ref' => 'academic-subject:' . $s['subjects'][$subject],
                 'lesson_label' => $subject, 'period_label' => $label, 'timezone' => $zone->getName(),
                 'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
                 'calendar_ref' => 'qa-pp:' . $tag, 'timetable_ref' => 'qa-pp:' . $tag, 'assignment_ref' => 'qa-pp:' . $tag,
                 'roster' => [['student_id' => $s['child'], 'placement_period_id' => $placement, 'enrollment_ref' => 'qa-pp:' . $tag]]]);
+            } catch (SchoolStateConflict) {
+                $skipped++;
+                continue;
+            }
             $s['sessions'][] = $session;
             $save();
             family_lesson_publication($db, $principal, $epoch, $session, 'timetable');
             if ($end < $now) {
                 $mark = in_array([$day, $label], $late, true) ? 'late' : (in_array([$day, $label], $absent, true) ? 'absent' : 'present');
+                if ($day < $thisMonday->modify('-7 days')->format('Y-m-d')) {
+                    // Older weeks: a fixed, repeatable spread of about 2% absent and 3% late.
+                    $roll = crc32($tag . $day . $label) % 100;
+                    $mark = $roll < 2 ? 'absent' : ($roll < 5 ? 'late' : 'present');
+                }
                 school_query($db, "INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,changed_at)
                     VALUES (?,1,?,'finalized',?)", [$session, $s['teachers'][$subject], $end->format('Y-m-d H:i:s.u')]);
                 $revision = (int) $db->lastInsertId();
@@ -288,6 +340,6 @@ try {
     fwrite(STDERR, 'Parent preview not added: ' . $e->getMessage() . "\n");
     exit(1);
 }
-echo 'Parent preview added: Sam Quinn (qa-preview-parent@example.test) and Avery Quinn in Class ' . $className . ', '
-    . count($s['sessions']) . ' released lessons, ' . $finalized . ' with released attendance, ' . count($s['works']) . " published pieces of work.\n"
-    . "The password is in storage/dev/parent-preview.json (not printed).\n";
+echo 'Parent preview added' . ($qa ? ' for the QA family: ' : ': Sam Quinn (qa-preview-parent@example.test) and Avery Quinn in Class ' . $className . ', ')
+    . count($s['sessions']) . ' released lessons (' . $skipped . ' skipped for a clash), ' . $finalized . ' with released attendance, ' . count($s['works']) . " published pieces of work.\n"
+    . ($qa ? '' : "The password is in storage/dev/parent-preview.json (not printed).\n");

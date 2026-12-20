@@ -94,3 +94,17 @@ curl_setopt($client,CURLOPT_FOLLOWLOCATION,false);
 [$status] = overview_request($client,'v2/account-home.php');
 $location = (string) curl_getinfo($client,CURLINFO_REDIRECT_URL);
 overview_expect($status===303 && str_ends_with($location,'/portal/v2/parent/index.php'),'A signed-in Parent on the account page is sent to the Overview');
+
+// F-02 Attendance for the same verified QA child.
+$attendance = 'v2/parent/attendance.php';
+[$status,$html] = overview_request($client,$attendance);
+overview_expect($status===200 && str_contains($html,'>Late and absent<') && str_contains($html,'>By month<'),'Attendance shows Late and absent and By month');
+overview_expect(str_contains($html,'Released attendance by month</caption>'),'The month table has a caption');
+overview_expect(!str_contains($html,'Excused'),'Attendance uses only Present, Late and Absent (D-030)');
+overview_expect(str_contains($html,'aria-current="page"') && str_contains($html,'name="week"'),'Attendance is current in the menu and offers a week');
+[$status,$html] = overview_request($client,$attendance.'?week=1999-01-04');
+overview_expect($status===200 && str_contains($html,'Showing the current week'),'An unknown week falls back to the current week with a notice');
+[$status,$html] = overview_request($client,$attendance.'?child=1');
+overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Attendance refuses a child outside the family');
+[$status] = overview_request($client,$attendance,['child'=>'1']);
+overview_expect($status===405,'Attendance refuses POST');

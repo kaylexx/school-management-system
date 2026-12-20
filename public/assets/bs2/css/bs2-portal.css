@@ -610,3 +610,17 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
   .ui-family-week .ui-metric__icon { display: none; }
   .ui-family-week .ui-metric__label { padding-right: 0; }
 }
+
+/* F-02 Parent Attendance */
+.ui-pickers__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--bs2-space-inline-s); align-items: end; }
+.ui-pickers__form .ui-field { margin: 0; }
+.ui-pickers + .ui-counts, .ui-pickers + .ui-alert { margin-top: var(--bs2-layout-grid-gutter); }
+.ui-family-counts + .ui-grid { margin-top: var(--bs2-layout-grid-gutter); }
+.ui-family-attendance .ui-list__link .ui-mark { flex: none; }
+.ui-month-table td strong { font: var(--bs2-type-body-strong); }
+@media (max-width: 767.98px) {
+  .ui-pickers__form { grid-template-columns: minmax(0, 1fr); }
+  .ui-counts--three.ui-family-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ui-grid--dashboard-bottom.ui-family-attendance { align-items: start; }
+.ui-grid--dashboard-bottom.ui-family-attendance > .ui-card { height: auto; }

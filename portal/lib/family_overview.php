@@ -130,3 +130,52 @@ function family_class_names(PDO $db, int $student, string $day): array
         ORDER BY c.class_name", [$student, $day, $day])->fetchAll(PDO::FETCH_COLUMN);
     return array_map(static fn($name): string => preg_match('/^class\b/i', (string) $name) ? (string) $name : 'Class ' . $name, $rows);
 }
+
+/**
+ * Every released mark of the child (F-02): lesson marks with lesson and teacher, and older released day records.
+ * Present, Late and Absent only (D-030). Newest first.
+ */
+function family_attendance_records(PDO $db, int $actor, int $role, int $student, int $epoch): array
+{
+    $rows = [];
+    foreach (family_lesson_releases($db, $actor, $role, $student, $epoch, 'attendance', null, null, 2000) as $row) {
+        if (in_array($row['status'], ['present', 'absent', 'late'], true)) {
+            $rows[] = ['date' => (string) $row['date'], 'period' => family_period_label((string) $row['period']), 'status' => $row['status'],
+                'lesson' => (string) $row['lesson'], 'teacher' => (string) $row['teacher'], 'sort' => (string) $row['starts_at']];
+        }
+    }
+    foreach (family_released_attendance($db, $actor, $role, $student, $epoch) as $row) {
+        $status = strtolower((string) $row['status']);
+        if (in_array($status, ['present', 'absent', 'late'], true)) {
+            $rows[] = ['date' => (string) $row['date'], 'period' => family_period_label((string) $row['period']), 'status' => $status,
+                'lesson' => '', 'teacher' => '', 'sort' => (string) $row['date']];
+        }
+    }
+    usort($rows, static fn(array $a, array $b): int => [$b['date'], $b['sort']] <=> [$a['date'], $a['sort']]);
+    return $rows;
+}
+
+/** Month totals, newest first: lessons, present, late, absent, attended (present or late) as a whole percentage. */
+function family_attendance_months(array $records, string $today): array
+{
+    $months = [];
+    foreach ($records as $r) {
+        $key = substr($r['date'], 0, 7);
+        $months[$key] ??= ['lessons' => 0, 'present' => 0, 'late' => 0, 'absent' => 0];
+        $months[$key]['lessons']++;
+        $months[$key][$r['status']]++;
+    }
+    krsort($months);
+    foreach ($months as $key => &$m) {
+        $m['label'] = (new DateTimeImmutable($key . '-01'))->format('F') . ($key === substr($today, 0, 7) ? ', so far' : '');
+        $m['attended'] = (int) round(($m['present'] + $m['late']) / $m['lessons'] * 100);
+    }
+    return $months;
+}
+
+/** The school office phone the school confirmed (A-03), or null. */
+function family_school_phone(PDO $db, int $school): ?string
+{
+    $phone = school_query($db, 'SELECT phone FROM academic_school_contact WHERE school_id=? ORDER BY contact_id DESC LIMIT 1', [$school])->fetchColumn();
+    return is_string($phone) && trim($phone) !== '' ? trim($phone) : null;
+}
