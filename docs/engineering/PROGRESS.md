@@ -845,3 +845,35 @@ F-06 Documents (`portal/v2/parent/documents.php`) follows Figma 123:4020 and 123
 The menu still shows Reports instead of Messages until F-07. The Student portal keeps the shared page.
 
 Checks: parent_overview 55/55, route_guards 178, shell 142, account_flow 32. Screenshots: `docs/engineering/evidence/parent-f05/with-rooms-*` and `docs/engineering/evidence/parent-f06/`. Not independently reviewed.
+
+## 2026-12-19 [Claude] Parent portal: Messages in the menu, F-07 Messages, F-06 Documents filled, F-08 Your account
+
+Owner instructions (2026-12-19): put Messages in the Parent menu as in Figma; build Messages and save them in the dev database (no email or SMS); show the filled Documents page, with real downloads and an access check; remove Reports from the Parent portal ("Codex mistakenly substituted Reports for Messages"); build Your account. Each screen's notes frame was read and its states and dialogs are built.
+
+Menu (`family_portal_nav`): the Parent School group is Schedule, Documents, Messages. `portal/v2/parent/reports.php` is deleted; the Student menu is unchanged.
+
+F-07 Messages (`portal/v2/parent/messages.php`, `portal/lib/family_messages.php`; frames 123:5286 / 123:5764, notes 123:6050):
+- "Write to the school": About (child · class), To (teachers who teach the child now, "Name · Subject teacher", and the principal as "School office"), Reason, Message (480 characters; "Authorized school staff can read this message." is linked to the field). Sending uses `comm_start()`, which checks the rule again.
+- "Earlier messages": the latest item of each conversation about the child, newest first.
+- "Urgent or worried?": office phone and "Report a concern", a dialog that sends to the School office only (never to the teacher concerned).
+- States: no messages yet, no child, not found, Messages not available (with the office phone), "Message not sent — Your text is still here".
+- Nothing is sent outside the database: a parent's message queues no text (texts are queued only when staff write). The "Proposed page" banner is a design note and is not shown.
+- Deviation: the frame shows "About Avery Quinn · Documents" for the School office; the service has no such reason, so the reason it has is shown (for example "General").
+
+F-06 Documents, filled (frames 123:4309 / 123:4808, notes 123:4906): a table with Document (title, "PDF · size"), From (School office for the principal, the teacher by name, District office), Added and Download; on phones a list. `portal/v2/parent/document.php` serves a file only through `document_family_open()` (access checked again and logged); anything else is 404. Download links carry name, type and size. States: no documents yet, no child, not found, unavailable.
+
+F-08 Your account (`portal/v2/parent/profile.php`, `portal/lib/parent_account.php`; frames 123:6174 / 123:6962, notes 123:7560):
+- One "Save details" for Personal details, Address, Emergency contact and the text choices (fields join one form through the form attribute), a sticky save bar counting unsaved changes by card, and "Leave without saving?" (Keep editing / Leave) when a link or another form is used with unsaved changes (`bs2-family.js`).
+- Change password has its own button, the same rule as Codex's account page, and signs every session out. "Current password is not correct — Your password was not changed. Try again."
+- Your children (class, "Approved <date>", Approved), and "Ask for another child" / "Cancel request" with the same dialogs as Overview; the request logic now lives in `parent_account.php` and Overview uses it.
+- Every field has its autocomplete value; the emergency contact uses "off" so the browser does not fill the parent's own details.
+- A phone number is checked only when it changes, so a number already on record in another format can be kept.
+- Migration `052_parent_account_choices.sql` (applied to baltimoreschool_dev; down and up tested): `parent_account_contact.other_phone` and `family_message_choice.grade_texts`. The new-grade choice is stored only: nothing sends grade texts yet.
+- Deviation: "School news" is labelled "School news and messages from staff", because that one stored choice (`texts`) also covers texts about staff messages.
+- The Student account keeps Codex's `family_account_page.php`, which I did not change. Its helpers run the page when included, so `parent_account.php` repeats its limits rather than sharing them.
+
+Shared template: `ui_textarea()` accepts `placeholder` and `autocomplete`.
+
+Preview (`tools/parent_preview_dev.php`, own family only): verified staff memberships for the preview teachers (confirmed by the school's verified Administrator); two earlier messages (Alex Rivera, School office) written directly so that no text is queued; a fictional teacher Morgan Reed; three released documents with small real PDF files in document storage (to Avery or Avery's class only, never the whole school); Sam's fictional address, emergency contact and text choices. `down` removes all of it, files included.
+
+Checks: parent_overview 82/82 (now with Documents download, Messages and Your account; the download check releases and removes its own file), route_guards 178, shell 142, account_flow 32, communications 60, documents 56. The documents test first failed because the preview calendar was released to the whole school; it is now released to the class only and the test passes. A direct check of the password change: mismatch and wrong current refused, change raises the session epoch, a stale session is refused, original restored. Screenshots: `docs/engineering/evidence/parent-f06/filled-*`, `parent-f07/`, `parent-f08/`. Not independently reviewed.

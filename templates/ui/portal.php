@@ -257,6 +257,8 @@ function ui_textarea(array $o): void
     echo '<label class="ui-field__label" for="' . $id . '">' . bs2_e((string) ($o['label'] ?? '')) . '</label>';
     echo '<textarea class="ui-field__control ui-field__control--area" id="' . $id . '" name="' . bs2_e($name) . '"'
         . (isset($o['maxlength']) ? ' maxlength="' . (int) $o['maxlength'] . '"' : '')
+        . (isset($o['placeholder']) && $o['placeholder'] !== '' ? ' placeholder="' . bs2_e((string) $o['placeholder']) . '"' : '')
+        . (isset($o['autocomplete']) && $o['autocomplete'] !== '' ? ' autocomplete="' . bs2_e((string) $o['autocomplete']) . '"' : '')
         . (!empty($o['required']) ? ' required' : '')
         . ($error !== '' ? ' aria-invalid="true"' : '')
         . ($described !== [] ? ' aria-describedby="' . implode(' ', $described) . '"' : '') . '>'

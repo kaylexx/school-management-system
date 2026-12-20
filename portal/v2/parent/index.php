@@ -10,6 +10,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/family_overview.php';
+require_once __DIR__ . '/../../lib/parent_account.php';
 
 $parent = require_role(ROLE_PARENT);
 if (!isset($_SESSION['auth_epoch'])) {
@@ -36,22 +37,14 @@ if ($method === 'POST') {
     }
     try {
         if ($action === 'cancel') {
-            school_query(db(),'DELETE FROM pending_student_references WHERE parent_id=?',[$actor]);
+            parent_child_request_cancel(db(),$actor);
             header('Location: index.php?request=cancelled',true,303);
             exit;
         }
         $askValue = ['student_reference'=>is_string($_POST['student_reference'] ?? null) ? trim($_POST['student_reference']) : '',
             'relationship'=>is_string($_POST['relationship'] ?? null) ? $_POST['relationship'] : 'Parent'];
-        $reference = account_student_reference($_POST['student_reference'] ?? null);
-        if ($reference === null) {
-            $askError = 'Enter the Student ID as it is printed on letters from the school.';
-        } elseif (!in_array($askValue['relationship'],ACCOUNT_PARENT_RELATIONSHIPS,true)) {
-            $askError = 'Choose how you are related to the child.';
-        } elseif (school_query(db(),'SELECT 1 FROM pending_student_references WHERE parent_id=?',[$actor])->fetchColumn()) {
-            $askError = 'Your current request is still with the school. Cancel it first to ask for a different child.';
-        } else {
-            school_query(db(),'INSERT INTO pending_student_references(parent_id,student_reference,relationship) VALUES (?,?,?)',
-                [$actor,$reference,$askValue['relationship']]);
+        $askError = parent_child_request_ask(db(),$actor,$_POST['student_reference'] ?? null,$askValue['relationship']);
+        if ($askError === null) {
             header('Location: index.php?request=sent',true,303);
             exit;
         }

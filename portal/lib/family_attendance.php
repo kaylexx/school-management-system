@@ -51,11 +51,12 @@ function family_portal_nav(string $portal, ?int $child, string $current): array
     $base = bs2_url('portal/v2/'.$portal.'/');
     $query = $portal === 'parent' && $child ? '?child='.$child : '';
     $icons = ['index'=>'home','attendance'=>'calendar-check','grades'=>'chart','assignments'=>'file-text',
-        'schedule'=>'calendar','documents'=>'book','reports'=>'note','courses'=>'bookshelf'];
+        'schedule'=>'calendar','documents'=>'book','reports'=>'note','messages'=>'message','courses'=>'bookshelf'];
     $item = static fn(string $route, string $label): array => ['label'=>$label,'href'=>$base.$route.'.php'.$query,
         'icon'=>$icons[$route],'current'=>$route === $current];
     if ($portal === 'parent') {
-        // F-01 to F-08 navigation: Family and School groups. Messages joins School when F-07 is built.
+        // F-01 to F-08 navigation: Family and School groups. School holds Schedule, Documents and Messages as in
+        // the frozen frames; Parent has no Reports page (the owner, 2026-12-19: Messages was wrongly replaced by Reports).
         $family = [$item('index','Overview')];
         if ($child === null) {
             return [['label'=>'Family','items'=>$family]];
@@ -64,7 +65,7 @@ function family_portal_nav(string $portal, ?int $child, string $current): array
         $family[] = $item('grades','Grades');
         $family[] = $item('assignments','Assignments');
         return [['label'=>'Family','items'=>$family],
-            ['label'=>'School','items'=>[$item('schedule','Schedule'),$item('documents','Documents'),$item('reports','Reports')]]];
+            ['label'=>'School','items'=>[$item('schedule','Schedule'),$item('documents','Documents'),$item('messages','Messages')]]];
     }
     $links = ['index'=>'Overview','grades'=>'Grades','attendance'=>'Attendance','assignments'=>'Assignments',
         'schedule'=>'Schedule','documents'=>'Documents','reports'=>'Reports','courses'=>'Courses'];

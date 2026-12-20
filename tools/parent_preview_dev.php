@@ -26,7 +26,12 @@ declare(strict_types=1);
  *     this week 22 present, 2 late (Period 1, Monday and Tuesday), 1 absent (Period 3, Thursday);
  *   - releases to families through family_lesson_publication() (timetable for every lesson, attendance for
  *     every finalized one);
- *   - seven pieces of work, approved and published, without a grading scale (percentages only, DR-02).
+ *   - seven pieces of work, approved and published, without a grading scale (percentages only, DR-02);
+ *   - own family only (F-06, F-07): verified staff memberships for the preview teachers, confirmed by the school's
+ *     verified Administrator, so they can be written to; two earlier messages about Avery (Alex Rivera and the
+ *     principal as the School office), written directly so that nothing is queued for a text; a fictional teacher
+ *     "Morgan Reed" and three released documents whose small PDF files are written to document storage; Sam's
+ *     fictional address, emergency contact and text choices (F-08).
  * Nothing here is an institutional record. Every name, email and reference carries the preview tag.
  */
 
@@ -39,6 +44,8 @@ require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../portal/lib/family_lesson_release.php';
 require_once __DIR__ . '/../portal/lib/grade_work.php';
+require_once __DIR__ . '/../portal/lib/staff_school.php';
+require_once __DIR__ . '/../portal/lib/communications.php';
 require_once __DIR__ . '/../tests/cli/fixtures/academic_calendar_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
@@ -62,6 +69,35 @@ function pp_drop(PDO $db, array $s): void
     // The QA family belongs to the shared dataset: only a family this tool made is ever removed.
     $own = ($s['own_family'] ?? true) === true;
     $users = $in(array_merge($own ? [$s['parent'] ?? 0, $s['child'] ?? 0, $s['pending_parent'] ?? 0] : [], array_values($s['teachers'] ?? [])));
+    // F-06 documents of this tool, with their access log and stored files.
+    $docs = $in($s['documents'] ?? []);
+    $keys = $db->query("SELECT storage_key FROM document_version WHERE document_id IN ($docs)")->fetchAll(PDO::FETCH_COLUMN);
+    $db->exec("DELETE FROM document_access WHERE document_id IN ($docs)");
+    $db->exec("DELETE FROM document_event WHERE document_id IN ($docs)");
+    $db->exec("DELETE t FROM document_target t JOIN document_version v ON v.version_id=t.version_id WHERE v.document_id IN ($docs)");
+    $db->exec("UPDATE document SET current_version_id=NULL, released_version_id=NULL, state='draft' WHERE document_id IN ($docs)");
+    $db->exec("DELETE FROM document_version WHERE document_id IN ($docs)");
+    $db->exec("DELETE FROM document WHERE document_id IN ($docs)");
+    foreach ($keys as $key) {
+        $path = document_storage_path((string) $key);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+    // F-07 conversations about the preview child (the sample ones and any written in the preview), their events
+    // and any text queued for or by a preview person. Participants and items go with the conversation.
+    if ($own) {
+        $child = (int) ($s['child'] ?? 0);
+        $db->exec("DELETE FROM comm_event WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id=$child)");
+        $db->exec("DELETE FROM message_hold WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id=$child)");
+        $db->exec("DELETE FROM message_conversation WHERE student_id=$child");
+    }
+    $db->exec("DELETE FROM notify_outbox WHERE recipient_id IN ($users) OR created_by IN ($users)");
+    $db->exec("DELETE FROM comm_event WHERE actor_id IN ($users)");
+    foreach ($s['memberships'] ?? [] as $membership) {
+        $db->exec("DELETE FROM academic_setup_audit WHERE action_code='staff-membership-confirm' AND entity_id=" . (int) $membership);
+        $db->exec('DELETE FROM verified_staff_school WHERE membership_id=' . (int) $membership);
+    }
     $db->exec("DELETE FROM pending_student_references WHERE parent_id IN ($users)");
     $db->exec("DELETE FROM grade_record_access WHERE viewer_id IN ($users)");
     $db->exec("DELETE FROM grade_work_event WHERE work_id IN ($works)");
@@ -204,6 +240,10 @@ try {
         'History' => ['Ines', 'Valcourt'], 'Physical education' => ['Juno', 'Hart'], 'Art' => ['Priya', 'Anand']];
     foreach ($teachers as $subject => [$first, $last]) {
         $s['teachers'][$subject] = $user('qa-pp-teacher-' . strtolower($last) . '-' . $tag . '@example.test', ROLE_TEACHER, $first, $last, bin2hex(random_bytes(12)));
+    }
+    // The teacher who prepared the report in F-06; no lessons. Kept with the teachers so that "down" removes it.
+    if (!$qa) {
+        $s['teachers']['Reports'] = $user('qa-pp-teacher-reed-' . $tag . '@example.test', ROLE_TEACHER, 'Morgan', 'Reed', bin2hex(random_bytes(12)));
     }
     $save();
 
@@ -433,6 +473,93 @@ try {
             [(int) $db->lastInsertId(), $id, $s['child'], $points]);
     }
     $save();
+
+    if (!$qa) {
+        // F-07: the preview teachers become verified staff of the school (confirmed by its verified Administrator),
+        // the rule every message to a teacher needs. Without an Administrator only the School office can be written to.
+        $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+        if ($admin) {
+            foreach ($s['teachers'] as $teacher) {
+                if (!in_array($school, verified_teacher_schools($db, (int) $teacher, $today), true)) {
+                    $s['memberships'][] = confirm_teacher_school_membership($db, $admin, $school, (int) $teacher, $historyFrom, null, 'qa-pp-staff:' . $tag);
+                    $save();
+                }
+            }
+        }
+        // F-08: Sam's fictional address, emergency contact and text choices (absence and school news on, grades off).
+        school_query($db, "INSERT INTO parent_account_contact(parent_id,street,city,postal,other_phone,emergency_name,emergency_phone,emergency_relationship,changed_at)
+            VALUES (?,'14 Example Street','Example City','00000','','Remi Quinn','555-0183','Grandparent',UTC_TIMESTAMP(6))", [$s['parent']]);
+        school_query($db, 'INSERT INTO family_message_choice(parent_id,texts,absence_texts,grade_texts,changed_by,changed_at) VALUES (?,1,1,0,?,UTC_TIMESTAMP(6))',
+            [$s['parent'], $s['parent']]);
+        // Two earlier messages about Avery, written directly (comm_start would queue a text for the parent).
+        $utc = new DateTimeZone('UTC');
+        foreach ([[$s['teachers']['Science'], ROLE_TEACHER, 'question', 15, 'Avery did well in the group project this week.'],
+            [$principal, ROLE_PRINCIPAL, 'general', 18, 'Please bring the signed trip form by Friday.']] as [$from, $role, $topic, $ago, $body]) {
+            $at = (new DateTimeImmutable($today . ' 10:30:00', $zone))->modify('-' . $ago . ' days')->setTimezone($utc)->format('Y-m-d H:i:s.u');
+            school_query($db, 'INSERT INTO message_conversation(school_id,student_id,topic,started_by,started_at,last_item_at) VALUES (?,?,?,?,?,?)',
+                [$school, $s['child'], $topic, $from, $at, $at]);
+            $conversation = (int) $db->lastInsertId();
+            $s['conversations'][] = $conversation;
+            $save();
+            school_query($db, 'INSERT INTO message_participant(conversation_id,user_id,role_id,added_at) VALUES (?,?,?,?),(?,?,?,?)',
+                [$conversation, $from, $role, $at, $conversation, $s['parent'], ROLE_PARENT, $at]);
+            school_query($db, 'INSERT INTO message_item(conversation_id,sender_id,body,sent_at) VALUES (?,?,?,?)', [$conversation, $from, $body, $at]);
+            school_query($db, 'UPDATE message_participant SET last_read_item_id=? WHERE conversation_id=? AND user_id=?', [(int) $db->lastInsertId(), $conversation, $from]);
+        }
+        // F-06: three released documents with small real PDF files (fictional content).
+        $pdf = static function (string $title, int $bytes): string {
+            $text = 'BT /F1 18 Tf 72 720 Td (' . str_replace(['\\', '(', ')', '–'], ['\\\\', '\\(', '\\)', '-'], $title) . ') Tj 0 -28 Td /F1 11 Tf (Fictional preview document. Not a school record.) Tj ET';
+            $objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+                '<< /Length ' . strlen($text) . " >>\nstream\n" . $text . "\nendstream", '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+            $out = "%PDF-1.4\n";
+            $offsets = [];
+            foreach ($objects as $i => $o) {
+                $offsets[] = strlen($out);
+                $out .= ($i + 1) . " 0 obj\n" . $o . "\nendobj\n";
+            }
+            // Comment lines bring the file to the size shown in the frame; readers ignore them.
+            while (strlen($out) < $bytes - 400) {
+                $out .= '%' . str_repeat('0', 78) . "\n";
+            }
+            $xref = strlen($out);
+            $out .= "xref\n0 6\n0000000000 65535 f \n";
+            foreach ($offsets as $o) {
+                $out .= sprintf("%010d 00000 n \n", $o);
+            }
+            return $out . "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+        };
+        $yearStart = (string) school_query($db, 'SELECT begins FROM academic_year WHERE year_id=?', [$year['year_id']])->fetchColumn();
+        $calendarTitle = 'School calendar ' . substr($yearStart, 0, 4) . '–' . substr((string) ((int) substr($yearStart, 0, 4) + 1), 2);
+        foreach ([
+            ['Trip form, science museum', 'Form', $principal, ROLE_PRINCIPAL, null, 'families', 'parents', ['student', $s['child']], 120 * 1024, 18],
+            ['Report, autumn term', 'Report', $s['teachers']['Reports'], ROLE_TEACHER, $class, 'classes', 'parents', ['class', $class], 340 * 1024, 22],
+            // Released to Avery's class only (not the whole school), so other families and tests never see preview files.
+            [$calendarTitle, 'Calendar', $principal, ROLE_PRINCIPAL, null, 'classes', 'both', ['class', $class], 210 * 1024, null],
+        ] as [$title, $type, $by, $role, $docClass, $audience, $visibility, $target, $bytes, $ago]) {
+            $at = $ago === null ? $yearStart . ' 13:00:00.000000'
+                : (new DateTimeImmutable($today . ' 09:00:00', $zone))->modify('-' . $ago . ' days')->setTimezone($utc)->format('Y-m-d H:i:s.u');
+            $body = $pdf($title, $bytes);
+            $key = bin2hex(random_bytes(32));
+            school_query($db, "INSERT INTO document(organization_id,school_id,class_id,prepared_by,prepared_role,state,created_at,changed_at) VALUES (?,?,?,?,?,'draft',?,?)",
+                [$year['org'], $school, $docClass, $by, $role, $at, $at]);
+            $doc = (int) $db->lastInsertId();
+            $s['documents'][] = $doc;
+            $save();
+            file_put_contents(document_storage_path($key), $body);
+            school_query($db, 'INSERT INTO document_version(document_id,version_no,title,doc_type,audience,visibility,file_name,file_mime,file_bytes,file_sha256,storage_key,created_by,created_at,sealed_at)
+                VALUES (?,1,?,?,?,?,?,\'application/pdf\',?,?,?,?,?,?)', [$doc, $title, $type, $audience, $visibility,
+                preg_replace('/[^A-Za-z0-9]+/', '-', strtolower($title)) . '.pdf', strlen($body), hash('sha256', $body), $key, $by, $at, $at]);
+            $version = (int) $db->lastInsertId();
+            if ($target !== null) {
+                school_query($db, 'INSERT INTO document_target(version_id,kind,target_id) VALUES (?,?,?)', [$version, $target[0], $target[1]]);
+            }
+            school_query($db, "UPDATE document SET state='released', current_version_id=?, released_version_id=?, released_by=?, released_at=?, changed_at=? WHERE document_id=?",
+                [$version, $version, $principal, $at, $at, $doc]);
+            school_query($db, "INSERT INTO document_event(document_id,version_id,actor_id,action,occurred_at) VALUES (?,?,?,'released',?)", [$doc, $version, $principal, $at]);
+        }
+        $save();
+    }
 } catch (Throwable $e) {
     pp_drop($db, $s);
     if (is_file($stateFile)) {

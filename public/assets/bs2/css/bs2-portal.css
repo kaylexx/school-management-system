@@ -682,3 +682,44 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 .ui-closed__contact a { color: var(--bs2-text-primary); text-decoration: none; }
 .ui-closed__contact a:hover { text-decoration: underline; }
 .ui-closed__contact a:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+
+/* F-07 Parent Messages (existing tokens only) */
+.ui-message-form { display: grid; gap: var(--bs2-space-stack-s); }
+.ui-message-form .ui-field { margin: 0; }
+.ui-message-form__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bs2-space-inline-m); }
+.ui-message-form__actions { display: flex; gap: var(--bs2-space-inline-s); }
+.ui-msglist--family .ui-msglist__link { padding: var(--bs2-space-inset-m); }
+.ui-msglist--family .ui-msglist__preview { overflow-wrap: anywhere; }
+.ui-urgent__action { margin-top: var(--bs2-space-stack-m); }
+@media (max-width: 767.98px) {
+  .ui-message-form__pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* F-06 Parent Documents, the filled page (existing tokens only) */
+.ui-docs-table th[scope="row"] { font-weight: normal; }
+.ui-docs-table__title { display: block; font: var(--bs2-type-label-default); color: var(--bs2-text-primary); }
+.ui-docs-table th[scope="row"] small { display: block; font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+.ui-docs-table__download { font: var(--bs2-type-label-default); color: var(--bs2-text-link); text-decoration: none; }
+.ui-docs-table__download:hover { text-decoration: underline; }
+.ui-docs-table__download:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+
+/* F-08 Parent Your account (existing tokens only) */
+.ui-account .ui-field { margin: 0; }
+.ui-account .ui-card .ui-field + .ui-field, .ui-account .ui-account__pair + .ui-field, .ui-account .ui-field + .ui-account__pair { margin-top: var(--bs2-space-stack-s); }
+.ui-account__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--bs2-space-stack-s) var(--bs2-space-inline-m); align-items: start; }
+.ui-account__password { display: grid; gap: var(--bs2-space-stack-s); }
+.ui-account__password .ui-account__pair + div { margin-top: 0; }
+.ui-account__child { display: grid; justify-items: start; gap: var(--bs2-space-stack-s); padding: var(--bs2-space-inset-m); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); }
+.ui-account__child + .ui-account__child { margin-top: var(--bs2-space-stack-s); }
+.ui-account__who { display: flex; align-items: center; gap: var(--bs2-space-inline-s); }
+.ui-account__who > span:last-child { display: grid; }
+.ui-account__who strong { font: var(--bs2-type-label-default); }
+.ui-account__who small, .ui-account__approved { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); margin: 0; }
+.ui-account__choices { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--bs2-space-stack-2xs); }
+.ui-account__to { padding: 0; margin: 0 0 var(--bs2-space-stack-xs); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+@media (max-width: 767.98px) {
+  .ui-account__pair { grid-template-columns: minmax(0, 1fr); }
+}
+.ui-account .ui-account__pair > .ui-field + .ui-field { margin-top: 0; }
+.ui-account__leave .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
+.ui-alert + .ui-account, .ui-alert + .ui-alert, .ui-alert + .ui-grid--main-aside, .ui-alert + .ui-pickers { margin-top: var(--bs2-layout-grid-gutter); }

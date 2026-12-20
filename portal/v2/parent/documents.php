@@ -3,14 +3,16 @@
 declare(strict_types=1);
 
 /*
- * F-06 Parent Documents (Figma 123:4020 and 123:4254, notes 123:4906): closed for now.
- * Families read a notice until real documents exist; no sample files are shown. Downloads need real file
- * storage and access checks (proposed, Codex), and uploading is left out (product and privacy decision).
+ * F-06 Parent Documents (Figma 123:4309 and 123:4808, notes 123:4906): the documents the school released about one
+ * verified child, newest first, through the V2-12 document service (documents.php). Download goes through
+ * parent/document.php, which checks access again and logs it. Uploading is left out (product and privacy decision).
+ * The frame's "Proposed page" banner is a design note and is not shown (owner, 2026-12-19: show the filled page).
  */
 
 require_once __DIR__ . '/../../lib/account_flow.php';
 require_once __DIR__ . '/../../lib/db.php';
 require_once __DIR__ . '/../../lib/family_overview.php';
+require_once __DIR__ . '/../../lib/documents.php';
 
 $parent = require_role(ROLE_PARENT);
 if (!isset($_SESSION['auth_epoch'])) {
@@ -28,6 +30,8 @@ $children = [];
 $selected = null;
 $state = null;
 $phone = null;
+$documents = [];
+$from = [];
 try {
     $children = school_parent_children(db(),$actor,null);
     $byId = array_column($children,null,'studentID');
@@ -40,6 +44,19 @@ try {
         // Only a phone number the school confirmed is shown.
         $placement = school_current_period(db(),'student',(int)$selected['studentID']);
         $phone = $placement ? family_school_phone(db(),(int)$placement['school_id']) : null;
+        $documents = document_list_for_parent(db(),$actor,(int)$selected['studentID']);
+        // Who the family sees as the sender: the School office for the principal, the teacher by name, the District office.
+        $ids = array_map(static fn(array $d): int => (int)$d['document_id'],$documents);
+        if ($ids !== []) {
+            $marks = implode(',',array_fill(0,count($ids),'?'));
+            foreach (school_query(db(),"SELECT d.document_id, d.prepared_role, u.firstName, u.surName FROM document d JOIN usertable u ON u.userID=d.prepared_by WHERE d.document_id IN ($marks)",$ids)->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $from[(int)$r['document_id']] = match ((int)$r['prepared_role']) {
+                    ROLE_TEACHER => trim($r['firstName'].' '.$r['surName']),
+                    ROLE_ADMIN => 'District office',
+                    default => 'School office',
+                };
+            }
+        }
     }
 } catch (Throwable) {
     error_log('[parent documents] Verified family scope is unavailable.');
@@ -83,13 +100,34 @@ if ($state === 'not_found') {
         ui_button(['type'=>'submit','label'=>'Show','variant'=>'secondary']);
         echo '</form></section>';
     }
-    ui_card_start(['title'=>'Documents are not available yet','id'=>'documents']);
-    echo '<p class="ui-closed__text">The school sends letters and forms in the usual way for now.</p>';
-    if ($phone !== null) {
-        echo '<p class="ui-closed__contact"><span>School office</span><a href="tel:' . bs2_e(preg_replace('/[^0-9+]/','',$phone)) . '">' . bs2_e($phone) . '</a></p>';
+    if ($documents === []) {
+        shell_state(['kind'=>'empty','title'=>'No documents yet','text'=>'The school has not shared any files.']);
     } else {
-        echo '<p class="ui-closed__contact"><span>School office</span><span>Call the school office.</span></p>';
+        $zone = timetable_zone();
+        $rows = [];
+        foreach ($documents as $d) {
+            $type = $d['file_mime'] === 'application/pdf' ? 'PDF' : strtoupper(pathinfo((string)$d['file_name'],PATHINFO_EXTENSION) ?: 'File');
+            $size = document_size_label((int)$d['file_bytes']);
+            $rows[] = ['title'=>(string)$d['title'],'meta'=>$type . ' · ' . $size,'label'=>$d['title'] . ', ' . $type . ', ' . $size,
+                'from'=>$from[(int)$d['document_id']] ?? 'School office',
+                'added'=>(new DateTimeImmutable((string)$d['released_at'],new DateTimeZone('UTC')))->setTimezone($zone)->format('j M Y'),
+                'href'=>bs2_url('portal/v2/parent/document.php') . '?id=' . (int)$d['document_id']];
+        }
+        echo '<div class="ui-table-wrap ui-wide-only"><table class="ui-table ui-docs-table"><caption class="bs2-visually-hidden">Documents from the school, newest first</caption>'
+            . '<thead><tr><th scope="col">Document</th><th scope="col">From</th><th scope="col">Added</th><th scope="col" class="ui-num">Actions</th></tr></thead><tbody>';
+        foreach ($rows as $r) {
+            echo '<tr><th scope="row"><span class="ui-docs-table__title">' . bs2_e($r['title']) . '</span><small>' . bs2_e($r['meta']) . '</small></th>'
+                . '<td>' . bs2_e($r['from']) . '</td><td>' . bs2_e($r['added']) . '</td>'
+                . '<td class="ui-num"><a class="ui-docs-table__download" href="' . bs2_e($r['href']) . '" download>Download<span class="bs2-visually-hidden"> ' . bs2_e($r['label']) . '</span></a></td></tr>';
+        }
+        echo '</tbody></table></div>';
+        echo '<ul class="ui-work-list ui-docs-list ui-narrow-block" aria-label="Documents from the school, newest first">';
+        foreach ($rows as $r) {
+            echo '<li><a class="ui-work-list__link" href="' . bs2_e($r['href']) . '" download><span class="ui-list__text"><strong><span class="bs2-visually-hidden">Download </span>' . bs2_e($r['title']) . '</strong><small>'
+                . bs2_e($r['meta'] . ' · ' . $r['added']) . '</small></span>'
+                . '<span class="ui-list__chevron">' . bs2_icon_svg('chevron-right') . '</span></a></li>';
+        }
+        echo '</ul>';
     }
-    ui_card_end();
 }
 shell_end();
