@@ -632,3 +632,33 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 .ui-grades-table tbody th small { display: block; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
 .ui-grades-table .ui-letter { color: var(--bs2-text-secondary); }
 .ui-grades .ui-grades--chosen span:first-child { font: var(--bs2-type-body-strong); }
+
+/* F-04 Parent Assignments */
+.ui-work-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--bs2-space-inline-s); }
+.ui-work-filters > .ui-field { flex: 0 1 320px; margin: 0; }
+.ui-work-filters__more { display: contents; }
+.ui-work-filters__more > summary { display: none; }
+.ui-work-filters__fields { display: flex; gap: var(--bs2-space-inline-s); }
+.ui-work-filters__fields .ui-field { width: 200px; margin: 0; }
+form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
+.ui-work-count { margin: var(--bs2-space-stack-m) 0 var(--bs2-space-stack-xs); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
+.ui-work-table td .ui-status { white-space: nowrap; }
+.ui-work-list { list-style: none; margin: 0; padding: 0; gap: var(--bs2-space-stack-xs); }
+.ui-work-list__link { display: flex; align-items: center; gap: var(--bs2-space-inline-s); padding: var(--bs2-space-inset-m); background: var(--bs2-surface-raised);
+  border-bottom: 1px solid var(--bs2-border-divider); color: inherit; text-decoration: none; min-height: var(--bs2-control-touch-target); }
+.ui-work-list__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset: 2px; }
+.ui-work-list__link .ui-status { flex: none; }
+.ui-work-panel__text { margin: var(--bs2-space-stack-s) 0 0; font: var(--bs2-type-body-default); }
+@media (max-width: 767.98px) {
+  .ui-work-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-work-filters > .ui-field { grid-column: 1; }
+  .ui-work-filters__more { display: block; grid-column: 2; grid-row: 1; align-self: end; }
+  .ui-work-filters__more > summary { display: inline-flex; list-style: none; }
+  .ui-work-filters__more > summary::-webkit-details-marker { display: none; }
+  .ui-work-filters__more[open] { display: contents; }
+  .ui-work-filters__more[open] > summary { grid-column: 2; grid-row: 1; align-self: end; }
+  .ui-work-filters__fields { grid-column: 1 / -1; display: grid; gap: var(--bs2-space-stack-s); }
+  .ui-work-filters__fields .ui-field { width: auto; }
+  .ui-work-list.ui-narrow-block { display: grid; }
+  form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
+}

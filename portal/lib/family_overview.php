@@ -232,3 +232,28 @@ function family_percent(float $value): string
 {
     return rtrim(rtrim(number_format(round($value, 1), 1, '.', ''), '0'), '.');
 }
+
+/** F-04 status of a published piece of work: kind, label, icon. Due today is a word, not only a colour. */
+function family_work_status(array $w, string $today): array
+{
+    if ($w['points'] !== null) {
+        return ['success', 'Graded: ' . grade_points_label((string) $w['points']), 'check', 'graded'];
+    }
+    $due = (string) $w['due_day'];
+    if ($due < $today) {
+        return ['neutral', 'Waiting for a grade', 'info', 'waiting'];
+    }
+    return $due === $today ? ['warning', 'Due today', 'alert-triangle', 'due'] : ['info', 'Open', 'info', 'due'];
+}
+
+/** The teacher who set each published piece of work, by work id (names only). */
+function family_work_teachers(PDO $db, array $workIds): array
+{
+    $workIds = array_values(array_unique(array_map('intval', $workIds)));
+    if ($workIds === []) {
+        return [];
+    }
+    $marks = implode(',', array_fill(0, count($workIds), '?'));
+    return array_map('strval', school_query($db, "SELECT w.work_id, TRIM(CONCAT(u.firstName,' ',u.surName)) FROM grade_work w
+        JOIN usertable u ON u.userID=w.created_by WHERE w.work_id IN ($marks) AND w.published_at IS NOT NULL", $workIds)->fetchAll(PDO::FETCH_KEY_PAIR));
+}

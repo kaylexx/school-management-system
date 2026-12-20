@@ -122,3 +122,17 @@ overview_expect($status===404 && str_contains($html,'Subject not found'),'Grades
 overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Grades refuses a child outside the family');
 [$status] = overview_request($client,$grades,['child'=>'1']);
 overview_expect($status===405,'Grades refuses POST');
+
+// F-04 Assignments for the same verified QA child.
+$assignments = 'v2/parent/assignments.php';
+[$status,$html] = overview_request($client,$assignments);
+overview_expect($status===200 && str_contains($html,'Published work, newest due date first</caption>'),'Assignments shows the work table with a caption');
+overview_expect(str_contains($html,'name="q"') && str_contains($html,'name="show"') && str_contains($html,'aria-current="page"'),'Assignments offers search and Show and is current in the menu');
+[$status,$html] = overview_request($client,$assignments.'?show=graded');
+overview_expect($status===200 && !str_contains($html,'>Open<') && !str_contains($html,'>Due today<'),'Show graded leaves out open work');
+[$status,$html] = overview_request($client,$assignments.'?work=999999999');
+overview_expect($status===404 && str_contains($html,'Work not found'),'Assignments refuses work the child does not have');
+[$status,$html] = overview_request($client,$assignments.'?child=1');
+overview_expect($status===404 && str_contains($html,'You cannot see this child'),'Assignments refuses a child outside the family');
+[$status] = overview_request($client,$assignments,['child'=>'1']);
+overview_expect($status===405,'Assignments refuses POST');

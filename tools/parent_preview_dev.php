@@ -338,17 +338,22 @@ try {
         ['Mathematics', 'Test 1', 'exam', $thisMonday->modify('-25 days')->format('Y-m-d'), 100, 84, $thisMonday->modify('-24 days')->format('Y-m-d')],
         ['Science', 'Homework 1', 'homework', $thisMonday->modify('-32 days')->format('Y-m-d'), 50, 47, $thisMonday->modify('-31 days')->format('Y-m-d')],
         ['Mathematics', 'Quiz 3', 'quiz', $thisMonday->modify('+3 days')->format('Y-m-d'), 20, null, $thisMonday->modify('+3 days')->format('Y-m-d')],
-        ['Science', 'Science project', 'project', $today, 40, null, $lastMon],
-        ['Mathematics', 'Homework 5', 'homework', (new DateTimeImmutable($today))->modify('+2 days')->format('Y-m-d'), 20, null, $mon],
+        ['Science', 'Science project', 'project', $today, 100, null, $lastMon,
+            "Build a model that shows how a force moves an object.\nBring it to class with one page that explains it."],
+        ['Mathematics', 'Homework 5', 'homework', (new DateTimeImmutable($today))->modify('+4 days')->format('Y-m-d'), 50, null, $mon],
+        ['English', 'Book report', 'project', (new DateTimeImmutable($today))->modify('+5 days')->format('Y-m-d'), 100, null, $mon],
+        ['History', 'Timeline', 'project', (new DateTimeImmutable($today))->modify('+7 days')->format('Y-m-d'), 50, null, $mon],
     ];
-    foreach ($work as [$subject, $title, $type, $due, $max, $points, $published]) {
+    foreach ($work as $piece) {
+        [$subject, $title, $type, $due, $max, $points, $published] = $piece;
+        $instructions = $piece[7] ?? 'Fictional preview work for Class ' . $className . '. Complete it in your exercise book.';
         $teacher = $s['teachers'][$subject];
         $publishedAt = min($at($published), $now->modify('-1 minute')->format('Y-m-d H:i:s.u'));
         school_query($db, "INSERT INTO grade_work(school_id,year_id,term_id,class_id,subject_id,title,work_type,due_day,max_points,instructions,
             created_by,created_at,review_state,submitted_by,submitted_at,approved_by,approved_at,published_by,published_at)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'approved',?,?,?,?,?,?)",
             [$school, $year['year_id'], $year['term_id'], $class, $use[$subject], $title, $type, $due, $max,
-                'Fictional preview work for Class ' . $className . '.', $teacher, $publishedAt, $teacher, $publishedAt, $principal, $publishedAt, $principal, $publishedAt]);
+                $instructions, $teacher, $publishedAt, $teacher, $publishedAt, $principal, $publishedAt, $principal, $publishedAt]);
         $id = (int) $db->lastInsertId();
         $s['works'][] = $id;
         $save();
