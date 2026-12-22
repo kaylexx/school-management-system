@@ -177,7 +177,8 @@ function teacher_nav(string $current, ?int $unread = null): array
         'current' => $current === $key || ($key === 'students' && $current === 'student') || ($key === 'documents' && $current === 'document') || ($key === 'reports' && $current === 'report'),
     ];
     return [
-        ['label' => 'Overview', 'items' => [$item('overview', 'Overview', 'home')]],
+        // T-01 frames: Overview stands alone at the top, without a group label.
+        ['label' => '', 'items' => [$item('overview', 'Overview', 'home')]],
         ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check'), $item('auto-absence', 'Auto-absence', 'clock')]],
         ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'file-text'), $item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar'), $item('documents', 'Documents', 'book')]],
         ['label' => 'Follow-up', 'items' => [$item('messages', 'Messages', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'note')]],
@@ -254,6 +255,12 @@ function teacher_lesson_time(array $lesson): string
     $utc = new DateTimeZone('UTC');
     return (new DateTimeImmutable($lesson['starts_at'], $utc))->setTimezone($zone)->format('g:i') . '–'
         . (new DateTimeImmutable($lesson['ends_at'], $utc))->setTimezone($zone)->format('g:i');
+}
+
+/** A UTC time as "9:15" in the given zone, as the Teacher frames write times of lessons (12-hour, no AM/PM). */
+function teacher_time(string $utc, string $zone): string
+{
+    return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($zone))->format('g:i');
 }
 
 /** A UTC time as "9:52 AM" in the given zone. */

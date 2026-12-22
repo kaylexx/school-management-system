@@ -2,27 +2,30 @@
 declare(strict_types=1);
 
 /*
- * V2-04 preview data for the Teacher screens, in baltimoreschool_dev only, under the shared lock.
- *   C:\xampp\php\php.exe tools\teacher_preview_dev.php up     add a fictional week of lessons for qa-teacher
- *   C:\xampp\php\php.exe tools\teacher_preview_dev.php down   remove everything that "up" added
- *   C:\xampp\php\php.exe tools\teacher_preview_dev.php allow-late   the QA principal allows late finalization of
- *       the earlier unfinished lesson (Wednesday, Period 4), through principal_allow_late_finalization()
+ * Fictional preview data for the Teacher portal (T-01 to T-10), in baltimoreschool_dev only, under the shared lock.
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php up          add the fictional teacher, classes, lessons, work and messages
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php down        remove exactly what "up" added
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php allow-late  the QA principal allows late finalization of the earlier
+ *       unfinished lesson, through principal_allow_late_finalization()
  *
- * Writes only through the approved services where they exist: intake_verified_session() for lessons,
- * write_attendance_revision() for marks, teacher_request_correction() and principal_correct_mark()
- * for requests. Synthetic students (@example.test) without a current placement get a current
- * placement at the QA school for the preview; the QA parent gets a fictional 555-01xx phone so one
- * family can be reached. Every id and the parent's previous phone are kept in
- * storage/dev/teacher-preview.json (ignored by Git), so "down" restores exactly what was there.
+ * "up" adds, at the QA Principal's school and only there (every name, email and reference carries the preview tag):
+ *   - the teacher "Alex Rivera" (qa-tp-teacher-<tag>@example.test) with a random password that is kept only in
+ *     storage/dev/teacher-preview.json (ignored by Git) and never printed, made verified staff of the school by its
+ *     verified Administrator; a second fictional teacher "Noor Haddad" whose lesson the first may not open;
+ *   - 112 fictional students in four Science classes (7A 27, 7B 28, 8A 28, 8C 29; a name the school already uses
+ *     gets the next free letter of the same grade), placed and enrolled from three weeks ago; every student but two
+ *     has a fictional parent with a 555-01xx phone and a link the Principal approves through school_review(), so the
+ *     "No SMS" sign shows for two students only;
+ *   - a weekly timetable on its own bell schedule, cancelled from the start so it is never in force (the school's own
+ *     schedule is unchanged), with its own rooms; lessons for last week and this week through intake_verified_session();
+ *   - finalized attendance for every lesson that has ended (Present, Late and Absent only, D-030), written directly,
+ *     so that no absence text is queued; the last lesson of the previous school day is left unfinished (allow-late);
+ *     one waiting correction request through teacher_request_correction();
+ *   - work: Homework 2 (7B) and Quiz 3 (8C) with two scores missing each, and complete or open work;
+ *   - two families write to the teacher through comm_start() as parents (a parent writing queues no text).
  *
- * Sign-in: the QA teacher was activated through the scoped staff service, and auth_require() keeps
- * scoped staff out of every route folder named "teacher" (V2-06 review R-6, Codex). Until that rule
- * admits portal/v2/, the preview uses its own synthetic teacher, qa-preview-teacher@example.test
- * ("Alex Rivera", the name of the frames), created here with a random password that is kept only
- * in the state file and never printed. "down" removes the account again.
- *
- * Lesson times follow the clock: today's second lesson is running when "up" runs, so the
- * "Now" states can be reviewed at any time of day between 04:00 and 19:00 in New York.
+ * Lesson times follow the clock: today's Period 2 is running when "up" runs (as in the frames, 9:50 during
+ * 9:15–10:15). Late in the evening the later periods are shortened so that the day still ends before midnight.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -33,6 +36,9 @@ require_once __DIR__ . '/../tests/cli/fixtures/dev_database_lock.php';
 require_once __DIR__ . '/../portal/lib/db.php';
 require_once __DIR__ . '/../portal/lib/reviewed_intake.php';
 require_once __DIR__ . '/../portal/lib/principal_attendance.php';
+require_once __DIR__ . '/../portal/lib/grade_work.php';
+require_once __DIR__ . '/../portal/lib/staff_school.php';
+require_once __DIR__ . '/../portal/lib/communications.php';
 require_once __DIR__ . '/../tests/cli/fixtures/academic_calendar_fixture.php';
 
 if (app_env() !== 'local' || config('db.name') !== DEV_DATABASE_NAME || config('notify.live_enabled') !== false) {
@@ -43,217 +49,464 @@ $db = db();
 if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
     exit(1);
 }
-$state = app_root() . '/storage/dev/teacher-preview.json';
-is_dir(dirname($state)) || mkdir(dirname($state), 0700, true);
+$stateFile = app_root() . '/storage/dev/teacher-preview.json';
 $command = $argv[1] ?? '';
-$id = static fn(string $email): int => (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', [$email])->fetchColumn();
+
+/** Remove everything recorded in $s, children before parents. Safe to run on a partial state. */
+function tp_drop(PDO $db, array $s): void
+{
+    $in = static fn(array $ids): string => $ids === [] ? '0' : implode(',', array_map('intval', $ids));
+    $sessions = $in($s['sessions'] ?? []);
+    $works = $in($s['works'] ?? []);
+    $students = $in($s['students'] ?? []);
+    $users = $in(array_merge($s['students'] ?? [], $s['parents'] ?? [], array_filter([$s['teacher'] ?? 0, $s['other_teacher'] ?? 0])));
+    $db->exec("DELETE FROM comm_event WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id IN ($students))");
+    $db->exec("DELETE FROM message_hold WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id IN ($students))");
+    $db->exec("DELETE FROM message_conversation WHERE student_id IN ($students)");
+    $db->exec("DELETE FROM notify_outbox WHERE recipient_id IN ($users) OR created_by IN ($users)");
+    $db->exec("DELETE FROM comm_event WHERE actor_id IN ($users)");
+    foreach ($s['memberships'] ?? [] as $membership) {
+        $db->exec("DELETE FROM academic_setup_audit WHERE action_code='staff-membership-confirm' AND entity_id=" . (int) $membership);
+        $db->exec('DELETE FROM verified_staff_school WHERE membership_id=' . (int) $membership);
+    }
+    $db->exec("DELETE FROM grade_record_access WHERE viewer_id IN ($users)");
+    $db->exec("DELETE FROM grade_work_event WHERE work_id IN ($works)");
+    $db->exec("DELETE FROM grade_score WHERE work_id IN ($works)");
+    $db->exec("DELETE FROM grade_score_revision WHERE work_id IN ($works)");
+    $db->exec("DELETE FROM grade_work WHERE work_id IN ($works)");
+    $db->exec("DELETE FROM attendance_late_permission WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM attendance_correction WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM family_lesson_release WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM attendance_session_mark WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM attendance_session_revision WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM absence_suggestion WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM verified_class_roster WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM verified_class_session WHERE session_id IN ($sessions)");
+    $db->exec('DELETE FROM timetable_slot WHERE slot_id IN (' . $in($s['slots'] ?? []) . ')');
+    $db->exec('DELETE FROM teacher_assignment WHERE assignment_id IN (' . $in($s['assignments'] ?? []) . ')');
+    $db->exec('DELETE FROM school_period WHERE period_id IN (' . $in($s['periods'] ?? []) . ')');
+    $db->exec('DELETE FROM bell_schedule WHERE schedule_id IN (' . $in(array_filter([$s['bell'] ?? 0])) . ')');
+    $db->exec('DELETE FROM school_room WHERE room_id IN (' . $in($s['rooms'] ?? []) . ')');
+    $db->exec('DELETE FROM verified_class_enrollment WHERE enrollment_id IN (' . $in($s['enrollments'] ?? []) . ')');
+    foreach ($s['requests'] ?? [] as $r) {
+        $r = (int) $r;
+        $db->exec("DELETE FROM studentparenttable WHERE (parentid, studentID) IN (SELECT parentID, studentID FROM parent_link_requests WHERE requestID=$r)");
+        $db->exec("DELETE FROM parent_relationship_verification WHERE request_id=$r");
+        $db->exec("DELETE FROM parent_link_requests WHERE requestID=$r");
+    }
+    $db->exec('DELETE FROM student_school_placement WHERE period_id IN (' . $in($s['placements'] ?? []) . ')');
+    $db->exec('DELETE FROM academic_class WHERE class_id IN (' . $in($s['classes'] ?? []) . ')');
+    $db->exec('DELETE FROM academic_subject_catalogue WHERE subject_id IN (' . $in(array_filter([$s['subject'] ?? 0, $s['other_subject'] ?? 0])) . ')');
+    $db->exec('DELETE FROM academic_grade WHERE grade_id IN (' . $in(array_values($s['grades'] ?? [])) . ')');
+    foreach (['attendance_record_access' => 'viewer_id', 'student_directory_access' => 'viewer_id', 'account_security_event' => 'account_id',
+        'account_email_challenges' => 'user_id', 'family_message_choice' => 'parent_id', 'parent_account_contact' => 'parent_id',
+        'message_participant' => 'user_id', 'announcement_recipient' => 'user_id', 'document_access' => 'user_id',
+        'student_report_access' => 'user_id'] as $table => $column) {
+        $db->exec("DELETE FROM $table WHERE $column IN ($users)");
+    }
+    $db->exec("DELETE FROM student WHERE studentID IN ($students)");
+    $db->exec("DELETE FROM usertable WHERE userID IN ($users) AND email LIKE 'qa-tp-%@example.test'");
+    if (!empty($s['year']['created'])) {
+        bs2_fixture_drop_year($db, $s['year']);
+    }
+}
 
 if ($command === 'down') {
-    if (!is_file($state)) {
+    if (!is_file($stateFile)) {
         echo "Nothing to remove.\n";
         exit(0);
     }
-    $s = json_decode((string) file_get_contents($state), true, 8, JSON_THROW_ON_ERROR);
-    $sessions = array_map('intval', $s['sessions'] ?? []);
-    if ($sessions !== []) {
-        $in = implode(',', $sessions);
-        $db->exec("DELETE FROM attendance_late_permission WHERE session_id IN ($in)");
-        $db->exec("DELETE FROM attendance_correction WHERE session_id IN ($in)");
-        $db->exec("DELETE FROM attendance_session_mark WHERE session_id IN ($in)");
-        $db->exec("DELETE FROM attendance_session_revision WHERE session_id IN ($in)");
-        $db->exec("DELETE FROM verified_class_roster WHERE session_id IN ($in)");
-        $db->exec("DELETE FROM verified_class_session WHERE session_id IN ($in)");
-    }
-    foreach (array_map('intval', $s['placements'] ?? []) as $placement) {
-        school_query($db, 'DELETE FROM student_school_placement WHERE period_id=?', [$placement]);
-    }
-    if (isset($s['access_floor'])) {
-        school_query($db, 'DELETE FROM student_directory_access WHERE access_id>? AND viewer_id IN (?,?)',
-            [(int) $s['access_floor'], (int) ($s['teacher'] ?? 0), (int) ($s['principal'] ?? 0)]);
-    }
-    if (isset($s['parent'], $s['parent_phone'])) {
-        school_query($db, 'UPDATE usertable SET phone=? WHERE userID=? AND email=?', [(string) $s['parent_phone'], (int) $s['parent'], 'qa-parent@example.test']);
-    }
-    if (!empty($s['preview_teacher'])) {
-        school_query($db, "DELETE FROM usertable WHERE userID=? AND email='qa-preview-teacher@example.test'", [(int) $s['preview_teacher']]);
-    }
-    if (!empty($s['calendar_year'])) {
-        bs2_fixture_drop_year($db, $s['calendar_year']);
-    }
-    unlink($state);
-    echo "Preview data removed.\n";
+    tp_drop($db, json_decode((string) file_get_contents($stateFile), true, 16, JSON_THROW_ON_ERROR));
+    unlink($stateFile);
+    echo "Teacher preview removed.\n";
     exit(0);
 }
 if ($command === 'allow-late') {
-    $s = is_file($state) ? json_decode((string) file_get_contents($state), true, 8, JSON_THROW_ON_ERROR) : [];
+    $s = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true, 16, JSON_THROW_ON_ERROR) : [];
     if (empty($s['late_demo'])) {
-        fwrite(STDERR, "No earlier unfinished lesson in the preview (it needs a day after Wednesday).\n");
+        fwrite(STDERR, "No earlier unfinished lesson in the preview.\n");
         exit(1);
     }
-    $principal = $id('qa-principal@example.test');
-    $school = (int) (school_current_period($db, 'principal', $principal)['school_id'] ?? 0);
-    $grant = principal_allow_late_finalization($db, ['viewer' => ['userID' => $principal], 'db' => $db, 'school' => $school],
+    $principal = (int) school_query($db, 'SELECT userID FROM usertable WHERE email=?', ['qa-principal@example.test'])->fetchColumn();
+    $grant = principal_allow_late_finalization($db, ['viewer' => ['userID' => $principal], 'db' => $db, 'school' => (int) $s['school']],
         (int) $s['late_demo'], 'Network outage during the lesson (preview).');
     echo "Late finalization allowed until {$grant['valid_until']}.\n";
     exit(0);
 }
 if ($command !== 'up') {
-    fwrite(STDERR, "Usage: teacher_preview_dev.php up|down|allow-late\n");
-    exit(2);
+    fwrite(STDERR, "Usage: teacher_preview_dev.php up | down | allow-late\n");
+    exit(1);
 }
-if (is_file($state) || is_file(app_root() . '/storage/dev/principal-preview.json')) {
-    fwrite(STDERR, "Preview data exists already; run the matching down first.\n");
+if (is_file($stateFile)) {
+    fwrite(STDERR, "The teacher preview is already loaded. Run down first.\n");
     exit(1);
 }
 
-$zone = new DateTimeZone('America/New_York');
-$utc = new DateTimeZone('UTC');
-$now = new DateTimeImmutable('now', $zone);
-if ((int) $now->format('G') < 4 || (int) $now->format('G') >= 19) {
-    fwrite(STDERR, "Run between 04:00 and 19:00 New York time, so every lesson stays on its school day.\n");
-    exit(1);
-}
-$principal = $id('qa-principal@example.test');
-$other = $id('teacher1@example.test');
-$qaStudent = $id('qa-student@example.test');
-$parent = $id('qa-parent@example.test');
-$assignment = school_current_period($db, 'principal', $principal);
-$qaPlacement = school_current_period($db, 'student', $qaStudent);
-if (!$principal || !$other || !$assignment || !$qaPlacement || (int) $assignment['school_id'] !== (int) $qaPlacement['school_id']) {
-    fwrite(STDERR, "The QA identities must be provisioned and share a verified school.\n");
-    exit(1);
-}
-$school = (int) $assignment['school_id'];
-$students = array_map('intval', $db->query("SELECT u.userID FROM usertable u JOIN student s ON s.studentID=u.userID
-    WHERE u.categoryID=5 AND u.email LIKE '%@example.test' AND u.email<>'qa-student@example.test'
-      AND NOT EXISTS (SELECT 1 FROM student_school_placement p WHERE p.current_subject_id=u.userID)
-      AND NOT EXISTS (SELECT 1 FROM school_authority_reconciliation c WHERE c.open_subject_id=u.userID)
-    ORDER BY u.userID LIMIT 60")->fetchAll(PDO::FETCH_COLUMN));
-if (count($students) < 60) {
-    fwrite(STDERR, "60 synthetic students without a placement are needed.\n");
-    exit(1);
-}
-
-if ($id('qa-preview-teacher@example.test')) {
-    fwrite(STDERR, "The preview teacher exists already; remove it first.\n");
-    exit(1);
-}
-$password = bin2hex(random_bytes(12));
-school_query($db, "INSERT INTO usertable(email,password,categoryID,firstName,surName,phone,gender,title,email_verified,schoolID)
-    VALUES ('qa-preview-teacher@example.test',?,3,'Alex','Rivera','555-0134','0','',1,?)", [hash_password($password), $school]);
-$teacher = (int) $db->lastInsertId();
-$record = ['teacher' => $teacher, 'preview_teacher' => $teacher, 'email' => 'qa-preview-teacher@example.test', 'password' => $password,
-    'principal' => $principal, 'sessions' => [], 'placements' => [],
-    'access_floor' => (int) $db->query('SELECT COALESCE(MAX(access_id),0) FROM student_directory_access')->fetchColumn()];
-$save = static function () use (&$record, $state): void {
-    file_put_contents($state, json_encode($record, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
-    @chmod($state, 0600);
+$tag = 'tp-' . bin2hex(random_bytes(3));
+$s = ['tag' => $tag, 'teacher' => 0, 'students' => [], 'parents' => [], 'requests' => [], 'placements' => [], 'enrollments' => [],
+    'classes' => [], 'grades' => [], 'sessions' => [], 'works' => [], 'memberships' => [], 'slots' => [], 'assignments' => [],
+    'periods' => [], 'rooms' => [], 'conversations' => [], 'year' => null];
+$save = static function () use (&$s, $stateFile): void {
+    if (!is_dir(dirname($stateFile))) {
+        mkdir(dirname($stateFile), 0700, true);
+    }
+    file_put_contents($stateFile, json_encode($s, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    @chmod($stateFile, 0600);
 };
-$save();
-// Final attendance needs a confirmed school day (calendar policy): a synthetic year that covers this week.
-$record['calendar_year'] = bs2_fixture_current_year($db, $school, 'teacher-preview-' . bin2hex(random_bytes(3)), (new DateTimeImmutable('now', new DateTimeZone('America/New_York')))->format('Y-m-d'));
-$save();
 
-// Monday to Friday of this week; the times of day are shifted so that Period 2 runs now.
-$monday = $now->modify('-' . ((int) $now->format('N') - 1) . ' days')->setTime(0, 0);
-$base = $now->setTime((int) $now->format('G'), intdiv((int) $now->format('i'), 5) * 5);
-$slots = ['Period 1' => [-105, 60], 'Period 2' => [-25, 60], 'Period 3' => [50, 60], 'Period 4' => [150, 60]];
-$from = $monday->modify('-7 days')->setTimezone($utc)->format('Y-m-d H:i:s');
-foreach ($students as $student) {
-    school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
-        confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason) VALUES (?,?,?,?,?,'qa-preview-teacher','enrollment_record','qa-preview-teacher','initial')",
-        [$student, $school, $from, $from, $principal]);
-    $record['placements'][] = (int) $db->lastInsertId();
-}
-$save();
-$placementOf = array_combine($students, $record['placements']);
-$qaFrom = new DateTimeImmutable((string) school_query($db, 'SELECT effective_from FROM student_school_placement WHERE period_id=?', [$qaPlacement['period_id']])->fetchColumn(), $utc);
+try {
+    $principal = (int) school_query($db, 'SELECT userID FROM usertable WHERE email=? AND categoryID=2', ['qa-principal@example.test'])->fetchColumn();
+    $assignment = $principal ? school_current_period($db, 'principal', $principal) : null;
+    if (!$assignment) {
+        throw new RuntimeException('The QA Principal needs a verified school.');
+    }
+    $school = (int) $assignment['school_id'];
+    $s['school'] = $school;
+    $admin = (int) school_query($db, 'SELECT administrator_id FROM active_verified_school_grant WHERE school_id=? ORDER BY grant_id LIMIT 1', [$school])->fetchColumn();
+    if (!$admin) {
+        throw new RuntimeException('The QA school needs a verified Administrator (teacher membership).');
+    }
+    $zone = timetable_zone();
+    $utc = new DateTimeZone('UTC');
+    $now = new DateTimeImmutable('now', $zone);
+    $today = $now->format('Y-m-d');
+    $year = bs2_fixture_current_year($db, $school, $tag, $today);
+    if ($year === null) {
+        throw new RuntimeException('No current school year covers today at the QA school.');
+    }
+    $s['year'] = $year;
+    $save();
 
-$classes = ['7A' => array_slice($students, 0, 26), '7B' => array_slice($students, 26, 27), '8A' => array_slice($students, 35, 25)];
-$week = [1 => ['Period 1' => '7A', 'Period 2' => '7B', 'Period 4' => '8A'], 2 => ['Period 2' => '8A', 'Period 4' => '7A'],
-    3 => ['Period 1' => '7A', 'Period 2' => '7B', 'Period 4' => '8A'], 4 => ['Period 1' => '7A', 'Period 2' => '7B', 'Period 3' => '8A'],
-    5 => ['Period 1' => '7A', 'Period 2' => '7B', 'Period 3' => '8A']];
-$lessons = [];
-foreach ($week as $dayNumber => $plan) {
-    $day = $monday->modify('+' . ($dayNumber - 1) . ' days');
-    foreach ($plan as $slot => $class) {
-        [$offset, $length] = $slots[$slot];
-        $start = $day->setTime((int) $base->format('G'), (int) $base->format('i'))->modify("$offset minutes")->setTimezone($utc);
-        $end = $start->modify("+$length minutes");
-        $roster = array_map(static fn(int $s): array => ['student_id' => $s, 'placement_period_id' => $placementOf[$s], 'enrollment_ref' => 'qa-preview-teacher'], $classes[$class]);
-        if ($class === '7B' && $start >= $qaFrom) {
-            $roster[] = ['student_id' => $qaStudent, 'placement_period_id' => (int) $qaPlacement['period_id'], 'enrollment_ref' => 'qa-preview-teacher'];
+    // The day's periods, shifted so that Period 2 runs now (frames: 9:50, Period 2 9:15–10:15). Minutes from now.
+    $base = (int) $now->format('G') * 60 + intdiv((int) $now->format('i'), 5) * 5;
+    $layout = [['Period 1', -110, 60], ['Period 2', -35, 60], ['Period 3', 40, 60], ['Period 4', 145, 60], ['Period 5', 220, 60]];
+    if ($base - 110 < 5) {
+        throw new RuntimeException('Run after 02:00 school time, so every lesson stays on its school day.');
+    }
+    if ($base + 280 > 23 * 60 + 55) {
+        // Evening: shorten Periods 3 to 5 so that the day ends by 23:55.
+        $room = 23 * 60 + 55 - ($base + 25);
+        $length = max(10, min(60, intdiv($room - 15, 3)));
+        foreach ([2, 3, 4] as $k => $p) {
+            $layout[$p] = [$layout[$p][0], 25 + 5 + $k * ($length + 5), $length];
         }
-        try {
-            $session = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $teacher, 'class_ref' => $class,
-                'subject_ref' => 'qa-science', 'lesson_label' => 'Science', 'period_label' => $slot, 'timezone' => 'America/New_York',
-                'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
-                'calendar_ref' => 'qa-fake-calendar', 'timetable_ref' => 'qa-preview-teacher', 'assignment_ref' => 'qa-attested-assignment', 'roster' => $roster]);
-        } catch (SchoolStateConflict) {
-            echo "Skipped $slot on day $dayNumber: it overlaps an existing reviewed lesson.\n";
-            continue;
+    }
+    $clock = static fn(int $minutes): string => sprintf('%02d:%02d:00', intdiv($minutes, 60), $minutes % 60);
+
+    $user = static function (string $email, int $role, string $first, string $last, string $password, string $phone = '') use ($db, $school): int {
+        if (school_query($db, 'SELECT 1 FROM usertable WHERE email=?', [$email])->fetchColumn()) {
+            throw new RuntimeException('A preview email is already in use.');
         }
-        $record['sessions'][] = $session;
+        school_query($db, "INSERT INTO usertable(email,password,email_verified,categoryID,firstName,surName,middleName,phone,gender,title,schoolID)
+            VALUES (?,?,1,?,?,?,'',?,'','',?)", [$email, hash_password($password), $role, $first, $last, $phone, $school]);
+        return (int) $db->lastInsertId();
+    };
+    $s['password'] = bin2hex(random_bytes(12));
+    $s['email'] = 'qa-tp-teacher-' . $tag . '@example.test';
+    $s['teacher'] = $teacher = $user($s['email'], ROLE_TEACHER, 'Alex', 'Rivera', $s['password'], '555-0134');
+    $s['other_teacher'] = $user('qa-tp-teacher-haddad-' . $tag . '@example.test', ROLE_TEACHER, 'Noor', 'Haddad', bin2hex(random_bytes(12)));
+    $save();
+
+    // History: from the Monday of last week; placements, enrollments and memberships begin a week earlier.
+    $thisMonday = (new DateTimeImmutable($today, $zone))->modify('monday this week');
+    $lastMonday = $thisMonday->modify('-7 days');
+    $since = $lastMonday->modify('-7 days')->format('Y-m-d');
+    $yearBegins = (string) school_query($db, 'SELECT begins FROM academic_year WHERE year_id=?', [$year['year_id']])->fetchColumn();
+    $since = max($since, $yearBegins);
+    foreach ([$teacher, $s['other_teacher']] as $t) {
+        $s['memberships'][] = confirm_teacher_school_membership($db, $admin, $school, $t, $since, null, 'qa-tp-staff:' . $tag);
         $save();
-        $lessons[$dayNumber][$slot] = ['id' => $session, 'roster' => array_column($roster, 'student_id'), 'started' => $start <= new DateTimeImmutable('now', $utc)];
     }
-}
-// Another teacher's lesson today, for the denied state.
-$today = (int) $now->format('N');
-$start = $now->setTime((int) $base->format('G'), (int) $base->format('i'))->modify('-25 minutes')->setTimezone($utc);
-$record['sessions'][] = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $other, 'class_ref' => '7C',
-    'subject_ref' => 'qa-history', 'lesson_label' => 'History', 'period_label' => 'Period 2', 'timezone' => 'America/New_York',
-    'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $start->modify('+60 minutes')->format('Y-m-d\TH:i:s\Z'),
-    'calendar_ref' => 'qa-fake-calendar', 'timetable_ref' => 'qa-preview-teacher', 'assignment_ref' => 'qa-attested-assignment',
-    'roster' => array_map(static fn(int $s): array => ['student_id' => $s, 'placement_period_id' => $placementOf[$s], 'enrollment_ref' => 'qa-preview-teacher'], array_slice($students, 0, 6))]);
-$save();
 
-// Marks: a fixed pattern, so every screen shows Present, Late and Absent.
-$mark = static fn(int $i, int $salt): string => ($i * 7 + $salt) % 23 === 0 ? 'absent' : (($i * 5 + $salt) % 19 === 0 ? 'late' : 'present');
-$write = static function (int $session, string $kind, array $roster, int $salt, int $unmarked = 0) use ($db, $teacher, $mark): void {
-    school_transaction($db, [$teacher], static function () use ($db, $teacher, $session, $kind, $roster, $salt, $unmarked, $mark): void {
-        $lesson = verified_attendance_session($db, $session, $teacher, ROLE_TEACHER);
-        $marks = [];
-        foreach (array_values($roster) as $i => $student) {
-            $marks[$student] = $i >= count($roster) - $unmarked ? null : $mark($i, $salt);
+    // Grades 7 and 8, Science, and the four classes.
+    $order = (int) school_query($db, 'SELECT COALESCE(MAX(display_order),0)+1 FROM academic_grade WHERE organization_id=?', [$year['org']])->fetchColumn();
+    foreach (['7', '8'] as $k => $g) {
+        school_query($db, 'INSERT INTO academic_grade(organization_id,grade_name,display_order) VALUES (?,?,?)', [$year['org'], substr('QA Grade ' . $g . ' ' . $tag, 0, 40), $order + $k]);
+        $s['grades'][$g] = (int) $db->lastInsertId();
+    }
+    $code = strtoupper(substr($tag, -4));
+    school_query($db, 'INSERT INTO academic_subject_catalogue(school_id,grade_id,subject_name,subject_code,credits,catalogue_grade_id) VALUES (?,NULL,?,?,1,?)',
+        [$school, 'Science', 'TS' . $code, $s['grades']['7']]);
+    $s['subject'] = $subject = (int) $db->lastInsertId();
+    school_query($db, 'INSERT INTO academic_subject_catalogue(school_id,grade_id,subject_name,subject_code,credits,catalogue_grade_id) VALUES (?,NULL,?,?,1,?)',
+        [$school, 'History', 'TH' . $code, $s['grades']['8']]);
+    $s['other_subject'] = (int) $db->lastInsertId();
+    $save();
+    $sizes = ['7A' => 27, '7B' => 28, '8A' => 28, '8C' => 29];
+    $classOf = [];
+    $nameOf = [];
+    foreach ($sizes as $wanted => $size) {
+        $name = null;
+        foreach (array_merge([$wanted], array_map(static fn(string $l): string => $wanted[0] . $l, range('E', 'Z'))) as $candidate) {
+            if (!school_query($db, 'SELECT 1 FROM academic_class WHERE school_id=? AND year_id=? AND class_name=?', [$school, $year['year_id'], $candidate])->fetchColumn()) {
+                $name = $candidate;
+                break;
+            }
         }
-        write_attendance_revision($db, $lesson, $teacher, ROLE_TEACHER, $kind, $lesson['revision'], $marks, null);
-    });
-};
-foreach ($lessons as $dayNumber => $plan) {
-    foreach ($plan as $slot => $l) {
-        if (!$l['started'] || $dayNumber > $today) {
+        if ($name === null) {
+            throw new RuntimeException('No free class name for ' . $wanted . '.');
+        }
+        school_query($db, 'INSERT INTO academic_class(school_id,year_id,grade_id,class_name) VALUES (?,?,?,?)', [$school, $year['year_id'], $s['grades'][$wanted[0]], $name]);
+        $classOf[$wanted] = (int) $db->lastInsertId();
+        $nameOf[$wanted] = $name;
+        $s['classes'][] = $classOf[$wanted];
+    }
+    $save();
+
+    // Students: fictional names; Avery Quinn in 7B and Jordan Vale in 8A, as in the frames.
+    $firsts = ['Ada', 'Bram', 'Cleo', 'Dev', 'Elin', 'Femi', 'Gus', 'Hana', 'Ivo', 'Jun', 'Kira', 'Leo', 'Mina', 'Nico', 'Omar', 'Pia',
+        'Rafe', 'Sana', 'Tomas', 'Uma', 'Vik', 'Wren', 'Yara', 'Zed', 'Ari', 'Bea', 'Cal', 'Dara'];
+    $lasts = ['Abbot', 'Brook', 'Castell', 'Dorran', 'Ellery', 'Fenwick', 'Garnet', 'Holloway', 'Ingram', 'Jessop', 'Kestrel', 'Lorne',
+        'Marlow', 'Northey', 'Orchard', 'Pellow', 'Quarry', 'Rowan', 'Selby', 'Thorne', 'Upton', 'Varley', 'Whitlow', 'Yelland'];
+    $legacy = school_query($db, "SELECT s.classID,s.gradeID,s.schoolyear FROM student s JOIN usertable u ON u.userID=s.studentID
+        WHERE u.email LIKE '%@example.test' ORDER BY s.studentID LIMIT 1", [])->fetch(PDO::FETCH_ASSOC);
+    if (!$legacy) {
+        throw new RuntimeException('No fictional student row to copy legacy class fields from.');
+    }
+    $sinceAt = (new DateTimeImmutable($since . ' 00:00:00', $utc))->format('Y-m-d H:i:s.u');
+    $reviewed = (new DateTimeImmutable('now', $utc))->modify('-1 second')->format('Y-m-d H:i:s.u');
+    $roster = [];
+    $placementOf = [];
+    $who = [];
+    $named = ['7B' => [3 => ['Avery', 'Quinn']], '8A' => [5 => ['Jordan', 'Vale']]];
+    $n = 0;
+    foreach ($sizes as $class => $size) {
+        for ($i = 0; $i < $size; $i++, $n++) {
+            [$first, $last] = $named[$class][$i] ?? [$firsts[$n % count($firsts)], $lasts[($n * 5 + intdiv($n, count($firsts))) % count($lasts)]];
+            $email = 'qa-tp-student-' . $n . '-' . $tag . '@example.test';
+            $id = $user($email, ROLE_STUDENT, $first, $last, bin2hex(random_bytes(12)));
+            $s['students'][] = $id;
+            school_query($db, "INSERT INTO student(studentID,email,address,classID,gradeID,schoolyear) VALUES (?,?,'',?,?,?)",
+                [$id, $email, $legacy['classID'], $legacy['gradeID'], $legacy['schoolyear']]);
+            school_query($db, "INSERT INTO student_school_placement(student_id,school_id,effective_from,confirmed_at,confirmed_by,
+                confirmation_scope_ref,evidence_kind,evidence_ref,confirmation_reason) VALUES (?,?,?,?,?,?,'enrollment_record',?,'initial')",
+                [$id, $school, $sinceAt, $sinceAt, $principal, 'qa-scope:' . $tag, 'qa-placement:' . $tag]);
+            $placementOf[$id] = (int) $db->lastInsertId();
+            $s['placements'][] = $placementOf[$id];
+            school_query($db, 'INSERT INTO verified_class_enrollment(class_id,placement_period_id,begins_on,reviewed_by,reviewed_at,evidence_ref) VALUES (?,?,?,?,?,?)',
+                [$classOf[$class], $placementOf[$id], $since, $principal, $reviewed, 'qa-enrol:' . $tag]);
+            $s['enrollments'][] = (int) $db->lastInsertId();
+            $roster[$class][] = $id;
+            $who[$first . ' ' . $last] = $id;
+        }
+        $save();
+    }
+
+    // Families: one fictional parent per student, linked and approved by the Principal, except two students of 7B
+    // (the "No SMS" sign). Sam Quinn and Jo Vale write to the teacher below.
+    $noSms = [$roster['7B'][10], $roster['7B'][21]];
+    $parentOf = [];
+    foreach ($s['students'] as $k => $student) {
+        if (in_array($student, $noSms, true)) {
             continue;
         }
-        if ($dayNumber === $today && $slot === 'Period 2') {
-            $write($l['id'], 'draft', $l['roster'], $dayNumber, 3);            // running now: a draft, 3 without a mark
-        } elseif ($dayNumber === 3 && $slot === 'Period 4') {
-            $write($l['id'], 'draft', $l['roster'], $dayNumber, 2);            // an earlier day left unfinished
-            if ($today > 3) {
-                $record['late_demo'] = $l['id'];
-                $save();
+        $last = (string) school_query($db, 'SELECT surName FROM usertable WHERE userID=?', [$student])->fetchColumn();
+        $first = match ($student) { $who['Avery Quinn'] => 'Sam', $who['Jordan Vale'] => 'Jo', default => $firsts[($k * 3 + 11) % count($firsts)] };
+        $parent = $user('qa-tp-parent-' . $k . '-' . $tag . '@example.test', ROLE_PARENT, $first, $last, bin2hex(random_bytes(12)), sprintf('555-01%02d', $k % 100));
+        $s['parents'][] = $parent;
+        $parentOf[$student] = $parent;
+        school_query($db, "INSERT INTO parent_link_requests(parentID,studentID,relationship) VALUES (?,?,'Parent')", [$parent, $student]);
+        $request = (int) $db->lastInsertId();
+        $s['requests'][] = $request;
+        $save();
+        school_review($db, $principal, $request, 'approved', 'school_record', 'qa-tp:' . $tag);
+    }
+
+    // Timetable: own bell schedule (cancelled, never in force), own rooms, one assignment per class.
+    school_query($db, 'INSERT INTO bell_schedule(organization_id,school_id,year_id,schedule_name,effective_from,approval_ref,reason,created_by,created_at,cancelled_by,cancelled_at)
+        VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6),?,UTC_TIMESTAMP(6))', [$year['org'], $school, $year['year_id'], substr('Teacher preview ' . $tag, 0, 60),
+        $yearBegins, 'qa-tp:' . $tag, 'Fictional teacher preview. Never in force.', $principal, $principal]);
+    $s['bell'] = (int) $db->lastInsertId();
+    $periodIds = [];
+    foreach ($layout as [$label, $offset, $length]) {
+        school_query($db, "INSERT INTO school_period(schedule_id,school_id,year_id,period_label,period_kind,starts_time,ends_time,weekdays,confirmed_by,confirmed_at,evidence_ref)
+            VALUES (?,?,?,?,'lesson',?,?,31,?,UTC_TIMESTAMP(6),?)", [$s['bell'], $school, $year['year_id'], $label, $clock($base + $offset), $clock($base + $offset + $length), $principal, 'qa-tp:' . $tag]);
+        $periodIds[$label] = (int) $db->lastInsertId();
+        $s['periods'][] = $periodIds[$label];
+    }
+    $rooms = [];
+    foreach (['Room 117', 'Lab 3'] as $roomName) {
+        if (school_query($db, 'SELECT 1 FROM school_room WHERE school_id=? AND room_name=?', [$school, $roomName])->fetchColumn()) {
+            $rooms[$roomName] = null;
+            continue;
+        }
+        school_query($db, 'INSERT INTO school_room(school_id,room_name,places,confirmation_ref,confirmed_by,confirmed_at) VALUES (?,?,30,?,?,UTC_TIMESTAMP(6))',
+            [$school, $roomName, 'qa-tp-room:' . $tag, $principal]);
+        $rooms[$roomName] = (int) $db->lastInsertId();
+        $s['rooms'][] = $rooms[$roomName];
+    }
+    $roomOf = ['7A' => 'Room 117', '7B' => 'Room 117', '8A' => 'Lab 3', '8C' => 'Room 117'];
+    $assignmentOf = [];
+    foreach ($classOf as $class => $classId) {
+        school_query($db, 'INSERT INTO teacher_assignment(school_id,teacher_id,subject_id,class_id,first_day,assigned_by,assigned_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))',
+            [$school, $teacher, $subject, $classId, $since, $principal]);
+        $assignmentOf[$class] = (int) $db->lastInsertId();
+        $s['assignments'][] = $assignmentOf[$class];
+    }
+    // The week: today follows the frame (Periods 1 to 3, then two free periods); the other days vary.
+    $todayN = min(5, (int) $now->format('N'));
+    $plans = [1 => ['7A', '7B', '8A', null, '8C'], 2 => ['8C', '7A', '7B', '8A', null], 3 => ['7A', '7B', '8A', null, '8C'],
+        4 => ['8C', null, '7A', '7B', '8A'], 5 => ['7A', '7B', '8A', '8C', null]];
+    $plans[$todayN] = ['7A', '7B', '8A', null, null];
+    $slotOf = [];
+    foreach ($plans as $weekday => $plan) {
+        foreach ($layout as $p => [$label]) {
+            if ($plan[$p] === null) {
+                continue;
             }
-        } else {
-            $write($l['id'], 'finalized', $l['roster'], $dayNumber + strlen($slot));
+            school_query($db, 'INSERT INTO timetable_slot(school_id,year_id,assignment_id,weekday,period_id,room_id,first_day,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))',
+                [$school, $year['year_id'], $assignmentOf[$plan[$p]], $weekday, $periodIds[$label], $rooms[$roomOf[$plan[$p]]], $since, $principal]);
+            $slotOf[$weekday][$p] = (int) $db->lastInsertId();
+            $s['slots'][] = $slotOf[$weekday][$p];
         }
     }
+    $save();
+
+    // Lessons: last week and this week, Monday to Friday, plus today on a weekend.
+    $days = [];
+    for ($d = $lastMonday; $d <= $thisMonday->modify('+4 days'); $d = $d->modify('+1 day')) {
+        if ((int) $d->format('N') <= 5) {
+            $days[] = $d->format('Y-m-d');
+        }
+    }
+    if (!in_array($today, $days, true)) {
+        $days[] = $today;
+    }
+    $previousDay = max(array_filter($days, static fn(string $d): bool => $d < $today));
+    $nowUtc = new DateTimeImmutable('now', $utc);
+    $lessons = [];
+    foreach ($days as $day) {
+        $weekday = $day === $today ? $todayN : min(5, (int) (new DateTimeImmutable($day))->format('N'));
+        foreach ($layout as $p => [$label, $offset, $length]) {
+            $class = $plans[$weekday][$p];
+            if ($class === null) {
+                continue;
+            }
+            $start = (new DateTimeImmutable($day . ' ' . $clock($base + $offset), $zone))->setTimezone($utc);
+            $end = $start->modify('+' . $length . ' minutes');
+            try {
+                $session = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $teacher,
+                    'class_ref' => 'academic-class:' . $classOf[$class], 'subject_ref' => 'academic-subject:' . $subject,
+                    'lesson_label' => 'Science', 'period_label' => $label, 'timezone' => $zone->getName(),
+                    'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $end->format('Y-m-d\TH:i:s\Z'),
+                    'calendar_ref' => 'qa-tp:' . $tag, 'timetable_ref' => 'timetable-slot:' . $slotOf[$weekday][$p],
+                    'assignment_ref' => 'teacher-assignment:' . $assignmentOf[$class],
+                    'roster' => array_map(static fn(int $id): array => ['student_id' => $id, 'placement_period_id' => $placementOf[$id], 'enrollment_ref' => 'qa-enrol:' . $tag], $roster[$class])]);
+            } catch (SchoolStateConflict) {
+                echo "Skipped $label on $day: it overlaps an existing reviewed lesson.\n";
+                continue;
+            }
+            $s['sessions'][] = $session;
+            $lessons[] = ['id' => $session, 'day' => $day, 'label' => $label, 'class' => $class, 'end' => $end, 'start' => $start];
+        }
+        $save();
+    }
+    // Another teacher's lesson running now, for the "not your lesson" state (8C, History).
+    $start = (new DateTimeImmutable($today . ' ' . $clock($base - 35), $zone))->setTimezone($utc);
+    $s['sessions'][] = intake_verified_session($db, $principal, ['school_id' => $school, 'teacher_id' => $s['other_teacher'],
+        'class_ref' => 'academic-class:' . $classOf['8C'], 'subject_ref' => 'academic-subject:' . $s['other_subject'],
+        'lesson_label' => 'History', 'period_label' => 'Period 2', 'timezone' => $zone->getName(),
+        'starts_at' => $start->format('Y-m-d\TH:i:s\Z'), 'ends_at' => $start->modify('+60 minutes')->format('Y-m-d\TH:i:s\Z'),
+        'calendar_ref' => 'qa-tp:' . $tag, 'timetable_ref' => 'qa-tp:' . $tag, 'assignment_ref' => 'qa-tp:' . $tag,
+        'roster' => array_map(static fn(int $id): array => ['student_id' => $id, 'placement_period_id' => $placementOf[$id], 'enrollment_ref' => 'qa-enrol:' . $tag], $roster['8C'])]);
+    $save();
+
+    // Attendance of lessons that have ended, written directly (no absence text is queued): a fixed spread of
+    // about 3% absent and 4% late. The last lesson of the previous school day stays an unfinished draft.
+    $pastLessons = array_values(array_filter($lessons, static fn(array $l): bool => $l['day'] === $previousDay));
+    $lateDemo = $pastLessons === [] ? null : end($pastLessons)['id'];
+    foreach ($lessons as $l) {
+        if ($l['end'] >= $nowUtc) {
+            continue;
+        }
+        $draft = $l['id'] === $lateDemo;
+        school_query($db, 'INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,changed_at) VALUES (?,1,?,?,?)',
+            [$l['id'], $teacher, $draft ? 'draft' : 'finalized', $l['end']->modify('-5 minutes')->format('Y-m-d H:i:s.u')]);
+        $revision = (int) $db->lastInsertId();
+        foreach ($roster[$l['class']] as $i => $student) {
+            if ($draft && $i >= count($roster[$l['class']]) - 2) {
+                continue;
+            }
+            $roll = crc32($tag . $l['day'] . $l['label'] . $student) % 100;
+            school_query($db, 'INSERT INTO attendance_session_mark(session_id,revision_id,student_id,mark) VALUES (?,?,?,?)',
+                [$l['id'], $revision, $student, $roll < 3 ? 'absent' : ($roll < 7 ? 'late' : 'present')]);
+        }
+    }
+    if ($lateDemo !== null) {
+        $s['late_demo'] = $lateDemo;
+    }
+    $save();
+    // One waiting correction request: the first finalized lesson of this week, first student.
+    foreach ($lessons as $l) {
+        if ($l['day'] >= $thisMonday->format('Y-m-d') && $l['end'] < $nowUtc && $l['id'] !== $lateDemo) {
+            $student = $roster[$l['class']][0];
+            $mark = school_query($db, 'SELECT mark FROM attendance_session_mark WHERE session_id=? AND student_id=?', [$l['id'], $student])->fetchColumn();
+            teacher_request_correction($db, $teacher, $l['id'], $student, $mark === 'late' ? 'present' : 'late', 'Arrived at 9:20 with a note from the front office.');
+            break;
+        }
+    }
+
+    // Work in the teacher's classes. Homework 2 and Quiz 3 each miss two scores (T-01 "Grades to finish").
+    $at = static fn(string $day): string => (new DateTimeImmutable($day . ' 15:00:00', $zone))->setTimezone($utc)->format('Y-m-d H:i:s.u');
+    $day = static fn(int $offset): string => (new DateTimeImmutable($today))->modify(($offset >= 0 ? '+' : '') . $offset . ' days')->format('Y-m-d');
+    $work = [
+        // class, title, type, due, max, missing scores (null: open, no scores), state
+        ['7B', 'Homework 2', 'homework', $day(-3), 20, 2, 'draft'],
+        ['8C', 'Quiz 3', 'quiz', $day(-4), 25, 2, 'draft'],
+        ['7A', 'Homework 2', 'homework', $day(-3), 20, 0, 'draft'],
+        ['8A', 'Lab report 1', 'project', $day(-10), 50, 0, 'published'],
+        ['7B', 'Quiz 2', 'quiz', $day(-11), 25, 0, 'published'],
+        ['7A', 'Homework 3', 'homework', $day(4), 20, null, 'draft'],
+        ['8C', 'Lab report 1', 'project', $day(6), 50, null, 'draft'],
+    ];
+    foreach ($work as [$class, $title, $type, $due, $max, $missing, $state]) {
+        $created = min($at($day(-14)), $nowUtc->format('Y-m-d H:i:s.u'));
+        if ($state === 'published') {
+            school_query($db, "INSERT INTO grade_work(school_id,year_id,term_id,class_id,subject_id,title,work_type,due_day,max_points,instructions,
+                created_by,created_at,review_state,submitted_by,submitted_at,approved_by,approved_at,published_by,published_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'approved',?,?,?,?,?,?)",
+                [$school, $year['year_id'], $year['term_id'], $classOf[$class], $subject, $title, $type, $due, $max, 'Fictional preview work.',
+                    $teacher, $created, $teacher, $at($due), $principal, $at($due), $principal, $at($due)]);
+        } else {
+            school_query($db, "INSERT INTO grade_work(school_id,year_id,term_id,class_id,subject_id,title,work_type,due_day,max_points,instructions,created_by,created_at,review_state)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'draft')",
+                [$school, $year['year_id'], $year['term_id'], $classOf[$class], $subject, $title, $type, $due, $max, 'Fictional preview work.', $teacher, $created]);
+        }
+        $id = (int) $db->lastInsertId();
+        $s['works'][] = $id;
+        $save();
+        if ($missing === null) {
+            continue;
+        }
+        school_query($db, "INSERT INTO grade_score_revision(work_id,revision_no,change_kind,changed_by,changed_at) VALUES (?,1,'draft',?,?)",
+            [$id, $teacher, min($at($due), $nowUtc->format('Y-m-d H:i:s.u'))]);
+        $revision = (int) $db->lastInsertId();
+        foreach ($roster[$class] as $i => $student) {
+            $points = $i >= count($roster[$class]) - $missing ? null : round($max * (0.55 + (crc32($tag . $title . $student) % 45) / 100), 1);
+            school_query($db, 'INSERT INTO grade_score(revision_id,work_id,student_id,points) VALUES (?,?,?,?)', [$revision, $id, $student, $points]);
+        }
+    }
+
+    // Two families write to the teacher (as in the frame), through the communications service as parents.
+    $messages = [[$who['Avery Quinn'], 'question', 'Can Avery hand in the science project on Monday instead?', 8],
+        [$who['Jordan Vale'], 'correction', 'Jordan was in school on Thursday. The message says absent.', 95]];
+    foreach ($messages as [$student, $topic, $body, $ago]) {
+        $conversation = comm_start($db, $parentOf[$student], ROLE_PARENT, $student, $topic, $body, $teacher);
+        $s['conversations'][] = $conversation;
+        $sent = $nowUtc->modify('-' . $ago . ' minutes')->format('Y-m-d H:i:s.u');
+        school_query($db, 'UPDATE message_item SET sent_at=? WHERE conversation_id=?', [$sent, $conversation]);
+        school_query($db, 'UPDATE message_conversation SET started_at=?, last_item_at=? WHERE conversation_id=?', [$sent, $sent, $conversation]);
+        $save();
+    }
+    $queued = (int) school_query($db, 'SELECT COUNT(*) FROM notify_outbox WHERE recipient_id IN (' . implode(',', array_merge($s['parents'], [$teacher])) . ')', [])->fetchColumn();
+    echo 'Teacher preview added: ' . count($s['students']) . ' students in classes ' . implode(', ', $nameOf) . ', ' . count($s['sessions'])
+        . ' lessons, ' . count($s['works']) . ' pieces of work, ' . count($s['conversations']) . " messages; texts queued: $queued.\n";
+    echo "Sign in as {$s['email']} (password in storage/dev/teacher-preview.json).\n";
+} catch (Throwable $error) {
+    fwrite(STDERR, 'Preview not added (' . get_class($error) . '): ' . $error->getMessage() . ' at line ' . $error->getLine() . "\nRemoving what was added.\n");
+    tp_drop($db, $s);
+    if (is_file($stateFile)) {
+        unlink($stateFile);
+    }
+    exit(1);
 }
-// Requests: one waiting request from the teacher, one direct correction by the principal.
-$first = $lessons[1]['Period 2'] ?? null;
-if ($first !== null) {
-    teacher_request_correction($db, $teacher, $first['id'], $first['roster'][0], 'late', 'Arrived at 9:20 with a note from the front office.');
-}
-$todayFirst = $lessons[$today]['Period 1'] ?? null;
-if ($todayFirst !== null && $todayFirst['started']) {
-    $lesson = school_transaction($db, [$principal], static fn(): array => verified_attendance_session($db, $todayFirst['id'], $principal, ROLE_PRINCIPAL));
-    $student = $todayFirst['roster'][1];
-    $current = array_column($lesson['roster'], 'mark', 'student_id')[$student];
-    principal_correct_mark($db, ['viewer' => ['userID' => $principal], 'school' => $school], $todayFirst['id'], $student,
-        $current === 'absent' ? 'present' : 'absent', 'Office sign-in sheet checked.', $lesson['revision']);
-}
-// One reachable family: the QA parent gets a fictional phone number; "down" restores the old one.
-$record['parent'] = $parent;
-$record['parent_phone'] = (string) school_query($db, 'SELECT phone FROM usertable WHERE userID=?', [$parent])->fetchColumn();
-$save();
-school_query($db, 'UPDATE usertable SET phone=? WHERE userID=?', ['555-0142', $parent]);
-echo 'Preview data added: ' . count($record['sessions']) . ' lessons, ' . count($record['placements']) . " placements.\n";

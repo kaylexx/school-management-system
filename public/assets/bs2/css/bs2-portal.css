@@ -385,6 +385,7 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 .ui-lesson__when small, .ui-lesson__what small { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
 .ui-lesson--now .ui-lesson__link { background: var(--bs2-surface-selected); border-color: var(--bs2-border-selected); }
 .ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-nested); }
+.ui-lesson__free { font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
 .ui-lesson__now { display: inline-flex; align-items: center; gap: 4px; font: var(--bs2-type-caption-default); color: var(--bs2-text-primary); }
 
 /* T-07 week: one real table with day and period headers */
@@ -606,9 +607,10 @@ a.ui-lesson__link:focus-visible { outline: var(--bs2-focus-ring); outline-offset
 }
 .ui-card .ui-muted { margin: 0 0 var(--bs2-space-stack-s); font: var(--bs2-type-body-supporting); color: var(--bs2-text-secondary); }
 @media (max-width: 767.98px) {
-  .ui-grid--4.ui-family-week { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bs2-space-inline-s); }
-  .ui-family-week .ui-metric__icon { display: none; }
-  .ui-family-week .ui-metric__label { padding-right: 0; }
+  /* F-01 and T-01 (frame 119:18238) at 390: the four numbers in two columns, without icons. */
+  .ui-grid--4:is(.ui-family-week, .ui-teacher-today) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bs2-space-inline-s); }
+  :is(.ui-family-week, .ui-teacher-today) .ui-metric__icon { display: none; }
+  :is(.ui-family-week, .ui-teacher-today) .ui-metric__label { padding-right: 0; }
 }
 
 /* F-02 Parent Attendance */

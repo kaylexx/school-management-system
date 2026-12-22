@@ -133,6 +133,15 @@ try {
     $today = teacher_lessons($db, $context, $context['today'], $context['today']);
     $check(array_column($today, 'session_id') === [$now, $later], "today's lessons are the teacher's own, in time order");
     $check($today[0]['now'] && $today[0]['state'] === 'unmarked' && !$today[1]['started'], 'the running lesson is Now and unmarked; the later one has not started');
+    // T-01: the day lists each lesson once, in time order; a free period (from a bell schedule in force, if any) is never a lesson.
+    $plan = teacher_day_plan($db, $context, $today);
+    $planLessons = array_values(array_filter($plan, static fn(array $r): bool => isset($r['lesson'])));
+    $ats = array_column($plan, 'at');
+    $sorted = $ats;
+    sort($sorted);
+    $check(array_column(array_column($planLessons, 'lesson'), 'session_id') === [$now, $later] && $ats === $sorted
+        && array_filter($plan, static fn(array $r): bool => isset($r['free']) && isset($r['lesson'])) === [],
+        "today's plan lists each lesson once, in time order, with free periods apart");
     $check($throws(static fn() => teacher_lesson($db, $context, $foreign), SchoolScopeDenied::class), "another teacher's lesson is denied");
     $check($throws(static fn() => teacher_save_attendance($db, $context, $foreign, 0, [$s3 => 'present']), SchoolScopeDenied::class)
         && $revisions($foreign) === 0, "a save on another teacher's lesson is denied and writes nothing");

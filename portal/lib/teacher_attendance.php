@@ -429,3 +429,57 @@ function teacher_next_lesson(PDO $db, array $context, string $after): ?array
         [(int) $context['viewer']['userID'], $context['school'], $after])->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
 }
+
+/**
+ * T-01 "Today's lessons, free periods are shown too": the day in period order. Each row is either
+ * ['lesson' => $lesson, 'room' => ?string] or ['free' => ['period_label', 'time']]. The periods come from the bell
+ * schedule of today's timetable lessons (their timetable slots), else from the school's schedule in force; a lesson
+ * period of that schedule with no lesson of the teacher is free. Without a schedule only the lessons are listed.
+ */
+function teacher_day_plan(PDO $db, array $context, array $lessons): array
+{
+    require_once __DIR__ . '/bell_schedule.php';
+    $slots = [];
+    foreach ($lessons as $l) {
+        $ref = (string) school_query($db, 'SELECT timetable_ref FROM verified_class_session WHERE session_id=?', [$l['session_id']])->fetchColumn();
+        if (preg_match('/\Atimetable-slot:([1-9][0-9]{0,9})\z/', $ref, $m)) {
+            $slots[$l['session_id']] = (int) $m[1];
+        }
+    }
+    $rooms = [];
+    $schedule = null;
+    foreach ($slots as $session => $slot) {
+        $row = school_query($db, 'SELECT r.room_name, p.schedule_id FROM timetable_slot t JOIN school_period p ON p.period_id=t.period_id
+            LEFT JOIN school_room r ON r.room_id=t.room_id AND r.school_id=t.school_id WHERE t.slot_id=? AND t.school_id=?',
+            [$slot, $context['school']])->fetch(PDO::FETCH_ASSOC);
+        if ($row) {
+            $rooms[$session] = $row['room_name'] !== null ? (string) $row['room_name'] : null;
+            $schedule ??= (int) $row['schedule_id'];
+        }
+    }
+    if ($schedule === null) {
+        $schedule = (int) (bell_schedule_on($db, (int) $context['school'], $context['today'])['schedule_id'] ?? 0) ?: null;
+    }
+    $rows = array_map(static fn(array $l): array => ['lesson' => $l, 'room' => $rooms[$l['session_id']] ?? null, 'at' => $l['starts_at']], $lessons);
+    if ($schedule !== null) {
+        $zone = new DateTimeZone($context['timezone']);
+        $utc = new DateTimeZone('UTC');
+        $bit = 1 << (min(7, (int) (new DateTimeImmutable($context['today']))->format('N')) - 1);
+        foreach (bell_periods($db, $schedule) as $p) {
+            if ($p['period_kind'] !== 'lesson' || ((int) $p['weekdays'] & $bit) === 0) {
+                continue;
+            }
+            $start = (new DateTimeImmutable($context['today'] . ' ' . $p['starts_time'], $zone))->setTimezone($utc);
+            $end = (new DateTimeImmutable($context['today'] . ' ' . $p['ends_time'], $zone))->setTimezone($utc);
+            $busy = array_filter($lessons, static fn(array $l): bool => new DateTimeImmutable($l['starts_at'], $utc) < $end
+                && new DateTimeImmutable($l['ends_at'], $utc) > $start);
+            if ($busy === []) {
+                $rows[] = ['free' => ['period_label' => (string) $p['period_label'],
+                    'time' => $start->setTimezone($zone)->format('g:i') . '–' . $end->setTimezone($zone)->format('g:i')],
+                    'at' => $start->format('Y-m-d H:i:s')];
+            }
+        }
+    }
+    usort($rows, static fn(array $a, array $b): int => strcmp($a['at'], $b['at']));
+    return $rows;
+}
