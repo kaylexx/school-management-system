@@ -63,7 +63,9 @@ function tp_drop(PDO $db, array $s): void
 {
     $in = static fn(array $ids): string => $ids === [] ? '0' : implode(',', array_map('intval', $ids));
     $sessions = $in($s['sessions'] ?? []);
-    $works = $in($s['works'] ?? []);
+    // Work a tester created on T-05 in the preview's own classes goes with them (the classes are ours alone).
+    $made = $db->query('SELECT work_id FROM grade_work WHERE class_id IN (' . $in($s['classes'] ?? []) . ')')->fetchAll(PDO::FETCH_COLUMN);
+    $works = $in(array_merge($s['works'] ?? [], $made));
     $students = $in($s['students'] ?? []);
     // The shared QA teacher (--qa-teacher) is not ours: none of its rows is removed by user, only through what we added.
     $users = $in(array_merge($s['students'] ?? [], $s['parents'] ?? [], array_filter([empty($s['qa_teacher']) ? ($s['teacher'] ?? 0) : 0, $s['other_teacher'] ?? 0])));
