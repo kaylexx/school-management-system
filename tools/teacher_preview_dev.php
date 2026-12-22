@@ -4,6 +4,9 @@ declare(strict_types=1);
 /*
  * Fictional preview data for the Teacher portal (T-01 to T-10), in baltimoreschool_dev only, under the shared lock.
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php up          add the fictional teacher, classes, lessons, work and messages
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php up --qa-teacher   the same data, taught by the shared QA teacher
+ *       (qa-teacher@example.test) instead of a new "Alex Rivera"; purely additive: that account, its password and
+ *       its earlier lessons are never changed, and "down" removes only what "up" added (the account stays)
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php down        remove exactly what "up" added
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php allow-late  the QA principal allows late finalization of the earlier
  *       unfinished lesson, through principal_allow_late_finalization()
@@ -51,6 +54,7 @@ if ($db->query('SELECT DATABASE()')->fetchColumn() !== DEV_DATABASE_NAME) {
 }
 $stateFile = app_root() . '/storage/dev/teacher-preview.json';
 $command = $argv[1] ?? '';
+$qaTeacher = in_array('--qa-teacher', array_slice($argv, 2), true);
 
 /** Remove everything recorded in $s, children before parents. Safe to run on a partial state. */
 function tp_drop(PDO $db, array $s): void
@@ -59,7 +63,8 @@ function tp_drop(PDO $db, array $s): void
     $sessions = $in($s['sessions'] ?? []);
     $works = $in($s['works'] ?? []);
     $students = $in($s['students'] ?? []);
-    $users = $in(array_merge($s['students'] ?? [], $s['parents'] ?? [], array_filter([$s['teacher'] ?? 0, $s['other_teacher'] ?? 0])));
+    // The shared QA teacher (--qa-teacher) is not ours: none of its rows is removed by user, only through what we added.
+    $users = $in(array_merge($s['students'] ?? [], $s['parents'] ?? [], array_filter([empty($s['qa_teacher']) ? ($s['teacher'] ?? 0) : 0, $s['other_teacher'] ?? 0])));
     $db->exec("DELETE FROM comm_event WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id IN ($students))");
     $db->exec("DELETE FROM message_hold WHERE conversation_id IN (SELECT conversation_id FROM message_conversation WHERE student_id IN ($students))");
     $db->exec("DELETE FROM message_conversation WHERE student_id IN ($students)");
@@ -134,7 +139,7 @@ if ($command === 'allow-late') {
     exit(0);
 }
 if ($command !== 'up') {
-    fwrite(STDERR, "Usage: teacher_preview_dev.php up | down | allow-late\n");
+    fwrite(STDERR, "Usage: teacher_preview_dev.php up [--qa-teacher] | down | allow-late\n");
     exit(1);
 }
 if (is_file($stateFile)) {
@@ -201,9 +206,20 @@ try {
             VALUES (?,?,1,?,?,?,'',?,'','',?)", [$email, hash_password($password), $role, $first, $last, $phone, $school]);
         return (int) $db->lastInsertId();
     };
-    $s['password'] = bin2hex(random_bytes(12));
-    $s['email'] = 'qa-tp-teacher-' . $tag . '@example.test';
-    $s['teacher'] = $teacher = $user($s['email'], ROLE_TEACHER, 'Alex', 'Rivera', $s['password'], '555-0134');
+    if ($qaTeacher) {
+        // The shared QA teacher made by tools/provision_qa_accounts.php; only a teacher of this school.
+        $teacher = (int) school_query($db, 'SELECT userID FROM usertable WHERE email=? AND categoryID=? AND schoolID=?',
+            ['qa-teacher@example.test', ROLE_TEACHER, $school])->fetchColumn();
+        if ($teacher === 0) {
+            throw new RuntimeException('The QA teacher account is missing or not a teacher of the QA school.');
+        }
+        $s['qa_teacher'] = true;
+        $s['teacher'] = $teacher;
+    } else {
+        $s['password'] = bin2hex(random_bytes(12));
+        $s['email'] = 'qa-tp-teacher-' . $tag . '@example.test';
+        $s['teacher'] = $teacher = $user($s['email'], ROLE_TEACHER, 'Alex', 'Rivera', $s['password'], '555-0134');
+    }
     $s['other_teacher'] = $user('qa-tp-teacher-haddad-' . $tag . '@example.test', ROLE_TEACHER, 'Noor', 'Haddad', bin2hex(random_bytes(12)));
     $save();
 
@@ -214,6 +230,9 @@ try {
     $yearBegins = (string) school_query($db, 'SELECT begins FROM academic_year WHERE year_id=?', [$year['year_id']])->fetchColumn();
     $since = max($since, $yearBegins);
     foreach ([$teacher, $s['other_teacher']] as $t) {
+        if ($t === $teacher && $qaTeacher && verified_teacher_schools($db, $t, $today) !== []) {
+            continue; // already verified staff: keep its own membership
+        }
         $s['memberships'][] = confirm_teacher_school_membership($db, $admin, $school, $t, $since, null, 'qa-tp-staff:' . $tag);
         $save();
     }
@@ -501,7 +520,7 @@ try {
     $queued = (int) school_query($db, 'SELECT COUNT(*) FROM notify_outbox WHERE recipient_id IN (' . implode(',', array_merge($s['parents'], [$teacher])) . ')', [])->fetchColumn();
     echo 'Teacher preview added: ' . count($s['students']) . ' students in classes ' . implode(', ', $nameOf) . ', ' . count($s['sessions'])
         . ' lessons, ' . count($s['works']) . ' pieces of work, ' . count($s['conversations']) . " messages; texts queued: $queued.\n";
-    echo "Sign in as {$s['email']} (password in storage/dev/teacher-preview.json).\n";
+    echo $qaTeacher ? "Sign in as the QA teacher (qa-teacher@example.test).\n" : "Sign in as {$s['email']} (password in storage/dev/teacher-preview.json).\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Preview not added (' . get_class($error) . '): ' . $error->getMessage() . ' at line ' . $error->getLine() . "\nRemoving what was added.\n");
     tp_drop($db, $s);

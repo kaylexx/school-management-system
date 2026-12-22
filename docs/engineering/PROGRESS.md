@@ -902,3 +902,8 @@ Owner asked for every detail of frames 119:17306 / 119:18238 to be matched. Valu
 - The lesson rows of T-01 no longer use the 84 px minimum (D-034 stays for the timetable cells); the frame draws 66.
 - "Today’s lessons" with the typographic apostrophe; chevrons 18 px.
 Checks: shell 142, route_guards 178, teacher_portal 62. Screenshots replaced in `docs/engineering/evidence/teacher-t01/`. Not independently reviewed.
+
+## 2026-12-21 [Claude] Teacher preview on the shared QA teacher
+
+- `tools/teacher_preview_dev.php up --qa-teacher` loads the same fictional classes, lessons, attendance, work and family messages, taught by the shared QA teacher (qa-teacher@example.test) instead of a new account. Purely additive: that account, its password and its earlier lesson are not changed; `down` removes only what `up` added. It gives that teacher a verified membership only if it has none.
+- Loaded in baltimoreschool_dev (112 students, 39 lessons, 7 pieces of work, 2 messages, 0 texts queued). Signed in as the QA teacher from the home page: landed on the Teacher Overview with full data (evidence `docs/engineering/evidence/teacher-t01/overview-qa-teacher-1440.png`). Class names show 7E/7F because 7A/7B are used by another preview. Not independently reviewed.
