@@ -472,6 +472,24 @@ try {
     if ($lateDemo !== null) {
         $s['late_demo'] = $lateDemo;
     }
+    // The lesson running now has a saved draft, as in frame 120:13105: Manual marks, one absence confirmed from an
+    // Auto-absence suggestion (absence_suggestion: "Auto-marked", read only), and six students not marked yet.
+    foreach ($lessons as $l) {
+        if ($l['start'] <= $nowUtc && $l['end'] > $nowUtc) {
+            school_query($db, "INSERT INTO attendance_session_revision(session_id,revision_no,changed_by,change_kind,changed_at) VALUES (?,1,?,'draft',?)",
+                [$l['id'], $teacher, min($l['start']->modify('+12 minutes'), $nowUtc)->format('Y-m-d H:i:s.u')]);
+            $revision = (int) $db->lastInsertId();
+            foreach ($roster[$l['class']] as $i => $student) {
+                $mark = match (true) { in_array($i, [3, 13, 15, 19, 21, 26], true) => null, $i === 1 => 'late', in_array($i, [2, 10], true) => 'absent', default => 'present' };
+                if ($mark !== null) {
+                    school_query($db, 'INSERT INTO attendance_session_mark(session_id,revision_id,student_id,mark) VALUES (?,?,?,?)', [$l['id'], $revision, $student, $mark]);
+                }
+            }
+            school_query($db, 'INSERT INTO absence_suggestion(session_id,student_id,revision_no,confirmed_by,confirmed_at) VALUES (?,?,1,?,UTC_TIMESTAMP(6))',
+                [$l['id'], $roster[$l['class']][2], $teacher]);
+            break;
+        }
+    }
     $save();
     // One waiting correction request: the first finalized lesson of this week, first student.
     foreach ($lessons as $l) {

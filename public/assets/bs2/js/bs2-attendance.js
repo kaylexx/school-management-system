@@ -75,7 +75,8 @@
       counts[mark === '' ? 'unmarked' : mark]++;
       if (changed) dirty++;
       row.classList.toggle('ui-roster__row--dirty', changed);
-      row.querySelector('[data-source]').textContent = changed ? 'Unsaved change' : (mark === '' ? 'Not marked yet' : 'Manual');
+      var source = row.querySelector('[data-source]'); // none on an Auto-marked (locked) row
+      if (source) source.textContent = changed ? 'Unsaved change' : (mark === '' ? 'Not marked yet' : 'Manual');
     });
     Object.keys(counts).forEach(function (key) {
       var el = document.querySelector('[data-count="' + key + '"]');
@@ -126,7 +127,7 @@
 
   function lock() {
     locked = true;
-    Array.prototype.forEach.call(form.querySelectorAll('.ui-markset input'), function (input) { input.disabled = true; });
+    Array.prototype.forEach.call(form.querySelectorAll('.ui-markset input[type=radio]'), function (input) { input.disabled = true; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mark-all], [data-reset]'), function (b) { b.disabled = true; });
   }
 

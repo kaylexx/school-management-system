@@ -15,9 +15,9 @@ declare(strict_types=1);
  * marks on the page when the connection fails. If someone saved first, the server loads their marks
  * and keeps the unsaved ones on the page (409), with JavaScript and without it.
  *
- * Deviations, recorded in the handoff: Auto-marked rows do not exist (no auto-absence service), so the
- * Record source is Manual, Not marked yet or Unsaved change (V2-15 suggestions live on T-03 Auto-absence and write
- * Manual draft marks); the "Leave without saving?" dialog covers
+ * Record source: Manual, Not marked yet, Unsaved change, or Auto-marked for an absence confirmed from a T-03
+ * Auto-absence suggestion (teacher_auto_marked()); an Auto-marked row is locked, as the frame and notes say ("Read only
+ * until changing it works"), and the save keeps that absence. Deviation, recorded in the handoff: the "Leave without saving?" dialog covers
  * links in the page and the class and period choice, and the browser's own prompt covers the rest.
  *
  * V2-15: a final lesson of today with Absent students shows "Tell families". Nothing goes to families unless the
@@ -268,6 +268,9 @@ $shown = [];
 foreach ($lesson['roster'] as $r) {
     $value = $posted !== null && $editable ? ($posted[$r['student_id']] ?? $posted[(string) $r['student_id']] ?? null) : null;
     $shown[$r['student_id']] = is_string($value) && in_array($value, ATTENDANCE_MARKS, true) ? $value : ($posted !== null && $editable && $value === '' ? null : $r['mark']);
+    if (isset($lesson['auto'][$r['student_id']])) {
+        $shown[$r['student_id']] = $r['mark']; // Auto-marked: read only
+    }
 }
 $counts = ['present' => 0, 'late' => 0, 'absent' => 0, 'unmarked' => 0];
 foreach ($shown as $m) {
@@ -377,6 +380,7 @@ if ($lesson['roster'] === []) {
         $mark = $shown[$sid];
         $changed = $mark !== $r['mark'];
         $waiting = $lesson['waiting'][$sid] ?? null;
+        $auto = $editable && isset($lesson['auto'][$sid]);
 ?>
       <div class="ui-roster__row<?= $changed ? ' ui-roster__row--dirty' : '' ?>" data-roster-row data-name="<?= bs2_e(mb_strtolower($name, 'UTF-8') . ' ' . $sid) ?>" data-saved="<?= bs2_e($r['mark'] ?? '') ?>">
         <div class="ui-roster__student">
@@ -386,12 +390,15 @@ if ($lesson['roster'] === []) {
 <?php endif; ?>
         </div>
 <?php if ($editable): ?>
-        <fieldset class="ui-markset" aria-labelledby="student-<?= $sid ?>">
+        <fieldset class="ui-markset<?= $auto ? ' ui-markset--locked' : '' ?>" aria-labelledby="student-<?= $sid ?>"<?= $auto ? ' aria-describedby="source-' . $sid . '"' : '' ?>>
+<?php if ($auto): ?>
+          <input type="hidden" name="mark[<?= $sid ?>]" value="absent">
+<?php endif; ?>
 <?php foreach (['present' => ['Present', 'check'], 'late' => ['Late', 'clock'], 'absent' => ['Absent', 'close'], '' => ['Unmarked', 'minus']] as $value => [$label, $icon]): ?>
-          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="mark[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
+          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="<?= $auto ? 'locked' : 'mark' ?>[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?><?= $auto ? ' disabled' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
 <?php endforeach; ?>
         </fieldset>
-        <span class="ui-roster__source" data-source><?= $changed ? 'Unsaved change' : ($mark === null ? 'Not marked yet' : 'Manual') ?></span>
+        <span class="ui-roster__source" id="source-<?= $sid ?>"<?= $auto ? '' : ' data-source' ?>><?= $auto ? 'Auto-marked<span class="bs2-visually-hidden">: read only until changing it works</span>' : ($changed ? 'Unsaved change' : ($mark === null ? 'Not marked yet' : 'Manual')) ?></span>
 <?php else: ?>
         <div class="ui-roster__mark"><?php ui_mark($lesson['state'] === 'unmarked' ? null : $mark); ?></div>
         <div class="ui-roster__source">

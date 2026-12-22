@@ -806,3 +806,11 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
   .bs2-app--teacher .ui-roster__student { min-height: 32px; align-content: center; }
   .bs2-app--teacher .ui-savebar { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-xs); }
 }
+/* T-02 Mark option, as the Mark option component (112:3044): 8 px corners; Unmarked selected in Label/Strong;
+   Locked (Auto-marked) options on the nested surface in secondary text, the chosen mark keeps its selected look. */
+.bs2-app--teacher .ui-markset__option span { border-radius: var(--bs2-radius-small); }
+.bs2-app--teacher .ui-markset__option--unmarked input:checked + span { font: var(--bs2-type-label-strong); }
+.bs2-app--teacher .ui-markset--locked .ui-markset__option input { cursor: not-allowed; }
+.bs2-app--teacher .ui-markset--locked .ui-markset__option input:not(:checked) + span { background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); border-color: var(--bs2-border-control); }
+.bs2-app--teacher .ui-markset--locked .ui-markset__option--absent input:checked + span { background: var(--bs2-attendance-absent-surface); color: var(--bs2-attendance-absent-ink); border-color: currentColor; }
+.bs2-app--teacher .ui-roster__row--dirty .ui-roster__source { color: var(--bs2-selection-text); }

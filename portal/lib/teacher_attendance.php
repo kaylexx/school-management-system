@@ -174,12 +174,26 @@ function teacher_lesson(PDO $db, array $context, int $sessionId): array
             'corrections' => $corrections,
             'waiting' => $waiting,
             'no_sms' => teacher_no_sms($db, array_column($lesson['roster'], 'student_id')),
+            'auto' => teacher_auto_marked($db, $sessionId),
             'today' => $facts['school_day'] === $context['today'],
             'late' => $facts['school_day'] < $context['today'] ? attendance_late_permission($db, $sessionId, $context['today']) : null,
             'day_status' => teacher_day_status($db, (int) $context['school'], $facts['school_day']),
             'complete' => $lesson['roster'] !== [] && !in_array(null, array_column($lesson['roster'], 'mark'), true),
         ];
     });
+}
+
+/**
+ * Students whose saved mark is an absence confirmed from a T-03 Auto-absence suggestion (absence_suggestion)
+ * and still Absent in the latest revision: [student_id => true]. T-02 shows them as "Auto-marked", locked.
+ */
+function teacher_auto_marked(PDO $db, int $sessionId): array
+{
+    $ids = school_query($db, "SELECT DISTINCT a.student_id FROM absence_suggestion a
+        JOIN attendance_session_mark m ON m.session_id=a.session_id AND m.student_id=a.student_id AND m.mark='absent'
+        WHERE a.session_id=? AND m.revision_id=(SELECT r.revision_id FROM attendance_session_revision r WHERE r.session_id=a.session_id
+            ORDER BY r.revision_no DESC LIMIT 1)", [$sessionId])->fetchAll(PDO::FETCH_COLUMN);
+    return array_fill_keys(array_map('intval', $ids), true);
 }
 
 /**
@@ -205,6 +219,12 @@ function teacher_save_attendance(PDO $db, array $context, int $sessionId, int $e
         }
         if (count($posted) !== count($marks)) {
             throw new InvalidArgumentException('The marks do not match the class.');
+        }
+        // An Auto-marked absence is read only on T-02 (frame 120:13105, notes: "Read only until changing it works").
+        foreach (teacher_auto_marked($db, $sessionId) as $id => $_) {
+            if (array_key_exists($id, $marks)) {
+                $marks[$id] = 'absent';
+            }
         }
         teacher_assert_writable($db, $context, $facts, $lesson, $expected);
         $unmarked = count(array_filter($marks, static fn(?string $m): bool => $m === null));
