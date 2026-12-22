@@ -8,6 +8,8 @@ declare(strict_types=1);
  *       (qa-teacher@example.test) instead of a new "Alex Rivera"; purely additive: that account, its password and
  *       its earlier lessons are never changed, and "down" removes only what "up" added (the account stays)
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php down        remove exactly what "up" added
+ *   C:\xampp\php\php.exe tools\teacher_preview_dev.php reload      down and up again in one step, in the same mode, so a
+ *       signed-in QA teacher keeps the session (the account is never removed) and sees the new data on refresh
  *   C:\xampp\php\php.exe tools\teacher_preview_dev.php allow-late  the QA principal allows late finalization of the earlier
  *       unfinished lesson, through principal_allow_late_finalization()
  *
@@ -116,15 +118,20 @@ function tp_drop(PDO $db, array $s): void
     }
 }
 
-if ($command === 'down') {
-    if (!is_file($stateFile)) {
+if ($command === 'down' || $command === 'reload') {
+    if (is_file($stateFile)) {
+        $old = json_decode((string) file_get_contents($stateFile), true, 16, JSON_THROW_ON_ERROR);
+        tp_drop($db, $old);
+        unlink($stateFile);
+        echo "Teacher preview removed.\n";
+        $qaTeacher = $qaTeacher || !empty($old['qa_teacher']);
+    } elseif ($command === 'down') {
         echo "Nothing to remove.\n";
+    }
+    if ($command === 'down') {
         exit(0);
     }
-    tp_drop($db, json_decode((string) file_get_contents($stateFile), true, 16, JSON_THROW_ON_ERROR));
-    unlink($stateFile);
-    echo "Teacher preview removed.\n";
-    exit(0);
+    $command = 'up';
 }
 if ($command === 'allow-late') {
     $s = is_file($stateFile) ? json_decode((string) file_get_contents($stateFile), true, 16, JSON_THROW_ON_ERROR) : [];
@@ -139,7 +146,7 @@ if ($command === 'allow-late') {
     exit(0);
 }
 if ($command !== 'up') {
-    fwrite(STDERR, "Usage: teacher_preview_dev.php up [--qa-teacher] | down | allow-late\n");
+    fwrite(STDERR, "Usage: teacher_preview_dev.php up [--qa-teacher] | down | reload [--qa-teacher] | allow-late\n");
     exit(1);
 }
 if (is_file($stateFile)) {
