@@ -83,7 +83,7 @@
     });
     dirtyText.textContent = dirty === 0 ? 'No unsaved changes' : plural(dirty, 'unsaved change', 'unsaved changes');
     unmarkedText.textContent = counts.unmarked === 0 ? 'Every student has a mark' : plural(counts.unmarked, 'student without a mark', 'students without a mark');
-    if (fillNote) fillNote.textContent = 'Mark all present fills the ' + plural(counts.unmarked, 'unmarked student', 'unmarked students') + '. Marks already chosen stay.';
+    if (fillNote) fillNote.textContent = counts.unmarked === 0 ? 'Every student has a mark. Mark all present changes nothing.' : 'Mark all present fills the ' + plural(counts.unmarked, 'unmarked student', 'unmarked students') + '. Marks already chosen stay.';
     save.disabled = locked || dirty === 0;
     // "Make attendance final" confirms the saved draft only: hidden while any mark is unsaved.
     if (finalLink) finalLink.hidden = locked || dirty > 0;

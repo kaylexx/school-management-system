@@ -774,3 +774,35 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 @media (max-width: 1279.98px) { .ui-teacher-cols { grid-template-columns: minmax(0, 1fr); } }
 /* T-01 at 390: the content starts 24 px below the top bar (Content padding, Space/Section M). */
 @media (max-width: 767.98px) { .bs2-app--teacher .bs2-main { padding-top: var(--bs2-space-section-m); } }
+
+/* T-02 Take attendance, measured against frame 120:13105 (Teacher portal only). */
+.bs2-app--teacher .ui-lesson-pick__note { gap: var(--bs2-space-inline-icon); margin-top: var(--bs2-space-stack-s); font: var(--bs2-type-body-small); }
+.bs2-app--teacher .ui-count { padding: var(--bs2-space-inline-icon) var(--bs2-component-count-tile-inset) var(--bs2-component-count-tile-inset); border-radius: var(--bs2-radius-panel); }
+.bs2-app--teacher .ui-count__label { font: var(--bs2-type-label-default); }
+.bs2-app--teacher .ui-roster-card .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.bs2-app--teacher .ui-roster-card .ui-card__count { font: var(--bs2-type-body-small); }
+.bs2-app--teacher .ui-roster-note { margin-top: var(--bs2-space-stack-s); font: var(--bs2-type-body-small); }
+.bs2-app--teacher .ui-roster { margin-top: var(--bs2-space-stack-xs); }
+.bs2-app--teacher .ui-roster__head { min-height: 42px; padding: 0 var(--bs2-space-inset-m); font: var(--bs2-type-label-default); }
+.bs2-app--teacher .ui-roster__row { padding: var(--bs2-space-inset-s) var(--bs2-space-inset-m); border-radius: var(--bs2-radius-small); }
+.bs2-app--teacher .ui-roster__source { font: var(--bs2-type-body-small); }
+.bs2-app--teacher .ui-markset { max-width: 440px; }
+.bs2-app--teacher .ui-markset__option span { font: var(--bs2-type-label-default); }
+.bs2-app--teacher .ui-markset__option input:checked + span { font: var(--bs2-type-body-strong); }
+.bs2-app--teacher .ui-roster-tools__actions { gap: var(--bs2-space-inline-s); }
+.bs2-app--teacher .ui-lesson-pick__form { gap: var(--bs2-space-inline-s); }
+.bs2-app--teacher .ui-savebar { gap: var(--bs2-space-inline-s); border-radius: var(--bs2-radius-card); }
+.bs2-app--teacher .ui-savebar--sticky { box-shadow: var(--bs2-elevation-floating); }
+.bs2-app--teacher .ui-savebar small { font: var(--bs2-type-body-small); }
+.bs2-app--teacher .ui-savebar p { line-height: 20px; }
+.bs2-app--teacher .ui-savebar strong { font: var(--bs2-type-body-strong); }
+@media (max-width: 767.98px) {
+  .bs2-app--teacher .ui-roster-tools { gap: var(--bs2-space-stack-xs); justify-content: stretch; }
+  .bs2-app--teacher .ui-roster-tools__search { width: 100%; }
+  .bs2-app--teacher .ui-roster-tools__actions { gap: var(--bs2-space-inline-xs); }
+  .bs2-app--teacher .ui-roster-note { display: none; } /* not in the phone frame; the rule still holds */
+  .bs2-app--teacher .ui-roster { margin-top: var(--bs2-space-stack-xs); }
+  .bs2-app--teacher .ui-roster__row { gap: var(--bs2-space-stack-xs); padding: var(--bs2-component-roster-row-mobile-inset); border-radius: var(--bs2-radius-control); }
+  .bs2-app--teacher .ui-roster__student { min-height: 32px; align-content: center; }
+  .bs2-app--teacher .ui-savebar { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-xs); }
+}

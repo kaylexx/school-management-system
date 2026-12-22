@@ -87,6 +87,17 @@ function tp_drop(PDO $db, array $s): void
     $db->exec("DELETE FROM attendance_session_mark WHERE session_id IN ($sessions)");
     $db->exec("DELETE FROM attendance_session_revision WHERE session_id IN ($sessions)");
     $db->exec("DELETE FROM absence_suggestion WHERE session_id IN ($sessions)");
+    $db->exec("DELETE FROM absence_notice WHERE session_id IN ($sessions)");
+    // A reviewed attendance period that another tool built on these lessons only (same calendar reference, no
+    // opportunities of its own) cannot outlive them: unlink our lessons, then drop it only if nothing else remains.
+    $periods = $db->query("SELECT DISTINCT period_id FROM verified_attendance_period_session WHERE session_id IN ($sessions)")->fetchAll(PDO::FETCH_COLUMN);
+    $db->exec("DELETE FROM verified_attendance_period_session WHERE session_id IN ($sessions)");
+    foreach ($periods as $period) {
+        $period = (int) $period;
+        $db->exec("DELETE FROM verified_attendance_period WHERE period_id=$period AND academic_calendar_ref=" . $db->quote('qa-tp:' . ($s['tag'] ?? '-'))
+            . " AND NOT EXISTS(SELECT 1 FROM verified_attendance_period_session x WHERE x.period_id=$period)"
+            . " AND NOT EXISTS(SELECT 1 FROM verified_attendance_opportunity o WHERE o.period_id=$period)");
+    }
     $db->exec("DELETE FROM verified_class_roster WHERE session_id IN ($sessions)");
     $db->exec("DELETE FROM verified_class_session WHERE session_id IN ($sessions)");
     $db->exec('DELETE FROM timetable_slot WHERE slot_id IN (' . $in($s['slots'] ?? []) . ')');

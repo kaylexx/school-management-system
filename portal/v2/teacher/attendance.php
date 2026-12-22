@@ -346,7 +346,7 @@ ui_csrf_input('csrf', teacher_csrf_token('save-attendance'));
 echo '<input type="hidden" name="action" value="save-attendance"><input type="hidden" name="session" value="' . (int) $sessionId . '">'
     . '<input type="hidden" name="revision" value="' . (int) $lesson['revision'] . '" data-revision>';
 $size = count($lesson['roster']);
-ui_card_start(['title' => 'Class roster', 'id' => 'roster', 'aside' => static function () use ($size): void {
+ui_card_start(['title' => 'Class roster', 'id' => 'roster', 'class' => 'ui-roster-card', 'aside' => static function () use ($size): void {
     echo '<p class="ui-card__count">' . $size . ($size === 1 ? ' student' : ' students') . '</p>';
 }]);
 if ($lesson['roster'] === []) {
@@ -356,7 +356,7 @@ if ($lesson['roster'] === []) {
     <div class="ui-roster-tools">
       <div class="ui-field ui-roster-tools__search" data-bs2-js hidden>
         <label class="ui-field__label" for="roster-search">Search students</label>
-        <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="roster-search" type="search" placeholder="Search by name" autocomplete="off" aria-controls="roster-rows"></div>
+        <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="roster-search" type="search" placeholder="Search by name or ID" autocomplete="off" aria-controls="roster-rows"></div>
       </div>
 <?php if ($editable): ?>
       <div class="ui-roster-tools__actions" data-bs2-js hidden>
@@ -366,7 +366,7 @@ if ($lesson['roster'] === []) {
 <?php endif; ?>
     </div>
 <?php if ($editable): ?>
-    <p class="ui-roster-note" data-fill-note>Mark all present fills the <?= $counts['unmarked'] ?> unmarked <?= $counts['unmarked'] === 1 ? 'student' : 'students' ?>. Marks already chosen stay.</p>
+    <p class="ui-roster-note" data-fill-note><?= $counts['unmarked'] === 0 ? 'Every student has a mark. Mark all present changes nothing.' : 'Mark all present fills the ' . $counts['unmarked'] . ($counts['unmarked'] === 1 ? ' unmarked student' : ' unmarked students') . '. Marks already chosen stay.' ?></p>
 <?php endif; ?>
     <div class="ui-roster" id="roster-rows">
       <div class="ui-roster__head" aria-hidden="true"><span>Student</span><span><?= $editable ? 'Attendance mark' : 'Saved mark' ?></span><span><?= $final ? 'Correction' : 'Record source' ?></span></div>
@@ -378,7 +378,7 @@ if ($lesson['roster'] === []) {
         $changed = $mark !== $r['mark'];
         $waiting = $lesson['waiting'][$sid] ?? null;
 ?>
-      <div class="ui-roster__row<?= $changed ? ' ui-roster__row--dirty' : '' ?>" data-roster-row data-name="<?= bs2_e(mb_strtolower($name, 'UTF-8')) ?>" data-saved="<?= bs2_e($r['mark'] ?? '') ?>">
+      <div class="ui-roster__row<?= $changed ? ' ui-roster__row--dirty' : '' ?>" data-roster-row data-name="<?= bs2_e(mb_strtolower($name, 'UTF-8') . ' ' . $sid) ?>" data-saved="<?= bs2_e($r['mark'] ?? '') ?>">
         <div class="ui-roster__student">
           <strong id="student-<?= $sid ?>"><?= bs2_e($name) ?></strong>
 <?php if (isset($lesson['no_sms'][$sid])): ?>
@@ -388,7 +388,7 @@ if ($lesson['roster'] === []) {
 <?php if ($editable): ?>
         <fieldset class="ui-markset" aria-labelledby="student-<?= $sid ?>">
 <?php foreach (['present' => ['Present', 'check'], 'late' => ['Late', 'clock'], 'absent' => ['Absent', 'close'], '' => ['Unmarked', 'minus']] as $value => [$label, $icon]): ?>
-          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="mark[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?>><span><?= bs2_icon_svg($icon, null, 16) . $label ?></span></label>
+          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="mark[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
 <?php endforeach; ?>
         </fieldset>
         <span class="ui-roster__source" data-source><?= $changed ? 'Unsaved change' : ($mark === null ? 'Not marked yet' : 'Manual') ?></span>
