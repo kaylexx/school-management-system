@@ -814,3 +814,139 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 .bs2-app--teacher .ui-markset--locked .ui-markset__option input:not(:checked) + span { background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); border-color: var(--bs2-border-control); }
 .bs2-app--teacher .ui-markset--locked .ui-markset__option--absent input:checked + span { background: var(--bs2-attendance-absent-surface); color: var(--bs2-attendance-absent-ink); border-color: currentColor; }
 .bs2-app--teacher .ui-roster__row--dirty .ui-roster__source { color: var(--bs2-selection-text); }
+/* T-04 Enter grades and Results, measured against frames 120:18158, 120:20185, 120:20514 and 120:21488
+   (Teacher portal only). Class picker: three fields side by side in a panel; stacked on phones. */
+.ui-grade-pick { display: grid; gap: var(--bs2-space-stack-s); padding: var(--bs2-space-inset-l); background: var(--bs2-surface-raised); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-component-panel-radius); }
+.ui-grade-pick__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bs2-space-inline-s); align-items: start; }
+.ui-grade-pick .ui-field { margin: 0; }
+form[data-bs2-autosubmit-ready].ui-grade-pick > .ui-btn { display: none; }
+[data-grade-body][hidden], [data-grade-loading][hidden] { display: none; }
+/* Table toolbar: search 320 wide, result count 12 below. */
+.ui-gradebook { display: grid; gap: var(--bs2-space-stack-s); }
+.ui-gradebook__tools { display: grid; gap: var(--bs2-space-stack-s); }
+.ui-gradebook__search { width: 320px; max-width: 100%; margin: 0; }
+.ui-gradebook__search[hidden] { display: none; }
+.ui-gradebook__search .ui-search > .ui-icon { left: var(--bs2-space-inset-m); }
+.ui-gradebook__search .ui-search > .ui-field__control { padding-left: calc(var(--bs2-space-inset-m) + 18px + var(--bs2-space-inline-icon)); }
+.ui-gradebook__count { margin: 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+/* Data table: header 38 on the nested surface, record rows 62, columns Student (fills), 150, 170, 190. */
+.ui-scoresheet { overflow: hidden; background: var(--bs2-surface-raised); border: 1px solid var(--bs2-component-table-divider); border-radius: var(--bs2-component-panel-radius); }
+.ui-scoresheet__row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 170px 190px; column-gap: var(--bs2-space-inline-s); align-items: center; min-height: 62px; padding: var(--bs2-space-inset-xs) var(--bs2-component-table-row-inset); border-top: 1px solid var(--bs2-component-table-divider); background: var(--bs2-surface-raised); }
+.ui-scoresheet__row[hidden] { display: none; }
+.ui-scoresheet__head .ui-scoresheet__row { min-height: 38px; padding-block: 0; border-top: 0; background: var(--bs2-surface-nested); }
+.ui-scoresheet__head span { padding: var(--bs2-space-inset-s) 0; font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.ui-scoresheet__row--dirty { background: var(--bs2-surface-nested); }
+.ui-scoresheet__row--error { background: var(--bs2-component-table-exception-fill); }
+.ui-scoresheet .ui-identity { gap: var(--bs2-space-inline-xs); }
+.ui-scoresheet__score { display: grid; gap: var(--bs2-space-stack-2xs); }
+.ui-scoresheet__status { font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
+/* Score field (119:31342): 44 high, 8 px corners, the number right-aligned beside "of 50". */
+.ui-score { display: flex; align-items: center; gap: var(--bs2-space-inline-icon); width: 100%; height: 44px; padding: 0 var(--bs2-space-inset-s); background: var(--bs2-component-field-fill); border: 1px solid var(--bs2-component-field-outline); border-radius: var(--bs2-radius-small); line-height: 20px; }
+.ui-score:hover { border-color: var(--bs2-component-field-hover-outline); }
+.ui-score:focus-within { border-color: var(--bs2-border-selected); box-shadow: var(--bs2-focus-ring-style); }
+.ui-score__input { flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: var(--bs2-text-primary); font: var(--bs2-type-number-default); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-score__input:focus, .ui-score__input:focus-visible { outline: none; box-shadow: none; }
+.ui-score__input::placeholder { color: var(--bs2-text-subdued); opacity: 1; }
+.ui-score__value { flex: 1 1 auto; font: var(--bs2-type-number-default); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-score__max { flex: none; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); white-space: nowrap; }
+.ui-score--read { background: var(--bs2-component-field-read-only-fill); }
+.ui-scoresheet__row--dirty .ui-score { background: var(--bs2-selection-fill); border-color: var(--bs2-border-selected); }
+.ui-scoresheet__row--error .ui-score { border-color: var(--bs2-component-field-error-outline); }
+.ui-score__error { font: var(--bs2-type-caption-default); color: var(--bs2-feedback-danger-ink); }
+.ui-score__error[hidden] { display: none; }
+/* Grade value (118:16454): percentage first, then the letter; Pending with the clock. */
+.ui-gv { display: inline-flex; align-items: center; gap: var(--bs2-space-inline-icon); line-height: 20px; white-space: nowrap; }
+.ui-gv strong { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); }
+.ui-gv > span { font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.ui-gv .ui-icon { color: var(--bs2-icon-subdued); }
+.bs2-app--teacher .ui-gradebook .ui-savebar { padding: var(--bs2-space-inset-m) var(--bs2-space-inset-l); }
+.bs2-app--teacher .ui-gradebook .ui-savebar .ui-btn--primary { min-width: 174px; }
+/* Results: four metric cards, then a main column (752) and a side column (392), 16 apart. */
+.ui-results { display: grid; gap: var(--bs2-space-stack-m); }
+.ui-results__metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--bs2-space-stack-m); }
+.ui-results__cols { display: grid; grid-template-columns: minmax(0, 752fr) minmax(0, 392fr); gap: var(--bs2-space-stack-m); align-items: start; }
+.ui-results__main, .ui-results__side { display: grid; gap: var(--bs2-space-stack-m); }
+.ui-results .ui-card { padding: var(--bs2-space-inset-l); }
+.ui-results .ui-card__head { margin: 0 0 var(--bs2-space-stack-xs); }
+.ui-results .ui-card__title { font: var(--bs2-type-heading-section); }
+.ui-results .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-results__note { margin: 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+/* Chart bar row (116:10142): Inline from 768 px, Stacked on phones. The value is always written. */
+.ui-bars { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; padding: 0; list-style: none; }
+.ui-bars__row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 88px; column-gap: var(--bs2-space-inline-s); align-items: center; min-height: 32px; }
+.ui-bars__label { font: var(--bs2-type-label-default); color: var(--bs2-text-primary); }
+.ui-bars__track { display: flex; height: 16px; overflow: hidden; border-radius: var(--bs2-radius-tiny); background: var(--bs2-chart-full-scale-track); }
+.ui-bars__fill { width: var(--ui-pct, 0%); height: 100%; border-radius: var(--bs2-radius-pill); background: var(--bs2-chart-primary-series); }
+.ui-bars__value { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-bars__unit { display: none; }
+@media (forced-colors: active) { .ui-bars__fill { background: CanvasText; forced-color-adjust: none; } }
+/* Highest to lowest: a bordered table (Student fills, Points 110, Percentage 120); record items on phones. */
+.ui-rank { overflow: hidden; border: 1px solid var(--bs2-component-table-divider); border-radius: var(--bs2-component-panel-radius); }
+.ui-rank__table { width: 100%; border-collapse: collapse; }
+.ui-rank__table th, .ui-rank__table td { padding: var(--bs2-space-inset-xs) 0; text-align: left; font-weight: inherit; }
+.ui-rank__table tr { height: 62px; border-top: 1px solid var(--bs2-component-table-divider); }
+.ui-rank__table tbody tr:first-child { height: 61px; }
+.ui-rank__table thead tr { height: 38px; border-top: 0; background: var(--bs2-surface-nested); }
+.ui-rank__table thead th { padding-block: var(--bs2-space-inset-s); font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.ui-rank__table th:first-child { padding-left: var(--bs2-component-table-row-inset); }
+.ui-rank__table td:last-child, .ui-rank__table th:last-child { padding-right: var(--bs2-component-table-row-inset); }
+.ui-rank__table tr > :nth-child(2) { width: 110px; padding-left: var(--bs2-space-inline-s); text-align: right; font: var(--bs2-type-body-default); font-variant-numeric: tabular-nums; }
+.ui-rank__table tr > :nth-child(3) { width: 120px; padding-left: var(--bs2-space-inline-s); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-rank__table thead th:nth-child(n) { font: var(--bs2-type-label-default); }
+.ui-rank__table strong { font: var(--bs2-type-body-strong); }
+.ui-rank__table .ui-identity { gap: var(--bs2-space-inline-xs); }
+.ui-results .ui-recordlist + .ui-btn { margin-top: var(--bs2-space-stack-xs); justify-self: start; }
+.ui-rank__list { display: none; }
+/* Record item (116:1788) and Key value (116:10528). */
+.ui-recordlist { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; padding: 0; list-style: none; }
+.ui-recordlist__item { display: grid; padding: var(--bs2-space-inset-m); border-bottom: 1px solid var(--bs2-border-divider); line-height: 20px; }
+.ui-recordlist__item strong { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); }
+.ui-recordlist__item span { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-kv { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; }
+.ui-kv > div { display: flex; align-items: center; gap: var(--bs2-space-inline-s); }
+.ui-kv dt { flex: 1 1 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.ui-kv dd { flex: 1 1 0; margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); text-align: right; }
+@media (max-width: 767.98px) {
+  .ui-grade-pick__fields { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); }
+  .ui-gradebook__tools { display: none; } /* not in the phone frame: each student is a card */
+  .ui-scoresheet { display: grid; gap: var(--bs2-space-stack-s); overflow: visible; background: none; border: 0; border-radius: 0; }
+  .ui-scoresheet > [role=rowgroup] { display: grid; gap: var(--bs2-space-stack-s); }
+  .ui-scoresheet__head { display: none !important; }
+  .ui-scoresheet__row, .ui-scoresheet__row--dirty, .ui-scoresheet__row--error {
+    grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "name name" "score result" "score status";
+    row-gap: var(--bs2-space-stack-2xs); align-items: start; min-height: 0; padding: var(--bs2-space-inset-l);
+    border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card-large); background: var(--bs2-surface-raised);
+  }
+  .ui-scoresheet__student { grid-area: name; margin-bottom: var(--bs2-space-stack-2xs); }
+  .ui-scoresheet__student .bs2-avatar { display: none; }
+  .ui-scoresheet__student .ui-identity__text strong { font: var(--bs2-type-heading-section); }
+  .ui-scoresheet__score { grid-area: score; }
+  .ui-scoresheet__result { grid-area: result; justify-self: end; }
+  .ui-scoresheet__status { grid-area: status; justify-self: end; font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+  .ui-scoresheet__status--pending { display: none; }
+  .bs2-app--teacher .ui-gradebook .ui-savebar .ui-btn--primary { min-width: 0; }
+  .ui-results, .ui-results__metrics, .ui-results__cols, .ui-results__main, .ui-results__side { gap: var(--bs2-space-stack-s); }
+  .ui-results__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-results__cols { grid-template-columns: minmax(0, 1fr); }
+  .ui-bars { gap: var(--bs2-space-stack-s); }
+  .ui-bars__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track"; row-gap: var(--bs2-space-stack-2xs); min-height: 0; }
+  .ui-bars__label { grid-area: label; }
+  .ui-bars__value { grid-area: value; }
+  .ui-bars__track { grid-area: track; }
+  .ui-bars__unit { display: inline; }
+  .ui-rank { display: none; }
+  .ui-rank__list { display: grid; }
+}
+.ui-grade-pick, [data-grade-body], [data-grade-loading] { margin-top: var(--bs2-space-stack-m); }
+[data-grade-body]:not([hidden]) { display: grid; gap: var(--bs2-space-stack-m); }
+.ui-gradebook > .ui-savebar { margin-top: var(--bs2-space-stack-2xs); }
+.ui-results .ui-card { margin: 0; }
+.ui-recordlist.ui-rank__list { display: none; }
+/* The record item keeps its empty Details slot (12 gap and 1 px), so an item is 78 high as in the frame. */
+.ui-recordlist__item { padding-bottom: calc(var(--bs2-space-inset-m) + var(--bs2-space-stack-s) + 1px); }
+@media (max-width: 767.98px) { .ui-recordlist.ui-rank__list { display: grid; } }
+@media (max-width: 767.98px) {
+  .ui-grade-pick, [data-grade-body], [data-grade-loading] { margin-top: var(--bs2-space-stack-s); }
+  [data-grade-body]:not([hidden]), .ui-gradebook { gap: var(--bs2-space-stack-s); }
+  .ui-gradebook > .ui-savebar { margin-top: 0; }
+}

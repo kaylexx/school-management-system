@@ -26,7 +26,7 @@ declare(strict_types=1);
  *   - finalized attendance for every lesson that has ended (Present, Late and Absent only, D-030), written directly,
  *     so that no absence text is queued; the last lesson of the previous school day is left unfinished (allow-late);
  *     one waiting correction request through teacher_request_correction();
- *   - work: Homework 2 (7B) and Quiz 3 (8C) with two scores missing each, and complete or open work;
+ *   - work: Homework 2 (7B, out of 50, spread as in the T-04 Results frame) and Quiz 3 (8C) with two scores missing each, and complete or open work;
  *   - two families write to the teacher through comm_start() as parents (a parent writing queues no text).
  *
  * Lesson times follow the clock: today's Period 2 is running when "up" runs (as in the frames, 9:50 during
@@ -506,7 +506,7 @@ try {
     $day = static fn(int $offset): string => (new DateTimeImmutable($today))->modify(($offset >= 0 ? '+' : '') . $offset . ' days')->format('Y-m-d');
     $work = [
         // class, title, type, due, max, missing scores (null: open, no scores), state
-        ['7B', 'Homework 2', 'homework', $day(-3), 20, 2, 'draft'],
+        ['7B', 'Homework 2', 'homework', $day(-3), 50, 2, 'draft'],
         ['8C', 'Quiz 3', 'quiz', $day(-4), 25, 2, 'draft'],
         ['7A', 'Homework 2', 'homework', $day(-3), 20, 0, 'draft'],
         ['8A', 'Lab report 1', 'project', $day(-10), 50, 0, 'published'],
@@ -536,8 +536,12 @@ try {
         school_query($db, "INSERT INTO grade_score_revision(work_id,revision_no,change_kind,changed_by,changed_at) VALUES (?,1,'draft',?,?)",
             [$id, $teacher, min($at($due), $nowUtc->format('Y-m-d H:i:s.u'))]);
         $revision = (int) $db->lastInsertId();
+        // Homework 2 of 7B spreads as in the T-04 Results frame: 11 A, 9 B, 5 C, 1 D, from 100% down.
+        $spread = $class === '7B' && $title === 'Homework 2' ? [100, 98, 98, 96, 94, 92, 92, 92, 90, 90, 90, 88, 88, 86, 86, 84, 84, 82, 82, 80, 78, 76, 76, 74, 72, 64] : null;
         foreach ($roster[$class] as $i => $student) {
-            $points = $i >= count($roster[$class]) - $missing ? null : round($max * (0.55 + (crc32($tag . $title . $student) % 45) / 100), 1);
+            $points = $i >= count($roster[$class]) - $missing ? null
+                : ($spread !== null ? $max * $spread[($i * 7 + 3) % count($spread)] / 100
+                    : round($max * (0.55 + (crc32($tag . $title . $student) % 45) / 100), 1));
             school_query($db, 'INSERT INTO grade_score(revision_id,work_id,student_id,points) VALUES (?,?,?,?)', [$revision, $id, $student, $points]);
         }
     }
