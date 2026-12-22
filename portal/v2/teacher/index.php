@@ -96,14 +96,14 @@ ui_metric(['label' => 'New messages', 'icon' => 'message', 'value' => $unread ==
     'detail' => $unread === null ? 'Messages could not be loaded' : ($unread === 0 ? 'Nothing new' : 'From families')]);
 ?>
 </div>
-<div class="ui-grid ui-grid--main-aside">
+<div class="ui-grid ui-grid--main-aside ui-teacher-cols">
   <div class="ui-stack">
-<?php ui_card_start(['title' => "Today's lessons", 'id' => 'lessons', 'sub' => 'Free periods are shown too']); ?>
+<?php ui_card_start(['title' => 'Today’s lessons', 'id' => 'lessons', 'sub' => 'Free periods are shown too']); ?>
 <?php if ($lessons === []): ?>
 <?php ui_state(['kind' => 'empty', 'title' => 'No lessons today', 'text' => $nextText($next), 'heading_level' => 3,
     'action' => ['href' => teacher_url('schedule'), 'label' => 'Open schedule']]); ?>
 <?php else: ?>
-    <ol class="ui-lessons">
+    <ol class="ui-lessons ui-teacher-day">
 <?php foreach ($plan as $row): ?>
 <?php if (isset($row['free'])): ?>
       <li class="ui-lesson ui-lesson--free">
@@ -173,7 +173,7 @@ ui_metric(['label' => 'New messages', 'icon' => 'message', 'value' => $unread ==
       <li class="ui-list__row">
         <a class="ui-list__link" href="<?= bs2_e(teacher_url('grades', ['class' => $w['class_id'], 'subject' => $w['subject_id'], 'work' => $w['work_id']])) ?>">
           <span class="ui-list__text"><strong><?= bs2_e($w['title']) ?></strong><small>Class <?= bs2_e($w['class_name']) ?> · <?= (int) $w['missing'] ?> of <?= (int) $w['roster'] ?> without a score</small></span>
-          <span class="ui-list__chevron" aria-hidden="true"><?= bs2_icon_svg('chevron-right', null, 16) ?></span>
+          <span class="ui-list__chevron" aria-hidden="true"><?= bs2_icon_svg('chevron-right', null, 18) ?></span>
         </a>
       </li>
 <?php endforeach; ?>

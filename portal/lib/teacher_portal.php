@@ -180,8 +180,9 @@ function teacher_nav(string $current, ?int $unread = null): array
         // T-01 frames: Overview stands alone at the top, without a group label.
         ['label' => '', 'items' => [$item('overview', 'Overview', 'home')]],
         ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check'), $item('auto-absence', 'Auto-absence', 'clock')]],
-        ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'file-text'), $item('students', 'Roster', 'people'), $item('schedule', 'Schedule', 'calendar'), $item('documents', 'Documents', 'book')]],
-        ['label' => 'Follow-up', 'items' => [$item('messages', 'Messages', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'note')]],
+        // Teacher Sidebar preset of the frames (D-033): no Documents item, no count on Messages; icons as drawn.
+        ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'note'), $item('students', 'Roster', 'school'), $item('schedule', 'Schedule', 'calendar')]],
+        ['label' => 'Follow-up', 'items' => [$item('messages', 'Messages', 'message'), $item('reports', 'Reports', 'file-text')]],
     ];
 }
 

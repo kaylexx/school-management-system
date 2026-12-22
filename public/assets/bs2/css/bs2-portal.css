@@ -725,3 +725,52 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 .ui-account .ui-account__pair > .ui-field + .ui-field { margin-top: 0; }
 .ui-account__leave .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
 .ui-alert + .ui-account, .ui-alert + .ui-alert, .ui-alert + .ui-grid--main-aside, .ui-alert + .ui-pickers { margin-top: var(--bs2-layout-grid-gutter); }
+
+/*
+ * T-01 Teacher Overview, measured from frames 119:17306 (1440) and 119:18238 (390). The shared shell keeps the
+ * pilot values of the Principal baseline; the Teacher frames use the V2 component values, so they apply to the
+ * Teacher portal only: sidebar sections 22 apart, page header actions aligned to the bottom, 16 px content gaps.
+ */
+.bs2-app--teacher .bs2-nav { padding-top: var(--bs2-component-sidebar-section-gap); }
+.bs2-app--teacher .bs2-nav__group + .bs2-nav__group { margin-top: var(--bs2-component-sidebar-section-gap); }
+.bs2-app--teacher .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.bs2-app--teacher .bs2-page-header__row { align-items: flex-end; }
+.bs2-app--teacher .bs2-alerts { gap: var(--bs2-layout-grid-gutter); margin-bottom: var(--bs2-layout-grid-gutter); }
+/* Card: heading, subtitle and content 8 px apart (Card 116:812). */
+.ui-teacher-cols .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.ui-teacher-cols .ui-card__sub { margin-top: var(--bs2-space-stack-xs); }
+.ui-teacher-cols { grid-template-columns: minmax(0, 1fr) 392px; }
+/* Today's lessons: Lesson block rows (116:13333), 66 / 82 (Now) / 60 (free) high. */
+.ui-teacher-day .ui-lesson__link {
+  grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: var(--bs2-space-inline-s);
+  min-height: 0; padding: var(--bs2-space-inset-m); border-radius: var(--bs2-radius-small);
+}
+.ui-teacher-day .ui-lesson__when, .ui-teacher-day .ui-lesson__what { gap: 0; }
+.ui-teacher-day .ui-lesson__when strong { font: var(--bs2-type-label-strong); }
+.ui-teacher-day .ui-lesson__when small { font: var(--bs2-type-caption-default); }
+.ui-teacher-day .ui-lesson__what strong { font: var(--bs2-type-body-strong); }
+.ui-teacher-day .ui-lesson__what small, .ui-teacher-day .ui-lesson__free { font: var(--bs2-type-body-small); }
+.ui-teacher-day .ui-lesson__now { gap: var(--bs2-space-inline-2xs); font: var(--bs2-type-caption-default); }
+.ui-teacher-day .ui-lesson--now .ui-lesson__link, .ui-teacher-day .ui-lesson--now .ui-lesson__link :is(strong, small, .ui-lesson__now) { color: var(--bs2-selection-text); }
+.ui-teacher-day .ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-canvas); }
+.ui-teacher-day .ui-lesson--free .ui-lesson__when :is(strong, small) { color: var(--bs2-text-secondary); }
+/* Messages: Message item (119:17959), 133 high with the New badge. */
+.ui-overview-msgs { border-radius: var(--bs2-component-panel-radius); }
+.ui-overview-msgs .ui-msglist__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.ui-overview-msgs .ui-msglist__row + .ui-msglist__row { border-top: 0; }
+.ui-overview-msgs .ui-msglist__link { gap: var(--bs2-space-inline-s); padding: var(--bs2-space-inset-m) var(--bs2-space-inset-l); }
+.ui-overview-msgs .ui-msglist__text { gap: var(--bs2-space-stack-2xs); }
+.ui-overview-msgs .ui-msglist__top strong { font: var(--bs2-type-body-strong); }
+.ui-overview-msgs .ui-msglist__preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: var(--bs2-type-body-small); }
+.ui-overview-msgs .ui-msglist__new { min-height: var(--bs2-component-badge-height); margin-top: 0; padding: 0 var(--bs2-space-inline-icon); font: var(--bs2-type-label-strong); }
+.ui-overview-msgs + .ui-card__actions { margin-top: var(--bs2-space-stack-xs); }
+/* Grades to finish: Record item (116:1788), 78 high, 8 apart, each with its divider. */
+.ui-overview-grades { display: grid; gap: var(--bs2-space-stack-xs); }
+.ui-overview-grades .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.ui-overview-grades .ui-list__row + .ui-list__row { border-top: 0; }
+.ui-overview-grades .ui-list__link { padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) * 2 + 1px); gap: var(--bs2-space-inline-s); }
+.ui-overview-grades .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.ui-overview-grades .ui-list__text small { font: var(--bs2-type-body-small); }
+@media (max-width: 1279.98px) { .ui-teacher-cols { grid-template-columns: minmax(0, 1fr); } }
+/* T-01 at 390: the content starts 24 px below the top bar (Content padding, Space/Section M). */
+@media (max-width: 767.98px) { .bs2-app--teacher .bs2-main { padding-top: var(--bs2-space-section-m); } }
