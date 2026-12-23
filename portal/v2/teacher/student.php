@@ -5,12 +5,15 @@ declare(strict_types=1);
  * T-06 student record (frames 122:11956 at 1440, 122:12512 at 390). Only a student in this teacher's
  * classes who is still placed at the school; attendance only from the teacher's own lessons this week.
  * Each saved mark links to its lesson, where the teacher can ask the principal for a correction.
- * Deviations, recorded in the handoff: grades, the printed student number, the grade level and the
- * family's name and number have no verified source for teachers and are left out or shown as
- * unavailable; "Message family" waits for Messages (V2-09).
+ * Finishing pass 2026-12-23 (notes 122:12864 read first): grades are the teacher's own scores in
+ * their subject (teacher_student_scores()); Message family opens Messages with this student chosen.
+ * Deviations, recorded in PROGRESS: the printed student number and the grade level have no verified
+ * source, so the class stands in their place; the family's name and number are never shown (roadmap
+ * V2-04: only the sign that no phone number is on file); lesson rows give class and time, not a room.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/teacher_attendance.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/teacher_roster.php';
 
 teacher_precheck();
 $context = teacher_context(require_role(ROLE_TEACHER));
@@ -21,6 +24,7 @@ $record = null;
 if ($id !== null) {
     try {
         $record = teacher_student($context['db'], $context, $id, $monday, $friday);
+        $scores = teacher_student_scores($context['db'], $context, [$id], true)[$id] ?? ['average' => null, 'works' => []];
     } catch (SchoolScopeDenied) {
         $record = null;
     } catch (Throwable $error) {
@@ -42,64 +46,86 @@ if ($record === null) {
     exit;
 }
 $name = principal_person_name($record['first_name'], $record['last_name']);
+$subject = $record['lesson_label'];
+$classLabel = bs2_class_label($record['class_ref']);
+$average = $scores['average'] === null ? null : grade_percent_label(round($scores['average']));
+$family = $record['no_sms'] ? 'No phone number' : 'Phone on file';
+$message = teacher_url('messages', ['write' => 1, 'student' => $record['student_id']]);
 
 teacher_page_start($context, $name, 'student', [
     'hidden' => true,
     'breadcrumbs' => [['label' => 'Overview', 'href' => teacher_url('overview')], ['label' => 'Roster', 'href' => teacher_url('students')], ['label' => $name, 'href' => null]],
 ]);
 ?>
-<?php ui_card_start(['class' => 'ui-record']); ?>
-  <div class="ui-record__top">
-    <div class="ui-identity ui-identity--large"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
-      <div><h1 class="ui-record__title"><?= bs2_e($name) ?></h1><p class="ui-record__sub">Student · <?= bs2_e(bs2_class_label($record['class_ref'])) ?></p></div></div>
+<a class="ui-studentrec__back" href="<?= bs2_e(teacher_url('students')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to roster</a>
+<section class="ui-studentrec__summary" aria-labelledby="student-title">
+  <div class="ui-studentrec__head">
+    <div class="ui-studentrec__identity"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
+      <div><h1 class="ui-studentrec__title" id="student-title"><?= bs2_e($name) ?></h1><p class="ui-studentrec__sub">Student · <?= bs2_e($classLabel) ?></p></div></div>
+    <?php ui_status(['kind' => 'success', 'label' => 'Active']); ?>
+    <a class="ui-btn ui-btn--secondary" href="<?= bs2_e($message) ?>">Message family</a>
   </div>
-<?php ui_facts(['Class' => bs2_class_label($record['class_ref']), 'Subject' => $record['lesson_label'], 'Average' => null,
-    'Family contact' => $record['no_sms'] ? 'No phone number' : 'Phone on file'], 'ui-facts--row'); ?>
-<?php ui_card_end(); ?>
-<div class="ui-grid ui-grid--main-aside">
-  <div class="ui-stack">
-<?php
-ui_card_start(['title' => $record['lesson_label'] . ' grades', 'id' => 'grades']);
-ui_state(['kind' => 'unavailable', 'title' => 'Grades are not connected yet', 'text' => 'Scores arrive with a later update.', 'heading_level' => 3]);
-ui_card_end();
-
-ui_card_start(['title' => 'Attendance in ' . $record['lesson_label'], 'id' => 'attendance', 'sub' => 'Your lessons, ' . principal_range_label($monday, $friday)]);
-echo '<div class="ui-counts ui-counts--three">';
-foreach (['present' => 'Present', 'late' => 'Late', 'absent' => 'Absent'] as $key => $label) {
-    echo '<div class="ui-count ui-count--' . $key . '"><p class="ui-count__value">' . $record['counts'][$key] . '</p><p class="ui-count__label">' . $label . '</p></div>';
-}
-echo '</div>';
-if ($record['lessons'] === []) {
-    echo '<p class="ui-text-muted">No lesson of yours with this student has started this week.</p>';
-} else {
-    echo '<ul class="ui-list">';
-    foreach ($record['lessons'] as $l) {
+  <dl class="ui-studentrec__facts">
+    <div><dt>Class</dt><dd><?= bs2_e($classLabel) ?></dd></div>
+    <div><dt>Subject</dt><dd><?= bs2_e($subject) ?></dd></div>
+    <div><dt><?= bs2_e($subject) ?> average</dt><dd><?= $average === null ? 'No scores yet' : bs2_e($average) ?></dd></div>
+    <div><dt>Family contact</dt><dd><?= bs2_e($family) ?></dd></div>
+  </dl>
+</section>
+<div class="ui-studentrec__cols">
+  <div class="ui-studentrec__main">
+    <section class="ui-studentrec__card" id="grades" aria-labelledby="grades-title">
+      <h2 class="ui-studentrec__cardtitle" id="grades-title"><?= bs2_e($subject) ?> grades</h2>
+<?php if ($scores['works'] === []): ?>
+      <p class="ui-studentrec__muted">No assignments for this student yet.</p>
+<?php else: ?>
+      <ul class="ui-studentrec__grades">
+<?php foreach ($scores['works'] as $w): ?>
+        <li><span><?= bs2_e($w['title']) ?></span><?= $w['percent'] === null
+            ? '<span class="ui-gv ui-gv--pending">' . bs2_icon_svg('clock', null, 16) . '<span>Not graded yet</span></span>'
+            : '<span class="ui-gv"><strong>' . bs2_e(grade_percent_label(round($w['percent']))) . '</strong>' . ($w['letter'] !== null ? '<span>' . bs2_e($w['letter']) . '</span>' : '') . '</span>' ?></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+    </section>
+    <section class="ui-studentrec__card" id="attendance" aria-labelledby="attendance-title">
+      <h2 class="ui-studentrec__cardtitle" id="attendance-title">Attendance in <?= bs2_e($subject) ?></h2>
+      <p class="ui-studentrec__muted">Your lessons, <?= bs2_e(principal_range_label($monday, $friday)) ?></p>
+      <div class="ui-studentrec__counts">
+<?php foreach (['present' => 'Present', 'late' => 'Late', 'absent' => 'Absent'] as $key => $label): ?>
+        <div class="ui-studentrec__count ui-studentrec__count--<?= $key ?>"><p><?= (int) $record['counts'][$key] ?></p><p><?= $label ?></p></div>
+<?php endforeach; ?>
+      </div>
+<?php if ($record['lessons'] === []): ?>
+      <p class="ui-studentrec__muted">No lesson of yours with this student has started this week.</p>
+<?php else: ?>
+      <ul class="ui-studentrec__lessons">
+<?php foreach ($record['lessons'] as $l):
         $saved = in_array($l['change_kind'], ['finalized', 'correction'], true);
-        echo '<li class="ui-list__row"><a class="ui-list__link" href="' . bs2_e(teacher_url('attendance', ['session' => (int) $l['session_id']])) . '">'
-            . '<span class="ui-list__text"><strong>' . bs2_e(principal_day_label($l['school_day'], 'long') . ', ' . $l['period_label']) . '</strong>'
-            . '<small>' . bs2_e(bs2_class_label($l['class_ref'])) . ' · ' . bs2_e(teacher_lesson_time($l)) . '</small></span>';
-        if ($saved) {
-            ui_mark($l['mark']);
-        } else {
-            ui_status(['kind' => 'warning', 'label' => $l['change_kind'] === 'draft' ? 'Not finished' : 'Not taken']);
-        }
-        echo '<span class="ui-list__chevron" aria-hidden="true">' . bs2_icon_svg('chevron-right', null, 16) . '</span></a></li>';
-    }
-    echo '</ul>';
-}
-ui_card_end();
+        $day = (new DateTimeImmutable($l['school_day']))->format('l j F');
 ?>
+        <li><a href="<?= bs2_e(teacher_url('attendance', ['session' => (int) $l['session_id']])) ?>">
+          <span class="ui-studentrec__lesson"><strong><?= bs2_e($day . ', ' . $l['period_label']) ?></strong><span><?= bs2_e(bs2_class_label($l['class_ref']) . ' · ' . teacher_lesson_time($l)) ?></span></span>
+          <?php $saved ? ui_mark($l['mark']) : ui_status(['kind' => 'warning', 'label' => $l['change_kind'] === 'draft' ? 'Not finished' : 'Not taken']); ?>
+        </a></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+    </section>
   </div>
-  <div class="ui-stack">
-<?php
-ui_card_start(['title' => 'Family', 'id' => 'family']);
-echo '<p>' . ($record['no_sms'] ? 'No verified family phone number is on file. Text messages cannot reach this family.' : 'A verified family phone number is on file.') . '</p>';
-echo '<p class="ui-text-muted">The school office keeps family names and numbers.</p>';
-ui_card_end();
-ui_card_start(['title' => 'What you see here', 'id' => 'scope']);
-echo '<p>Your own subject, your own lessons and whether the family can be reached. Grades of other subjects stay with their teachers.</p>';
-ui_card_end();
-?>
+  <div class="ui-studentrec__aside">
+    <section class="ui-studentrec__card" id="family" aria-labelledby="family-title">
+      <h2 class="ui-studentrec__cardtitle" id="family-title">Family</h2>
+      <div class="ui-studentrec__family">
+        <p><?= $record['no_sms'] ? 'No verified family phone number is on file. Text messages cannot reach this family.' : 'A verified family phone number is on file.' ?></p>
+        <p class="ui-studentrec__muted">The school office keeps family names and numbers.</p>
+        <?php ui_status($record['no_sms'] ? ['kind' => 'warning', 'label' => 'No phone number'] : ['kind' => 'success', 'label' => 'Phone on file']); ?>
+      </div>
+    </section>
+    <section class="ui-studentrec__card" id="scope" aria-labelledby="scope-title">
+      <h2 class="ui-studentrec__cardtitle" id="scope-title">What you see here</h2>
+      <p class="ui-studentrec__muted">Your own subject, your own lessons and whether the family can be reached. Grades of other subjects stay with their teachers.</p>
+    </section>
   </div>
 </div>
 <?php

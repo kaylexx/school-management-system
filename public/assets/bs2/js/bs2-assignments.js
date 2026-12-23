@@ -1,5 +1,5 @@
 /*
- * T-05 Assignments (notes 122:10358).
+ * T-05 Assignments (notes 122:10358); T-06 Roster uses the same toolbar and phone filter panel (#work-tools).
  * 1. Search narrows the list as the teacher types (the q field still works without script, on Enter).
  * 2. Phones: Filters opens the class and type filters in a side panel; they apply on Show assignments.
  * 3. Create assignment opens the side panel in the page; focus moves to Title and returns to the
