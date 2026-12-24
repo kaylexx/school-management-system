@@ -256,6 +256,8 @@ $closed = $lesson['day_status'] === 'closed';
 // A previous day is editable only under the Principal's open late-finalization permission on a confirmed open day.
 $late = !$lesson['today'] && $lesson['school_day'] < $context['today'] && $lesson['late'] !== null && $lesson['day_status'] === 'open';
 $editable = !$final && ($lesson['today'] || $late) && $lesson['started'] && !$closed;
+// Every lesson that is not final keeps the frame layout; before it can be marked the controls show, disabled.
+$showMarks = !$final;
 // A complete saved draft can be made final; the confirmation opens with ?final=1 (or again after a refused attempt).
 $finalizable = $editable && $lesson['state'] === 'draft' && $lesson['complete'] && $lesson['day_status'] === 'open';
 // Approved calendar policy: on a day without a confirmed calendar, drafts only, with the reason shown.
@@ -361,18 +363,18 @@ if ($lesson['roster'] === []) {
         <label class="ui-field__label" for="roster-search">Search students</label>
         <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="roster-search" type="search" placeholder="Search by name or ID" autocomplete="off" aria-controls="roster-rows"></div>
       </div>
-<?php if ($editable): ?>
+<?php if ($showMarks): ?>
       <div class="ui-roster-tools__actions" data-bs2-js hidden>
-        <button class="ui-btn ui-btn--secondary" type="button" data-mark-all><span class="ui-btn__label">Mark all present</span></button>
-        <button class="ui-btn ui-btn--secondary" type="button" data-reset><span class="ui-btn__label">Reset</span></button>
+        <button class="ui-btn ui-btn--secondary" type="button" data-mark-all<?= $editable ? "" : " disabled" ?>><span class="ui-btn__label">Mark all present</span></button>
+        <button class="ui-btn ui-btn--secondary" type="button" data-reset<?= $editable ? "" : " disabled" ?>><span class="ui-btn__label">Reset</span></button>
       </div>
 <?php endif; ?>
     </div>
-<?php if ($editable): ?>
+<?php if ($showMarks): ?>
     <p class="ui-roster-note" data-fill-note><?= $counts['unmarked'] === 0 ? 'Every student has a mark. Mark all present changes nothing.' : 'Mark all present fills the ' . $counts['unmarked'] . ($counts['unmarked'] === 1 ? ' unmarked student' : ' unmarked students') . '. Marks already chosen stay.' ?></p>
 <?php endif; ?>
     <div class="ui-roster" id="roster-rows">
-      <div class="ui-roster__head" aria-hidden="true"><span>Student</span><span><?= $editable ? 'Attendance mark' : 'Saved mark' ?></span><span><?= $final ? 'Correction' : 'Record source' ?></span></div>
+      <div class="ui-roster__head" aria-hidden="true"><span>Student</span><span><?= $showMarks ? 'Attendance mark' : 'Saved mark' ?></span><span><?= $final ? 'Correction' : 'Record source' ?></span></div>
 <?php
     foreach ($lesson['roster'] as $r):
         $sid = $r['student_id'];
@@ -381,6 +383,7 @@ if ($lesson['roster'] === []) {
         $changed = $mark !== $r['mark'];
         $waiting = $lesson['waiting'][$sid] ?? null;
         $auto = $editable && isset($lesson['auto'][$sid]);
+        $off = $auto || !$editable; // locked row: an Auto-marked absence, or a lesson that cannot be marked yet
 ?>
       <div class="ui-roster__row<?= $changed ? ' ui-roster__row--dirty' : '' ?>" data-roster-row data-name="<?= bs2_e(mb_strtolower($name, 'UTF-8') . ' ' . $sid) ?>" data-saved="<?= bs2_e($r['mark'] ?? '') ?>">
         <div class="ui-roster__student">
@@ -389,13 +392,13 @@ if ($lesson['roster'] === []) {
           <span class="ui-nosms"><?= bs2_icon_svg('message-off', null, 14) ?>No SMS</span>
 <?php endif; ?>
         </div>
-<?php if ($editable): ?>
-        <fieldset class="ui-markset<?= $auto ? ' ui-markset--locked' : '' ?>" aria-labelledby="student-<?= $sid ?>"<?= $auto ? ' aria-describedby="source-' . $sid . '"' : '' ?>>
+<?php if ($showMarks): ?>
+        <fieldset class="ui-markset<?= $off ? ' ui-markset--locked' : '' ?>" aria-labelledby="student-<?= $sid ?>"<?= $off ? ' aria-describedby="source-' . $sid . '"' : '' ?><?= $editable ? '' : ' disabled' ?>>
 <?php if ($auto): ?>
           <input type="hidden" name="mark[<?= $sid ?>]" value="absent">
 <?php endif; ?>
 <?php foreach (['present' => ['Present', 'check'], 'late' => ['Late', 'clock'], 'absent' => ['Absent', 'close'], '' => ['Unmarked', 'minus']] as $value => [$label, $icon]): ?>
-          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="<?= $auto ? 'locked' : 'mark' ?>[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?><?= $auto ? ' disabled' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
+          <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="<?= $auto ? 'locked' : 'mark' ?>[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?><?= $off ? ' disabled' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
 <?php endforeach; ?>
         </fieldset>
         <span class="ui-roster__source" id="source-<?= $sid ?>"<?= $auto ? '' : ' data-source' ?>><?= $auto ? 'Auto-marked<span class="bs2-visually-hidden">: read only until changing it works</span>' : ($changed ? 'Unsaved change' : ($mark === null ? 'Not marked yet' : 'Manual')) ?></span>
