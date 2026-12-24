@@ -4,8 +4,10 @@ declare(strict_types=1);
 /*
  * P-07 student record (frames 159:37096 at 1440, 159:37479 at 390). Only a student with a current
  * verified placement at the principal's school opens; any other id answers "not found".
- * Deferred, recorded in the handoff: Edit details, Change class, Help with sign-in, the Grades tab
- * (V2-13) and the Family tab and card (V2-09).
+ * Summary as in the frame: Attendance (the newest reviewed week; the lessons not Present), Grades this term
+ * (approved grade work, report_results()), Family (links as on P-09), Class and Account.
+ * Deferred, recorded in the handoff: Edit details, Change class (UD-01), Help with sign-in (V2-11), the
+ * Attendance, Grades and Family tabs. Kept beyond the frame: Turn off account and Write to the family.
  * Account: Turn off and Turn on (?status=off|on) through Codex's principal_change_school_student_status();
  * a reason is required by that service (Left the school, Approved hold; Approved return to turn on).
  * Turning off ends the student's sessions; records stay.
@@ -84,92 +86,121 @@ foreach ((array) $lessons as $l) {
         ++$counts[$l['mark']];
     }
 }
-
-principal_page_start($context, $name, 'student', [
-    'hidden' => true,
-    'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Students', 'href' => principal_url('students')], ['label' => $name, 'href' => null]],
-    'alerts' => array_values(array_filter([($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null])),
-]);
-ui_card_start(['class' => 'ui-record']);
-?>
-<div class="ui-record__top">
-  <div class="ui-identity">
-    <span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
-    <span class="ui-identity__text">
-      <h1 class="ui-record__title"><?= bs2_e($name) ?></h1>
-      <span class="ui-record__sub"><?= bs2_e('Student' . ($student['class_ref'] !== null ? ' · ' . bs2_class_label($student['class_ref']) : '')) ?></span>
-    </span>
-  </div>
-  <?php ui_status(['kind' => 'success', 'label' => 'Placed at this school']); ?>
-</div>
-<?php
-ui_facts(['Student ID' => null, 'School year' => null, 'Class' => $student['class_ref'] !== null ? bs2_class_label($student['class_ref']) : null,
-    'Email' => (string) $student['email'] !== '' ? $student['email'] : null], 'ui-facts--row');
-ui_card_end();
-ui_tabs(['label' => 'Student record', 'items' => [['label' => 'Summary', 'href' => principal_url('student', ['id' => $id]), 'current' => true]]]);
-?>
-<div class="ui-grid ui-grid--main-aside">
-  <div class="ui-stack">
-<?php
-$period = $student['period'];
-ui_card_start(['title' => 'Attendance', 'id' => 'attendance',
-    'sub' => $period !== null ? principal_range_label($period['start_day'], $period['end_day']) : 'No reviewed period yet']);
-if ($period === null || $lessons === []) {
-    echo '<p class="ui-text-muted">' . ($period === null ? 'Attendance appears after the district office reviews a period.' : 'This student had no reviewed lesson in the newest period.') . '</p>';
-} elseif ($lessons === null) {
-    ui_state(['kind' => 'unavailable', 'heading_level' => 3, 'title' => 'Attendance is not available', 'text' => 'A lesson of this period does not match its review.']);
-} else {
-    echo '<div class="ui-grid ui-grid--4">';
-    ui_metric(['label' => 'Present', 'value' => bs2_count($counts['present']), 'icon' => 'check', 'tone' => 'success']);
-    ui_metric(['label' => 'Late', 'value' => bs2_count($counts['late']), 'icon' => 'clock', 'tone' => 'warning']);
-    ui_metric(['label' => 'Absent', 'value' => bs2_count($counts['absent']), 'icon' => 'close', 'tone' => 'danger']);
-    ui_metric(['label' => 'Not recorded', 'value' => bs2_count(count($lessons) - array_sum($counts)), 'icon' => 'alert-triangle', 'tone' => 'warning']);
-    echo '</div>';
-    echo '<div class="ui-table-wrap"><table class="ui-table ui-table--stack"><caption class="bs2-visually-hidden">Lessons of ' . bs2_e($name) . '</caption>'
-        . '<thead><tr><th scope="col">Lesson</th><th scope="col">School day</th><th scope="col">Mark</th></tr></thead><tbody>';
-    foreach ($lessons as $l) {
-        echo '<tr><th scope="row"><a href="' . bs2_e(principal_url('lesson', ['session' => $l['session_id']])) . '">' . bs2_e($l['label'] . ', ' . $l['period']) . '</a></th>'
-            . '<td data-label="School day">' . bs2_e(principal_day_label($l['school_day'])) . '</td><td data-label="Mark">';
-        ui_mark($l['mark']);
-        echo '</td></tr>';
-    }
-    echo '</tbody></table></div>';
-}
-ui_card_end();
-?>
-  </div>
-  <div class="ui-stack">
-<?php
-ui_card_start(['title' => 'Account', 'id' => 'account', 'aside' => static fn() => ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off'] : ['kind' => 'success', 'label' => 'Active'])]);
-ui_facts(['Email' => (int) $student['email_verified'] === 1 ? 'Confirmed' : 'Not confirmed', 'Last signed in' => null]);
-echo '<div class="ui-card__foot">';
-ui_link_button($disabled
-    ? ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'on']) . '#status-dialog', 'label' => 'Turn on account', 'variant' => 'secondary']
-    : ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'off']) . '#status-dialog', 'label' => 'Turn off account', 'variant' => 'secondary']);
-echo '</div>';
-ui_card_end();
-
-// V2-15: the verified family of the student and a conversation with it (P-05 conversation page).
+$classLabel = $student['class_name'] !== null ? 'Class ' . $student['class_name'] : ($student['class_ref'] !== null ? bs2_class_label($student['class_ref']) : null);
+$gradeLabel = $student['grade'] !== null ? (preg_match('/^\d{1,2}$/', $student['grade']) === 1 ? 'Grade ' . $student['grade'] : $student['grade']) : null;
 try {
-    require_once dirname(__DIR__, 3) . '/portal/lib/communications.php';
-    $family = comm_student_parents($context['db'], (int) $student['student_id']);
+    require_once dirname(__DIR__, 3) . '/portal/lib/principal_families.php';
+    $family = principal_student_family($context['db'], $context, (int) $student['student_id']);
 } catch (Throwable $e) {
     error_log('[principal] Family unavailable (' . get_class($e) . ').');
     $family = null;
 }
-if ($family !== null) {
-    ui_card_start(['title' => 'Family', 'id' => 'family']);
-    if ($family === []) {
-        echo '<p class="ui-text-muted">No verified family account yet.</p>';
-    } else {
-        ui_facts(['Verified family' => implode(', ', $family)]);
-        echo '<div class="ui-card__foot">';
-        ui_link_button(['href' => principal_url('conversation', ['student' => $student['student_id']]), 'label' => 'Write to the family', 'variant' => 'secondary']);
-        echo '</div>';
-    }
-    ui_card_end();
-}
+
+principal_page_start($context, $name, 'student', [
+    'hidden' => true, 'css' => ['css/bs2-principal-record.css'],
+    'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Students', 'href' => principal_url('students')], ['label' => $name, 'href' => null]],
+    'alerts' => array_values(array_filter([($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null])),
+]);
 ?>
+<a class="ui-studentrec__back" href="<?= bs2_e(principal_url('students')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to students</a>
+<section class="ui-studentrec__summary" aria-labelledby="student-title">
+  <div class="ui-studentrec__head">
+    <div class="ui-studentrec__identity"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>
+      <div><h1 class="ui-studentrec__title" id="student-title"><?= bs2_e($name) ?></h1><p class="ui-studentrec__sub"><?= bs2_e(implode(' · ', array_filter(['Student', $gradeLabel, $classLabel]))) ?></p></div></div>
+    <?php ui_status($disabled ? ['kind' => 'neutral', 'label' => 'Turned off', 'icon' => 'info'] : ['kind' => 'success', 'label' => 'Active']); ?>
+  </div>
+  <dl class="ui-studentrec__facts">
+<?php foreach (['Student ID' => null, 'School year' => $student['year'], 'Class teacher' => $student['class_teacher'], 'Email' => (string) $student['email'] !== '' ? $student['email'] : null] as $label => $value): ?>
+    <div><dt><?= bs2_e($label) ?></dt><dd><?= $value === null ? '<span class="ui-text-muted">' . BS2_NOT_AVAILABLE . '</span>' : bs2_e($value) ?></dd></div>
+<?php endforeach; ?>
+  </dl>
+</section>
+<?php ui_tabs(['label' => 'Student record', 'items' => [['label' => 'Summary', 'href' => principal_url('student', ['id' => $id]), 'current' => true]]]); ?>
+<div class="ui-studentrec__cols p07-record">
+  <div class="ui-studentrec__main">
+<?php
+$period = $student['period'];
+$thisWeek = $period !== null && $period['start_day'] <= date('Y-m-d') && date('Y-m-d') <= $period['end_day'];
+?>
+    <section class="ui-studentrec__card" id="attendance" aria-labelledby="attendance-title">
+      <h2 class="ui-studentrec__cardtitle" id="attendance-title"><?= $period === null || $thisWeek ? 'Attendance this week' : 'Attendance, last reviewed week' ?></h2>
+<?php if ($period === null): ?>
+      <p class="ui-studentrec__muted">Attendance appears after the district office reviews a week.</p>
+<?php elseif ($lessons === null): ?>
+      <?php ui_state(['kind' => 'unavailable', 'heading_level' => 3, 'title' => 'Attendance is not available', 'text' => 'A lesson of this week does not match its review.']); ?>
+<?php else: ?>
+      <p class="ui-studentrec__muted"><?= bs2_e(count($lessons) . (count($lessons) === 1 ? ' lesson, ' : ' lessons, ') . principal_range_label($period['start_day'], $period['end_day'])) ?></p>
+      <div class="ui-studentrec__counts">
+<?php foreach (['present' => 'Present', 'late' => 'Late', 'absent' => 'Absent'] as $key => $label): ?>
+        <div class="ui-studentrec__count ui-studentrec__count--<?= $key ?>"><p><?= (int) $counts[$key] ?></p><p><?= $label ?></p></div>
+<?php endforeach; ?>
+      </div>
+<?php
+    // The frame lists the lessons that were not Present, newest first.
+    $exceptions = array_reverse(array_values(array_filter($lessons, static fn(array $l): bool => in_array($l['mark'], ['late', 'absent'], true))));
+    if ($exceptions === []):
+?>
+      <p class="ui-studentrec__muted"><?= $lessons === [] ? 'No reviewed lesson of this student in this week.' : 'Present or not yet recorded in every lesson.' ?></p>
+<?php else: ?>
+      <ul class="ui-studentrec__lessons">
+<?php foreach ($exceptions as $l): ?>
+        <li><a href="<?= bs2_e(principal_url('lesson', ['session' => $l['session_id']])) ?>">
+          <span class="ui-studentrec__lesson"><strong><?= bs2_e((new DateTimeImmutable($l['school_day']))->format('l j F') . ', ' . $l['period']) ?></strong><span><?= bs2_e(implode(' · ', array_filter([bs2_subject_label($l['subject_ref']), $l['teacher']]))) ?></span></span>
+          <?php ui_mark($l['mark']); ?>
+        </a></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+<?php endif; ?>
+    </section>
+    <section class="ui-studentrec__card" id="grades" aria-labelledby="grades-title">
+      <h2 class="ui-studentrec__cardtitle" id="grades-title">Grades this term</h2>
+<?php if ($student['grades'] === null || $student['grades'] === []): ?>
+      <p class="ui-studentrec__muted"><?= $student['term'] === null ? 'Grades appear when the school year has a term.' : 'No subject of this class has grades yet.' ?></p>
+<?php else: ?>
+      <ul class="ui-studentrec__grades">
+<?php foreach ($student['grades'] as $g): ?>
+        <li><span><?= bs2_e($g['subject']) ?></span><?= $g['percent'] === null
+            ? '<span class="ui-gv ui-gv--pending">' . bs2_icon_svg('clock', null, 16) . '<span>Not graded yet</span></span>'
+            : '<span class="ui-gv"><strong>' . bs2_e(grade_percent_label(round((float) $g['percent']))) . '</strong>' . ($g['letter'] !== null ? '<span>' . bs2_e($g['letter']) . '</span>' : '') . '</span>' ?></li>
+<?php endforeach; ?>
+      </ul>
+<?php endif; ?>
+    </section>
+  </div>
+  <div class="ui-studentrec__aside">
+    <section class="ui-studentrec__card" id="family" aria-labelledby="family-title">
+      <h2 class="ui-studentrec__cardtitle" id="family-title">Family</h2>
+<?php if ($family === null): ?>
+      <p class="ui-studentrec__muted">Family links are not available now. Try again in a few minutes.</p>
+<?php elseif ($family === []): ?>
+      <p class="ui-studentrec__muted">No family is linked to this student yet.</p>
+<?php else: ?>
+<?php foreach ($family as $f):
+        $parentName = principal_person_name($f['parent_first'], $f['parent_last']);
+        $approved = $f['state'] === 'approved'; ?>
+      <div class="ui-studentrec__family p07-family">
+        <?php ui_identity(['name' => $parentName, 'sub' => principal_relationship_label($f['relationship']), 'href' => principal_url('parents', ['family' => $f['parent_id']])]); ?>
+        <p class="ui-studentrec__muted"><?= bs2_e($approved && $f['decided_at'] !== null ? 'Approved ' . principal_local_time((string) $f['decided_at'])->format('j F Y') : 'Asked ' . (new DateTimeImmutable((string) $f['requested_at']))->format('j F Y')) ?></p>
+        <?php ui_status($approved ? ['kind' => 'success', 'label' => 'Approved'] : ['kind' => 'info', 'label' => 'Waiting for approval']); ?>
+      </div>
+<?php endforeach; ?>
+<?php if (in_array('approved', array_column($family, 'state'), true)): ?>
+      <div class="ui-card__foot"><?php ui_link_button(['href' => principal_url('conversation', ['student' => $student['student_id']]), 'label' => 'Write to the family', 'variant' => 'secondary']); ?></div>
+<?php endif; ?>
+<?php endif; ?>
+    </section>
+    <section class="ui-studentrec__card" id="class" aria-labelledby="class-title">
+      <h2 class="ui-studentrec__cardtitle" id="class-title">Class</h2>
+      <?php ui_facts(['Now in' => $classLabel, 'Since' => $student['since'] !== null ? (new DateTimeImmutable($student['since']))->format('j F Y') : null], 'p07-facts'); ?>
+    </section>
+    <section class="ui-studentrec__card" id="account" aria-labelledby="account-title">
+      <h2 class="ui-studentrec__cardtitle" id="account-title">Account</h2>
+      <?php ui_facts(['Email address' => (int) $student['email_verified'] === 1 ? 'Confirmed' : 'Not confirmed', 'Last signed in' => null], 'p07-facts'); ?>
+      <div class="ui-card__foot"><?php ui_link_button($disabled
+          ? ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'on']) . '#status-dialog', 'label' => 'Turn on account', 'variant' => 'secondary']
+          : ['href' => principal_url('student', ['id' => $student['student_id'], 'status' => 'off']) . '#status-dialog', 'label' => 'Turn off account', 'variant' => 'secondary']); ?></div>
+    </section>
   </div>
 </div>
 <?php

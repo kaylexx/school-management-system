@@ -1,0 +1,24 @@
+/*
+ * P-07 student record (update 159:37096 at 1440, 159:37479 at 390). The record reuses the student record
+ * of T-06 (ui-studentrec in bs2-portal.css); only the principal's cards are set here.
+ */
+.p07-record .ui-studentrec__card > .ui-facts { gap: var(--bs2-space-stack-xs); }
+.p07-record .ui-studentrec__card > .ui-facts div { font: var(--bs2-type-body-default); }
+.p07-record .ui-studentrec__card > .ui-facts dt { font: var(--bs2-type-body-small); }
+.p07-record .ui-card__foot { margin-top: var(--bs2-space-stack-2xs); }
+/* Family link (113:1402) in the Family card: avatar 34, name, relationship, date, chip. */
+.p07-family .bs2-avatar { width: 34px; height: 34px; }
+.p07-family .ui-identity { gap: var(--bs2-space-inline-s); }
+.p07-family .ui-identity__text strong { font: var(--bs2-type-body-strong); }
+.p07-family .ui-identity__text small { font: var(--bs2-type-body-small); }
+.p07-family + .p07-family { margin-top: var(--bs2-space-stack-xs); }
+.bs2-main > .ui-tabs { margin-top: var(--bs2-layout-grid-gutter); }
+@media (max-width: 767.98px) {
+  .bs2-main:has(.ui-studentrec__summary) .bs2-breadcrumbs { display: none; }
+}
+.ui-studentrec__summary .ui-studentrec__facts > div { align-content: start; }
+@media (max-width: 767.98px) {
+  /* 159:37479: Email stands under its label. */
+  .ui-studentrec__summary .ui-studentrec__facts > div:last-child { display: grid; gap: var(--bs2-space-stack-2xs); }
+  .ui-studentrec__summary .ui-studentrec__facts > div:last-child dd { text-align: left; }
+}

@@ -119,7 +119,7 @@ function principal_student(PDO $db, array $context, int $student): array
     return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $student): array {
         $scope = verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
         $row = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, s.email, s.email_verified, s.account_disabled,
-                " . principal_class_sql() . " AS class_ref
+                p.period_id AS placement_period_id, " . principal_class_sql() . " AS class_ref
             FROM student_school_placement p JOIN usertable s ON s.userID=p.current_subject_id AND s.categoryID=5
             WHERE s.userID=? AND " . principal_placement_sql(), [$school, $student, $school])->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
@@ -131,11 +131,17 @@ function principal_student(PDO $db, array $context, int $student): array
             WHERE school_id=? AND revoked_at IS NULL AND reviewed_at<=UTC_TIMESTAMP(6) ORDER BY end_day DESC, period_id DESC LIMIT 1', [$school])->fetch(PDO::FETCH_ASSOC) ?: null;
         $lessons = [];
         if ($period !== null) {
-            $ids = school_query($db, 'SELECT link.session_id FROM verified_attendance_period_session link
+            $sessions = school_query($db, 'SELECT link.session_id, v.subject_ref, t.firstName AS teacher_first, t.surName AS teacher_last
+                FROM verified_attendance_period_session link
                 JOIN verified_class_roster r ON r.session_id=link.session_id AND r.student_id=?
                 JOIN verified_class_session v ON v.session_id=link.session_id
-                WHERE link.period_id=? ORDER BY v.school_day, v.starts_at', [$student, $period['period_id']])->fetchAll(PDO::FETCH_COLUMN);
-            foreach ($ids as $id) {
+                LEFT JOIN usertable t ON t.userID=v.teacher_id
+                WHERE link.period_id=? ORDER BY v.school_day, v.starts_at', [$student, $period['period_id']])->fetchAll(PDO::FETCH_ASSOC);
+            $extra = [];
+            foreach ($sessions as $x) {
+                $extra[(int) $x['session_id']] = ['subject_ref' => $x['subject_ref'], 'teacher' => principal_person_name($x['teacher_first'], $x['teacher_last'])];
+            }
+            foreach (array_keys($extra) as $id) {
                 try {
                     $lesson = verified_attendance_session($db, (int) $id, $viewer, ROLE_PRINCIPAL);
                 } catch (SchoolScopeDenied | SchoolStateConflict) {
@@ -148,15 +154,54 @@ function principal_student(PDO $db, array $context, int $student): array
                         $mark = $lesson['state'] === 'finalized' ? $r['mark'] : null;
                     }
                 }
-                $lessons[] = ['session_id' => (int) $id, 'label' => $lesson['label'], 'period' => $lesson['period'], 'school_day' => $lesson['school_day'], 'mark' => $mark];
+                $lessons[] = ['session_id' => (int) $id, 'label' => $lesson['label'], 'period' => $lesson['period'], 'school_day' => $lesson['school_day'], 'mark' => $mark,
+                    'subject_ref' => $extra[$id]['subject_ref'], 'teacher' => $extra[$id]['teacher']];
             }
         }
         $row['period'] = $period;
         $row['lessons'] = $lessons;
+        $row += principal_student_class($db, $school, (int) $row['placement_period_id'], $student);
         return $row;
     });
 }
 
+/**
+ * P-07 record (159:37096): the current verified class enrolment (grade, class, since), the school year,
+ * the class teacher (class_teacher_designation) and this term's results per subject of the class
+ * (report_results(): approved, open grade work). Missing sources give null; grades is null without a term.
+ */
+function principal_student_class(PDO $db, int $school, int $placement, int $student): array
+{
+    require_once __DIR__ . '/academic_reports.php';
+    $out = ['grade' => null, 'class_id' => null, 'class_name' => null, 'since' => null, 'year' => null, 'class_teacher' => null, 'grades' => null, 'term' => null];
+    $e = school_query($db, "SELECT c.class_id, c.class_name, e.begins_on, g.grade_name FROM verified_class_enrollment e
+        JOIN academic_class c ON c.class_id=e.class_id AND c.school_id=? LEFT JOIN academic_grade g ON g.grade_id=c.grade_id
+        WHERE e.placement_period_id=? AND e.revoked_at IS NULL AND e.begins_on<=CURDATE() AND (e.ends_before IS NULL OR e.ends_before>CURDATE())
+        ORDER BY e.begins_on DESC, e.enrollment_id DESC LIMIT 1", [$school, $placement])->fetch(PDO::FETCH_ASSOC);
+    if ($e) {
+        $out['class_id'] = (int) $e['class_id'];
+        $out['class_name'] = (string) $e['class_name'];
+        $out['since'] = (string) $e['begins_on'];
+        $out['grade'] = $e['grade_name'] !== null ? (string) $e['grade_name'] : null;
+        $teacher = school_query($db, 'SELECT u.firstName, u.surName FROM class_teacher_designation d JOIN usertable u ON u.userID=d.teacher_id
+            WHERE d.class_id=? AND d.ended_at IS NULL LIMIT 1', [$out['class_id']])->fetch(PDO::FETCH_ASSOC);
+        $out['class_teacher'] = $teacher ? principal_person_name($teacher['firstName'], $teacher['surName']) : null;
+    }
+    $terms = report_terms($db, $school);
+    if ($terms !== []) {
+        $out['year'] = str_replace('-', '–', (string) $terms[0]['year_name']);
+        $out['term'] = $terms[0];
+        if ($out['class_id'] !== null) {
+            $out['grades'] = [];
+            foreach (report_class_subjects($db, $school, $out['class_id'], $terms[0]) as $subject) {
+                $r = report_results($db, (int) $terms[0]['term_id'], $out['class_id'], (int) $subject['subject_id']);
+                $result = $r['students'][$student]['result'] ?? null;
+                $out['grades'][] = ['subject' => $subject['subject_name'], 'percent' => $result, 'letter' => $result !== null ? grade_letter((float) $result, $r['bands']) : null];
+            }
+        }
+    }
+    return $out;
+}
 /** Teachers of reviewed lessons at the school, with their subjects, classes and students. */
 function principal_teachers(PDO $db, array $context, string $search, ?string $subject): array
 {

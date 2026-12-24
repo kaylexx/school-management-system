@@ -236,3 +236,17 @@ function principal_family_decision(PDO $db, int $request): ?array
         FROM parent_relationship_verification v WHERE v.request_id=?', [$request])->fetch(PDO::FETCH_ASSOC);
     return $row ?: null;
 }
+
+/**
+ * P-07 record, Family card: guardians linked to the student or waiting for a decision, for a student
+ * already opened by principal_student() (placement checked there). Same rules as the Families tab.
+ */
+function principal_student_family(PDO $db, array $context, int $student): array
+{
+    return school_query($db, "SELECT r.requestID AS request_id, r.parentID AS parent_id, r.relationship, r.requested_at,
+            g.firstName AS parent_first, g.surName AS parent_last,
+            CASE WHEN " . principal_linked_sql() . " THEN 'approved' ELSE 'waiting' END AS state,
+            (SELECT w.decided_at FROM parent_relationship_verification w WHERE w.request_id=r.requestID) AS decided_at
+        " . principal_request_from_sql() . " WHERE r.studentID=? AND ((" . principal_linked_sql() . ") OR (" . principal_waiting_sql() . "))
+        ORDER BY state, g.surName, g.firstName", [(int) $context['school'], $student])->fetchAll(PDO::FETCH_ASSOC);
+}
