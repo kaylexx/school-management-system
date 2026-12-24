@@ -123,7 +123,7 @@ try {
     await b.load(`${P}/teacher.php?id=${qaTeacher}&assign=1&w=${width}#assign-dialog`, width);
     await b.shot(join(outDir, `P-08-panel-${width}.png`), false);
   }
-  check('the card lists the assignments', (await b.evalJs(`document.querySelectorAll('[aria-labelledby=assignments-title] .ui-list__row').length`)) === 2);
+  check('the card Classes lists the assignments', (await b.evalJs(`document.querySelectorAll('.p08-classes [role=rowgroup] + [role=rowgroup] [role=row]').length`)) === 2);
   check('the panel shows the classes of the subject\'s grade, assigned ones checked', await b.evalJs(`[...document.querySelectorAll('#assign-dialog input[name="classes[]"]')].map((e) => e.checked).join()`) === 'true,true');
   await b.evalJs(`[...document.querySelectorAll('#assign-dialog input[name="classes[]"]')].at(-1).checked = false`);
   await b.navigating(`document.querySelector('#assign-dialog form[method=post]').submit()`);

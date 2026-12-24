@@ -242,7 +242,46 @@ function principal_teacher(PDO $db, array $context, int $teacher): array
             FROM verified_class_session v JOIN organization_school_scope o ON o.scope_id=v.scope_id AND o.school_id=? AND o.current_school_id=o.school_id
             WHERE v.teacher_id=? AND v.revoked_at IS NULL AND v.reviewed_at<=UTC_TIMESTAMP(6)
             ORDER BY v.school_day DESC, v.starts_at DESC LIMIT 20", [$school, $teacher])->fetchAll(PDO::FETCH_ASSOC);
+        $phone = trim((string) school_query($db, 'SELECT phone FROM usertable WHERE userID=?', [$teacher])->fetchColumn());
+        $row['phone'] = $phone !== '' ? $phone : null;
         return $row;
+    });
+}
+
+/**
+ * P-08 card Classes (161:21937): for each current assignment of the teacher (timetable_view() rows of
+ * this school), the class, its subject, the students placed in the class today, the weekly lessons of
+ * the assignment in force today, and the class average of this term for the subject: the mean of the
+ * students' results from approved, open grade work (report_results()). Null where there is no term or
+ * no graded work yet.
+ */
+function principal_teacher_classes(PDO $db, array $context, array $assignments): array
+{
+    require_once __DIR__ . '/academic_reports.php';
+    require_once __DIR__ . '/principal_timetable.php';
+    $viewer = (int) $context['viewer']['userID'];
+    $school = (int) $context['school'];
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $assignments): array {
+        verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
+        $today = timetable_today();
+        $terms = report_terms($db, $school);
+        $term = $terms[0] ?? null;
+        $out = [];
+        foreach ($assignments as $a) {
+            $lessons = (int) school_query($db, 'SELECT COUNT(*) FROM timetable_slot WHERE school_id=? AND assignment_id=? AND first_day<=?
+                AND (ends_before IS NULL OR ends_before>?)', [$school, (int) $a['assignment_id'], $today, $today])->fetchColumn();
+            $average = null;
+            if ($term !== null) {
+                $results = array_filter(array_column(report_results($db, (int) $term['term_id'], (int) $a['class_id'], (int) $a['subject_id'])['students'], 'result'),
+                    static fn($r): bool => $r !== null);
+                $average = $results !== [] ? round(array_sum($results) / count($results)) : null;
+            }
+            $out[] = ['assignment_id' => (int) $a['assignment_id'], 'class_id' => (int) $a['class_id'], 'class_name' => (string) $a['class_name'],
+                'subject_name' => (string) $a['subject_name'], 'students' => timetable_class_size($db, (int) $a['class_id'], $today),
+                'lessons' => $lessons, 'average' => $average];
+        }
+        usort($out, static fn(array $x, array $y): int => strnatcmp($x['class_name'], $y['class_name']) ?: strcmp($x['subject_name'], $y['subject_name']));
+        return $out;
     });
 }
 

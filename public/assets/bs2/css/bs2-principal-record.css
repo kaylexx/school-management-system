@@ -22,3 +22,43 @@
   .ui-studentrec__summary .ui-studentrec__facts > div:last-child { display: grid; gap: var(--bs2-space-stack-2xs); }
   .ui-studentrec__summary .ui-studentrec__facts > div:last-child dd { text-align: left; }
 }
+
+/*
+ * P-08 teacher record (update 161:21937 at 1440, 161:22342 at 390): the same record layout.
+ * Classes: a table with columns 100 / 140 / 90 (the name fills), rows 62; on phone the record items of
+ * the 390 frame. Attendance to finish: record items with the neutral "missing" chip and a chevron.
+ */
+.p08-classes .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 100px 140px 90px; }
+.p08-classes [role=cell] { font-variant-numeric: tabular-nums; }
+.p08-classes .p08-average { font: var(--bs2-type-body-strong); }
+.p08-classes .p08-average .ui-text-muted { font: var(--bs2-type-body-small); white-space: nowrap; }
+.p08-record .ui-card__foot { margin-top: var(--bs2-space-stack-2xs); }
+.p08-unfinished a { padding-right: var(--bs2-space-inset-m); }
+.p08-missing { display: inline-flex; align-items: center; flex: none; gap: var(--bs2-space-inline-icon); min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s);
+  border: 1px solid var(--bs2-border-control); border-radius: var(--bs2-radius-pill); background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); font: var(--bs2-type-label-default); }
+.p08-unfinished .ui-list__chevron, .p08-classcards .ui-list__chevron { display: inline-flex; flex: none; color: var(--bs2-text-secondary); }
+@media (max-width: 767.98px) {
+  .p08-classcards { gap: var(--bs2-space-stack-xs); }
+  .p08-classcards .ui-workcards__link { padding-inline: var(--bs2-space-inset-m); }
+  /* 161:22342: Email stands under its label; Phone stays in one row. */
+  .p08-contact > div:first-child { display: grid; gap: var(--bs2-space-stack-2xs); }
+  .p08-contact > div:first-child dd { text-align: left; }
+}
+@media (max-width: 767.98px) {
+  /* 161:22342: every fact of the teacher stays in one row (the P-07 Email rule does not apply). */
+  .ui-studentrec__summary.p08-summary .ui-studentrec__facts > div:last-child { display: flex; }
+  .ui-studentrec__summary.p08-summary .ui-studentrec__facts > div:last-child dd { text-align: right; }
+}
+/* P-08 panel Subjects and classes (Notes 161:22747): 16 above the content, checkboxes 12 apart under a strong legend. */
+.p08-assign .ui-sidepanel__body { padding-top: var(--bs2-space-inset-l); }
+.p08-assign .ui-sidepanel__body > .ui-facts { margin: 0; }
+.p08-assign__subject { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; }
+.p08-assign__subject .ui-field { margin: 0; }
+.p08-assign__classes { display: grid; gap: var(--bs2-space-stack-s); margin: 0; padding: 0; border: 0; min-width: 0; }
+.p08-assign__classes legend { padding: 0; margin-bottom: var(--bs2-space-stack-s); font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); }
+.p08-assign .ui-sidepanel__actions { margin: 0; }
+.ui-dialog.p08-assign form.p08-assign__subject { margin-top: 0; gap: var(--bs2-space-stack-xs); }
+.ui-dialog.p08-assign form.ui-sidepanel__actions { display: flex; margin-top: 0; gap: var(--bs2-space-inline-s); }
+/* P-08 dialog "End <subject> in Class <name>?" (Notes 161:22716): the description 4 under the title. */
+.ui-dialog:has(.p08-end) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+.ui-dialog:has(.p08-end) .ui-dialog__text { margin-top: 4px; }

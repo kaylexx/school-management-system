@@ -96,11 +96,11 @@ try {
 
   // Account card of the preview teacher.
   await b.load(`${P}/${record}`, 1440);
-  check('the Account card shows Active and Turn off account', (await text('[aria-labelledby=account-title] .ui-status')) === 'Active' && (await text('[aria-labelledby=account-title] .ui-card__foot')) === 'Turn off account',
+  check('the Account card shows Status Active and Turn off account', (await text('[aria-labelledby=account-title] .ui-facts')).includes('Active') && (await text('[aria-labelledby=account-title] .ui-card__foot')) === 'Turn off account',
     await text('[aria-labelledby=account-title]'));
-  check('a teacher without lessons: "Teacher" with no trailing dot, Classes "None yet", and an empty state instead of an empty table',
-    (await text('.ui-record__sub')) === 'Teacher' && (await text('main')).includes('None yet') && (await text('[aria-labelledby=lessons-title] .ui-state__title')) === 'No reviewed lessons yet'
-    && !(await b.evalJs(`!!document.querySelector('[aria-labelledby=lessons-title] table')`)), await text('.ui-record__sub'));
+  check('a teacher without classes: "Teacher" with no trailing dot, Classes 0, and an empty state instead of an empty table',
+    (await text('.ui-studentrec__sub')) === 'Teacher' && (await text('[aria-labelledby=assignments-title] .ui-state__title')) === 'No subjects and classes yet'
+    && !(await b.evalJs(`!!document.querySelector('.p08-classes')`)), await text('.ui-studentrec__sub'));
   await screens([['P-08-account', record], ['P-08-turn-off', `${record}&status=off#status-dialog`]]);
   await b.load(`${P}/${record}&status=off#status-dialog`, 1440);
   check('Turn off asks first: "Turn off this account?" says records stay, with a reason list', (await text('#status-dialog h2')) === 'Turn off this account?'
