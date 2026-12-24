@@ -288,7 +288,9 @@ function ui_status(array $o): void
     if (!array_key_exists($kind, BS2_STATUS_KINDS)) {
         throw new InvalidArgumentException("Unknown status kind: $kind");
     }
-    $icon = BS2_STATUS_KINDS[$kind] !== null ? bs2_icon_svg(BS2_STATUS_KINDS[$kind], null, 16) : '';
+    // "icon" names an icon for a chip whose kind has none (the neutral chips with an info icon in P-07 and P-08).
+    $name = isset($o['icon']) && is_string($o['icon']) ? $o['icon'] : BS2_STATUS_KINDS[$kind];
+    $icon = $name !== null ? bs2_icon_svg($name, null, 16) : '';
     echo '<span class="ui-status ui-status--' . $kind . '">' . $icon . '<span>' . bs2_e((string) ($o['label'] ?? '')) . '</span></span>';
 }
 

@@ -20,7 +20,14 @@ principal_precheck();
 $context = principal_context(require_role(ROLE_PRINCIPAL));
 $search = principal_search_term($_GET['q'] ?? null);
 $subject = is_string($_GET['subject'] ?? null) && $_GET['subject'] !== '' ? mb_substr($_GET['subject'], 0, 96, 'UTF-8') : null;
-$account = in_array($_GET['account'] ?? null, ['confirmed', 'unconfirmed'], true) ? $_GET['account'] : null;
+$account = in_array($_GET['account'] ?? null, ['active', 'invited', 'off'], true) ? $_GET['account'] : null;
+// Account chip of P-08: a turned-off account, an account whose invitation is not accepted yet, or an active one.
+$accountKey = static fn(array $t): string => (int) ($t['account_disabled'] ?? 0) === 1 ? 'off' : ((int) $t['email_verified'] === 1 ? 'active' : 'invited');
+$accountState = static fn(array $t): array => match ($accountKey($t)) {
+    'off' => ['kind' => 'neutral', 'label' => 'Turned off', 'icon' => 'info'],
+    'invited' => ['kind' => 'warning', 'label' => 'Invited'],
+    default => ['kind' => 'success', 'label' => 'Active'],
+};
 $invite = isset($_GET['invite']);
 $inviteForm = ['first' => '', 'last' => '', 'email' => '', 'subject' => '', 'employee' => ''];
 $inviteError = null;
@@ -82,8 +89,7 @@ try {
     principal_page_end();
     exit;
 }
-$rows = array_values(array_filter($list['rows'], static fn(array $t): bool =>
-    $account === null || ((int) $t['email_verified'] === 1) === ($account === 'confirmed')));
+$rows = array_values(array_filter($list['rows'], static fn(array $t): bool => $account === null || $accountKey($t) === $account));
 
 try {
     $requests = principal_invitation_requests($context['db'], $context);
@@ -91,54 +97,82 @@ try {
     error_log('[principal] Invitation requests unavailable (' . get_class($error) . ').');
     $requests = null;
 }
-principal_page_start($context, 'Teachers', 'teachers', ['description' => 'Teaching staff at ' . $context['school_name'],
+principal_page_start($context, 'Teachers', 'teachers', ['description' => 'Teaching staff at ' . $context['school_name'], 'css' => ['css/bs2-principal-directory.css'],
     'actions' => [['label' => 'Invite teacher', 'href' => principal_url('teachers', ['invite' => 1]) . '#invite-dialog', 'variant' => 'primary']],
     'alerts' => array_values(array_filter([($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null]))]);
 ?>
-<form class="ui-filters" data-bs2-autosubmit method="get" action="<?= bs2_e(principal_url('teachers')) ?>" role="search">
+<form class="ui-worktools" id="work-tools" data-bs2-autosubmit method="get" action="<?= bs2_e(principal_url('teachers')) ?>" role="search">
+  <div class="ui-field ui-worktools__search">
+    <label class="ui-field__label" for="q">Search teachers</label>
+    <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="q" name="q" type="search" placeholder="Name" maxlength="80" autocomplete="off" value="<?= bs2_e($search) ?>"></div>
+  </div>
+  <button type="button" class="ui-btn ui-btn--secondary ui-worktools__open" data-work-filters-open data-bs2-js hidden aria-haspopup="dialog" aria-controls="work-filters"><?= bs2_icon_svg('filter', null, 18) ?>Filters<?php if ($subject !== null || $account !== null): ?><span class="bs2-visually-hidden"> (on)</span><?php endif; ?></button>
+  <dialog class="ui-worktools__filters" id="work-filters" aria-labelledby="work-filters-title">
+    <div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="work-filters-title">Filters</h2><button type="button" class="bs2-icon-btn bs2-icon-btn--plain" data-work-close aria-label="Close"><?= bs2_icon_svg('close') ?></button></div>
+    <div class="ui-worktools__fields">
 <?php
-echo '<div class="ui-filters__search">';
-ui_field(['id' => 'q', 'name' => 'q', 'type' => 'search', 'label' => 'Search teachers', 'placeholder' => 'Name', 'value' => $search, 'maxlength' => 80]);
-echo '</div>';
 if ($list['subjects'] !== []) {
-    echo '<div class="ui-filters__select">';
+    echo '<div class="ui-worktools__select">';
     ui_select(['id' => 'subject', 'name' => 'subject', 'label' => 'Subject', 'placeholder' => 'All subjects',
         'options' => array_combine($list['subjects'], array_map('bs2_subject_label', $list['subjects'])), 'selected' => in_array($subject, $list['subjects'], true) ? $subject : null]);
     echo '</div>';
 }
-echo '<div class="ui-filters__select">';
-ui_select(['id' => 'account', 'name' => 'account', 'label' => 'Account', 'placeholder' => 'All accounts',
-    'options' => ['confirmed' => 'Email confirmed', 'unconfirmed' => 'Not confirmed'], 'selected' => $account]);
+echo '<div class="ui-worktools__select">';
+ui_select(['id' => 'account', 'name' => 'account', 'label' => 'Account', 'placeholder' => 'All',
+    'options' => ['active' => 'Active', 'invited' => 'Invited', 'off' => 'Turned off'], 'selected' => $account]);
 echo '</div>';
 ?>
-<?php ui_button(['label' => 'Search', 'variant' => 'secondary', 'icon' => 'search']); ?>
+    </div>
+    <div class="ui-sidepanel__actions"><a class="ui-btn ui-btn--secondary" href="<?= bs2_e(principal_url('teachers', ['q' => $search])) ?>">Clear filters</a><button type="submit" class="ui-btn ui-btn--primary">Show teachers</button></div>
+  </dialog>
+  <button type="submit" class="ui-btn ui-btn--secondary ui-worktools__submit"><?= bs2_icon_svg('search', null, 18) ?>Search</button>
+  <p class="ui-worktools__count" role="status" data-work-count data-total="<?= count($rows) ?>"><?= $rows === [] ? 'No teachers found' : bs2_e(count($rows) . ' ' . (count($rows) === 1 ? 'teacher' : 'teachers')) ?></p>
 </form>
-<p class="ui-filters__count" role="status"><?= $rows === [] ? 'No teachers found' : bs2_e('Showing ' . count($rows) . ' ' . (count($rows) === 1 ? 'teacher' : 'teachers')) ?></p>
+<div class="ui-worklist__loading" data-work-loading hidden>
+<?php ui_state(['kind' => 'loading', 'title' => 'Loading teachers', 'text' => 'Fetching staff for your school.']); ?>
+</div>
+<div class="ui-worklist">
 <?php if ($rows === []): ?>
 <?php ui_state($search !== '' || $subject !== null || $account !== null
-    ? ['kind' => 'no_results', 'heading_level' => 2, 'title' => 'No teacher matches', 'text' => 'Check the spelling or clear the filters.', 'action' => ['href' => principal_url('teachers'), 'label' => 'Clear filters']]
-    : ['kind' => 'empty', 'heading_level' => 2, 'title' => 'No teacher has a reviewed lesson yet', 'text' => 'Teachers appear here after the district office reviews their timetable for your school.',
-        'action' => ['href' => principal_url('teachers', ['invite' => 1]) . '#invite-dialog', 'label' => 'Invite the first teacher']]); ?>
-<?php else: ?>
-<div class="ui-table-wrap">
-  <table class="ui-table ui-table--stack">
-    <caption class="bs2-visually-hidden">Teachers of <?= bs2_e($context['school_name']) ?></caption>
-    <thead><tr><th scope="col">Teacher</th><th scope="col">Subject</th><th scope="col">Classes</th><th scope="col" class="ui-num">Students</th><th scope="col">Account</th><th scope="col" class="ui-end">Actions</th></tr></thead>
-    <tbody>
-<?php foreach ($rows as $t): $name = principal_person_name($t['first_name'], $t['last_name']); ?>
-      <tr>
-        <th scope="row"><?php ui_identity(['name' => $name]); ?></th>
-        <td data-label="Subject"><?= bs2_e(implode(', ', array_map('bs2_subject_label', $t['subjects']))) ?></td>
-        <td data-label="Classes"><?= bs2_e(implode(', ', array_map('bs2_class_name', $t['classes']))) ?></td>
-        <td class="ui-num" data-label="Students"><?= bs2_e(number_format($t['students'])) ?></td>
-        <td data-label="Account"><?php ui_status((int) ($t['account_disabled'] ?? 0) === 1 ? ['kind' => 'neutral', 'label' => 'Turned off'] : ((int) $t['email_verified'] === 1 ? ['kind' => 'success', 'label' => 'Active'] : ['kind' => 'warning', 'label' => 'Not confirmed'])); ?></td>
-        <td class="ui-end" data-label="Actions"><a class="ui-btn ui-btn--quiet" href="<?= bs2_e(principal_url('teacher', ['id' => $t['teacher_id']])) ?>">View<span class="bs2-visually-hidden"> <?= bs2_e($name) ?></span></a></td>
-      </tr>
+    ? ['kind' => 'no_results', 'title' => 'No teacher matches', 'text' => 'Check the spelling or clear the filters.', 'action' => ['href' => principal_url('teachers'), 'label' => 'Clear filters']]
+    : ['kind' => 'empty', 'title' => 'No teachers yet', 'text' => 'Invite the first teacher.',
+        'action' => ['href' => principal_url('teachers', ['invite' => 1]) . '#invite-dialog', 'label' => 'Invite teacher']]); ?>
+<?php else:
+    $people = array_map(static fn(array $t): array => $t + [
+        'name' => principal_person_name($t['first_name'], $t['last_name']),
+        'href' => principal_url('teacher', ['id' => $t['teacher_id']]),
+        'subject_label' => implode(', ', array_map('bs2_subject_label', $t['subjects'])),
+        'status' => $accountState($t),
+    ], $rows);
+?>
+  <div class="ui-worktable ui-dirtable ui-dirtable--teachers" role="table" aria-label="Teachers of <?= bs2_e($context['school_name']) ?>">
+    <div role="rowgroup">
+      <div class="ui-worktable__row ui-worktable__head" role="row"><span role="columnheader">Teacher</span><span role="columnheader">Subject</span><span role="columnheader" class="ui-num">Classes</span><span role="columnheader" class="ui-num">Students</span><span role="columnheader" class="ui-worktable__status">Account</span><span role="columnheader" class="ui-end">Actions</span></div>
+    </div>
+    <div role="rowgroup">
+<?php foreach ($people as $t): ?>
+      <div class="ui-worktable__row" role="row">
+        <span role="rowheader" class="ui-dirtable__person"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($t['name'])) ?></span><span class="ui-worktable__name"><a href="<?= bs2_e($t['href']) ?>"><?= bs2_e($t['name']) ?></a></span></span>
+        <span role="cell"><?= $t['subject_label'] !== '' ? bs2_e($t['subject_label']) : '<span class="ui-text-muted">Not set yet</span>' ?></span>
+        <span role="cell" class="ui-num"><?= count($t['classes']) ?></span>
+        <span role="cell" class="ui-num"><?= bs2_e(number_format($t['students'])) ?></span>
+        <span role="cell" class="ui-worktable__status"><?php ui_status($t['status']); ?></span>
+        <span role="cell" class="ui-end"><a class="ui-btn ui-btn--quiet ui-worktable__action" href="<?= bs2_e($t['href']) ?>">View<span class="bs2-visually-hidden"> <?= bs2_e($t['name']) ?></span></a></span>
+      </div>
 <?php endforeach; ?>
-    </tbody>
-  </table>
-</div>
+    </div>
+  </div>
+  <ul class="ui-workcards" aria-label="Teachers of <?= bs2_e($context['school_name']) ?>">
+<?php foreach ($people as $t): ?>
+    <li><a class="ui-workcards__link" href="<?= bs2_e($t['href']) ?>">
+      <span class="ui-workcards__text"><strong><?= bs2_e($t['name']) ?></strong><span><?= bs2_e(($t['subject_label'] !== '' ? $t['subject_label'] : 'No subject yet') . ' · ' . count($t['classes']) . (count($t['classes']) === 1 ? ' class' : ' classes')) ?></span></span>
+      <?php ui_status($t['status']); ?>
+      <?= bs2_icon_svg('chevron-right', null, 18) ?>
+    </a></li>
+<?php endforeach; ?>
+  </ul>
 <?php endif; ?>
+</div>
 <?php
 if ($requests === null || $requests !== []) {
     ui_card_start(['title' => 'Invitations you asked for', 'id' => 'invitations', 'sub' => 'The district office checks each request and sends the invitation']);
@@ -194,4 +228,4 @@ if ($invite) {
     echo '</div></form>';
     ui_dialog_end();
 }
-principal_page_end();
+principal_page_end(['bs2-assignments.js']);

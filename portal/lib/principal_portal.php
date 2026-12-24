@@ -167,13 +167,16 @@ function principal_nav(string $current, ?int $unread = null): array
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
             || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher')
             || ($key === 'communications' && $current === 'conversation')
-            || ($key === 'reports' && in_array($current, ['academic', 'report', 'grades', 'grade', 'documents', 'document'], true)),
+            || ($key === 'reports' && in_array($current, ['academic', 'report', 'grades', 'grade'], true))
+            || ($key === 'documents' && $current === 'document'),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home'), $item('analytics', 'Analytics', 'chart')]],
         ['label' => 'School operations', 'items' => [
             $item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'),
             $item('communications', 'Communications', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'file-text'),
+            // P-12 (approved update, D-043): Documents follows Reports under School operations.
+            $item('documents', 'Documents', 'book'),
         ]],
         ['label' => 'Management', 'items' => [
             $item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'),

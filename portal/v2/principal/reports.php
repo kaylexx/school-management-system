@@ -12,6 +12,8 @@ declare(strict_types=1);
  * Deviation, recorded in the V2-14 handoff: the frame's From and To dates are a "Reporting period" select of
  * reviewed periods, because only a reviewed, closed period has verified attendance figures (as on P-03).
  * Downloads (Excel, CSV) and weekly emails stay hidden; Print uses the plain print layout.
+ * Layout (2026-12-24): the page opens with the report shown, and uses the T-09 report layout (ui-t09: 752/392
+ * columns, 78 px list rows, 42 px table rows, plain total, the compact phone table of 159:48458).
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
@@ -24,7 +26,7 @@ $db = $context['db'];
 $self = principal_url('reports');
 $kinds = ['attendance' => 'Attendance by class', 'absent' => 'Students absent often', 'missing' => 'Lessons without attendance', 'grades' => 'Grades by subject'];
 $kind = is_string($_GET['report'] ?? null) && isset($kinds[$_GET['report']]) ? $_GET['report'] : 'attendance';
-$show = isset($_GET['show']);
+$show = true; // frame 159:48013: the page opens with the report of the newest reviewed period shown
 
 try {
     $terms = report_terms($db, (int) $context['school']);
@@ -84,10 +86,10 @@ principal_page_start($context, 'Reports', 'reports', [
     'description' => 'Ready-made answers for ' . $context['school_name'],
     'alerts' => array_values(array_filter([$notice !== null ? ['kind' => 'success', 'title' => $notice] : null])),
 ]);
-echo '<div class="ui-grid ui-grid--main-aside-wide"><div class="ui-stack">';
+echo '<div class="ui-grid ui-grid--main-aside-wide ui-t09"><div class="ui-stack">';
 
 // Academic reports.
-ui_card_start(['title' => 'Academic reports', 'id' => 'academic', 'sub' => 'Teachers send their parts. You publish']);
+ui_card_start(['title' => 'Academic reports', 'id' => 'academic', 'sub' => 'Teachers send their parts. You publish', 'class' => 'ui-report-list']);
 if ($term === null) {
     ui_state(['kind' => 'empty', 'title' => 'No report in progress', 'text' => 'Reports appear here when the term is set up.']);
 } else {
@@ -156,16 +158,16 @@ if ($show && $failed) {
         } else {
             ?>
 <div class="ui-table-wrap">
-  <table class="ui-table ui-table--stack">
+  <table class="ui-table ui-t09-att">
     <caption class="bs2-visually-hidden"><?= bs2_e('Attendance by class, ' . $periodLabel) ?></caption>
-    <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num">Recorded marks</th><th scope="col" class="ui-num">Present or late</th><th scope="col" class="ui-num">Rate</th></tr></thead>
+    <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num ui-t09-desk">Recorded marks</th><th scope="col" class="ui-num ui-t09-desk">Present or late</th><th scope="col" class="ui-num ui-t09-phone">Present / recorded</th><th scope="col" class="ui-num">Rate</th></tr></thead>
     <tbody>
 <?php foreach ($result['classes'] as $ref => $c): ?>
-      <tr><th scope="row"><?= bs2_e(bs2_class_label((string) $ref)) ?></th><td class="ui-num" data-label="Recorded marks"><?= (int) $c['recorded'] ?></td>
-        <td class="ui-num" data-label="Present or late"><?= (int) $c['attended'] ?></td><td class="ui-num" data-label="Rate"><strong><?= bs2_e(report_rate_label($c['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
+      <tr><th scope="row"><?= bs2_e(bs2_class_label((string) $ref)) ?></th><td class="ui-num ui-t09-desk"><?= (int) $c['recorded'] ?></td>
+        <td class="ui-num ui-t09-desk"><?= (int) $c['attended'] ?></td><td class="ui-num ui-t09-phone"><?= (int) $c['attended'] . ' / ' . (int) $c['recorded'] ?></td><td class="ui-num"><strong><?= bs2_e(report_rate_label($c['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
 <?php endforeach; ?>
-      <tr class="ui-table__total"><th scope="row"><?= bs2_e($only) ?></th><td class="ui-num" data-label="Recorded marks"><?= (int) $result['recorded'] ?></td>
-        <td class="ui-num" data-label="Present or late"><?= (int) $result['attended'] ?></td><td class="ui-num" data-label="Rate"><strong><?= bs2_e(report_rate_label($result['recorded'] > 0 ? $result['attended'] / $result['recorded'] : null) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
+      <tr class="ui-table__total"><th scope="row"><?= bs2_e($only) ?></th><td class="ui-num ui-t09-desk"><?= (int) $result['recorded'] ?></td>
+        <td class="ui-num ui-t09-desk"><?= (int) $result['attended'] ?></td><td class="ui-num ui-t09-phone"><?= (int) $result['attended'] . ' / ' . (int) $result['recorded'] ?></td><td class="ui-num"><strong><?= bs2_e(report_rate_label($result['recorded'] > 0 ? $result['attended'] / $result['recorded'] : null) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
     </tbody>
   </table>
 </div>
@@ -242,7 +244,7 @@ if ($show && $failed) {
     echo '</section>';
 }
 echo '</div><div class="ui-stack">';
-ui_card_start(['title' => 'Reports you can make', 'id' => 'kinds']);
+ui_card_start(['title' => 'Reports you can make', 'id' => 'kinds', 'class' => 'ui-report-list']);
 echo '<ul class="ui-list">';
 ui_list_row(['title' => 'Attendance by class', 'detail' => 'Rates and marks for each class', 'href' => $self . '?show=1&report=attendance']);
 ui_list_row(['title' => 'Students absent often', 'detail' => 'Three or more absent marks in a period', 'href' => $self . '?show=1&report=absent']);

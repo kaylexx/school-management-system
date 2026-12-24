@@ -8,8 +8,11 @@ declare(strict_types=1);
  * each list or record view is written to student_directory_access, as that service does.
  * Class: the class of the student's newest reviewed lesson at the school (verified roster).
  * Teachers: the teachers of reviewed lessons at the school. No other staff list is verified yet.
- * Grade, printed student and employee numbers, school year, family links and sign-in times have no
- * verified source: they are returned as null and shown as "Not available".
+ * Grade: the grade of the class in the student's current verified class enrolment (V2-06, migration 034).
+ * Family link (P-07): Approved when a verified, unrevoked approval exists (as school_parent_children());
+ * Request waiting when a request for this student waits for a decision; otherwise none.
+ * Printed student and employee numbers, school year and sign-in times have no verified source: they are
+ * returned as null and left out.
  */
 
 require_once __DIR__ . '/school_authority.php';
@@ -17,6 +20,8 @@ require_once __DIR__ . '/record_authority.php';
 require_once __DIR__ . '/school_teachers.php';
 
 const PRINCIPAL_LIST_PAGE = 20;
+/** P-07 frames 120:31561 and 120:32645: eight students a page. */
+const PRINCIPAL_STUDENT_PAGE = 8;
 
 /** SQL condition: the student row s has a current verified placement p at school ? */
 function principal_placement_sql(): string
@@ -52,29 +57,54 @@ function principal_log_directory_access(PDO $db, int $viewer, int $school, strin
 }
 
 /** One page of students: ['rows', 'total', 'page', 'pages', 'classes']. */
-function principal_students(PDO $db, array $context, string $search, ?string $class, int $page): array
+function principal_students(PDO $db, array $context, string $search, ?string $class, int $page, ?int $grade = null): array
 {
     $viewer = (int) $context['viewer']['userID'];
     $school = (int) $context['school'];
-    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $search, $class, $page): array {
+    return school_transaction($db, [$viewer], static function () use ($db, $viewer, $school, $search, $class, $page, $grade): array {
         $scope = verified_record_scope($db, $viewer, ROLE_PRINCIPAL, $school);
         $base = "FROM student_school_placement p JOIN usertable s ON s.userID=p.current_subject_id AND s.categoryID=5 WHERE " . principal_placement_sql();
-        $rows = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, " . principal_class_sql() . " AS class_ref
+        $rows = school_query($db, "SELECT s.userID AS student_id, s.firstName AS first_name, s.surName AS last_name, " . principal_class_sql() . " AS class_ref,
+                (SELECT g.grade_id FROM verified_class_enrollment e JOIN academic_class c ON c.class_id=e.class_id AND c.school_id=p.school_id
+                    JOIN academic_grade g ON g.grade_id=c.grade_id
+                  WHERE e.placement_period_id=p.period_id AND e.revoked_at IS NULL AND e.begins_on<=CURDATE()
+                    AND (e.ends_before IS NULL OR e.ends_before>CURDATE()) ORDER BY e.begins_on DESC, e.enrollment_id DESC LIMIT 1) AS grade_id,
+                (SELECT 1 FROM parent_link_requests r
+                    JOIN parent_relationship_verification v ON v.request_id=r.requestID AND v.decision='approved' AND v.revoked_at IS NULL
+                    JOIN studentparenttable l ON l.parentid=r.parentID AND l.studentID=r.studentID
+                    JOIN usertable guardian ON guardian.userID=r.parentID AND guardian.categoryID=4 AND guardian.email_verified=1
+                  WHERE r.studentID=s.userID AND r.status='approved' LIMIT 1) AS family_approved,
+                (SELECT 1 FROM parent_link_requests w WHERE w.studentID=s.userID AND w.status='pending' LIMIT 1) AS family_waiting
             $base ORDER BY s.surName, s.firstName, s.userID", [$school, $school])->fetchAll(PDO::FETCH_ASSOC);
+        $gradeIds = array_values(array_unique(array_map('intval', array_filter(array_column($rows, 'grade_id'), static fn($g): bool => $g !== null))));
+        $grades = [];
+        if ($gradeIds !== []) {
+            $in = implode(',', array_fill(0, count($gradeIds), '?'));
+            foreach (school_query($db, "SELECT grade_id, grade_name FROM academic_grade WHERE grade_id IN ($in) ORDER BY display_order, grade_id", $gradeIds)->fetchAll(PDO::FETCH_ASSOC) as $g) {
+                $grades[(int) $g['grade_id']] = (string) $g['grade_name'];
+            }
+        }
+        foreach ($rows as &$r) {
+            $r['grade_id'] = $r['grade_id'] === null ? null : (int) $r['grade_id'];
+            $r['grade'] = $r['grade_id'] !== null ? ($grades[$r['grade_id']] ?? null) : null;
+            $r['family'] = $r['family_approved'] ? 'approved' : ($r['family_waiting'] ? 'waiting' : 'none');
+            unset($r['family_approved'], $r['family_waiting']);
+        }
+        unset($r);
         $classes = array_values(array_unique(array_filter(array_column($rows, 'class_ref'), 'is_string')));
         natsort($classes);
         $needle = mb_strtolower($search, 'UTF-8');
-        $rows = array_values(array_filter($rows, static function (array $r) use ($needle, $class): bool {
+        $rows = array_values(array_filter($rows, static function (array $r) use ($needle, $class, $grade): bool {
             $name = mb_strtolower(trim($r['first_name'] . ' ' . $r['last_name']), 'UTF-8');
             return ($needle === '' || str_contains($name, $needle) || str_contains(mb_strtolower($r['last_name'] . ' ' . $r['first_name'], 'UTF-8'), $needle))
-                && ($class === null || $r['class_ref'] === $class);
+                && ($class === null || $r['class_ref'] === $class) && ($grade === null || $r['grade_id'] === $grade);
         }));
         $total = count($rows);
-        $pages = max(1, (int) ceil($total / PRINCIPAL_LIST_PAGE));
+        $pages = max(1, (int) ceil($total / PRINCIPAL_STUDENT_PAGE));
         $page = max(1, min($pages, $page));
         principal_log_directory_access($db, $viewer, $school, $scope);
-        return ['rows' => array_slice($rows, ($page - 1) * PRINCIPAL_LIST_PAGE, PRINCIPAL_LIST_PAGE), 'total' => $total,
-            'page' => $page, 'pages' => $pages, 'classes' => array_values($classes)];
+        return ['rows' => array_slice($rows, ($page - 1) * PRINCIPAL_STUDENT_PAGE, PRINCIPAL_STUDENT_PAGE), 'total' => $total,
+            'page' => $page, 'pages' => $pages, 'classes' => array_values($classes), 'grades' => $grades];
     });
 }
 
@@ -228,4 +258,22 @@ function principal_invite_subjects(PDO $db, array $context): array
         return school_query($db, 'SELECT subject_id, subject_name FROM academic_subject_catalogue WHERE school_id=? AND archived_at IS NULL
             ORDER BY subject_name, subject_id', [$school])->fetchAll(PDO::FETCH_KEY_PAIR);
     });
+}
+
+/**
+ * P-10 Staff accounts: the sign-in email of staff that principal_verified_staff() already returned for the
+ * principal's own school (frame 119:15878 shows it under the name). Reads usertable only; [userID => email].
+ */
+function principal_staff_emails(PDO $db, array $ids): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $i): bool => $i > 0)));
+    if ($ids === []) {
+        return [];
+    }
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $out = [];
+    foreach (school_query($db, "SELECT userID, email FROM usertable WHERE userID IN ($in)", $ids)->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $out[(int) $r['userID']] = (string) $r['email'];
+    }
+    return $out;
 }

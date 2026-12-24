@@ -1,8 +1,6 @@
 const principalMain = document.getElementById('main');
 if (principalMain?.querySelector('[data-principal-dashboard]')) {
   let request;
-  const schoolContext = document.querySelector('.bs2-topbar .bs2-context__text small');
-  if (schoolContext) schoolContext.textContent = 'School workspace';
 
   function enhancePeriod() {
     const submit = principalMain.querySelector('[data-principal-period-submit]');

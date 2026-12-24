@@ -1,0 +1,40 @@
+/*
+ * P-07 Students (120:31561, 120:32645) and P-08 Teachers (119:11628, 119:12484): the directory tables.
+ * Built on the shared worktable, workcards and worktools of bs2-portal.css; only the columns are set here.
+ * Every value is an existing token or a frame dimension (column widths, 34 px avatar).
+ */
+.ui-dirtable--students .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 90px 140px 200px 120px; }
+.ui-dirtable--teachers .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 150px 90px 100px 160px 120px; }
+.ui-dirtable__person { display: flex; align-items: center; gap: var(--bs2-space-inline-xs); min-width: 0; }
+.ui-dirtable__person .bs2-avatar { width: 34px; height: 34px; flex: none; }
+.ui-dirtable .ui-worktable__name a { font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.ui-dirtable .ui-worktable__name a:hover { text-decoration: underline; }
+.ui-dirtable .ui-worktable__name a:focus-visible { outline: none; box-shadow: var(--bs2-focus-ring-style); border-radius: var(--bs2-radius-tiny); }
+.ui-dirtable .ui-worktable__action { margin-right: calc(-1 * var(--bs2-space-inset-l)); }
+.ui-worklist > .ui-pager { margin-top: var(--bs2-space-stack-m); }
+
+@media (max-width: 1279.98px) and (min-width: 768px) {
+  .ui-dirtable--students .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 60px 110px 180px 80px; }
+  .ui-dirtable--teachers .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 120px 64px 72px 120px 80px; }
+}
+/* Neutral chips that carry an info icon (No family linked, Turned off) keep the icon inset of the other chips. */
+.ui-dirtable .ui-status--neutral:has(.ui-icon), .ui-workcards .ui-status--neutral:has(.ui-icon) { padding-left: var(--bs2-space-inset-s); }
+
+/* P-10 Administration (119:15878): the staff table (Role 120, Account 150, Actions 120) and the read-only cards. */
+.ui-dirtable--staff { margin-top: var(--bs2-space-stack-s); border-radius: var(--bs2-radius-card); }
+.ui-dirtable--staff .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 120px 150px 120px; min-height: 0; padding-block: var(--bs2-space-inset-xs); }
+.ui-dirtable--staff .ui-worktable__head { min-height: var(--bs2-component-table-header-height); padding-block: 0; }
+.ui-dirtable--staff .ui-worktable__row:not(.ui-worktable__head) { min-height: 47px; }
+.ui-dirtable--staff .ui-worktable__name strong { font: var(--bs2-type-label-strong); }
+.ui-p10 .ui-facts { gap: var(--bs2-space-stack-xs); }
+.ui-p10 .ui-facts div { align-items: center; gap: var(--bs2-space-inline-s); }
+.ui-p10 .ui-facts dt, .ui-p10 .ui-facts dd { flex: 1 1 0; min-width: 0; }
+.ui-p10 .ui-facts dd { font: var(--bs2-type-body-default); }
+.ui-p10 #scale-title ~ .ui-status, .ui-p10 .ui-card > .ui-status { align-self: flex-start; min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); }
+/* The phone list of staff accounts; the table on wider screens. */
+.ui-dirlist { display: none; }
+@media (max-width: 767.98px) {
+  .ui-dirtable--staff { display: none; }
+  .ui-dirlist { display: block; }
+  .ui-dirlist .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
+}

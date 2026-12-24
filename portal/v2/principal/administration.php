@@ -192,6 +192,7 @@ try {
 
 principal_page_start($context, 'Administration', 'administration', [
     'description' => $bellEdit ? 'Plan school bell periods' : 'Settings for ' . $context['school_name'],
+    'css' => ['css/bs2-principal-directory.css'],
     'alerts' => array_values(array_filter([($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null])),
 ]);
 ?>
@@ -257,25 +258,45 @@ if ($bellEdit && $bellForm !== null):
     exit;
 endif;
 ?>
-<div class="ui-grid ui-grid--main-aside-wide">
+<div class="ui-grid ui-grid--main-aside-wide ui-p10">
   <div class="ui-stack">
 <?php
-// Staff accounts.
-$shown = $staff === null ? [] : array_slice($staff, 0, 8);
+// Staff accounts (frame 119:15878): a table of four, name with email, role, account chip and Manage.
+$shown = $staff === null ? [] : array_slice($staff, 0, 4);
 ui_card_start(['title' => 'Staff accounts', 'id' => 'staff',
-    'sub' => $staff === null ? '' : 'Showing ' . count($shown) . ' of ' . count($staff) . ' ' . (count($staff) === 1 ? 'account' : 'accounts'),
-    'aside' => $staff !== null && count($staff) > count($shown)
-        ? static fn() => ui_link_button(['href' => principal_url('teachers'), 'label' => 'See all teachers', 'variant' => 'quiet']) : null]);
+    'sub' => $staff === null ? '' : 'Showing ' . count($shown) . ' of ' . count($staff) . ' ' . (count($staff) === 1 ? 'account' : 'accounts')]);
 if ($staff === null) {
     ui_state(['kind' => 'error', 'heading_level' => 3, 'title' => 'Staff accounts not available',
         'text' => 'We could not load the accounts. The other settings still work.', 'action' => ['href' => $selfUrl, 'label' => 'Try again']]);
 } elseif ($staff === []) {
     ui_state(['kind' => 'empty', 'heading_level' => 3, 'title' => 'No teachers yet', 'text' => 'Teachers appear here when the district office confirms that they work at your school.']);
 } else {
-    echo '<ul class="ui-list">';
+    try {
+        $emails = principal_staff_emails($db, array_column($shown, 'userID'));
+    } catch (Throwable $error) {
+        error_log('[principal] Staff emails unavailable (' . get_class($error) . ').');
+        $emails = [];
+    }
+    echo '<div class="ui-worktable ui-dirtable ui-dirtable--staff" role="table" aria-label="Staff accounts">'
+        . '<div role="rowgroup"><div class="ui-worktable__row ui-worktable__head" role="row"><span role="columnheader">Name</span><span role="columnheader">Role</span>'
+        . '<span role="columnheader">Account</span><span role="columnheader" class="ui-end">Actions</span></div></div><div role="rowgroup">';
+    foreach ($shown as $t) {
+        $name = principal_person_name($t['firstName'], $t['surName']);
+        $href = principal_url('teacher', ['id' => $t['userID']]);
+        $email = $emails[(int) $t['userID']] ?? '';
+        echo '<div class="ui-worktable__row" role="row"><span role="rowheader" class="ui-dirtable__person"><span class="bs2-avatar" aria-hidden="true">'
+            . bs2_e(bs2_initials_text($name)) . '</span><span class="ui-worktable__name"><strong>' . bs2_e($name) . '</strong>'
+            . ($email !== '' ? '<small>' . bs2_e($email) . '</small>' : '') . '</span></span><span role="cell">Teacher</span><span role="cell">';
+        ui_status((int) $t['account_disabled'] === 1 ? ['kind' => 'neutral', 'label' => 'Turned off', 'icon' => 'info'] : ['kind' => 'success', 'label' => 'Active']);
+        echo '</span><span role="cell" class="ui-end"><a class="ui-btn ui-btn--quiet ui-worktable__action" href="' . bs2_e($href) . '">Manage<span class="bs2-visually-hidden"> '
+            . bs2_e($name) . '</span></a></span></div>';
+    }
+    echo '</div></div>';
+    // Phones (frame 119:16758): the same four accounts as a list with name, role, chip and arrow.
+    echo '<ul class="ui-list ui-dirlist">';
     foreach ($shown as $t) {
         ui_list_row(['title' => principal_person_name($t['firstName'], $t['surName']), 'detail' => 'Teacher', 'href' => principal_url('teacher', ['id' => $t['userID']]),
-            'status' => (int) $t['account_disabled'] === 1 ? ['kind' => 'neutral', 'label' => 'Turned off'] : ['kind' => 'success', 'label' => 'Active']]);
+            'status' => (int) $t['account_disabled'] === 1 ? ['kind' => 'neutral', 'label' => 'Turned off', 'icon' => 'info'] : ['kind' => 'success', 'label' => 'Active']]);
     }
     echo '</ul>';
 }
@@ -362,7 +383,8 @@ ui_card_end();
   <div class="ui-stack">
 <?php
 // Grading scale, read only.
-ui_card_start(['title' => 'Grading scale', 'id' => 'scale', 'aside' => static fn() => ui_status(['kind' => 'info', 'label' => 'Read only'])]);
+ui_card_start(['title' => 'Grading scale', 'id' => 'scale']);
+ui_status(['kind' => 'neutral', 'label' => 'Read only', 'icon' => 'info']);
 if ($facts === null) {
     ui_state(['kind' => 'error', 'heading_level' => 3, 'title' => 'Not available', 'text' => 'Try again in a few minutes.']);
 } else {
@@ -386,7 +408,7 @@ ui_card_end();
 
 // What you can do here.
 ui_card_start(['title' => 'What you can do here', 'id' => 'rights', 'sub' => 'For this school only']);
-ui_facts(['Staff accounts' => 'Invite teachers, turn teacher accounts off or on', 'Rooms' => 'Yes', 'Bell periods' => 'With a district authorization', 'Grading scale' => 'Read only']);
+ui_facts(['Staff accounts' => 'Yes', 'Rooms' => 'Yes', 'Bell periods' => 'With a district authorization', 'Grading scale' => 'Read only']);
 ui_card_end();
 ?>
   </div>
