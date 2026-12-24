@@ -1108,3 +1108,31 @@ form[data-bs2-autosubmit-ready].ui-worktools > .ui-worktools__submit { display: 
   .ui-studentrec__cols { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); margin-top: var(--bs2-space-stack-s); }
   .ui-studentrec__main, .ui-studentrec__aside { gap: var(--bs2-space-stack-s); }
 }
+
+/* T-09 Reports (frame 159:45311): record items 78 tall with a divider under each and 8 between, as on the frame. */
+.ui-report-list .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.ui-report-list .ui-list__row + .ui-list__row { border-top: 0; margin-top: var(--bs2-space-stack-xs); }
+.ui-report-list .ui-list__link { padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) * 2 + 1px); gap: var(--bs2-space-inline-s); }
+/* T-09 columns 752 / 392 with a 16 gap; report table rows 42 (the frame's figure-table rows; no token has 42), plain total row. */
+.ui-t09 { grid-template-columns: minmax(0, 752fr) minmax(0, 392fr); gap: var(--bs2-spacing-16); }
+.ui-t09 > .ui-stack { gap: var(--bs2-spacing-16); }
+.ui-t09 .ui-report .ui-table tbody th, .ui-t09 .ui-report .ui-table tbody td { height: 42px; }
+.ui-t09 .ui-report .ui-table__total > * { background: none; font: var(--bs2-type-body-default); }
+.ui-t09 .ui-report .ui-table__total > th, .ui-t09 .ui-report .ui-table__total strong { font: var(--bs2-type-body-strong); }
+.ui-t09 .ui-report-list .ui-status { min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); }
+@media (max-width: 1279.98px) { .ui-t09 { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 768px) { /* the frame's columns: 262, 150, 150 and 90 with 12 between, inside 14 insets (of 716) */
+  .ui-t09 .ui-report .ui-table thead th:nth-child(2), .ui-t09 .ui-report .ui-table thead th:nth-child(3) { width: 22.6%; }
+  .ui-t09 .ui-report .ui-table thead th:nth-child(4) { width: 14.5%; }
+}
+/* T-09 phone frame (159:45760): Class, Present / recorded, Rate in one compact table instead of stacked cards. */
+.ui-t09-att .ui-t09-phone { display: none; }
+@media (max-width: 767.98px) {
+  .ui-t09-att .ui-t09-desk { display: none; }
+  .ui-t09-att .ui-t09-phone { display: table-cell; }
+  .ui-t09-att th, .ui-t09-att td { padding: 0 var(--bs2-space-inset-m); }
+  .ui-t09-att thead th { height: auto; padding-top: var(--bs2-space-inset-xs); padding-bottom: var(--bs2-space-inset-xs); }
+  .ui-t09 .ui-report .ui-t09-att tbody th, .ui-t09 .ui-report .ui-t09-att tbody td { height: 37px; }
+  .ui-t09-att thead th:nth-child(4) { width: 34%; }
+  .ui-t09-att thead th:nth-child(5) { width: 22%; }
+}

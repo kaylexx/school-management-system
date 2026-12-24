@@ -9,24 +9,74 @@ declare(strict_types=1);
  *   Make a report     Attendance of my lessons (own reviewed lessons that have ended; only final marks count)
  *                     or Grades by assignment (own open work). The form keeps its values; Show report builds
  *                     the table on the same page and moves focus to its title. Print uses the plain print layout.
- * Left out on purpose: PDF and Excel buttons (not built), behaviour reports (no records) and "Replies from
- * families" (messages arrive with V2-15). Nothing here is invented: a figure without records is "Not available".
+ *                     or Replies from families (conversations of this teacher with a family message in the period, and how
+ *                     many the teacher answered; counts only, never message text). The page opens on Attendance of my
+ *                     lessons for this school week, as the frame shows it. Dates read and show as "7 December 2026"
+ *                     (MM/DD/YYYY is still accepted).
+ * Left out on purpose: PDF and Excel buttons (not built) and behaviour reports (no records). Nothing here is invented:
+ * a figure without records is "Not available".
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/teacher_attendance.php';
 require_once dirname(__DIR__, 3) . '/portal/lib/academic_reports.php';
+require_once dirname(__DIR__, 3) . '/portal/lib/communications.php';
+
+/**
+ * T-09 "Replies from families": the conversations this teacher can read (comm_list(), with its checks) about a student
+ * taught now, that have a message from a parent between two school days, and how many of them the teacher answered
+ * after that message. Counts only; no message text. Returns ['classes' => [label => [class, conversations, answered]],
+ * 'totals' => [conversations, answered]].
+ */
+function teacher_family_replies(PDO $db, array $context, string $from, string $to, ?int $classId): array
+{
+    $teacher = (int) $context['viewer']['userID'];
+    $zone = new DateTimeZone($context['timezone']);
+    $utc = new DateTimeZone('UTC');
+    $a = (new DateTimeImmutable($from . ' 00:00:00', $zone))->setTimezone($utc)->format('Y-m-d H:i:s.u');
+    $b = (new DateTimeImmutable($to . ' 00:00:00', $zone))->modify('+1 day')->setTimezone($utc)->format('Y-m-d H:i:s.u');
+    $students = comm_teacher_students($db, $teacher, (int) $context['school']);
+    $classes = [];
+    foreach (comm_list($db, $teacher) as $c) {
+        $student = $students[$c['student_id']] ?? null;
+        if ($student === null || ($classId !== null && $student['class_id'] !== $classId)) {
+            continue;
+        }
+        $first = school_query($db, 'SELECT MIN(i.item_id) FROM message_item i JOIN message_participant p ON p.conversation_id=i.conversation_id
+            AND p.user_id=i.sender_id AND p.role_id=? WHERE i.conversation_id=? AND i.sent_at>=? AND i.sent_at<?',
+            [ROLE_PARENT, $c['conversation_id'], $a, $b])->fetchColumn();
+        if ($first === null || $first === false) {
+            continue;
+        }
+        $answered = (bool) school_query($db, 'SELECT 1 FROM message_item WHERE conversation_id=? AND sender_id=? AND item_id>? LIMIT 1',
+            [$c['conversation_id'], $teacher, (int) $first])->fetchColumn();
+        $label = 'Class ' . $student['class_name'];
+        $classes[$label] ??= ['class' => $label, 'conversations' => 0, 'answered' => 0];
+        ++$classes[$label]['conversations'];
+        $classes[$label]['answered'] += (int) $answered;
+    }
+    ksort($classes, SORT_NATURAL);
+    return ['classes' => $classes, 'totals' => ['conversations' => array_sum(array_column($classes, 'conversations')),
+        'answered' => array_sum(array_column($classes, 'answered'))]];
+}
 
 teacher_precheck();
 $context = teacher_context(require_role(ROLE_TEACHER));
 $db = $context['db'];
 $self = teacher_url('reports');
-$kinds = ['attendance' => 'Attendance of my lessons', 'grades' => 'Grades by assignment'];
+$kinds = ['attendance' => 'Attendance of my lessons', 'grades' => 'Grades by assignment', 'replies' => 'Replies from families'];
 $kind = is_string($_GET['report'] ?? null) && isset($kinds[$_GET['report']]) ? $_GET['report'] : 'attendance';
-$show = isset($_GET['show']);
+// The frame opens with the report shown: Attendance of my lessons for this school week (Monday to today).
+$show = true;
 $today = $context['today'];
-$us = static fn(string $d): string => (new DateTimeImmutable($d))->format('m/d/Y');
-$fromRaw = is_string($_GET['from'] ?? null) ? trim($_GET['from']) : $us((new DateTimeImmutable($today))->modify('-6 days')->format('Y-m-d'));
-$toRaw = is_string($_GET['to'] ?? null) ? trim($_GET['to']) : $us($today);
+$long = static fn(string $d): string => (new DateTimeImmutable($d))->format('j F Y');
+$monday = (new DateTimeImmutable($today))->modify((int) (new DateTimeImmutable($today))->format('N') === 1 ? 'today' : 'monday this week')->format('Y-m-d');
+$fromRaw = is_string($_GET['from'] ?? null) ? trim($_GET['from']) : $long($monday);
+$toRaw = is_string($_GET['to'] ?? null) ? trim($_GET['to']) : $long($today);
+/** "7 December 2026" (or MM/DD/YYYY) as MM/DD/YYYY for report_range(); anything else is passed on and refused there. */
+$asUs = static function (string $raw): string {
+    $d = DateTimeImmutable::createFromFormat('!j F Y', preg_replace('/\s+/', ' ', $raw));
+    return $d !== false && strcasecmp($d->format('j F Y'), preg_replace('/\s+/', ' ', $raw)) === 0 ? $d->format('m/d/Y') : $raw;
+};
 $classFilter = auth_positive_id($_GET['class'] ?? null);
 
 try {
@@ -58,8 +108,13 @@ $errors = [];
 if ($show) {
     try {
         if ($kind === 'attendance') {
-            [$from, $to] = report_range($fromRaw, $toRaw);
+            [$from, $to] = report_range($asUs($fromRaw), $asUs($toRaw));
             $result = report_teacher_attendance($db, $context, $from, $to, $classFilter !== null ? 'academic-class:' . $classFilter : null);
+            $result['from'] = $from;
+            $result['to'] = $to;
+        } elseif ($kind === 'replies') {
+            [$from, $to] = report_range($asUs($fromRaw), $asUs($toRaw));
+            $result = teacher_family_replies($db, $context, $from, $to, $classFilter);
             $result['from'] = $from;
             $result['to'] = $to;
         } else {
@@ -67,7 +122,7 @@ if ($show) {
         }
     } catch (ReportInputInvalid $e) {
         http_response_code(422);
-        $errors[$e->field] = $e->getMessage();
+        $errors[$e->field] = str_replace('Enter the date as MM/DD/YYYY.', 'Enter the date as day, month and year, for example 7 December 2026.', $e->getMessage());
     } catch (Throwable $e) {
         error_log('[teacher] Report not made (' . get_class($e) . ').');
         http_response_code(503);
@@ -86,11 +141,11 @@ teacher_page_start($context, 'Reports', 'reports', [
     'description' => 'Your classes' . ($subjects !== [] ? ', ' . implode(', ', $subjects) : ''),
     'alerts' => array_values(array_filter([teacher_flash()])),
 ]);
-echo '<div class="ui-grid ui-grid--main-aside-wide">';
+echo '<div class="ui-grid ui-grid--main-aside-wide ui-t09">';
 echo '<div class="ui-stack">';
 
 // Academic reports.
-ui_card_start(['title' => 'Academic reports', 'id' => 'academic', 'sub' => $term !== null ? 'Prepare the part of your subject · ' . report_title($term) : 'Prepare the part of your subject']);
+ui_card_start(['title' => 'Academic reports', 'id' => 'academic', 'sub' => 'Prepare the part of your subject', 'class' => 'ui-report-list']);
 if ($term === null) {
     ui_state(['kind' => 'empty', 'title' => 'No report to prepare', 'text' => 'Reports appear here when the term is set up.']);
 } elseif ($parts === []) {
@@ -135,9 +190,9 @@ if ($classes !== []) {
 } else {
     echo '<div></div>';
 }
-ui_field(['id' => 'from', 'name' => 'from', 'label' => 'From', 'value' => $fromRaw, 'placeholder' => 'MM/DD/YYYY', 'error' => $errors['from'] ?? null,
+ui_field(['id' => 'from', 'name' => 'from', 'label' => 'From', 'value' => $fromRaw, 'placeholder' => '7 December 2026', 'error' => $errors['from'] ?? null,
     'hint' => $kind === 'grades' ? 'Grades by assignment shows all open work.' : null]);
-ui_field(['id' => 'to', 'name' => 'to', 'label' => 'To', 'value' => $toRaw, 'placeholder' => 'MM/DD/YYYY', 'error' => $errors['to'] ?? null]);
+ui_field(['id' => 'to', 'name' => 'to', 'label' => 'To', 'value' => $toRaw, 'placeholder' => '11 December 2026', 'error' => $errors['to'] ?? null]);
 ?>
   </div>
   <div><?php ui_button(['label' => 'Show report']); ?></div>
@@ -158,16 +213,16 @@ if ($show && isset($errors['report'])) {
     } else {
         ?>
 <div class="ui-table-wrap">
-  <table class="ui-table ui-table--stack">
+  <table class="ui-table ui-t09-att">
     <caption class="bs2-visually-hidden"><?= bs2_e('Attendance of my lessons, ' . $range($result['from'], $result['to'])) ?></caption>
-    <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num">Recorded marks</th><th scope="col" class="ui-num">Present or late</th><th scope="col" class="ui-num">Rate</th></tr></thead>
+    <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num ui-t09-desk">Recorded marks</th><th scope="col" class="ui-num ui-t09-desk">Present or late</th><th scope="col" class="ui-num ui-t09-phone">Present / recorded</th><th scope="col" class="ui-num">Rate</th></tr></thead>
     <tbody>
 <?php foreach ($result['classes'] as $c): ?>
-      <tr><th scope="row"><?= bs2_e($c['class']) ?></th><td class="ui-num" data-label="Recorded marks"><?= (int) $c['recorded'] ?></td>
-        <td class="ui-num" data-label="Present or late"><?= (int) $c['attended'] ?></td><td class="ui-num" data-label="Rate"><strong><?= bs2_e(report_rate_label($c['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
+      <tr><th scope="row"><?= bs2_e($c['class']) ?></th><td class="ui-num ui-t09-desk"><?= (int) $c['recorded'] ?></td>
+        <td class="ui-num ui-t09-desk"><?= (int) $c['attended'] ?></td><td class="ui-num ui-t09-phone"><?= (int) $c['attended'] . ' / ' . (int) $c['recorded'] ?></td><td class="ui-num"><strong><?= bs2_e(report_rate_label($c['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
 <?php endforeach; ?>
-      <tr class="ui-table__total"><th scope="row"><?= $classFilter !== null ? bs2_e($classes[$classFilter]) : 'All my classes' ?></th><td class="ui-num" data-label="Recorded marks"><?= (int) $result['totals']['recorded'] ?></td>
-        <td class="ui-num" data-label="Present or late"><?= (int) $result['totals']['attended'] ?></td><td class="ui-num" data-label="Rate"><strong><?= bs2_e(report_rate_label($result['totals']['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
+      <tr class="ui-table__total"><th scope="row"><?= $classFilter !== null ? bs2_e($classes[$classFilter]) : 'All my classes' ?></th><td class="ui-num ui-t09-desk"><?= (int) $result['totals']['recorded'] ?></td>
+        <td class="ui-num ui-t09-desk"><?= (int) $result['totals']['attended'] ?></td><td class="ui-num ui-t09-phone"><?= (int) $result['totals']['attended'] . ' / ' . (int) $result['totals']['recorded'] ?></td><td class="ui-num"><strong><?= bs2_e(report_rate_label($result['totals']['rate']) ?? BS2_NOT_AVAILABLE) ?></strong></td></tr>
     </tbody>
   </table>
 </div>
@@ -175,6 +230,34 @@ if ($show && isset($errors['report'])) {
         $left = $result['totals']['expected'] - $result['totals']['recorded'];
         echo '<p class="ui-card__foot">' . bs2_e($left === 0 ? 'Every expected mark was recorded.'
             : $left . ' of ' . $result['totals']['expected'] . ' expected marks were not recorded and are left out.') . '</p>';
+    }
+    echo '</section>';
+} elseif ($show && $result !== null && $kind === 'replies') {
+    $total = $result['totals']['conversations'];
+    echo '<section class="ui-card ui-report" id="report-result" aria-labelledby="report-title">';
+    echo '<div class="ui-card__head"><div><h2 class="ui-card__title" id="report-title" tabindex="-1" data-report-focus>Replies from families</h2><p class="ui-card__sub">'
+        . bs2_e($range($result['from'], $result['to']) . ' · ' . $total . ($total === 1 ? ' conversation' : ' conversations')) . '</p></div></div>';
+    if ($result['classes'] === []) {
+        ui_state(['kind' => 'no_results', 'title' => 'Nothing in this period', 'text' => 'Choose other dates or another class.',
+            'action' => ['href' => $self . '?show=1&report=replies', 'label' => 'Clear filters']]);
+    } else {
+        ?>
+<div class="ui-table-wrap">
+  <table class="ui-table ui-table--stack">
+    <caption class="bs2-visually-hidden"><?= bs2_e('Replies from families, ' . $range($result['from'], $result['to'])) ?></caption>
+    <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num">Messages</th><th scope="col" class="ui-num">Answered</th><th scope="col" class="ui-num">Waiting</th></tr></thead>
+    <tbody>
+<?php foreach ($result['classes'] as $c): ?>
+      <tr><th scope="row"><?= bs2_e($c['class']) ?></th><td class="ui-num" data-label="Messages"><?= (int) $c['conversations'] ?></td>
+        <td class="ui-num" data-label="Answered"><?= (int) $c['answered'] ?></td><td class="ui-num" data-label="Waiting"><strong><?= (int) $c['conversations'] - (int) $c['answered'] ?></strong></td></tr>
+<?php endforeach; ?>
+      <tr class="ui-table__total"><th scope="row"><?= $classFilter !== null ? bs2_e($classes[$classFilter]) : 'All my classes' ?></th><td class="ui-num" data-label="Messages"><?= $total ?></td>
+        <td class="ui-num" data-label="Answered"><?= (int) $result['totals']['answered'] ?></td><td class="ui-num" data-label="Waiting"><strong><?= $total - (int) $result['totals']['answered'] ?></strong></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="ui-card__foot">Each conversation with a message from a family in this period counts once. Message text is not shown here; open Messages to read it.</p>
+<?php
     }
     echo '</section>';
 } elseif ($show && $result !== null) {
@@ -211,10 +294,11 @@ echo '</div>';
 
 // Aside.
 echo '<div class="ui-stack">';
-ui_card_start(['title' => 'Reports you can make', 'id' => 'kinds']);
+ui_card_start(['title' => 'Reports you can make', 'id' => 'kinds', 'class' => 'ui-report-list']);
 echo '<ul class="ui-list">';
 ui_list_row(['title' => 'Attendance of my lessons', 'detail' => 'Rates and marks for each class', 'href' => $self . '?show=1&report=attendance']);
 ui_list_row(['title' => 'Grades by assignment', 'detail' => 'Averages and work not graded yet', 'href' => $self . '?show=1&report=grades']);
+ui_list_row(['title' => 'Replies from families', 'detail' => 'How many, and how many answered', 'href' => $self . '?show=1&report=replies']);
 echo '</ul>';
 ui_card_end();
 ui_card_start(['title' => 'Print or save', 'id' => 'print']);

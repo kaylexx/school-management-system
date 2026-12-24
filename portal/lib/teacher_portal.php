@@ -180,8 +180,9 @@ function teacher_nav(string $current, ?int $unread = null): array
         // T-01 frames: Overview stands alone at the top, without a group label.
         ['label' => '', 'items' => [$item('overview', 'Overview', 'home')]],
         ['label' => 'Attendance', 'items' => [$item('attendance', 'Take attendance', 'calendar-check'), $item('auto-absence', 'Auto-absence', 'clock')]],
-        // Teacher Sidebar preset of the frames (D-033): no Documents item, no count on Messages; icons as drawn.
-        ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'note'), $item('students', 'Roster', 'school'), $item('schedule', 'Schedule', 'calendar')]],
+        // Teacher Sidebar preset of the frames (D-033), no count on Messages; icons as drawn. Documents (T-11) joins My classes
+        // as the approved T-09 update says (D-043, DR-25: "Entry Documents in My classes").
+        ['label' => 'My classes', 'items' => [$item('grades', 'Grades', 'chart'), $item('assignments', 'Assignments', 'note'), $item('students', 'Roster', 'school'), $item('schedule', 'Schedule', 'calendar'), $item('documents', 'Documents', 'book')]],
         ['label' => 'Follow-up', 'items' => [$item('messages', 'Messages', 'message'), $item('reports', 'Reports', 'file-text')]],
     ];
 }

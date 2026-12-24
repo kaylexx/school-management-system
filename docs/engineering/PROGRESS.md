@@ -965,3 +965,12 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - The notes (120:16495) list no "not started" state; this is a documented deviation for the owner to confirm.
 - The preview data was reloaded so that Period 2 is running now (its lesson times follow the clock at load).
 - Tests: shell_test 142, route_guards 178, teacher_portal_test 62 pass (preview down during the run, reloaded after). Evidence: `docs/engineering/evidence/teacher-t02/attendance-*.png`. Not independently reviewed.
+
+## 2026-12-24 [Claude] T-09 Reports finishing pass (frames 159:45311, 159:45760)
+
+- Read first: SCREEN_SPECIFICATIONS T-09 and its approved update (D-043, academic reports), and V2_14_REPORTS_HANDOFF.
+- The page opens with Attendance of my lessons shown for this school week (Monday to today), as the frame does. Dates show and are typed as "7 December 2026"; MM/DD/YYYY is still accepted; a wrong date says "Enter the date as day, month and year, for example 7 December 2026."
+- New report "Replies from families" (in the select and in Reports you can make): conversations of this teacher (through comm_list()) about a student taught now with a parent message in the period, and how many the teacher answered after it. Counts only, no message text. The table (Class, Messages, Answered, Waiting) is not drawn in Figma: a design extension from existing components, for the owner to confirm. This closes the "left out until V2-15" note of the V2-14 handoff.
+- Academic reports subtitle is the frame's "Prepare the part of your subject" (the term stays in each row). Record items 78 tall with a divider and 8 between; 30 px status chips; columns 752 / 392 with 16 between; report table rows 42 with a plain total row and the frame's column widths; on phones a compact Class, Present / recorded, Rate table instead of stacked cards.
+- Menu: Documents added to My classes (approved update: "Entry Documents in My classes", DR-25). This changes every teacher page's sidebar.
+- Tests: shell_test 142, route_guards 178, teacher_portal_test 62, academic_reports_test 48 pass (teacher preview down for the last two; with it loaded, academic_reports_test stops at "the card lists the class with 2 of 3 ready" because the preview's classes share the term). tools/design/cdp_reports.mjs not run (needs the reports preview). Evidence: docs/engineering/evidence/teacher-t09/. Not independently reviewed.
