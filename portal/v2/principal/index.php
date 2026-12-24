@@ -112,20 +112,20 @@ principal_page_start($context, 'Principal Dashboard', 'dashboard', [
         <?php
         ui_feature_metric(['label'=>'Weekly attendance rate','value'=>bs2_percent($totals['rate']),
             'detail'=>number_format($totals['attended']).' of '.number_format($totals['recorded']).' recorded marks']);
-        $coverage = 'Recording coverage · '.number_format($totals['recorded']).' / '.number_format($totals['expected']);
         ?>
         <div class="ui-meter">
-            <p class="ui-meter__head"><?= bs2_e($coverage) ?></p>
+            <p class="ui-meter__head p01-coverage"><span>Recording coverage</span><span class="p01-coverage__value"><?= bs2_e(number_format($totals['recorded']).' / '.number_format($totals['expected'])) ?></span></p>
             <div class="ui-meter__track" aria-hidden="true"><span class="ui-pct-<?= (int) round($totals['coverage'] * 100) ?>"></span></div>
+            <p class="p01-coverage__text"><?= bs2_e(number_format($totals['recorded']).' of '.number_format($totals['expected']).' expected marks recorded.') ?></p>
             <p class="ui-meter__note">Missing marks are excluded from the rate.</p>
         </div>
         <?php ui_card_end(); ?>
 
         <section class="p01-metrics" aria-label="Attendance marks">
             <?php
-            ui_metric(['label'=>'Absent marks','value'=>bs2_count($totals['absent']),
+            ui_metric(['label'=>'Absent marks','value'=>bs2_count($totals['absent']),'icon'=>'minus-circle',
                 'detail'=>'Of '.number_format($totals['recorded']).' recorded marks']);
-            ui_metric(['label'=>'Missing marks','value'=>bs2_count($totals['missing']),
+            ui_metric(['label'=>'Missing marks','value'=>bs2_count($totals['missing']),'icon'=>'note','tone'=>'warning',
                 'detail'=>'Of '.number_format($totals['expected']).' expected marks']);
             ?>
         </section>
@@ -153,12 +153,12 @@ principal_page_start($context, 'Principal Dashboard', 'dashboard', [
                 <?php foreach ($days as $date => $figures): ?>
                     <?php $day = new DateTimeImmutable($date); ?>
                     <tr<?= $date === $lowest ? ' class="ui-row--exception"' : '' ?>>
-                        <th scope="row"><?= bs2_e($day->format('D · j M')) ?>
+                        <th scope="row"><span class="p01-day--long"><?= bs2_e($day->format('l · j M')) ?></span><span class="p01-day--short" aria-hidden="true"><?= bs2_e($day->format('D · j M')) ?></span>
                             <?php if ($date === $lowest): ?><span class="bs2-visually-hidden"> (lowest)</span><?php endif; ?></th>
                         <td class="ui-num p01-table-wide"><?= $figures['recorded'] === 0 ? '—' : bs2_e(number_format($figures['attended'])) ?></td>
                         <td class="ui-num p01-table-wide"><?= bs2_e(number_format($figures['recorded'])) ?></td>
                         <td class="ui-num p01-table-compact"><?= $figures['recorded'] === 0 ? '—' : bs2_e(number_format($figures['attended']).' / '.number_format($figures['recorded'])) ?></td>
-                        <td class="ui-num p01-rate"><?= $figures['rate'] === null ? '—' : bs2_e(bs2_percent($figures['rate'])) ?></td>
+                        <td class="ui-num p01-rate"><?= $figures['rate'] === null ? '—' : '<strong>'.bs2_e(bs2_percent($figures['rate'])).'</strong>' ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -169,7 +169,7 @@ principal_page_start($context, 'Principal Dashboard', 'dashboard', [
         <?php ui_card_start(['title'=>'Week in review','id'=>'week-review','class'=>'p01-review']); ?>
         <?php if ($lowest !== null): ?>
             <div class="ui-insight">
-                <p class="ui-insight__label">Lowest recorded day</p>
+                <p class="ui-insight__label p01-insight-label"><?= bs2_icon_svg('clock', null, 16) ?><span>Lowest recorded day</span></p>
                 <p class="ui-insight__value"><?= bs2_e(bs2_percent($days[$lowest]['rate'])) ?></p>
                 <p class="ui-text-strong"><?= bs2_e((new DateTimeImmutable($lowest))->format('l, j F')) ?></p>
                 <p class="ui-text-muted"><?= bs2_e(number_format($days[$lowest]['attended'])) ?> present or late out of <?= bs2_e(number_format($days[$lowest]['recorded'])) ?> recorded marks.</p>
@@ -184,7 +184,7 @@ principal_page_start($context, 'Principal Dashboard', 'dashboard', [
             : bs2_e(ucfirst(principal_number_words($totals['missing'])).' expected '.($totals['missing'] === 1 ? 'mark is' : 'marks are').' missing.') ?></p>
         <p class="ui-text-muted">Review attendance for the selected reporting period.</p>
         <a class="ui-btn ui-btn--primary ui-btn--block" href="<?= bs2_e(principal_url('attendance',['period'=>$period['period_id']])) ?>">
-            <span class="ui-btn__label">View attendance</span>
+            <span class="ui-btn__label">View attendance</span><?= bs2_icon_svg('arrow-right', null, 18) ?>
         </a>
         <?php ui_card_end(); ?>
     </div>

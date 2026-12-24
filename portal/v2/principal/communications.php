@@ -258,7 +258,7 @@ $hint = static fn(string $audience): string => $audience === 'families'
     : 'Shown in the portal, not sent as a text message.';
 
 principal_page_start($context, 'Communications', 'communications', [
-    'description' => 'Messages from ' . $context['school_name'] . ' to families',
+    'description' => 'Messages from ' . $context['school_name'] . ' to families and students',
     'css' => ['css/bs2-principal-communications.css'],
     'alerts' => array_values(array_filter([
         ($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null,

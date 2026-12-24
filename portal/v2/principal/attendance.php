@@ -146,6 +146,19 @@ ui_select(['id'=>'class','name'=>'class','label'=>'Class','options'=>[''=>'All c
         'unavailable' => ['kind'=>'unavailable','title'=>'Attendance unavailable','text'=>'We could not load the report. Try again in a few minutes.',
             'action'=>['href'=>principal_url('attendance', $filterQuery + ['class'=>$class]), 'label'=>'Try again']],
     }); ?>
+    <?php if ($state === 'empty' && $requests !== []):
+        // Waiting requests stay reachable when the period has no figures.
+        ui_card_start(['title'=>'Correction requests','id'=>'requests','class'=>'p03-requests']);
+        echo '<ul class="ui-list">';
+        foreach ($requests as $request) {
+            ui_list_row(['title'=>principal_person_name($request['firstName'], $request['surName']),
+                'detail'=>principal_mark_label($request['previous_mark']).' to '.principal_mark_label($request['requested_mark']).' · '.bs2_class_label((string) $request['class_ref']).', '.$request['period_label'],
+                'status'=>['kind'=>'warning','label'=>'Waiting'],
+                'href'=>principal_url('lesson', ['session'=>$request['session_id'],'request'=>$request['correction_id']])]);
+        }
+        echo '</ul>';
+        ui_card_end();
+    endif; ?>
 <?php elseif ($figures !== null): ?>
     <section class="ui-grid p03-metrics" aria-label="Attendance summary">
       <?php
@@ -222,6 +235,30 @@ ui_select(['id'=>'class','name'=>'class','label'=>'Class','options'=>[''=>'All c
       </div>
       <div class="ui-stack p03-side">
         <?php
+        // P-03 update (159:42720, DR-18): Correction requests is the first card on the right. Two requests are
+        // shown; "See all requests" opens the full list on the same page.
+        $allRequests = isset($_GET['requests']);
+        $shownRequests = $allRequests ? $requests : array_slice($requests, 0, 2);
+        $nr = count($requests);
+        ui_card_start(['title'=>'Correction requests','id'=>'requests','class'=>'p03-requests',
+            'sub'=>$nr === 0 ? '' : $nr.($nr === 1 ? ' request' : ' requests').' from teachers']);
+        if ($requests === []):
+            ui_state(['kind'=>'empty','heading_level'=>3,'title'=>'No requests waiting','text'=>'Requests from teachers appear here.']);
+        else: ?>
+          <ul class="ui-list">
+          <?php foreach ($shownRequests as $request):
+              ui_list_row(['title'=>principal_person_name($request['firstName'], $request['surName']),
+                  'detail'=>principal_mark_label($request['previous_mark']).' to '.principal_mark_label($request['requested_mark']).' · '
+                      .($classes[$request['class_ref']] ?? bs2_class_label((string) $request['class_ref'])).', '.$request['period_label'],
+                  'status'=>['kind'=>'warning','label'=>'Waiting'],
+                  'href'=>principal_url('lesson', ['session'=>$request['session_id'],'request'=>$request['correction_id']])]);
+          endforeach; ?>
+          </ul>
+          <?php if (!$allRequests && $nr > 2): ?>
+          <div class="ui-card__foot"><?php ui_link_button(['href'=>principal_url('attendance', array_filter(['period'=>$period['period_id'] ?? null,'grade'=>$grade,'class'=>$class,'requests'=>'all'], static fn($v): bool => $v !== null)).'#requests-title','label'=>'See all requests','variant'=>'secondary']); ?></div>
+          <?php endif; ?>
+        <?php endif;
+        ui_card_end();
         $missing = $breakdown['missing'];
         $n = array_sum(array_column($missing, 'count'));
         $lessons = count($missing);
@@ -262,18 +299,6 @@ ui_select(['id'=>'class','name'=>'class','label'=>'Class','options'=>[''=>'All c
         <?php ui_card_end(); ?>
       </div>
     </div>
-<?php endif; ?>
-<?php if ($state !== 'denied' && $state !== 'unavailable' && $requests !== []): ?>
-    <?php ui_card_start(['title'=>'Correction requests','id'=>'requests']); ?>
-    <ul class="ui-list">
-    <?php foreach ($requests as $request):
-        ui_list_row(['title'=>principal_person_name($request['firstName'], $request['surName']),
-            'detail'=>principal_mark_label($request['previous_mark']).' to '.principal_mark_label($request['requested_mark']).' · '.$request['period_label'],
-            'status'=>['kind'=>'warning','label'=>'Waiting'],
-            'href'=>principal_url('lesson', ['session'=>$request['session_id'],'request'=>$request['correction_id']])]);
-    endforeach; ?>
-    </ul>
-    <?php ui_card_end(); ?>
 <?php endif; ?>
   </div>
 </div>

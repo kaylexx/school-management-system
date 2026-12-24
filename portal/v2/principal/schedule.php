@@ -348,28 +348,42 @@ if ($panel === 'remove' && $open !== null) {
     }
     $ends = $view['year']['term']['ends'] ?? $view['year']['ends'];
     $us = static fn(string $day): string => (new DateTimeImmutable($day))->format('m/d/Y');
-    ui_dialog_start(['id' => 'lesson-dialog', 'title' => 'Allow a shared room?', 'return' => $here]);
-    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
-    ui_facts([($roomRow['room_name'] ?? 'Room') . ', ' . (TIMETABLE_DAYS[(int) ($form['day'] ?? 0)] ?? '') . ', ' . $periodName => 'Also used by ' . $with,
-        'Students' => $together . ' students, ' . (int) ($roomRow['places'] ?? 0) . ' places']);
-    if (isset($errors['share'])) {
-        ui_alert(['kind' => 'error', 'title' => 'Shared use not allowed', 'text' => $errors['share']]);
+    // Frame 161:18901: "Room · Day, Period" under the title; Classes and "Students and places"; first and
+    // last day side by side (MM/DD/YYYY in the help); the reason last, with the record note.
+    $ownClass = '';
+    foreach ($view['classes'] as $c) {
+        if ((int) $c['class_id'] === (int) ($form['class'] ?? 0)) {
+            $ownClass = 'Class ' . $c['class_name'];
+        }
     }
-    echo '<p class="ui-text-muted">Only people with scheduling permission see this step. After the last day the clash is shown again.</p>';
+    $otherClass = $roomClash !== null ? 'Class ' . $roomClash['with']['class_name']
+        : (preg_match('/Class [^,]+$/', $with, $m) === 1 ? $m[0] : '');
+    ui_dialog_start(['id' => 'lesson-dialog', 'title' => 'Allow a shared room?', 'return' => $here,
+        'text' => ($roomRow['room_name'] ?? 'Room') . ' · ' . (TIMETABLE_DAYS[(int) ($form['day'] ?? 0)] ?? '') . ', ' . $periodName]);
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack p04-share">';
+    ui_facts(array_filter(['Classes' => implode(' and ', array_filter([$ownClass, $otherClass])) ?: $with,
+        'Students and places' => $together . ' of ' . (int) ($roomRow['places'] ?? 0)], static fn($v) => $v !== ''), 'p04-share__facts');
+    if (isset($errors['share'])) {
+        // The frame's two states; any other refusal keeps a plain title.
+        $title = str_contains($errors['share'], 'places') ? ($roomRow['room_name'] ?? 'The room') . ' has too few places'
+            : (preg_match('/\b(first|last) day\b|MM\/DD\/YYYY/', $errors['share']) === 1 ? 'Check the dates' : 'Shared use not allowed');
+        ui_alert(['kind' => 'error', 'title' => $title, 'text' => $errors['share']]);
+    }
     $hidden('save-lesson', $open);
     foreach (['subject', 'teacher', 'class', 'day', 'period', 'room'] as $key) {
         echo '<input type="hidden" name="' . $key . '" value="' . bs2_e($form[$key] ?? '') . '">';
     }
     echo '<input type="hidden" name="share" value="1"><input type="hidden" name="clash_with" value="' . bs2_e($with) . '">'
         . '<input type="hidden" name="together" value="' . $together . '">';
-    ui_field(['id' => 'share_reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'placeholder' => 'For example: joint lab day',
-        'value' => $form['share_reason'] ?? '', 'hint' => 'Your name, the time and the reason are recorded.']);
     echo '<div class="ui-form-pair">';
-    ui_field(['id' => 'share_first', 'label' => 'First day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
+    ui_field(['id' => 'share_first', 'label' => 'First day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'hint' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
         'value' => ($form['share_first'] ?? '') !== '' ? $form['share_first'] : $us($view['today'])]);
-    ui_field(['id' => 'share_last', 'label' => 'Last day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
+    ui_field(['id' => 'share_last', 'label' => 'Last day', 'required' => true, 'placeholder' => 'MM/DD/YYYY', 'hint' => 'MM/DD/YYYY', 'inputmode' => 'numeric', 'maxlength' => 10,
         'value' => ($form['share_last'] ?? '') !== '' ? $form['share_last'] : $us($ends)]);
-    echo '</div><div class="ui-dialog__actions">';
+    echo '</div>';
+    ui_textarea(['id' => 'share_reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'placeholder' => 'For example: joint reading project',
+        'value' => $form['share_reason'] ?? '', 'hint' => 'Your name, the time and the reason are kept.']);
+    echo '<div class="ui-dialog__actions">';
     $backParams = ['view' => $kind, 'id' => $entity] + ($open !== null ? ['lesson' => $open['slot_id']] : ['add' => 1]);
     ui_link_button(['href' => principal_url('schedule', $backParams) . '#lesson-dialog', 'label' => 'Choose another room', 'variant' => 'secondary']);
     ui_button(['label' => 'Allow shared use']);

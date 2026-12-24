@@ -29,3 +29,15 @@
 [aria-labelledby="timetable-title"] .ui-slot a:hover {
     text-decoration: underline;
 }
+
+/* "Allow a shared room?" (P-04 update 161:18901). On phone the frame shows only the places row,
+   stacks the days and puts "Allow shared use" above "Choose another room", both full width. */
+.p04-share .ui-dialog__actions { justify-content: flex-end; }
+@media (max-width: 767px) {
+    .p04-share__facts > div:first-child { display: none; }
+    .p04-share .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+    .p04-share .ui-dialog__actions > * { width: 100%; justify-content: center; }
+}
+/* The frame keeps "Room · Day, Period" right under the title: the close button may not push it down. */
+.ui-dialog:has(.p04-share) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+.ui-dialog:has(.p04-share) .ui-dialog__text { margin-top: 4px; }

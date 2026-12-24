@@ -1,14 +1,8 @@
 :root:has([data-principal-dashboard]) .bs2-page-header { margin-bottom: 20px; }
-:root:has([data-principal-dashboard]) .bs2-page-header__row {
-  align-items: start;
-  flex-direction: column;
-  gap: 16px;
-}
+:root:has([data-principal-dashboard]) .bs2-page-header__row { align-items: flex-end; gap: 16px; }
+.p01-period .ui-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (min-width: 1280px) {
-  .bs2-main:has([data-principal-dashboard]) { padding-inline: 24px; }
-  :root:has([data-principal-dashboard]) .bs2-topbar { padding-inline: 24px; }
-  .p01-period__select .ui-field__select > svg { display: none; }
   .p01-period__select .ui-field__control { cursor: pointer; }
   .p01-records .ui-table { table-layout: fixed; }
   .p01-records .ui-table th:nth-child(1) { width: 35%; }
@@ -17,13 +11,13 @@
 }
 
 .p01-period { display: flex; align-items: end; gap: var(--bs2-space-inline-xs); }
-.p01-period__select { position: relative; width: 225px; max-width: 100%; }
+.p01-period__select { position: relative; width: 260px; max-width: 100%; }
 .p01-period__select .ui-field__control { min-height: 48px; padding-inline-start: 36px; }
 .p01-period__select--single .ui-field__select > svg { display: none; }
 .p01-period__select--single .ui-field__control { padding-inline-end: 14px; }
 .p01-period__icon { display: flex; position: absolute; inset-inline-start: 13px; bottom: 15px; pointer-events: none; color: var(--bs2-icon-subdued); }
 
-.p01-top { grid-template-columns: minmax(0, 330fr) minmax(0, 184fr) minmax(0, 462fr); }
+.p01-top { grid-template-columns: minmax(0, 392fr) minmax(0, 208fr) minmax(0, 528fr); }
 .p01-metrics { display: grid; gap: 12px; min-width: 0; }
 .p01-metrics .ui-metric {
   min-height: 114px;
@@ -183,4 +177,25 @@
     height: 182px;
   }
   .p01-chart .ui-chart__label { inset-block-start: calc(100% + 4px); }
+}
+
+/* Frame 116:8198 details: coverage title and figure on one row, the coverage sentence, the clock icon
+   of the lowest day, the arrow of View attendance and bold rates. */
+.p01-coverage { display: flex; justify-content: space-between; gap: var(--bs2-space-inline-xs); font: var(--bs2-type-label-strong); }
+.p01-coverage__value { color: var(--bs2-text-link); white-space: nowrap; }
+.p01-coverage__text { margin: 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p01-overview .ui-meter__note { font: var(--bs2-type-caption-default); }
+.p01-insight-label { display: flex; align-items: center; gap: var(--bs2-space-inline-icon); }
+.p01-review .ui-btn .ui-icon { flex: none; }
+.p01-rate strong { font: var(--bs2-type-label-strong); }
+.p01-metrics .ui-metric { min-height: 156px; padding: 14px; gap: 6px; border-radius: var(--bs2-radius-card-large); }
+.p01-metrics .ui-metric__label { color: var(--bs2-text-primary); font: var(--bs2-type-label-strong); }
+.p01-overview .ui-feature { min-height: 142px; padding: 12px 18px; }
+/* Phones (116:9065): short day names, no icon tiles on the two metric cards. */
+.p01-day--short { display: none; }
+@media (max-width: 767.98px) {
+  .p01-day--long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .p01-day--short { display: inline; }
+  .p01-metrics .ui-metric__icon { display: none; }
+  .p01-metrics .ui-metric { min-height: 0; }
 }

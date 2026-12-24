@@ -58,3 +58,7 @@
   .p03-chart .ui-chart__value { font: var(--bs2-type-caption-default); padding-inline: 2px; }
   .p03-side .ui-list__link { padding-inline: 6px; }
 }
+
+/* P-03 update (159:42720): the Waiting chip of Correction requests is the 30 px status chip. */
+.p03-requests .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
+.p03-requests .ui-state { padding-block: var(--bs2-space-inset-s); }
