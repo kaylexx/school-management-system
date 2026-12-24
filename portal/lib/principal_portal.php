@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply', 'parent-review', 'parent-unlink'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply', 'parent-review', 'parent-unlink'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'analytics' => 'portal/v2/principal/analytics.php',
@@ -31,8 +31,6 @@ const PRINCIPAL_PAGES = [
     'administration' => 'portal/v2/principal/administration.php',
     'grades' => 'portal/v2/principal/grades.php',
     'grade' => 'portal/v2/principal/grade.php',
-    'documents' => 'portal/v2/principal/documents.php',
-    'document' => 'portal/v2/principal/document.php',
     'reports' => 'portal/v2/principal/reports.php',
     'academic' => 'portal/v2/principal/academic.php',
     'report' => 'portal/v2/principal/report.php',
@@ -168,16 +166,14 @@ function principal_nav(string $current, ?int $unread = null): array
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
             || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher')
             || ($key === 'communications' && $current === 'conversation')
-            || ($key === 'reports' && in_array($current, ['academic', 'report', 'grades', 'grade'], true))
-            || ($key === 'documents' && $current === 'document'),
+            || ($key === 'reports' && in_array($current, ['academic', 'report', 'grades', 'grade'], true)),
     ];
     return [
         ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home'), $item('analytics', 'Analytics', 'chart')]],
         ['label' => 'School operations', 'items' => [
             $item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'),
             $item('communications', 'Communications', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'file-text'),
-            // P-12 (approved update, D-043): Documents follows Reports under School operations.
-            $item('documents', 'Documents', 'book'),
+            // P-12 Documents removed at the owner's request (2026-12-24): no Documents page in the Principal portal.
         ]],
         ['label' => 'Management', 'items' => [
             $item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'),

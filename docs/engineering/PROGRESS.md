@@ -987,3 +987,9 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Deviations for the owner: "Help with sign-in" for families and its two dialogs are left out (V2-11, no family code service); "Message a family" is not drawn and not built; no printed student ID exists, so the reference is compared with the internal id; a removed link shows the chip "Link ended" (Family link component note).
 - Checked in a browser as the QA principal at 1440 and 390: both tabs, the family record, Review, Decline and Remove dialogs; refused paths that change nothing (expired form 400, decline without reason 422, opening a decided request, a family of another school 404). Not checked: an actual approve, decline or removal, because each would change the shared QA fixtures and cannot be undone; this needs the owner's go-ahead or a dedicated fixture.
 - Tests: shell_test 142, route_guards 178 pass. principal_portal_test cannot run ("A free confirmed synthetic school day is required"; shared dev data from other previews). Evidence: docs/engineering/evidence/principal-p09/. Not independently reviewed.
+
+## 2026-12-24 [Claude] Principal Documents removed (D-048)
+
+- Owner decision: remove P-12 Documents from the Principal portal. Removed the menu entry, the routes and `portal/v2/principal/documents.php` and `document.php`; the document form actions of the principal are gone. Service, migration and the teacher, student, family and administrator pages are unchanged.
+- Open for the owner: teacher documents waiting for a principal's release can no longer be released; cdp_documents.mjs principal checks no longer apply.
+- Checked: the menu lists Dashboard to Administration without Documents; documents.php answers 404. shell_test 142, route_guards 178 pass. Not independently reviewed.
