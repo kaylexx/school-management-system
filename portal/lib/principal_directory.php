@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Teachers: the teachers of reviewed lessons at the school. No other staff list is verified yet.
  * Grade: the grade of the class in the student's current verified class enrolment (V2-06, migration 034).
  * Family link (P-07): Approved when a verified, unrevoked approval exists (as school_parent_children());
- * Request waiting when a request for this student waits for a decision; otherwise none.
+ * Request waiting when a request for this student waits for a decision (as P-09 Parents); otherwise none.
  * Printed student and employee numbers, school year and sign-in times have no verified source: they are
  * returned as null and left out.
  */
@@ -74,7 +74,10 @@ function principal_students(PDO $db, array $context, string $search, ?string $cl
                     JOIN studentparenttable l ON l.parentid=r.parentID AND l.studentID=r.studentID
                     JOIN usertable guardian ON guardian.userID=r.parentID AND guardian.categoryID=4 AND guardian.email_verified=1
                   WHERE r.studentID=s.userID AND r.status='approved' LIMIT 1) AS family_approved,
-                (SELECT 1 FROM parent_link_requests w WHERE w.studentID=s.userID AND w.status='pending' LIMIT 1) AS family_waiting
+                -- Waiting as on P-09 Parents (principal_waiting_sql()): undecided, from a guardian with a confirmed email.
+                (SELECT 1 FROM parent_link_requests w JOIN usertable wg ON wg.userID=w.parentID AND wg.categoryID=4 AND wg.email_verified=1
+                  WHERE w.studentID=s.userID AND w.status IN ('pending','approved')
+                    AND NOT EXISTS (SELECT 1 FROM parent_relationship_verification wv WHERE wv.request_id=w.requestID) LIMIT 1) AS family_waiting
             $base ORDER BY s.surName, s.firstName, s.userID", [$school, $school])->fetchAll(PDO::FETCH_ASSOC);
         $gradeIds = array_values(array_unique(array_map('intval', array_filter(array_column($rows, 'grade_id'), static fn($g): bool => $g !== null))));
         $grades = [];

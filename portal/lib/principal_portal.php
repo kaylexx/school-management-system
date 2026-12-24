@@ -16,7 +16,7 @@ require_once __DIR__ . '/attendance_session.php';
 require_once __DIR__ . '/account_flow.php';
 require_once __DIR__ . '/class_labels.php';
 
-const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply'];
+const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply', 'parent-review', 'parent-unlink'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
     'analytics' => 'portal/v2/principal/analytics.php',
@@ -27,6 +27,7 @@ const PRINCIPAL_PAGES = [
     'student' => 'portal/v2/principal/student.php',
     'teachers' => 'portal/v2/principal/teachers.php',
     'teacher' => 'portal/v2/principal/teacher.php',
+    'parents' => 'portal/v2/principal/parents.php',
     'administration' => 'portal/v2/principal/administration.php',
     'grades' => 'portal/v2/principal/grades.php',
     'grade' => 'portal/v2/principal/grade.php',

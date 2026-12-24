@@ -1,0 +1,85 @@
+/*
+ * P-09 Parents (119:13936, 119:14563, 119:14836, 119:15467) and the family record (159:19700, 159:20037).
+ * The tables reuse the worktable of bs2-portal.css and the directory person cell of
+ * bs2-principal-directory.css; only frame dimensions are set here.
+ */
+
+/* Tabs follow the page header and lead the cards (frame: header 24 → tabs 118 → card 179). */
+.bs2-main > .ui-tabs { margin-bottom: var(--bs2-space-stack-m); }
+
+/* "Family link" row (113:1402): identity, date 200, status 170, action; 16 px between, 70 px high. */
+.p09-links { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.p09-link {
+  display: grid; grid-template-columns: minmax(0, 1fr) 200px 170px auto; align-items: center; gap: 16px;
+  min-height: 70px; padding: 12px 16px; border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card);
+  background: var(--bs2-surface-raised);
+}
+.p09-link .bs2-avatar, .p09-record .bs2-avatar { width: 34px; height: 34px; }
+.p09-record .ui-record__top .bs2-avatar { width: var(--bs2-component-avatar-size-l); height: var(--bs2-component-avatar-size-l); }
+.p09-link .ui-identity { gap: var(--bs2-space-inline-s); }
+.p09-link .ui-identity__text strong, .p09-decided .ui-worktable__name a, .p09-families .ui-worktable__name a { font: var(--bs2-type-body-strong); }
+.p09-link .ui-identity__text small { font: var(--bs2-type-body-small); }
+.p09-link__date { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p09-link .ui-status, .p09-decided-list .ui-status, .p09 .ui-worktable .ui-status { min-height: var(--bs2-component-chip-height); }
+.p09-link__action { justify-self: start; }
+.p09 .ui-card > .ui-pager { margin-top: var(--bs2-space-stack-m); }
+
+/* "Decided this month" (119:14303): Parent 460, Child 220, Decision 160, By 220. */
+.p09-decided .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 220px 160px 220px; }
+.p09-decided-list { display: none; }
+/* Families (119:15236): Parent 544, Child 260, Link 170, Actions 120. */
+.p09-families .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 260px 170px 120px; }
+.p09-decided .ui-worktable__name small, .p09-families .ui-worktable__name small { font: var(--bs2-type-caption-default); }
+
+/* Family record: the facts of the guardian in three columns, the children and the decisions. */
+.p09-back { display: none; }
+.p09-record__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.p09-decisions .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.p09-decisions .ui-list__row + .ui-list__row { border-top: 0; }
+.p09-decisions .ui-list__link { padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) * 2); }
+
+/* Review request: values on the right, as words (matches, different). */
+.p09-review__facts { gap: var(--bs2-space-stack-s); }
+.p09-review__facts div { font: var(--bs2-type-body-default); }
+.p09-review__facts dt { font: var(--bs2-type-body-supporting); }
+.ui-dialog .p09-review__actions { margin-top: var(--bs2-space-stack-m); }
+
+@media (max-width: 1279.98px) and (min-width: 768px) {
+  .p09-link { grid-template-columns: minmax(0, 1fr) 150px 170px auto; }
+  .p09-decided .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 170px 140px 160px; }
+  .p09-families .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 200px 140px 80px; }
+}
+
+@media (max-width: 767.98px) {
+  /* 119:14563: the row stacks identity, date, status and Review, 12 px apart. */
+  .p09-link { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px 16px 12px; }
+  .p09-link__status { justify-self: start; }
+  .p09-decided { display: none; }
+  .p09-decided-list { display: block; }
+  .p09-decided-list .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+  .p09-decided-list .ui-list__row + .ui-list__row { border-top: 0; }
+  .p09-decided-list .ui-list__link { align-items: flex-start; padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) * 2); }
+  .p09-decided-list .ui-status { flex: none; margin-top: 3px; }
+  /* 159:20037: "Back to parents" replaces the breadcrumbs; Email stacks, the other facts sit in rows. */
+  .bs2-main:has(.p09-back) .bs2-breadcrumbs { display: none; }
+  .p09-back { display: inline-flex; margin-bottom: var(--bs2-space-stack-m); }
+  .p09-record .ui-record__top { flex-direction: column; align-items: flex-start; }
+  .p09-record__facts { grid-template-columns: minmax(0, 1fr); }
+  .p09-record__facts { gap: var(--bs2-space-stack-s); }
+  .p09-record__facts div:not(:first-child) { display: flex; justify-content: space-between; gap: var(--bs2-space-inline-m); }
+  .p09-record__facts div:not(:first-child) dd { text-align: right; }
+}
+
+/* Dialogs (119:15795, 119:15831): the description sits right under the title, the content 16 px below. */
+:is(#review-dialog, #decline-dialog, #remove-dialog) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+:is(#review-dialog, #decline-dialog, #remove-dialog) .ui-dialog__text { margin: 4px 0 var(--bs2-space-stack-m); }
+:is(#review-dialog, #decline-dialog, #remove-dialog) form { margin-top: 0; }
+.ui-dialog form.p09-review__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--bs2-space-inline-xs); }
+.p09-review__facts + .ui-alert { margin-top: var(--bs2-space-stack-m); }
+.p09-record .ui-record__top .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
+@media (max-width: 767.98px) {
+  .ui-dialog form.p09-review__actions { flex-direction: column-reverse; align-items: stretch; }
+}
+#review-dialog form.p09-review__actions { margin-top: var(--bs2-space-stack-m); }
+/* "Decline request?" is the small dialog (119:15831, 400 px); "Remove link?" follows it. */
+:is(#decline-dialog, #remove-dialog) { width: min(var(--bs2-component-dialog-width-s), calc(100vw - 32px)); }
