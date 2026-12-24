@@ -61,6 +61,35 @@ $target = static function (array $form, array &$errors): array {
     return [$audience, $scope, $id];
 };
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['reach'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    $scope = $_GET['scope'] ?? null;
+    $id = auth_positive_id($_GET['id'] ?? null);
+    if (!is_string($scope) || !in_array($scope, ['school', 'class', 'grade'], true)
+        || ($scope === 'school') !== ($id === null)) {
+        http_response_code(400);
+        echo '{}';
+        exit;
+    }
+    try {
+        $verifiedSchool = comm_principal_school($db, $me);
+        if ($verifiedSchool !== $school) {
+            throw new SchoolScopeDenied();
+        }
+        $people = comm_audience($db, $verifiedSchool, 'families', $scope, $id);
+        $withPhone = count(comm_parents_with_phone($db, array_keys($people)));
+        echo json_encode(['with_phone'=>$withPhone, 'without_phone'=>count($people)-$withPhone], JSON_THROW_ON_ERROR);
+    } catch (SchoolScopeDenied) {
+        http_response_code(403);
+        echo '{}';
+    } catch (Throwable $e) {
+        http_response_code(503);
+        error_log('[principal] Recipient counts unavailable (' . get_class($e) . ').');
+        echo '{}';
+    }
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
     if ($action === 'announce') {
@@ -185,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 try {
     $classes = document_school_classes($db, $school);
     $grades = document_school_grades($db, $school);
-    $sent = comm_announcements_sent($db, $me);
+
     $families = comm_audience($db, $school, 'families', 'school', null);
     $phones = comm_parents_with_phone($db, array_keys($families));
     $reviewer = comm_is_reviewer($db, $me, $school);
@@ -205,6 +234,12 @@ try {
     principal_page_end();
     exit;
 }
+$sent = null;
+try {
+    $sent = comm_announcements_sent($db, $me);
+} catch (Throwable $e) {
+    error_log('[principal] Sent messages unavailable (' . get_class($e) . ').');
+}
 $classOptions = [];
 foreach ($classes as $id => $label) {
     $classOptions[$id] = $label . ' · ' . count(document_class_students($db, $school, (int) $id)) . ' students';
@@ -223,21 +258,25 @@ $hint = static fn(string $audience): string => $audience === 'families'
     : 'Shown in the portal, not sent as a text message.';
 
 principal_page_start($context, 'Communications', 'communications', [
-    'description' => 'Messages from ' . $context['school_name'] . ' to families, students and teachers',
+    'description' => 'Messages from ' . $context['school_name'] . ' to families',
+    'css' => ['css/bs2-principal-communications.css'],
     'alerts' => array_values(array_filter([
         ($n = principal_flash()) !== null ? ['kind' => 'success', 'title' => $n] : null,
         notify_is_simulated() ? ['kind' => 'info', 'title' => 'Test environment', 'text' => 'Messages are simulated. No SMS or email is sent.'] : null,
     ])),
 ]);
 ?>
-<div class="ui-grid ui-grid--main-aside-wide">
+<div class="ui-grid p05">
   <div class="ui-stack">
 <?php
-ui_card_start(['title' => 'Send a message', 'id' => 'send', 'sub' => $cardSub]);
+ui_card_start(['title' => 'Send a message', 'id' => 'send', 'class' => 'p05-compose']);
 if ($formError !== null && $review === null) {
     ui_alert(['kind' => 'error', 'title' => 'Not sent', 'text' => $formError]);
 }
 ?>
+    <p class="p05-reach-summary" aria-live="polite" data-p05-reach
+        data-students="Students see it on their Overview until the date you choose. They cannot answer."
+        data-teachers="Teachers see it in Messages. They cannot answer."><?= bs2_e($cardSub) ?></p>
     <form method="post" action="<?= bs2_e($self) ?>#send-title" class="ui-compose" data-bs2-guard data-bs2-compose>
       <?php ui_csrf_input('csrf', principal_csrf_token('announce')); ?>
       <input type="hidden" name="action" value="announce">
@@ -247,13 +286,13 @@ if ($formError !== null && $review === null) {
 ui_select(['id' => 'to', 'label' => 'To', 'options' => P05_TO, 'selected' => $form['to'], 'error' => $errors['to'] ?? '']);
 echo '<div class="ui-stack">';
 if ($classOptions !== []) {
-    echo '<div data-scope="class">';
+    echo '<div data-scope="class"' . (str_ends_with($form['to'], '-class') ? '' : ' hidden') . '>';
     ui_select(['id' => 'class', 'label' => 'Class', 'placeholder' => 'Choose a class', 'options' => $classOptions, 'selected' => $form['class'] !== '' ? $form['class'] : null,
         'error' => $errors['class'] ?? '']);
     echo '</div>';
 }
 if ($grades !== []) {
-    echo '<div data-scope="grade">';
+    echo '<div data-scope="grade"' . (str_ends_with($form['to'], '-grade') ? '' : ' hidden') . '>';
     ui_select(['id' => 'grade', 'label' => 'Grade', 'placeholder' => 'Choose a grade', 'options' => $grades, 'selected' => $form['grade'] !== '' ? $form['grade'] : null,
         'error' => $errors['grade'] ?? '']);
     echo '</div>';
@@ -262,7 +301,7 @@ echo '</div>';
 ?>
       </div>
 <?php
-echo '<div data-scope="students" class="ui-compose__until">';
+echo '<div data-scope="students" class="ui-compose__until"' . ($audienceNow === 'students' ? '' : ' hidden') . '>';
 ui_field(['id' => 'show_until', 'name' => 'show_until', 'label' => 'Show until', 'value' => $form['show_until'], 'placeholder' => 'MM/DD/YYYY', 'maxlength' => 10,
     'error' => $errors['show_until'] ?? '', 'hint' => 'Students only. At most ' . COMM_SHOW_DAYS_MAX . ' days.']);
 echo '</div>';
@@ -276,15 +315,18 @@ ui_textarea(['id' => 'body', 'name' => 'body', 'label' => 'Message', 'value' => 
 <?php
 ui_card_end();
 
-ui_card_start(['title' => 'Sent messages', 'id' => 'sent']);
-if ($sent === []) {
-    ui_state(['kind' => 'empty', 'title' => 'Nothing sent yet', 'text' => 'Messages you send appear here with their results.', 'heading_level' => 3]);
+ui_card_start(['title' => 'Sent messages', 'id' => 'sent', 'class' => 'p05-sent']);
+if ($sent === null) {
+    ui_state(['kind'=>'unavailable','title'=>'Sent messages not available','text'=>'We could not load the list. You can still write a message.',
+        'heading_level'=>3,'action'=>['href'=>$self.'#sent-title','label'=>'Try again']]);
+} elseif ($sent === []) {
+    ui_state(['kind'=>'empty','title'=>'No messages sent yet','text'=>'Messages you send appear here with their result.','heading_level'=>3]);
 } else {
 ?>
-    <div class="ui-table-wrap">
-      <table class="ui-table ui-table--stack">
+    <div class="ui-table-wrap p05-sent-table">
+      <table class="ui-table">
         <caption class="bs2-visually-hidden">Messages sent from your school, newest first</caption>
-        <thead><tr><th scope="col">Message</th><th scope="col">Sent</th><th scope="col" class="ui-num">Recipients</th><th scope="col">Result</th></tr></thead>
+        <thead><tr><th scope="col">Message</th><th scope="col">Sent</th><th scope="col" class="ui-num"><?= count(array_filter($sent, static fn(array $row): bool => $row['audience'] !== 'families')) === 0 ? 'Families' : 'Recipients' ?></th><th scope="col">Result</th></tr></thead>
         <tbody>
 <?php foreach ($sent as $a):
         $status = $a['withdrawn_at'] !== null ? ['kind' => 'neutral', 'label' => 'Taken back'] : ($a['audience'] === 'families' ? comm_counts_status($a['results']) : ['kind' => 'neutral', 'label' => 'Portal only']);
@@ -299,11 +341,20 @@ if ($sent === []) {
         </tbody>
       </table>
     </div>
+    <ul class="ui-list p05-sent-list">
+<?php foreach ($sent as $a):
+    $status = $a['withdrawn_at'] !== null ? ['kind'=>'neutral','label'=>'Taken back']
+        : ($a['audience'] === 'families' ? comm_counts_status($a['results']) : ['kind'=>'neutral','label'=>'Portal only']);
+    $date = (new DateTimeImmutable($a['sent_at'], new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('j M');
+    ui_list_row(['title'=>$a['title'], 'detail'=>$a['scope_label'].' · '.$date.' · '.number_format((int)$a['recipients']).' recipients',
+        'status'=>$status, 'href'=>principal_url('communications', ['a'=>(int)$a['announcement_id']]).'#detail-dialog']);
+endforeach; ?>
+    </ul>
 <?php
 }
 ui_card_end();
 
-ui_card_start(['title' => 'Your conversations', 'id' => 'mine', 'sub' => 'Conversations with families that include you']);
+echo '<details class="ui-card p05-conversations"><summary>Your conversations</summary>';
 if ($mine === []) {
     echo '<p class="ui-text-muted">None yet. To write to the family of one student, open the student and choose Write to the family.</p>';
 } else {
@@ -315,12 +366,12 @@ if ($mine === []) {
     }
     echo '</ul>';
 }
-ui_card_end();
+echo '</details>';
 ?>
   </div>
   <div class="ui-stack">
 <?php
-ui_card_start(['title' => 'Families you can reach', 'id' => 'reach']);
+ui_card_start(['title' => 'Families you can reach', 'id' => 'reach', 'class' => 'p05-reach']);
 ui_facts(['With a phone number' => $withPhone . ' of ' . $allFamilies, 'Without a phone number' => (string) ($allFamilies - $withPhone)]);
 if ($allFamilies - $withPhone > 0) {
     echo '<div class="ui-card__actions">';
@@ -337,7 +388,8 @@ if ($reviewer) {
     ui_card_end();
 }
 
-ui_card_start(['title' => 'Message rules', 'id' => 'rules', 'sub' => 'Set by the approved policy']);
+ui_card_start(['title' => 'Message rules', 'id' => 'rules', 'class' => 'p05-rules',
+    'sub' => $keep === null ? 'Retention period awaiting approval' : 'Set by the approved policy']);
 echo '<p class="ui-card__foot">The people in a conversation can read it. Named reviewers need a reason.</p>';
 ui_facts(['Kept for' => $keep === null ? 'Not set yet' : $keep . ' days', 'Who can read' => 'People in it, reviewers']);
 ui_card_end();
@@ -485,4 +537,4 @@ if ($reviewOpen && $reviewer) {
     }
     ui_dialog_end();
 }
-principal_page_end(['bs2-messages.js']);
+principal_page_end(['bs2-messages.js','bs2-principal-communications.js']);

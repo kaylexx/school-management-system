@@ -1,0 +1,60 @@
+/* P-03 Attendance, desktop and mobile frames. */
+.bs2-main:has(.p03) .bs2-page-header { margin-bottom: 16px; }
+.p03-filters__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.p03-filters__fields .ui-field__control { min-height: 48px; }
+.p03-filters__note { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--bs2-text-secondary); font: var(--bs2-type-body-supporting); }
+.p03-filters__note svg { flex: none; }
+.p03-filters noscript .ui-btn { margin-top: 8px; }
+.p03-filters + :is(.ui-grid,.ui-state,.ui-card) { margin-top: var(--bs2-layout-grid-gutter); }
+.p03-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.p03-metrics .ui-metric { gap: 8px; }
+.p03-metrics .ui-metric__icon:not(.ui-metric__icon--warning,.ui-metric__icon--neutral) { color: var(--bs2-icon-selected); }
+.p03-panels { grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); }
+.p03-panels .ui-card__sub { margin-top: 8px; }
+.p03-panels .ui-stack { min-width: 0; }
+.p03-classes-table tbody :is(th,td) { height: 62px; }
+.p03-classes-table a { color: inherit; }
+.p03-classes-list { display: none; }
+.p03-side .ui-list__link { min-height: 86px; padding-inline: 12px; }
+.p03-missing .ui-list__link { min-height: 106px; }
+.p03-side .ui-list__row:last-child { border-bottom: 1px solid var(--bs2-border-divider); }
+.p03-missing__chip { display: inline-flex; align-items: center; flex: none; gap: 6px; min-height: 30px; padding: 0 8px; border: 1px solid var(--bs2-border-control); border-radius: var(--bs2-radius-pill); background: var(--bs2-surface-nested); color: var(--bs2-text-secondary); font: var(--bs2-type-label-default); }
+
+.p03-chart { --p03-top: 37px; --p03-track: 151px; --p03-axis: 52px; --p03-edge: 16px; --p03-bar: 50px; }
+.p03-chart .ui-chart { height: 228px; }
+.p03-chart :is(.ui-chart__grid,.ui-chart__bars) { position: absolute; top: var(--p03-top); height: var(--p03-track); }
+.p03-chart .ui-chart__grid { inset-inline: 10px var(--p03-edge); bottom: auto; }
+.p03-chart .ui-chart__grid span { display: block; position: relative; line-height: 0; }
+.p03-chart .ui-chart__grid span::after { position: absolute; top: 0; inset-inline: calc(var(--p03-axis) - 10px) 0; }
+.p03-chart .ui-chart__bars { inset-inline: var(--p03-axis) var(--p03-edge); justify-content: stretch; gap: 0; }
+.p03-chart .ui-chart__col { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; max-width: none; }
+.p03-chart .ui-chart__col:not(.ui-chart__col--unknown)::before {
+  content: ""; position: absolute; inset-block: 0; width: min(var(--p03-bar), 76%);
+  border-radius: 8px; background: var(--bs2-chart-full-scale-track);
+}
+.p03-chart .ui-chart__bar { position: relative; align-self: center; flex: none; max-height: none; width: min(var(--p03-bar), 76%); border-radius: 8px; }
+.p03-chart .ui-chart__value { position: relative; margin-bottom: 5px; padding: 1px 6px; white-space: nowrap; }
+.p03-chart .ui-chart__label { position: absolute; inset: calc(100% + 10px) 0 auto; padding: 0; text-align: center; }
+.p03-chart--wide { overflow-x: auto; }
+.p03-chart--wide .ui-chart { min-width: 540px; }
+.p03-skeleton { display: grid; gap: 8px; margin-top: 8px; width: 176px; max-width: 100%; }
+.p03-skeleton span { height: 9px; border-radius: var(--bs2-radius-pill); background: var(--bs2-border-divider); }
+.p03-skeleton span:last-child { width: 70%; }
+
+@media (max-width: 1050px) {
+  .p03-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p03-panels { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .p03-filters__fields { grid-template-columns: minmax(0, 1fr); }
+  .p03-metrics .ui-metric { min-height: 112px; }
+  .p03-metrics .ui-metric__icon { display: none; }
+  .p03-metrics .ui-metric__label { padding: 0; }
+  .p03-classes-table { display: none; }
+  .p03-classes-list { display: block; }
+  .p03-chart { --p03-top: 33px; --p03-track: 121px; --p03-axis: 43px; --p03-edge: 10px; --p03-bar: 38px; }
+  .p03-chart .ui-chart { height: 182px; }
+  .p03-chart .ui-chart__label { inset-block-start: calc(100% + 5px); font: var(--bs2-type-caption-default); }
+  .p03-chart .ui-chart__value { font: var(--bs2-type-caption-default); padding-inline: 2px; }
+  .p03-side .ui-list__link { padding-inline: 6px; }
+}

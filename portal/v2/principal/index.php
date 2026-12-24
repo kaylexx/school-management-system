@@ -1,176 +1,194 @@
 <?php
 declare(strict_types=1);
 
-/*
- * P-01 Principal Dashboard (frames 116:8198 at 1440, 116:9065 at 390).
- * Figures come only from a reviewed, closed period of the principal's school
- * (reviewed_session_period_report). Without one, the page says so and shows no number.
- */
-
-require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
-require_once dirname(__DIR__, 3) . '/portal/lib/principal_attendance.php';
+// P-01 Dashboard: Figma 107:180 (desktop), 107:292 (tablet), 116:9065 (mobile), Notes 116:9739.
+require_once dirname(__DIR__, 3).'/portal/lib/principal_portal.php';
+require_once dirname(__DIR__, 3).'/portal/lib/principal_attendance.php';
 
 principal_precheck();
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET','HEAD'], true)) {
+    header('Allow: GET, HEAD');
+    http_response_code(405);
+    exit;
+}
 $context = principal_context(require_role(ROLE_PRINCIPAL));
-$db = $context['db'];
-
+$database = $context['db'];
+$periods = [];
+$period = $report = $state = null;
+$requested = $_GET['period'] ?? null;
 try {
-    $periods = principal_periods($db, $context['school']);
-    $period = principal_pick_period($periods, $_GET['period'] ?? null);
-    $view = principal_period_view($db, $context, $period);
-} catch (SchoolScopeDenied) {
-    http_response_code(403);
-    principal_page_start($context, 'Principal Dashboard', 'dashboard');
-    shell_state(['kind' => 'denied', 'title' => 'School records are closed', 'text' => 'Your school assignment changed. Sign in again or contact the district office.']);
-    principal_page_end();
-    exit;
-} catch (Throwable $error) {
-    error_log('[principal] Dashboard unavailable (' . get_class($error) . ').');
-    http_response_code(503);
-    principal_page_start($context, 'Principal Dashboard', 'dashboard');
-    shell_state(['kind' => 'error', 'title' => 'Attendance is temporarily unavailable', 'text' => 'Try again later.']);
-    principal_page_end();
-    exit;
-}
-
-$report = $view['report'];
-$ready = $report['state'] === 'ready';
-$totals = $ready ? $report['totals'] : null;
-$days = $ready ? $report['days'] : [];
-$lowest = null;
-foreach ($days as $day => $figures) {
-    if ($figures['rate'] !== null && ($lowest === null || $figures['rate'] < $days[$lowest]['rate'])) {
-        $lowest = $day;
+    $periods = principal_periods($database, $context['school']);
+    $period = principal_pick_period($periods, $requested);
+    if ($requested !== null && ($period === null || auth_positive_id($requested) !== (int)$period['period_id'])) {
+        throw new SchoolScopeDenied();
     }
-}
-if ($lowest !== null && count(array_unique(array_map(static fn($d) => $d['rate'], $days))) < 2) {
-    $lowest = null; // every day has the same rate: nothing to single out
+    $report = principal_period_view($database, $context, $period)['report'];
+    if ($period === null) {
+        $state = 'unreviewed';
+    } elseif ($report['state'] === 'empty' || ($report['state'] === 'ready' && $report['totals']['recorded'] === 0)) {
+        $state = 'empty';
+    } elseif ($report['state'] !== 'ready') {
+        http_response_code(503);
+        $state = 'unavailable';
+    }
+} catch (SchoolScopeDenied) {
+    http_response_code(404);
+    $state = 'denied';
+} catch (Throwable) {
+    http_response_code(503);
+    error_log('[principal] Reviewed dashboard figures unavailable.');
+    $state = 'unavailable';
 }
 
-$tools = static function () use ($periods, $period): void {
-    if ($periods === []) {
+$tools = static function () use ($periods, $period, $state): void {
+    if ($periods === [] || $state === 'denied') {
         return;
     }
     $options = [];
-    foreach ($periods as $p) {
-        $options[(string) $p['period_id']] = principal_range_label($p['start_day'], $p['end_day']);
+    foreach ($periods as $option) {
+        $options[(string)$option['period_id']] = principal_range_label($option['start_day'], $option['end_day']);
     }
-    echo '<form class="ui-period" data-bs2-autosubmit method="get" action="' . bs2_e(principal_url('dashboard')) . '">';
-    ui_select(['id' => 'period', 'name' => 'period', 'label' => 'Reporting period', 'options' => $options, 'selected' => (string) $period['period_id']]);
-    ui_button(['label' => 'Show', 'variant' => 'secondary', 'type' => 'submit']);
-    echo '</form>';
+    ?>
+    <form class="p01-period" data-principal-period method="get" action="<?= bs2_e(principal_url('dashboard')) ?>">
+        <div class="p01-period__select<?= count($options) === 1 ? ' p01-period__select--single' : '' ?>">
+            <?php ui_select(['id'=>'period','name'=>'period','label'=>'Reporting period','options'=>$options,'selected'=>(string)($period['period_id'] ?? '')]); ?>
+            <span class="p01-period__icon" aria-hidden="true"><?= bs2_icon_svg('calendar', null, 18) ?></span>
+        </div>
+        <span data-principal-period-submit><?php ui_button(['label'=>'Show','variant'=>'secondary','type'=>'submit']); ?></span>
+    </form>
+    <?php
 };
-
 principal_page_start($context, 'Principal Dashboard', 'dashboard', [
-    'description' => 'Weekly attendance and recording coverage for ' . $context['school_name'] . '.',
-    'tools' => $tools,
-]);
-
-if ($period === null) {
-    ui_state(['kind' => 'empty', 'title' => 'No reviewed attendance yet',
-        'text' => 'Figures appear here after the district office reviews a closed reporting period for your school.']);
-    principal_page_end();
-    exit;
-}
-if (!$ready) {
-    ui_state($report['state'] === 'empty'
-        ? ['kind' => 'empty', 'title' => 'No attendance was expected in this period', 'text' => 'The reviewed period has no lessons or school days with expected marks.']
-        : ['kind' => 'unavailable', 'title' => 'Figures are not available for this period',
-            'text' => 'The records of this period do not match their review, so no figure is shown. The district office has been asked to check them.']);
-    principal_page_end();
-    exit;
-}
-
-$rate = $totals['rate'];
-?>
-<div class="ui-grid ui-grid--dashboard-top">
-<?php ui_card_start(['title' => 'Attendance overview', 'id' => 'overview']); ?>
-  <div class="ui-stack">
-<?php
-ui_feature_metric([
-    'label' => 'Weekly attendance rate',
-    'value' => bs2_percent($rate),
-    'detail' => number_format($totals['attended']) . ' of ' . number_format($totals['recorded']) . ' recorded marks',
-]);
-ui_meter([
-    'label' => 'Recording coverage',
-    'value' => number_format($totals['recorded']) . ' / ' . number_format($totals['expected']),
-    'ratio' => $totals['coverage'],
-    'notes' => [
-        number_format($totals['recorded']) . ' of ' . number_format($totals['expected']) . ' expected marks recorded.',
-        'Missing marks are excluded from the rate.',
-    ],
+    'description'=>'Weekly attendance and recording coverage for '.$context['school_name'].'.',
+    'tools'=>$tools,
+    'css'=>['css/bs2-principal-dashboard.css'],
 ]);
 ?>
-  </div>
-<?php ui_card_end(); ?>
-  <div class="ui-stack">
-<?php
-ui_metric(['label' => 'Absent marks', 'value' => bs2_count($totals['absent']), 'icon' => 'minus-circle', 'tone' => 'neutral',
-    'detail' => 'Of ' . number_format($totals['recorded']) . ' recorded marks']);
-ui_metric(['label' => 'Missing marks', 'value' => bs2_count($totals['missing']), 'icon' => 'note', 'tone' => 'warning',
-    'detail' => 'Of ' . number_format($totals['expected']) . ' expected marks']);
-?>
-  </div>
-<?php
-ui_card_start([
-    'title' => 'Daily attendance',
-    'sub' => 'Present or late as a share of recorded marks',
-    'id' => 'daily-chart',
-    'aside' => $lowest !== null ? static fn() => ui_status(['kind' => 'warning', 'label' => 'Lowest day']) : null,
-]);
-$bars = [];
-foreach ($days as $day => $figures) {
-    $bars[] = ['label' => (new DateTimeImmutable($day))->format('D'), 'name' => principal_day_label($day),
-        'ratio' => $figures['rate'], 'highlight' => $day === $lowest];
-}
-ui_column_chart(['caption' => 'Daily attendance, ' . principal_range_label($period['start_day'], $period['end_day']), 'bars' => $bars]);
-ui_card_end();
-?>
-</div>
-
-<div class="ui-grid ui-grid--dashboard-bottom">
-<?php ui_card_start(['title' => 'Daily records', 'id' => 'daily-records',
-    'aside' => static fn() => print('<span class="ui-text-muted">' . count($days) . ' school ' . (count($days) === 1 ? 'day' : 'days') . '</span>')]); ?>
-  <div class="ui-table-wrap">
-    <table class="ui-table">
-      <caption class="bs2-visually-hidden">Attendance by school day</caption>
-      <thead><tr><th scope="col">School day</th><th scope="col" class="ui-num ui-wide-cell">Present or late</th><th scope="col" class="ui-num ui-wide-cell">Recorded marks</th><th scope="col" class="ui-num ui-narrow-only">Present / recorded</th><th scope="col" class="ui-num">Rate</th></tr></thead>
-      <tbody>
-<?php foreach ($days as $day => $figures): ?>
-        <tr<?= $day === $lowest ? ' class="ui-row--exception"' : '' ?>>
-          <th scope="row"><span class="ui-wide-cell"><?= bs2_e(principal_day_label($day)) ?></span><span class="ui-narrow-only"><?= bs2_e((new DateTimeImmutable($day))->format('D · j M')) ?></span><?= $day === $lowest ? '<span class="bs2-visually-hidden"> (lowest)</span>' : '' ?></th>
-          <td class="ui-num ui-wide-cell" data-label="Present or late"><?= bs2_e(number_format($figures['attended'])) ?></td>
-          <td class="ui-num ui-wide-cell" data-label="Recorded marks"><?= bs2_e(number_format($figures['recorded'])) ?></td>
-          <td class="ui-num ui-narrow-only"><?= bs2_e(number_format($figures['attended']) . ' / ' . number_format($figures['recorded'])) ?></td>
-          <td class="ui-num ui-text-strong" data-label="Rate"><?= bs2_e(bs2_percent($figures['rate'])) ?></td>
-        </tr>
-<?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
-<?php ui_card_end(); ?>
-<?php ui_card_start(['title' => 'Week in review', 'id' => 'week-review']); ?>
-  <div class="ui-stack">
-<?php if ($lowest !== null): ?>
-    <div class="ui-insight">
-      <p class="ui-insight__label"><?= bs2_icon_svg('clock', null, 16) ?>Lowest recorded day</p>
-      <p class="ui-insight__value"><?= bs2_e(bs2_percent($days[$lowest]['rate'])) ?></p>
-      <p class="ui-text-strong"><?= bs2_e(principal_day_label($lowest, 'long')) ?></p>
-      <p class="ui-text-muted"><?= bs2_e(number_format($days[$lowest]['attended'])) ?> present or late out of <?= bs2_e(number_format($days[$lowest]['recorded'])) ?> recorded marks.</p>
-    </div>
+<div data-principal-dashboard>
+    <template data-principal-dashboard-loading>
+        <?php ui_state(['kind'=>'loading','title'=>'Loading attendance','text'=>'Fetching attendance for the selected reporting period.']); ?>
+        <div class="p01-skeleton" aria-hidden="true"><span></span><span></span></div>
+    </template>
+    <div data-principal-dashboard-pending hidden></div>
+    <div data-principal-dashboard-content>
+<?php if ($state !== null): ?>
+    <?php
+    shell_state(match ($state) {
+        'denied' => ['kind'=>'denied','title'=>'You cannot open this page',
+            'text'=>'It may not exist, or your account may not have access.',
+            'action'=>['href'=>principal_url('dashboard'),'label'=>'Go to dashboard']],
+        'empty' => ['kind'=>'empty','title'=>'No recorded attendance','text'=>'There are no recorded marks for the selected period.'],
+        'unavailable' => ['kind'=>'unavailable','title'=>'Attendance unavailable',
+            'text'=>'Reporting data is unavailable for the selected school and period.',
+            'action'=>['href'=>principal_url('dashboard', ['period'=>$period['period_id'] ?? null]),'label'=>'Try again']],
+        default => ['kind'=>'empty','title'=>'No reviewed attendance yet',
+            'text'=>'Figures appear after the district office reviews a closed reporting period for your school.'],
+    });
+    ?>
 <?php else: ?>
-    <div class="ui-insight ui-insight--neutral">
-      <p class="ui-insight__label">Daily rates</p>
-      <p><?= count($days) === 1 ? 'One school day is in this period.' : 'Every school day has the same rate.' ?></p>
+    <?php
+    $totals = $report['totals'];
+    $days = $report['days'];
+    $rates = array_filter(array_column($days, 'rate'), static fn($rate): bool => $rate !== null);
+    $lowest = null;
+    if ($rates !== [] && min($rates) < max($rates)) {
+        $minimum = min($rates);
+        $lowestDates = array_keys(array_filter($days, static fn(array $day): bool => $day['rate'] === $minimum));
+        if (count($lowestDates) === 1) {
+            $lowest = $lowestDates[0];
+        }
+    }
+    $bars = [];
+    foreach ($days as $date => $figures) {
+        $bars[] = ['label'=>(new DateTimeImmutable($date))->format('D'), 'ratio'=>$figures['rate'], 'highlight'=>$date === $lowest];
+    }
+    $range = principal_range_label($period['start_day'], $period['end_day']);
+    $legend = static function (): void {
+        echo '<span class="p01-legend"><span aria-hidden="true"></span>Lowest day</span>';
+    };
+    ?>
+    <div class="ui-grid p01-top">
+        <?php ui_card_start(['title'=>'Attendance overview','id'=>'overview','class'=>'p01-overview']); ?>
+        <?php
+        ui_feature_metric(['label'=>'Weekly attendance rate','value'=>bs2_percent($totals['rate']),
+            'detail'=>number_format($totals['attended']).' of '.number_format($totals['recorded']).' recorded marks']);
+        $coverage = 'Recording coverage · '.number_format($totals['recorded']).' / '.number_format($totals['expected']);
+        ?>
+        <div class="ui-meter">
+            <p class="ui-meter__head"><?= bs2_e($coverage) ?></p>
+            <div class="ui-meter__track" aria-hidden="true"><span class="ui-pct-<?= (int) round($totals['coverage'] * 100) ?>"></span></div>
+            <p class="ui-meter__note">Missing marks are excluded from the rate.</p>
+        </div>
+        <?php ui_card_end(); ?>
+
+        <section class="p01-metrics" aria-label="Attendance marks">
+            <?php
+            ui_metric(['label'=>'Absent marks','value'=>bs2_count($totals['absent']),
+                'detail'=>'Of '.number_format($totals['recorded']).' recorded marks']);
+            ui_metric(['label'=>'Missing marks','value'=>bs2_count($totals['missing']),
+                'detail'=>'Of '.number_format($totals['expected']).' expected marks']);
+            ?>
+        </section>
+
+        <?php ui_card_start(['title'=>'Daily attendance','sub'=>'Present or late as a share of recorded marks','id'=>'daily-chart',
+            'class'=>'p01-daily','aside'=>$lowest === null ? null : $legend]); ?>
+        <figure class="p01-chart" aria-labelledby="daily-chart-title">
+            <figcaption class="bs2-visually-hidden">Daily attendance, <?= bs2_e($range) ?>. The Daily records table gives the same values.</figcaption>
+            <?php ui_column_chart(['bars'=>$bars,'table_visible'=>true]); ?>
+        </figure>
+        <?php if ($lowest !== null): ?><div class="p01-legend--mobile"><?php $legend(); ?></div><?php endif; ?>
+        <?php ui_card_end(); ?>
+    </div>
+
+    <div class="ui-grid p01-bottom">
+        <?php ui_card_start(['title'=>'Daily records','id'=>'daily-records','class'=>'p01-records',
+            'aside'=>static fn() => print(bs2_e(count($days).(count($days) === 1 ? ' school day' : ' school days')))]); ?>
+        <div class="ui-table-wrap">
+            <table class="ui-table">
+                <caption class="bs2-visually-hidden">Attendance by school day, <?= bs2_e($range) ?></caption>
+                <thead><tr><th scope="col">School day</th><th scope="col" class="ui-num p01-table-wide">Present or late</th>
+                    <th scope="col" class="ui-num p01-table-wide">Recorded marks</th><th scope="col" class="ui-num p01-table-compact">Present / recorded</th>
+                    <th scope="col" class="ui-num">Rate</th></tr></thead>
+                <tbody>
+                <?php foreach ($days as $date => $figures): ?>
+                    <?php $day = new DateTimeImmutable($date); ?>
+                    <tr<?= $date === $lowest ? ' class="ui-row--exception"' : '' ?>>
+                        <th scope="row"><?= bs2_e($day->format('D · j M')) ?>
+                            <?php if ($date === $lowest): ?><span class="bs2-visually-hidden"> (lowest)</span><?php endif; ?></th>
+                        <td class="ui-num p01-table-wide"><?= $figures['recorded'] === 0 ? '—' : bs2_e(number_format($figures['attended'])) ?></td>
+                        <td class="ui-num p01-table-wide"><?= bs2_e(number_format($figures['recorded'])) ?></td>
+                        <td class="ui-num p01-table-compact"><?= $figures['recorded'] === 0 ? '—' : bs2_e(number_format($figures['attended']).' / '.number_format($figures['recorded'])) ?></td>
+                        <td class="ui-num p01-rate"><?= $figures['rate'] === null ? '—' : bs2_e(bs2_percent($figures['rate'])) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php ui_card_end(); ?>
+
+        <?php ui_card_start(['title'=>'Week in review','id'=>'week-review','class'=>'p01-review']); ?>
+        <?php if ($lowest !== null): ?>
+            <div class="ui-insight">
+                <p class="ui-insight__label">Lowest recorded day</p>
+                <p class="ui-insight__value"><?= bs2_e(bs2_percent($days[$lowest]['rate'])) ?></p>
+                <p class="ui-text-strong"><?= bs2_e((new DateTimeImmutable($lowest))->format('l, j F')) ?></p>
+                <p class="ui-text-muted"><?= bs2_e(number_format($days[$lowest]['attended'])) ?> present or late out of <?= bs2_e(number_format($days[$lowest]['recorded'])) ?> recorded marks.</p>
+            </div>
+        <?php else: ?>
+            <div class="ui-insight ui-insight--neutral">
+                <p class="ui-insight__label">Daily rates</p>
+                <p><?= count($rates) === 1 ? 'One day has a recorded attendance rate.' : 'There is no single lowest recorded day.' ?></p>
+            </div>
+        <?php endif; ?>
+        <p class="ui-text-strong"><?= $totals['missing'] === 0 ? 'Every expected mark is recorded.'
+            : bs2_e(ucfirst(principal_number_words($totals['missing'])).' expected '.($totals['missing'] === 1 ? 'mark is' : 'marks are').' missing.') ?></p>
+        <p class="ui-text-muted">Review attendance for the selected reporting period.</p>
+        <a class="ui-btn ui-btn--primary ui-btn--block" href="<?= bs2_e(principal_url('attendance',['period'=>$period['period_id']])) ?>">
+            <span class="ui-btn__label">View attendance</span>
+        </a>
+        <?php ui_card_end(); ?>
     </div>
 <?php endif; ?>
-    <p class="ui-text-strong"><?= $totals['missing'] === 0 ? 'Every expected mark is recorded.'
-        : bs2_e(ucfirst(principal_number_words($totals['missing'])) . ' expected ' . ($totals['missing'] === 1 ? 'mark is' : 'marks are') . ' missing.') ?></p>
-    <p class="ui-text-muted">Review attendance for the selected reporting period.</p>
-    <a class="ui-btn ui-btn--primary ui-btn--block" href="<?= bs2_e(principal_url('attendance', ['period' => $period['period_id']])) ?>"><span class="ui-btn__label">View attendance</span><?= bs2_icon_svg('arrow-right') ?></a>
-  </div>
-<?php ui_card_end(); ?>
+    </div>
 </div>
-<?php
-principal_page_end();
+<?php principal_page_end(['bs2-principal-dashboard.js']); ?>

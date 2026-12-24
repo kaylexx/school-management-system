@@ -92,6 +92,9 @@ function account_v2_registration(string $role): void
 function account_v2_sign_in(): void
 {
     account_v2_form('login.php', 'sign-in');
+    if (($_GET['return_to'] ?? null) === 'principal-analytics') {
+        echo '<input type="hidden" name="return_to" value="principal-analytics">';
+    }
     account_v2_field('username', 'Email address', 'email', ['autocomplete' => 'username']);
     account_v2_field('password', 'Password', 'password', ['autocomplete' => 'current-password', 'placeholder' => 'Enter your password']);
     account_v2_submit('Sign in');

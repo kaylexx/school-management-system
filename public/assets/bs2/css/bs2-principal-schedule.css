@@ -1,0 +1,31 @@
+.ui-schedule-pick {
+    max-width: 360px;
+    gap: 8px;
+}
+.ui-schedule-pick .ui-segmented__track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+}
+.ui-schedule-pick .ui-segmented__segment span {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+}
+.ui-schedule-pick .ui-filters__select {
+    flex: 1 1 100%;
+}
+[aria-labelledby="timetable-title"] .ui-timetable__table {
+    width: calc(100% + 16px);
+    margin: -8px;
+}
+[aria-labelledby="timetable-title"] .ui-timetable__table tbody th {
+    vertical-align: middle;
+}
+[aria-labelledby="timetable-title"] .ui-slot a {
+    color: var(--bs2-text-primary);
+    text-decoration: none;
+}
+[aria-labelledby="timetable-title"] .ui-slot a:hover {
+    text-decoration: underline;
+}

@@ -159,10 +159,20 @@ if (($notice = principal_flash()) !== null) {
     $alerts[] = ['kind' => 'success', 'title' => $notice];
 }
 $decisions = $view['decisions'];
+// Keep lessons from a superseded bell schedule reachable without guessing a new time.
+$visiblePeriods = array_column($view['periods'], null, 'period_id');
+$pending = array_column(array_column($decisions, 'slot'), null, 'slot_id');
+foreach ($view['slots'] as $lesson) {
+    if (!isset($visiblePeriods[$lesson['period_id']]) && !isset($pending[$lesson['slot_id']])) {
+        $decisions[] = ['kind' => 'period_changed', 'slot' => $lesson,
+            'text' => 'This lesson is outside the current bell schedule.'];
+    }
+}
 principal_page_start($context, 'Schedule', 'schedule', [
     'description' => 'School year ' . $view['year']['year_name'],
     'actions' => [['label' => 'Add lesson', 'href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'add' => 1]) . '#lesson-dialog', 'variant' => 'primary']],
     'alerts' => $alerts,
+    'css' => ['css/bs2-principal-schedule.css'],
 ]);
 
 ui_card_start(['title' => 'Show timetable for', 'id' => 'show']);
@@ -259,11 +269,23 @@ if ($entity === null) {
     ui_card_end();
 }
 
-if ($decisions !== []) {
-    ui_card_start(['title' => 'Needs a decision', 'id' => 'decisions', 'sub' => 'The lessons stay as they are until someone decides']);
+if ($decisions === []) {
+    ui_card_start(['title' => 'Needs a decision', 'id' => 'decisions', 'sub' => 'No lessons need a decision.']);
+    ui_card_end();
+} else {
+    $subtitle = count($decisions) === 1 && $decisions[0]['kind'] === 'room_clash'
+        ? 'Both lessons stay as they are until someone decides'
+        : 'The lessons stay as they are until someone decides';
+    ui_card_start(['title' => 'Needs a decision', 'id' => 'decisions', 'sub' => $subtitle]);
     echo '<ul class="ui-list">';
     foreach ($decisions as $d) {
         $s = $d['slot'];
+        if ($d['kind'] === 'period_changed') {
+            ui_list_row(['title' => $s['subject_name'] . ', Class ' . $s['class_name'],
+                'detail' => TIMETABLE_DAYS[(int) $s['weekday']] . ', ' . $s['period_label'] . ' · ' . $time($s),
+                'href' => $lessonUrl($s), 'status' => ['kind' => 'warning', 'label' => 'Choose a period']]);
+            continue;
+        }
         ui_list_row(['title' => $d['kind'] === 'room_clash' ? $s['room_name'] . ' is booked twice' : $s['room_name'] . ' is no longer in use',
             'detail' => TIMETABLE_DAYS[(int) $s['weekday']] . ', ' . $s['period_label'] . ' · ' . $s['subject_name'] . ', Class ' . $s['class_name'],
             'href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'lesson' => $s['slot_id']]) . '#lesson-dialog',
@@ -386,6 +408,9 @@ if ($panel === 'remove' && $open !== null) {
         'options' => array_combine(array_map(static fn(array $r): int => (int) $r['room_id'], $view['rooms']) ?: [0],
             array_map(static fn(array $r): string => $r['room_name'] . ' · ' . (int) $r['places'] . ' places', $view['rooms']) ?: ['No rooms confirmed yet']),
         'selected' => $value('room', $default['room_id'] ?? null), 'disabled' => $view['rooms'] === []]);
+    if ($open !== null && $errors === [] && isset($pending[$open['slot_id']])) {
+        ui_alert(['kind' => 'warning', 'title' => 'Needs a decision', 'text' => $pending[$open['slot_id']]['text']]);
+    }
     if (isset($errors['room'])) {
         // Why the clash cannot be shared: the room is not confirmed for shared use (P-10), or the classes do not fit.
         $why = '';

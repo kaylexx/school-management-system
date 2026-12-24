@@ -27,7 +27,13 @@ try {
         echo json_encode(['response' => 'Email or password is incorrect.', 'detail' => 'Check both and try again.']);
         exit;
     }
-    echo json_encode(['userID' => $identity['userID'], 'action' => account_landing($identity,db()), 'response' => 'Login Successful']);
+    $destination = account_landing($identity, db());
+    if (($_POST['return_to'] ?? null) === 'principal-analytics'
+        && $destination === 'v2/principal/index.php'
+        && is_file(__DIR__ . '/v2/principal/analytics.php')) {
+        $destination = 'v2/principal/analytics.php';
+    }
+    echo json_encode(['userID' => $identity['userID'], 'action' => $destination, 'response' => 'Login Successful']);
 } catch (Throwable $error) {
     error_log('[auth] Sign-in service failure (' . get_class($error) . ')');
     http_response_code(503);

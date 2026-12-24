@@ -1,0 +1,31 @@
+/* P-05 Communications, Figma 118:5053 (desktop) and 118:5717 (mobile). */
+.bs2-main:has(.p05) .bs2-page-header { margin-bottom: 16px; }
+.p05 { grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); }
+.p05 > .ui-stack { min-width: 0; }
+.p05 .ui-card__sub { margin-top: 8px; }
+.p05 .ui-compose { gap: 10px; }
+.p05 .ui-form-pair { gap: 16px; }
+.p05 :is(select, input).ui-field__control { min-height: 48px; }
+.p05 textarea.ui-field__control { min-height: 96px; }
+.p05-compose .ui-card__head { margin-bottom: 8px; }
+.p05-reach-summary { margin-bottom: 8px; color: var(--bs2-text-secondary); font: var(--bs2-type-body-supporting); }
+.p05-reach .ui-facts, .p05-rules .ui-facts { gap: 10px; }
+.p05-reach .ui-facts dd, .p05-rules .ui-facts dd { font: var(--bs2-type-body-default); }
+.p05-reach .ui-card__actions { margin-top: 8px; }
+.p05-rules .ui-card__foot { margin-top: 10px; }
+.p05-sent-table :is(th,td) { padding-inline: 14px; }
+.p05-sent-table tbody :is(th,td) { height: 62px; }
+.p05-sent-table a { color: inherit; }
+.p05-sent-list { display: none; }
+.p05-sent .ui-status { min-height: 30px; }
+.p05-conversations summary { cursor: pointer; font: var(--bs2-type-body-strong); min-height: 24px; }
+.p05-conversations[open] summary { margin-bottom: 8px; }
+@media (max-width: 1050px) { .bs2-main:has(.p05) .bs2-page-header { margin-bottom: 16px; }
+.p05 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .p05 .ui-form-pair { gap: 10px; }
+  .p05-sent-table { display: none; }
+  .p05-sent-list { display: block; }
+  .p05-sent-list .ui-list__link { min-height: 62px; }
+  .p05 :is(.ui-compose,.p05-reach) .ui-btn { display: flex; width: 100%; }
+}

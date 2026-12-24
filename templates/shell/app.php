@@ -91,7 +91,11 @@ function bs2_shell_nav(array $o, string $idPrefix): void
             $count = isset($item['count']) && $item['count'] !== null ? (int) $item['count'] : null;
             $icon = isset($item['icon']) && $item['icon'] !== null ? bs2_icon_svg((string) $item['icon']) : '';
             ?>
+<?php if (!empty($item['disabled'])): ?>
+      <li><span class="bs2-nav__item" role="link" aria-disabled="true" title="Unavailable"><?= $icon ?><span class="bs2-nav__text"><?= bs2_e((string) ($item['label'] ?? '')) ?></span></span></li>
+<?php else: ?>
       <li><a class="bs2-nav__item" href="<?= bs2_e(bs2_href((string) ($item['href'] ?? ''))) ?>"<?= $current ? ' aria-current="page"' : '' ?>><?= $icon ?><span class="bs2-nav__text" data-label="<?= bs2_e((string) ($item['label'] ?? '')) ?>"><?= bs2_e((string) ($item['label'] ?? '')) ?></span><?php if ($count !== null): ?><span class="bs2-nav__count"><?= $count ?></span><?php endif; ?></a></li>
+<?php endif; ?>
 <?php endforeach; ?>
     </ul>
   </div>

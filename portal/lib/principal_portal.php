@@ -19,6 +19,7 @@ require_once __DIR__ . '/class_labels.php';
 const PRINCIPAL_CSRF_ACTIONS = ['correct-mark', 'decide-request', 'profile', 'password', 'timetable', 'assignments', 'invite', 'room', 'student-status', 'late', 'bell', 'teacher-status', 'grade-review', 'grade-correct', 'document', 'document-review', 'document-file', 'report-publish', 'report-review', 'announce', 'withdraw-announcement', 'review-open', 'message', 'reply'];
 const PRINCIPAL_PAGES = [
     'dashboard' => 'portal/v2/principal/index.php',
+    'analytics' => 'portal/v2/principal/analytics.php',
     'attendance' => 'portal/v2/principal/attendance.php',
     'lesson' => 'portal/v2/principal/lesson.php',
     'schedule' => 'portal/v2/principal/schedule.php',
@@ -82,17 +83,28 @@ function principal_precheck(): void
     header('Referrer-Policy: same-origin');
     principal_load_templates();
     $identity = auth_session_identity();
+    if ($identity['user'] !== null && (int) $identity['user']['categoryID'] === ROLE_PRINCIPAL) {
+        return;
+    }
+
+    $signIn = bs2_url(auth_portal_script() === 'v2/principal/analytics.php'
+        ? 'portal/index.php?return_to=principal-analytics'
+        : 'portal/index.php');
     if ($identity['user'] === null) {
-        header('Location: ' . bs2_url('portal/index.php'), true, 303);
+        header('Location: ' . $signIn, true, 303);
         exit;
     }
-    if ((int) $identity['user']['categoryID'] !== ROLE_PRINCIPAL) {
-        http_response_code(403);
-        shell_start(['title' => 'Not available', 'portal' => 'principal', 'home' => null, 'nav' => []]);
-        shell_state(['kind' => 'denied', 'title' => 'This page is for principals', 'text' => 'Your account opens another portal.']);
-        shell_end();
-        exit;
-    }
+
+    http_response_code(403);
+    shell_start(['title' => 'Switch accounts', 'portal' => 'principal', 'home' => null, 'nav' => []]);
+    shell_state([
+        'kind' => 'denied',
+        'title' => 'Sign in with a Principal account',
+        'text' => 'This browser is signed in to a different portal. Sign in with your Principal account to continue.',
+        'action' => ['href' => $signIn, 'label' => 'Sign in as Principal'],
+    ]);
+    shell_end();
+    exit;
 }
 
 /**
@@ -150,14 +162,23 @@ function principal_load_templates(): void
 function principal_nav(string $current, ?int $unread = null): array
 {
     $item = static fn(string $key, string $label, string $icon, ?int $count = null): array => [
-        'key' => $key, 'label' => $label, 'href' => principal_url($key), 'icon' => $icon, 'count' => $count,
+        'key' => $key, 'label' => $label, 'href' => isset(PRINCIPAL_PAGES[$key]) ? principal_url($key) : null,
+        'icon' => $icon, 'count' => $count, 'disabled' => !isset(PRINCIPAL_PAGES[$key]),
         'current' => $current === $key || ($key === 'attendance' && $current === 'lesson')
-            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher') || ($key === 'grades' && $current === 'grade') || ($key === 'documents' && $current === 'document') || ($key === 'communications' && $current === 'conversation') || ($key === 'reports' && in_array($current, ['academic', 'report'], true)),
+            || ($key === 'students' && $current === 'student') || ($key === 'teachers' && $current === 'teacher')
+            || ($key === 'communications' && $current === 'conversation')
+            || ($key === 'reports' && in_array($current, ['academic', 'report', 'grades', 'grade', 'documents', 'document'], true)),
     ];
     return [
-        ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home')]],
-        ['label' => 'School operations', 'items' => [$item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'), $item('communications', 'Communications', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('grades', 'Grades', 'chart'), $item('reports', 'Reports', 'note'), $item('documents', 'Documents', 'book')]],
-        ['label' => 'Management', 'items' => [$item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'), $item('administration', 'Administration', 'settings')]],
+        ['label' => 'Overview', 'items' => [$item('dashboard', 'Dashboard', 'home'), $item('analytics', 'Analytics', 'chart')]],
+        ['label' => 'School operations', 'items' => [
+            $item('attendance', 'Attendance', 'calendar-check'), $item('schedule', 'Schedule', 'calendar'),
+            $item('communications', 'Communications', 'message', $unread !== null && $unread > 0 ? $unread : null), $item('reports', 'Reports', 'file-text'),
+        ]],
+        ['label' => 'Management', 'items' => [
+            $item('students', 'Students', 'graduation-cap'), $item('teachers', 'Teachers', 'user'),
+            $item('parents', 'Parents', 'people'), $item('administration', 'Administration', 'settings'),
+        ]],
     ];
 }
 
@@ -201,7 +222,7 @@ function principal_page_start(array $context, string $title, string $current, ar
             'hidden' => $o['hidden'] ?? false,
         ],
         'alerts' => $o['alerts'] ?? [],
-        'css' => ['css/bs2-portal.css'],
+        'css' => array_merge(['css/bs2-portal.css'], $o['css'] ?? []),
     ]);
 }
 
