@@ -1,0 +1,27 @@
+/* P-11 Your account: frames 118:22954 (1440) and 118:23411 (390). */
+.bs2-main:has(.p11) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.p11.ui-grid { grid-template-columns: minmax(0, 1fr) 392px; }
+@media (max-width: 1050px) { .p11.ui-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Card: heading, subtitle and content 8 px apart (Card 116:812). */
+.p11 .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.p11 .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+/* Fields: rows 8 px apart, 16 px between the two columns, 4 px label to control. */
+.p11 form.ui-stack { gap: var(--bs2-space-stack-xs); }
+.p11 .ui-form-pair { gap: var(--bs2-space-stack-xs) var(--bs2-space-inline-m); }
+.p11 .ui-field { gap: var(--bs2-space-stack-2xs); }
+/* Email is read only (Text input, read-only fill and divider outline). */
+.p11 #email:disabled { background: var(--bs2-component-field-read-only-fill); border-color: var(--bs2-border-divider); color: var(--bs2-text-primary); -webkit-text-fill-color: var(--bs2-text-primary); opacity: 1; }
+/* School information: Key value rows 8 apart. */
+.p11-kv { gap: var(--bs2-space-stack-xs); }
+.p11-kv div { display: flex; align-items: center; gap: var(--bs2-space-inline-s); }
+.p11-kv dt { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-small); }
+.p11-kv dd { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-default); text-align: right; }
+/* Sign out: text and button 8 apart. */
+.p11-signout { display: grid; justify-items: start; gap: var(--bs2-space-stack-xs); }
+.p11-signout p { margin: 0; font: var(--bs2-type-body-default); }
+@media (max-width: 767.98px) {
+  /* Phone: the two fields of a pair stack 16 apart; the save bar stacks status over a full-width button, 8 apart. */
+  .p11 .ui-form-pair { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-m); }
+  .bs2-main:has(.p11) .ui-savebar { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-xs); }
+  .bs2-main:has(.p11) .ui-savebar .ui-btn { width: 100%; }
+}

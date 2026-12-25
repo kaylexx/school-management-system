@@ -1066,3 +1066,13 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
 - Not run: publishing, returning a subject and taking a report back, because they change the shared QA data. The dialogs were opened read-only through their links.
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p06/`. Not independently reviewed.
+
+## 2026-12-25 [Claude] P-11 Your account against the frames (118:22954, 118:23411)
+
+- Columns of 1fr and 392 px, 16 px under the page header. Cards have 8 px between title, subtitle and content. Field rows are 8 px apart, with 16 px between the two columns and 4 px from label to control. The email field uses the read-only fill and the divider outline; it was green with the control outline. School information uses the Key value rows. In Sign out, the text and button are 8 px apart.
+- Measured at 1440: cards 190 and 452, fields 267/347, password fields 529/609, Change password button 689, side card 190, save bar 766. These match the frame within 1 px. The Sign out card starts 30 px higher than in the frame, because the Employee ID row is left out (deviation already recorded: no verified source).
+- Phone: paired fields stack 16 px apart; the save bar puts the status above a full-width Save details button.
+- Checked without saving: editing a field turns the save bar status into "1 unsaved change / Personal details", as in the frame.
+- Not built: "Leave without saving?" is Proposed in the spec, so it was not built. Nothing was saved and no password was changed (shared QA account). The page calls Codex's password service but does not change it.
+- Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p11/`. Not independently reviewed.
