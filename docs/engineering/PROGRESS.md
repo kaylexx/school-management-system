@@ -1006,3 +1006,14 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Deviations for the owner: Edit details and Help with sign-in (V2-11) are left out; Employee ID, Department and Last signed in have no source and show "Not available".
 - Checked in a browser as the QA principal at 1440 and 390: record with classes (teacher 471), record with an unfinished lesson and no assignments (5817), the panel, the end dialog (reached without saving), the turn-off dialog, and that the save form carries the checked classes and From. Not checked: an actual save, end or turn-off (they change shared QA fixtures). tools/design/cdp_timetable.mjs and cdp_staff_controls.mjs were updated to the new markup but not run (both save changes).
 - Tests: shell_test 142, route_guards 178 pass; principal_portal_test still cannot run (shared dev data). Evidence: docs/engineering/evidence/principal-p08/. Not independently reviewed.
+
+## 2026-12-25 [Claude] P-02 Analytics against the frames (120:30125, 120:30965, notes 120:31466)
+
+- Metric cards: 14 px inset, 6 px gap, 36 px heading row, proportional numerals (CR-06); 156 px on phones as drawn.
+- Cards: 8 px between title, subtitle and content (was 12).
+- Grade distribution: chart bar rows of 32 px, 8 px apart, 112 px label, 12 px gaps, 88 px value, 712 px wide; scale note in Caption 12/16 8 px below. Phones: label and "N students (share)" on one line with the track below, rows 12 px apart (91:4132).
+- By subject: cell widths 120, 110 and 130 px with 12 px gaps and 14 px inset; subject in Label/Strong, teachers in Caption. Phones: record-item spacing.
+- Students to support: record items of 78 px with an 18 px chevron, 8 px apart. How this is counted: key-value rows of 22 px, 8 px apart, halves of equal width.
+- Deviation: the phone subject list has no chevron, because opening a subject is Proposed and not built; a chevron with no destination would mislead.
+- Not verified: how a screen reader announces the distribution on phones, where the table rows are laid out as a grid.
+- Evidence: `docs/engineering/evidence/principal-p02/`. Not independently reviewed.

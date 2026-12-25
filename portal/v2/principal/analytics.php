@@ -116,7 +116,7 @@ $percent = static fn(?float $n): string => $n === null ? '—' : number_format($
                                 <tr><th scope="row"><?= bs2_e($label . ' · ' . $range) ?></th>
                                     <td><div class="p02-distribution__entry">
                                         <span class="p02-distribution__track" aria-hidden="true"><span class="ui-pct-<?= $share ?>"></span></span>
-                                        <strong><?= bs2_e(number_format($count) . ' (' . $share . '%)') ?></strong>
+                                        <strong><?= bs2_e(number_format($count)) ?><span class="p02-distribution__unit"><?= $count === 1 ? ' student' : ' students' ?></span><?= bs2_e(' (' . $share . '%)') ?></strong>
                                     </div></td></tr>
                             <?php $upper = $lower; endforeach; ?>
                             </tbody>
@@ -159,7 +159,7 @@ $percent = static fn(?float $n): string => $n === null ? '—' : number_format($
                             <?php foreach (array_slice($support, 0, $all ? $below : 3) as $student): ?>
                                 <li><a href="<?= bs2_e(principal_url('student', ['id'=>$student['id']])) ?>">
                                     <span><strong><?= bs2_e($student['name']) ?></strong><small><?= bs2_e('Class '.$student['class'].' · '.$percent($student['average']).' average') ?></small></span>
-                                    <?= bs2_icon_svg('chevron-right', null, 16) ?>
+                                    <?= bs2_icon_svg('chevron-right', null, 18) ?>
                                 </a></li>
                             <?php endforeach; ?>
                         </ul>
