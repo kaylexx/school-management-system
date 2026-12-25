@@ -11,7 +11,10 @@ declare(strict_types=1);
  *
  * Deviations, recorded in the V2-15 handoff: "Teachers of the school" is an added audience (principal to teachers);
  * the "Chosen families" scope of the frame is left out; the Recipients column replaces Families because the
- * audiences differ; "Your conversations" is added for the principal's own family conversations.
+ * audiences differ; "Your conversations" is added for the principal's own family conversations (the only place
+ * where family replies are found, so it stays).
+ * Review step (spec update, 161:20911): Show until is asked in Review announcement, not in the form; All families
+ * gets the short confirm dialog (118:6205). Open a conversation keeps a Search button so it works without script.
  */
 
 require_once dirname(__DIR__, 3) . '/portal/lib/principal_portal.php';
@@ -76,6 +79,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && isset($_GET['reach'])) {
         if ($verifiedSchool !== $school) {
             throw new SchoolScopeDenied();
         }
+        if (($_GET['who'] ?? '') === 'students') {
+            // The text under the form title for students: how many see it (frame 161:19627).
+            echo json_encode(['students' => count(comm_audience($db, $verifiedSchool, 'students', $scope, $id))], JSON_THROW_ON_ERROR);
+            exit;
+        }
         $people = comm_audience($db, $verifiedSchool, 'families', $scope, $id);
         $withPhone = count(comm_parents_with_phone($db, array_keys($people)));
         echo json_encode(['with_phone'=>$withPhone, 'without_phone'=>count($people)-$withPhone], JSON_THROW_ON_ERROR);
@@ -112,14 +120,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset($errors['body']) && preg_match('/\[[^\]]*\]/u', $form['body']) === 1) {
                 $errors['body'] = 'Replace the words in square brackets with the real details.';
             }
-            if ($audience === 'students') {
+            if ($audience === 'students' && $op === 'send') {
                 comm_show_until($form['show_until'], $errors);
             }
-            if ($errors !== []) {
+            // A wrong Show until keeps the review dialog open with the error at the field.
+            $untilOnly = array_keys($errors) === ['show_until'];
+            if ($errors !== [] && !$untilOnly) {
                 http_response_code(422);
             } else {
                 try {
-                    if ($op === 'send') {
+                    if ($op === 'send' && !$untilOnly) {
                         $sent = comm_announcement_send($db, $me, ['audience' => $audience, 'scope' => $scope, 'scope_id' => $scopeId, 'body' => $form['body'],
                             'show_until' => $form['show_until'], 'expected' => (int) ($_POST['expected'] ?? -1)]);
                         $who = ['families' => 'families', 'students' => 'students', 'teachers' => 'teachers'][$audience];
@@ -135,6 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } elseif ($audience === 'students' && $review['recipients'] < COMM_MIN_STUDENTS) {
                         $review = null;
                         $errors['to'] = 'A message to students needs at least ' . COMM_MIN_STUDENTS . ' students. Write to one family instead.';
+                        http_response_code(422);
+                    } elseif ($untilOnly) {
                         http_response_code(422);
                     }
                 } catch (SchoolStateConflict $e) {
@@ -242,20 +254,25 @@ try {
 }
 $classOptions = [];
 foreach ($classes as $id => $label) {
-    $classOptions[$id] = $label . ' · ' . count(document_class_students($db, $school, (int) $id)) . ' students';
+    $size = count(document_class_students($db, $school, (int) $id));
+    $classOptions[$id] = $label . ' · ' . $size . ($size === 1 ? ' student' : ' students');
 }
 $withPhone = count($phones);
 $allFamilies = count($families);
 $unreadMine = count(array_filter($mine, static fn(array $c): bool => $c['unread'] > 0));
 $audienceNow = explode('-', isset(P05_TO[$form['to']]) ? $form['to'] : 'families-class')[0];
 $cardSub = match ($audienceNow) {
-    'students' => 'Students see it on their Overview until the date you choose. They cannot answer.',
+    'students' => 'Students see it on their Overview. They cannot answer.',
     'teachers' => 'Teachers see it in Messages. They cannot answer.',
     default => 'Families see it in the portal. Families who chose text messages also get a text.',
 };
-$hint = static fn(string $audience): string => $audience === 'families'
-    ? COMM_TEXT_LENGTH . ' characters fit in one text. Families who chose text messages get a text; the others read it in the portal.'
-    : 'Shown in the portal, not sent as a text message.';
+// Helper under Message (frame 161:19627): the character count, then what happens to the text.
+$hint = static function (string $audience, string $body): string {
+    $n = mb_strlen(trim($body));
+    return $n . ($n === 1 ? ' character. ' : ' characters. ') . ($audience === 'families'
+        ? COMM_TEXT_LENGTH . ' fit in one text message.'
+        : 'Shown in the portal, not sent as a text message.');
+};
 
 principal_page_start($context, 'Communications', 'communications', [
     'description' => 'Messages from ' . $context['school_name'] . ' to families and students',
@@ -275,7 +292,7 @@ if ($formError !== null && $review === null) {
 }
 ?>
     <p class="p05-reach-summary" aria-live="polite" data-p05-reach
-        data-students="Students see it on their Overview until the date you choose. They cannot answer."
+        data-students="Students see it on their Overview. They cannot answer."
         data-teachers="Teachers see it in Messages. They cannot answer."><?= bs2_e($cardSub) ?></p>
     <form method="post" action="<?= bs2_e($self) ?>#send-title" class="ui-compose" data-bs2-guard data-bs2-compose>
       <?php ui_csrf_input('csrf', principal_csrf_token('announce')); ?>
@@ -300,14 +317,11 @@ if ($grades !== []) {
 echo '</div>';
 ?>
       </div>
+      <input type="hidden" name="show_until" value="<?= bs2_e($form['show_until']) ?>">
 <?php
-echo '<div data-scope="students" class="ui-compose__until"' . ($audienceNow === 'students' ? '' : ' hidden') . '>';
-ui_field(['id' => 'show_until', 'name' => 'show_until', 'label' => 'Show until', 'value' => $form['show_until'], 'placeholder' => 'MM/DD/YYYY', 'maxlength' => 10,
-    'error' => $errors['show_until'] ?? '', 'hint' => 'Students only. At most ' . COMM_SHOW_DAYS_MAX . ' days.']);
-echo '</div>';
 ui_select(['id' => 'template', 'label' => 'Start from', 'options' => array_map(static fn(array $t): string => $t[0], P05_TEMPLATES), 'selected' => $form['template']]);
 ui_textarea(['id' => 'body', 'name' => 'body', 'label' => 'Message', 'value' => $form['body'], 'maxlength' => COMM_BODY_MAX, 'required' => true,
-    'error' => $errors['body'] ?? '', 'hint' => $hint($audienceNow)]);
+    'error' => $errors['body'] ?? '', 'hint' => $hint($audienceNow, $form['body'])]);
 ?>
       <script type="application/json" id="compose-templates"><?= json_encode(array_map(static fn(array $t): string => $t[1], P05_TEMPLATES), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
       <div><?php ui_button(['label' => 'Review message', 'variant' => 'primary']); ?></div>
@@ -381,62 +395,82 @@ if ($allFamilies - $withPhone > 0) {
 ui_card_end();
 
 if ($reviewer) {
-    ui_card_start(['title' => 'Review a conversation', 'id' => 'review', 'sub' => 'Only named reviewers see this card. Every access is recorded.']);
-    echo '<div class="ui-card__actions">';
+    ui_card_start(['title' => 'Review a conversation', 'id' => 'review', 'class' => 'p05-reviewer']);
+    echo '<p class="p05-note">Only named reviewers see this card. Every access is recorded.</p><div class="ui-card__actions">';
     ui_link_button(['href' => principal_url('communications', ['review' => 1]) . '#review-dialog', 'label' => 'Open a conversation', 'variant' => 'secondary']);
     echo '</div>';
     ui_card_end();
 }
 
 ui_card_start(['title' => 'Message rules', 'id' => 'rules', 'class' => 'p05-rules',
-    'sub' => $keep === null ? 'Retention period awaiting approval' : 'Set by the approved policy']);
-echo '<p class="ui-card__foot">The people in a conversation can read it. Named reviewers need a reason.</p>';
+    'sub' => 'Set by the approved policy']);
+echo '<p class="p05-note">The people in a conversation can read it. Named reviewers need a reason.</p>';
 ui_facts(['Kept for' => $keep === null ? 'Not set yet' : $keep . ' days', 'Who can read' => 'People in it, reviewers']);
 ui_card_end();
 ?>
   </div>
 </div>
 <?php
-// Review dialog: the real count, who gets a text, and Send.
+// Review step (frames 118:6172, 118:6205, 161:20911): the real count, then Send. All families get the
+// short confirm dialog; students choose Show until here; teachers read it in Messages.
 if ($review !== null) {
     [$audience] = explode('-', $form['to']);
     $label = $review['label'];
     $n = $review['recipients'];
-    ui_dialog_start(['id' => 'review-message', 'title' => 'Review message', 'return' => $self]);
+    $confirmAll = $form['to'] === 'families-school';
+    $sendLabel = match ($audience) {
+        'students' => 'Show to ' . $n . ($n === 1 ? ' student' : ' students'),
+        'teachers' => 'Send to ' . $n . ($n === 1 ? ' teacher' : ' teachers'),
+        default => 'Send to ' . $n . ($n === 1 ? ' family' : ' families'),
+    };
+    if ($confirmAll) {
+        echo '<dialog class="ui-dialog p05-confirm" id="review-message" role="alertdialog" aria-labelledby="review-message-title" aria-describedby="review-message-text" open data-bs2-modal data-bs2-return="' . bs2_e(bs2_href($self)) . '">';
+        echo '<h2 class="ui-dialog__title" id="review-message-title">Send to all families?</h2>';
+        echo '<p class="ui-dialog__text" id="review-message-text">' . $n . ($n === 1 ? ' family gets' : ' families get') . ' this message. A text message cannot be taken back.</p>';
+    } else {
+        ui_dialog_start(['id' => 'review-message', 'title' => $audience === 'families' ? 'Review message' : 'Review announcement', 'return' => $self, 'text' => $label]);
+    }
+    echo '<div class="p05-review">';
     if ($formError !== null) {
         ui_alert(['kind' => 'warning', 'title' => 'Check before sending', 'text' => $formError]);
     }
-    $facts = ['To' => $label];
-    if ($audience === 'families') {
-        $facts += ['Families' => (string) $n, 'Text messages' => $review['texts'] . ($review['texts'] === 1 ? ' family' : ' families') . ' · ' . $review['text_count'] . ($review['text_count'] === 1 ? ' text each' : ' texts each'),
-            'Portal only' => $review['portal_only'] . ($review['no_phone'] > 0 ? ', ' . $review['no_phone'] . ' without a phone number' : '')];
-    } elseif ($audience === 'students') {
-        $facts += ['Students' => (string) $n, 'Show until' => $form['show_until']];
-    } else {
-        $facts += ['Teachers' => (string) $n];
-    }
-    ui_facts($facts);
-    echo '<blockquote class="ui-quote">' . nl2br(bs2_e(trim($form['body']))) . '</blockquote>';
-    echo '<p class="ui-dialog__text">' . bs2_e(match ($audience) {
-        'students' => 'Only in the student portal. No text message is sent. Students cannot answer.',
-        'teachers' => 'Teachers read it in Messages. No text message is sent. They cannot answer.',
-        default => 'Families cannot answer this message. To talk with one family, write to that family.',
-    }) . '</p>';
 ?>
-  <form method="post" action="<?= bs2_e($self) ?>">
+  <form method="post" action="<?= bs2_e($self) ?>" id="review-form">
     <?php ui_csrf_input('csrf', principal_csrf_token('announce')); ?>
     <input type="hidden" name="action" value="announce">
     <input type="hidden" name="op" value="send">
     <input type="hidden" name="expected" value="<?= (int) $n ?>">
-<?php foreach (['to', 'class', 'grade', 'template', 'body', 'show_until'] as $k): ?>
+<?php foreach (array_diff(['to', 'class', 'grade', 'template', 'body', 'show_until'], $audience === 'students' ? ['show_until'] : []) as $k): ?>
     <input type="hidden" name="<?= $k ?>" value="<?= bs2_e($form[$k]) ?>">
-<?php endforeach; ?>
+<?php endforeach;
+    if (!$confirmAll) {
+        if ($audience === 'families') {
+            ui_facts(['Families' => (string) $n,
+                'Text messages' => $review['texts'] . ($review['texts'] === 1 ? ' family' : ' families'),
+                'No phone number' => $review['no_phone'] . ', portal only',
+                'Length' => $review['text_count'] . ($review['text_count'] === 1 ? ' text message' : ' text messages')], 'p05-kv');
+        } else {
+            ui_facts([$audience === 'students' ? 'Students' : 'Teachers' => (string) $n], 'p05-kv');
+        }
+        if ($audience === 'students') {
+            ui_field(['id' => 'show_until', 'name' => 'show_until', 'label' => 'Show until', 'value' => $form['show_until'], 'maxlength' => 10, 'required' => true,
+                'error' => $errors['show_until'] ?? '', 'hint' => 'MM/DD/YYYY. At most ' . COMM_SHOW_DAYS_MAX . ' days']);
+        }
+        echo '<p class="p05-review__body">' . nl2br(bs2_e(trim($form['body']))) . '</p>';
+        if ($audience !== 'families') {
+            ui_alert($audience === 'students'
+                ? ['kind' => 'info', 'title' => 'Only in the student portal', 'text' => 'No text message is sent. Students cannot answer.']
+                : ['kind' => 'info', 'title' => 'Only in Messages', 'text' => 'No text message is sent. Teachers cannot answer.']);
+        }
+    }
+?>
     <div class="ui-dialog__actions">
       <button class="ui-btn ui-btn--secondary" type="submit" name="op" value="edit" formaction="<?= bs2_e($self) ?>#send-title" formnovalidate><span class="ui-btn__label">Keep editing</span></button>
-      <?php ui_button(['label' => 'Send to ' . $n . ' ' . ['families' => 'families', 'students' => 'students', 'teachers' => 'teachers'][$audience], 'variant' => 'primary']); ?>
+      <?php ui_button(['label' => $sendLabel, 'variant' => 'primary']); ?>
     </div>
   </form>
 <?php
+    echo '</div>';
     ui_dialog_end();
 }
 
@@ -503,7 +537,7 @@ if (isset($_GET['nophone'])) {
 if ($reviewOpen && $reviewer) {
     $matches = comm_review_search($db, $me, $school, $reviewForm['person']);
     ui_dialog_start(['id' => 'review-dialog', 'title' => 'Open a conversation', 'return' => $self,
-        'text' => 'You read it once, without writing. The people in it can see that a reviewer opened it, and why.']);
+        'text' => 'Your name, the reason and the time are recorded']);
     if (isset($reviewErrors['form'])) {
         ui_alert(['kind' => 'error', 'title' => 'Not opened', 'text' => $reviewErrors['form']]);
     }
@@ -519,13 +553,15 @@ if ($reviewOpen && $reviewer) {
         echo '<form method="post" action="' . bs2_e($self) . '" class="ui-stack">';
         ui_csrf_input('csrf', principal_csrf_token('review-open'));
         echo '<input type="hidden" name="action" value="review-open"><input type="hidden" name="person" value="' . bs2_e($reviewForm['person']) . '">';
-        echo '<fieldset class="ui-choice"' . (isset($reviewErrors['conversation']) ? ' aria-describedby="conversation-error"' : '') . '><legend>Conversation</legend><div class="ui-choice__options ui-choice__options--stack">';
+        $found = [];
         foreach ($matches as $m) {
-            echo '<label class="ui-choice__option"><input type="radio" name="conversation" value="' . (int) $m['conversation_id'] . '" required'
-                . ($reviewForm['conversation'] === $m['conversation_id'] ? ' checked' : '') . '><span>' . bs2_e(implode(' and ', $m['people']) . ' · About ' . $m['student_name'] . ' · ' . $m['topic_label']
-                . ' · ' . comm_when($m['started_at'], timetable_zone()->getName())) . '</span></label>';
+            $found[(int) $m['conversation_id']] = implode(' and ', $m['people']) . ' · about ' . $m['student_name'] . ' · ' . $m['topic_label']
+                . ' · ' . comm_when($m['started_at'], timetable_zone()->getName());
         }
-        echo '</div>' . (isset($reviewErrors['conversation']) ? '<p class="ui-field__error" id="conversation-error">' . bs2_e($reviewErrors['conversation']) . '</p>' : '') . '</fieldset>';
+        ui_select(['id' => 'conversation', 'label' => 'Conversation', 'options' => $found, 'required' => true,
+            'placeholder' => count($found) === 1 ? '' : 'Choose a conversation',
+            'selected' => $reviewForm['conversation'] !== null ? (string) $reviewForm['conversation'] : (count($found) === 1 ? (string) array_key_first($found) : null),
+            'error' => $reviewErrors['conversation'] ?? '']);
         ui_select(['id' => 'reason_kind', 'label' => 'Kind of reason', 'placeholder' => 'Choose', 'options' => COMM_REVIEW_REASONS, 'selected' => $reviewForm['kind'] !== '' ? $reviewForm['kind'] : null,
             'error' => $reviewErrors['reason_kind'] ?? '']);
         ui_textarea(['id' => 'reason', 'name' => 'reason', 'label' => 'Reason', 'value' => $reviewForm['reason'], 'maxlength' => COMM_REASON_MAX, 'required' => true,

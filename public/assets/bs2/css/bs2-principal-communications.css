@@ -1,31 +1,61 @@
-/* P-05 Communications, Figma 118:5053 (desktop) and 118:5717 (mobile). */
+/* P-05 Communications: frames 161:19627 (1440) and 161:20006 (390), update of 118:5053 / 118:5717.
+   Dialogs: Review message 118:6172, Send to all families? 118:6205, Review announcement 161:20911,
+   Open a conversation 161:20883. */
 .bs2-main:has(.p05) .bs2-page-header { margin-bottom: 16px; }
 .p05 { grid-template-columns: minmax(0, 1.92fr) minmax(0, 1fr); }
 .p05 > .ui-stack { min-width: 0; }
-.p05 .ui-card__sub { margin-top: 8px; }
-.p05 .ui-compose { gap: 10px; }
-.p05 .ui-form-pair { gap: 16px; }
+/* Card: heading, subtitle and content 8 px apart (Card 116:812). */
+.p05 .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.p05 .ui-card__sub { margin: var(--bs2-space-stack-xs) 0 0; font: var(--bs2-type-body-small); }
+.p05 .ui-compose { gap: var(--bs2-space-stack-xs); }
+.p05 .ui-form-pair { gap: var(--bs2-space-inline-m); }
 .p05 :is(select, input).ui-field__control { min-height: 48px; }
 .p05 textarea.ui-field__control { min-height: 96px; }
-.p05-compose .ui-card__head { margin-bottom: 8px; }
-.p05-reach-summary { margin-bottom: 8px; color: var(--bs2-text-secondary); font: var(--bs2-type-body-supporting); }
-.p05-reach .ui-facts, .p05-rules .ui-facts { gap: 10px; }
-.p05-reach .ui-facts dd, .p05-rules .ui-facts dd { font: var(--bs2-type-body-default); }
-.p05-reach .ui-card__actions { margin-top: 8px; }
-.p05-rules .ui-card__foot { margin-top: 10px; }
-.p05-sent-table :is(th,td) { padding-inline: 14px; }
+.p05-reach-summary { margin-bottom: var(--bs2-space-stack-xs); color: var(--bs2-text-secondary); font: var(--bs2-type-body-small); }
+/* Key value 116:10528: label Body/Small, value Body/Default on the right, 12 apart; rows 8 apart. */
+.p05 .ui-facts, .p05-kv { gap: var(--bs2-space-stack-xs); }
+.p05 .ui-facts div, .p05-kv div { align-items: center; gap: var(--bs2-space-inline-s); }
+.p05 .ui-facts dt, .p05-kv dt { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-small); }
+.p05 .ui-facts dd, .p05-kv dd { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-default); }
+.p05 .ui-card__actions { margin-top: var(--bs2-space-stack-xs); }
+.p05-note { margin: 0 0 var(--bs2-space-stack-xs); color: var(--bs2-text-secondary); font: var(--bs2-type-body-small); }
+.p05-reviewer .p05-note + .ui-card__actions { margin-top: 0; }
+/* Sent messages table (161:19647): columns 312 / 90 / 100 / 150 plus the 12 px gaps, 14 px row inset, 62 px rows. */
+.p05-sent-table :is(th,td) { padding-inline: 6px; }
+.p05-sent-table :is(th,td):first-child { padding-left: 14px; width: 324px; }
+.p05-sent-table :is(th,td):last-child { padding-right: 14px; width: 170px; }
 .p05-sent-table tbody :is(th,td) { height: 62px; }
 .p05-sent-table a { color: inherit; }
 .p05-sent-list { display: none; }
-.p05-sent .ui-status { min-height: 30px; }
+.p05-sent .ui-status { min-height: var(--bs2-component-chip-height); }
 .p05-conversations summary { cursor: pointer; font: var(--bs2-type-body-strong); min-height: 24px; }
 .p05-conversations[open] summary { margin-bottom: 8px; }
-@media (max-width: 1050px) { .bs2-main:has(.p05) .bs2-page-header { margin-bottom: 16px; }
-.p05 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Review step dialogs: header, content and actions 16 apart; key values 16 apart in the dialog. */
+#review-message .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+#review-message .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); }
+.p05-review { margin-top: var(--bs2-space-stack-m); }
+.p05-review > .ui-alert { margin-bottom: var(--bs2-space-stack-m); }
+#review-message .p05-review form { display: flex; flex-direction: column; gap: var(--bs2-space-stack-m); margin: 0; }
+#review-message .p05-kv { gap: var(--bs2-space-stack-m); }
+#review-message .ui-field { margin: 0; }
+.p05-review__body { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); overflow-wrap: anywhere; }
+#review-message .ui-dialog__actions { gap: var(--bs2-space-inline-s); }
+/* Send to all families? is the 400 px confirm dialog: question, message 8 apart, no close button. */
+#review-message.p05-confirm { width: min(var(--bs2-component-dialog-width-s, 400px), calc(100vw - 32px)); }
+#review-message.p05-confirm .ui-dialog__text { margin-top: var(--bs2-space-stack-xs); }
+
+@media (max-width: 1050px) {
+  .p05 { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 767px) {
-  .p05 .ui-form-pair { gap: 10px; }
+  .p05 .ui-form-pair { gap: var(--bs2-space-stack-m); }
   .p05-sent-table { display: none; }
   .p05-sent-list { display: block; }
-  .p05-sent-list .ui-list__link { min-height: 62px; }
-  .p05 :is(.ui-compose,.p05-reach) .ui-btn { display: flex; width: 100%; }
+  #review-message .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
 }
+/* Open a conversation (161:20883): description 4 px under the title, fields 16 apart. */
+#review-dialog .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+#review-dialog .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); }
+#review-dialog .ui-field { margin: 0; }
+#review-dialog .ui-dialog__actions { gap: var(--bs2-space-inline-s); }

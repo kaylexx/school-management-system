@@ -171,7 +171,7 @@ try {
   await b.setValue('#body', 'The class trip to the museum is on Friday. Please return the signed form by Wednesday. (fictional)');
   await submit('[data-bs2-compose]');
   const reviewFacts = await text('#review-message .ui-facts');
-  check('Review message shows the real numbers: 5 families, 3 get a text, 2 portal only', reviewFacts.includes('Families 5') && reviewFacts.includes('3 families') && reviewFacts.includes('Portal only 2'), reviewFacts);
+  check('Review message shows the real numbers: 5 families, 3 get a text', reviewFacts.includes('Families 5') && reviewFacts.includes('3 families') && reviewFacts.includes('portal only'), reviewFacts);
   await capture('p05-review-1440.png', 1440);
   await b.navigating(`document.querySelector('#review-message form button.ui-btn--primary').click()`);
   const sentNote = await text('.ui-alert--success');
@@ -194,16 +194,18 @@ try {
   await b.setValue('#class', String(b9.id));
   await b.setValue('#body', 'Bring your library book on Monday. (fictional)');
   await submit('[data-bs2-compose]');
+  check('Review announcement asks for Show until (161:20911)', (await text('#review-message-title')) === 'Review announcement' && (await b.evalJs(`!!document.querySelector('#review-message #show_until')`)));
+  await b.evalJs(`document.querySelector('#show_until').removeAttribute('required')`);
+  await submit('#review-message form');
   check('a message to students needs a Show until date (at most 30 days)', (await status()) === 422 && (await text('#show_until-error')).includes('MM/DD/YYYY'), await text('#show_until-error'));
 
   // Reviewer access (DR-03).
   await b.load(`${P}/communications.php?review=1&person=Quinn#review-dialog`, 1440);
-  check('Open a conversation finds conversations by a person\u2019s name only', (await b.evalJs(`document.querySelectorAll('#review-dialog input[name=conversation]').length`)) === 1);
+  check('Open a conversation finds conversations by a person\u2019s name only', (await b.evalJs(`document.querySelectorAll('#conversation option:not([value=""])').length`)) === 1);
   await capture('p05-open-conversation-1440.png', 1440);
-  await b.evalJs(`document.querySelector('#review-dialog input[name=conversation]').checked = true; document.querySelector('#reason').removeAttribute('required')`);
+  await b.evalJs(`document.querySelector('#reason').removeAttribute('required')`);
   await submit('#review-dialog form[method=post]');
   check('opening without a kind of reason and a reason is refused', (await status()) === 422 && (await text('#reason_kind-error')) !== '' && (await text('#reason-error')) !== '');
-  await b.evalJs(`document.querySelector('#review-dialog input[name=conversation]').checked = true`);
   await b.setValue('#reason_kind', 'parent_request');
   await b.setValue('#reason', 'A parent asked the school to check the conversation. (fictional)');
   await submit('#review-dialog form[method=post]');

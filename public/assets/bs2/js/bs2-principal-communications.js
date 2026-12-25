@@ -11,22 +11,27 @@ if (compose && summary) {
     request = null;
     const [person, scope] = audience.value.split('-');
     const id = scope === 'school' ? '' : compose.elements.namedItem(scope)?.value;
-    if (person !== 'families' || (scope !== 'school' && !id)) {
+    if (person === 'teachers' || (scope !== 'school' && !id)) {
       summary.textContent = person === 'families' ? 'Choose a ' + scope + ' to see how many families you can reach.' : (summary.dataset[person] ?? '');
       return;
     }
 
     const summaryUrl = new URL(compose.getAttribute('action'), location.href);
     summaryUrl.hash = '';
-    summaryUrl.search = new URLSearchParams({ reach: '1', scope, ...(id ? { id } : {}) });
+    summaryUrl.search = new URLSearchParams({ reach: '1', scope, ...(id ? { id } : {}), ...(person === 'students' ? { who: 'students' } : {}) });
     const controller = new AbortController();
     request = controller;
-    summary.textContent = 'Counting families…';
+    summary.textContent = person === 'students' ? 'Counting students…' : 'Counting families…';
     try {
       const response = await fetch(summaryUrl, { credentials: 'same-origin', signal: controller.signal });
       if (!response.ok) throw new Error('Recipient counts unavailable');
       const counts = await response.json();
       if (request !== controller) return;
+      if (person === 'students') {
+        // Frame 161:19627: "28 students see it on their Overview. They cannot answer."
+        summary.textContent = counts.students + (counts.students === 1 ? ' student sees' : ' students see') + ' it on their Overview. They cannot answer.';
+        return;
+      }
       const withPhone = counts.with_phone;
       summary.textContent = withPhone + (withPhone === 1 ? ' family has' : ' families have') + ' a phone number. '
         + counts.without_phone + (counts.without_phone === 1 ? ' does not.' : ' do not.');
@@ -36,9 +41,10 @@ if (compose && summary) {
   }
 
   function updateCount() {
-    if (!hint || !audience.value.startsWith('families-')) return;
+    if (!hint) return;
     const length = [...editor.value.trim()].length;
-    hint.textContent = length + (length === 1 ? ' character. ' : ' characters. ') + '160 fit in one text message.';
+    hint.textContent = length + (length === 1 ? ' character. ' : ' characters. ')
+      + (audience.value.startsWith('families-') ? '160 fit in one text message.' : 'Shown in the portal, not sent as a text message.');
   }
 
   compose.addEventListener('change', (event) => {
