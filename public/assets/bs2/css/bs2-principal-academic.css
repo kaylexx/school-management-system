@@ -1,0 +1,77 @@
+/* P-06 Publish reports: frames 159:48769 (1440) and 159:49162 (390); Publish dialog 159:50734. */
+.bs2-main:has(.p06) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.bs2-main:has(.p06) .bs2-page-header__row { align-items: flex-end; }
+.p06.ui-grid { grid-template-columns: minmax(0, 1fr) 392px; }
+@media (max-width: 1050px) { .p06.ui-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Card: heading, subtitle and content 8 px apart (Card 116:812). */
+.p06 .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.p06 .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+/* Classes: rows of 62 px (8 px above and below the checkbox), 12 px apart, the chip centred. */
+.p06 .ui-report-classes { gap: var(--bs2-space-stack-s); }
+.p06 .ui-report-class { align-items: center; gap: var(--bs2-space-inline-m); padding-block: var(--bs2-space-inset-s); }
+.p06 .ui-report-class .ui-check__text { font: var(--bs2-type-body-default); }
+.p06 .ui-report-class .ui-status { min-height: var(--bs2-component-chip-height); flex: none; }
+.p06 #classes-form { gap: var(--bs2-space-stack-xs); }
+/* Key value 116:10528, rows 8 apart; the note under them in Body/Small. */
+.p06-kv { gap: var(--bs2-space-stack-xs); }
+.p06-kv div { align-items: center; gap: var(--bs2-space-inline-s); }
+.p06-kv dt { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-small); }
+.p06-kv dd { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-default); text-align: right; }
+.p06-note { margin: var(--bs2-space-stack-xs) 0 0; color: var(--bs2-text-secondary); font: var(--bs2-type-body-small); }
+.ui-card > .p06-note:first-child, .ui-card__head + .p06-note { margin-top: 0; }
+/* Earlier publications: record items (116:1788) 8 apart. */
+.p06-records { display: grid; gap: var(--bs2-space-stack-xs); }
+.p06-records .ui-list__row + .ui-list__row { border-top: 0; }
+.p06-records .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.p06-records .ui-list__link { padding: 12px 12px 25px; }
+.p06-records .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.p06-records .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+
+/* Publish N reports? : description 4 px under the title; key values, alert and actions 16 apart. */
+#publish-dialog .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+#publish-dialog .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); }
+#publish-dialog form.p06-publish { display: flex; flex-direction: column; gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+#publish-dialog .p06-kv { gap: var(--bs2-space-stack-m); }
+#publish-dialog .ui-dialog__actions { gap: var(--bs2-space-inline-s); }
+@media (max-width: 767px) {
+  #publish-dialog .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+}
+
+/* Review one report: frames 159:49436 (1440) and 159:50176 (390); Return a subject 159:50770.
+   Person summary panel: padding 24, title block and facts 16 apart, facts 4 px label to value. */
+.ui-record.p06-summary { padding: var(--bs2-space-inset-2xl); gap: var(--bs2-space-stack-m); margin-bottom: var(--bs2-layout-grid-gutter); }
+.p06-summary .ui-facts--row div { gap: var(--bs2-space-stack-2xs); }
+.p06-summary .ui-facts--row dt { font: var(--bs2-type-body-small); }
+.p06-summary .ui-facts--row dd { font: var(--bs2-type-body-default); }
+.p06-report .ui-table td.ui-num strong { font: var(--bs2-type-body-strong); }
+.p06-report .ui-report-steps { margin-top: 0; }
+#return-dialog .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+#return-dialog .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); }
+#return-dialog form.p06-return { gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+#return-dialog .ui-dialog__actions { gap: var(--bs2-space-inline-s); }
+@media (max-width: 767px) {
+  #return-dialog .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+  .ui-record.p06-summary { padding: var(--bs2-space-inset-l); }
+}
+.p06-summary .ui-record__top { align-items: center; }
+/* Results table: Result 110 px right-aligned, Letter 90 px with 12 px before it. */
+@media (min-width: 768px) {
+  .p06-report .ui-table th:nth-child(2), .p06-report .ui-table td:nth-child(2) { width: 110px; padding-right: 12px; }
+  .p06-report .ui-table th:nth-child(3), .p06-report .ui-table td:nth-child(3) { width: 104px; padding-left: 12px; } /* 90 plus the 14 px row inset */
+}
+/* Phone (159:50176): back link, chip on its own row over two equal buttons, facts as key values,
+   results as record items "Teacher · result · letter" in place of the table. */
+.p06-results-phone { display: none; }
+@media (max-width: 767.98px) {
+  .bs2-main:has(.p06-summary) .bs2-breadcrumbs { display: none; }
+  .p06-summary .ui-record__top { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-s); }
+  .p06-summary .ui-record__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--bs2-space-stack-s) var(--bs2-space-inline-s); }
+  .p06-summary .ui-record__actions .ui-status { grid-column: 1 / -1; justify-self: start; }
+  .p06-summary .ui-record__actions > a:only-of-type { grid-column: 1 / -1; }
+  .p06-summary .ui-record__actions > a { justify-content: center; padding-inline: var(--bs2-space-inset-s); }
+  .p06-summary .ui-facts--row { display: grid; grid-template-columns: 1fr; gap: var(--bs2-space-stack-xs); }
+  .p06-summary .ui-facts--row div { display: flex; justify-content: space-between; align-items: center; gap: var(--bs2-space-inline-s); }
+  .p06-summary .ui-facts--row dd { text-align: right; }
+  .p06-report .ui-table-wrap { display: none; }
+  .p06-report .p06-results-phone { display: grid; }
+}

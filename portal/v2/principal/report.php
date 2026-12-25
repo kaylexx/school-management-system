@@ -159,11 +159,13 @@ $alerts = array_values(array_filter([
 ]));
 
 principal_page_start($context, $term['term_name'] . ' report: ' . $name, 'report', [
-    'hidden' => true,
+    'hidden' => true, 'css' => ['css/bs2-principal-academic.css'],
     'alerts' => $alerts,
     'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Academic reports', 'href' => principal_url('academic', ['term' => $term['term_id']])], ['label' => $name, 'href' => null]],
 ]);
-ui_card_start(['class' => 'ui-record']);
+// On a phone the breadcrumbs give way to a back link (159:50176).
+echo '<a class="ui-studentrec__back" href="' . bs2_e(principal_url('academic', ['term' => $term['term_id']])) . '">' . bs2_icon_svg('chevron-left', null, 16) . 'Back to academic reports</a>';
+ui_card_start(['class' => 'ui-record p06-summary']);
 ?>
 <div class="ui-record__top">
   <span class="ui-identity__text">
@@ -186,12 +188,13 @@ if ($canWithdraw) {
   </span>
 </div>
 <?php
-ui_facts(['Class' => 'Class ' . $view['class_name'], 'Subjects' => $withResult . ' of ' . count($lines),
+// The frame shows Student ID; the institution has not supplied student numbers, so it reads Not available (as on the student record).
+ui_facts(['Student ID' => null, 'Subjects' => $withResult . ' of ' . count($lines),
     'Version' => $view['published'] ? (string) $report['version_no'] : ($report !== null ? ((int) $report['version_no'] + 1) . ' (not published)' : '1 (not published)')], 'ui-facts--row');
 ui_card_end();
 
 // Alerts sit at the top of the main column, so they keep the column's spacing.
-echo '<div class="ui-grid ui-grid--main-aside-wide"><div class="ui-stack">';
+echo '<div class="ui-grid ui-grid--main-aside-wide p06 p06-report"><div class="ui-stack">';
 if ($view['published'] && $view['stale']) {
     ui_alert(['kind' => 'warning', 'title' => 'A grade changed after publishing', 'text' => 'Families cannot open this report until you check it and publish again. Return the subject so the teacher can send the new results.']);
 } elseif ($withdrawn) {
@@ -214,15 +217,20 @@ ui_card_start(['title' => 'Results by subject', 'id' => 'results', 'sub' => $ter
     </tbody>
   </table>
 </div>
-<p class="ui-card__foot">Letters come from the approved scale of the school year. Without an approved scale, only percentages are shown.</p>
+<ul class="ui-list p06-records p06-results-phone">
+<?php foreach ($lines as $l): ?>
+  <li class="ui-list__row"><div class="ui-list__link"><span class="ui-list__text"><strong><?= bs2_e($l['subject_name']) ?></strong><small><?= bs2_e(implode(' · ', array_filter([$l['teacher_name'], report_result_label($l['result']), $l['letter']], static fn($v): bool => $v !== null && $v !== ''))) ?></small></span></div></li>
+<?php endforeach; ?>
+</ul>
+<p class="p06-note">Letters come from the approved scale of the school year. Without an approved scale, only percentages are shown.</p>
 <?php
 ui_card_end();
 ui_card_start(['title' => 'Comments from teachers', 'id' => 'comments']);
 $comments = array_filter($lines, static fn(array $l): bool => $l['comment'] !== null && trim((string) $l['comment']) !== '');
 if ($comments === []) {
-    echo '<p class="ui-card__foot">No comments yet.</p>';
+    echo '<p class="p06-note">No comments yet.</p>';
 } else {
-    echo '<ul class="ui-list ui-report-comments">';
+    echo '<ul class="ui-list ui-report-comments p06-records">';
     foreach ($comments as $l) {
         echo '<li class="ui-list__row"><div class="ui-list__link"><span class="ui-list__text"><strong>' . bs2_e($l['subject_name'] . ($l['teacher_name'] !== null ? ' · ' . $l['teacher_name'] : ''))
             . '</strong><small>' . nl2br(bs2_e((string) $l['comment'])) . '</small></span></div></li>';
@@ -244,16 +252,16 @@ echo '</div><div class="ui-stack">';
 ui_card_start(['title' => 'Attendance this term', 'id' => 'attendance']);
 $a = $view['attendance'];
 if ($a === null) {
-    ui_facts(['Lessons' => null, 'Present' => null, 'Late' => null, 'Absent' => null], 'ui-facts--row');
-    echo '<p class="ui-card__foot">No recorded lessons for this student this term.</p>';
+    ui_facts(['Lessons' => null, 'Present' => null, 'Late' => null, 'Absent' => null], 'p06-kv');
+    echo '<p class="p06-note">No recorded lessons for this student this term.</p>';
 } else {
     ui_facts(['Lessons' => (string) $a['lessons'], 'Present' => (string) $a['present'], 'Late' => (string) $a['late'], 'Absent' => (string) $a['absent']]
-        + ($a['not_recorded'] > 0 ? ['Not recorded' => (string) $a['not_recorded']] : []), 'ui-facts--row');
+        + ($a['not_recorded'] > 0 ? ['Not recorded' => (string) $a['not_recorded']] : []), 'p06-kv');
 }
 ui_card_end();
 ui_card_start(['title' => 'About this report', 'id' => 'about']);
 ui_facts(['Published by' => $view['published'] ? report_person_name(...array_values(school_query($db, 'SELECT firstName, surName FROM usertable WHERE userID=?', [$report['published_by']])->fetch(PDO::FETCH_NUM) ?: [null, null])) : 'Not published yet',
-    'Parents who can read it' => (string) $view['parents'], 'Version' => $view['published'] ? (string) $report['version_no'] : 'Not published yet'], 'ui-facts--row');
+    'Parents who can read it' => (string) $view['parents'], 'Version' => $view['published'] ? (string) $report['version_no'] : 'Not published yet'], 'p06-kv');
 ui_card_end();
 if ($view['history'] !== []) {
     ui_card_start(['title' => 'Versions', 'id' => 'versions']);
@@ -278,18 +286,21 @@ $form = static function (string $op, array $extra = []): void {
 };
 if ($ask === 'return') {
     $sent = [];
+    $teachers = [];
     foreach ($view['compose']['parts'] as $sid => $p) {
         if ($p['latest'] !== null) {
             $sent[$sid] = $view['compose']['subjects'][$sid]['subject_name'] . ' · ' . $p['latest']['teacher_name'];
+            $teachers[$sid] = (string) $p['latest']['teacher_name'];
         }
     }
     ui_dialog_start(['id' => 'return-dialog', 'title' => 'Return a subject?', 'return' => $here(), 'text' => 'Class ' . $view['class_name'] . ' · ' . report_title($term)]);
-    echo '<form method="post" action="' . bs2_e($here()) . '" class="ui-stack">';
+    echo '<form method="post" action="' . bs2_e($here()) . '" class="ui-stack p06-return">';
     $form('return');
-    ui_select(['id' => 'subject', 'label' => 'Subject', 'options' => $sent, 'selected' => $_POST['subject'] ?? (count($sent) === 1 ? array_key_first($sent) : null),
+    $chosen = $_POST['subject'] ?? (count($sent) === 1 ? array_key_first($sent) : null);
+    ui_select(['id' => 'subject', 'label' => 'Subject', 'options' => $sent, 'selected' => $chosen,
         'placeholder' => count($sent) > 1 ? 'Choose a subject' : '', 'error' => $fieldErrors['subject'] ?? null]);
-    ui_textarea(['id' => 'reason', 'label' => 'Reason', 'value' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '', 'maxlength' => REPORT_REASON_MAX,
-        'hint' => 'What should change? The teacher sees this text. It returns the subject for the whole class.', 'error' => $fieldErrors['reason'] ?? null]);
+    ui_textarea(['id' => 'reason', 'label' => 'Reason', 'value' => is_string($_POST['reason'] ?? null) ? $_POST['reason'] : '', 'maxlength' => REPORT_REASON_MAX, 'placeholder' => 'What should change?',
+        'hint' => ($teachers[$chosen] ?? 'The teacher') . ' sees this text.', 'error' => $fieldErrors['reason'] ?? null]);
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => $here(), 'label' => 'Cancel', 'variant' => 'secondary']);
     ui_button(['label' => 'Return subject']);

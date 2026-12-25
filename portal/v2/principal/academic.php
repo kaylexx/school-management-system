@@ -117,7 +117,7 @@ $alerts = array_values(array_filter([
 
 principal_page_start($context, 'Academic reports', 'academic', [
     'description' => $term !== null ? report_title($term) . ' · ' . $context['school_name'] : $context['school_name'],
-    'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Reports', 'href' => principal_url('reports')], ['label' => 'Academic reports', 'href' => null]],
+    'css' => ['css/bs2-principal-academic.css'],
     'tools' => $term !== null && $classes !== [] ? static function () use ($publishable): void {
         echo '<button type="submit" class="ui-btn ui-btn--primary" form="classes-form" name="ask" value="publish" data-publish-button><span class="ui-btn__label">Publish '
             . $publishable . ($publishable === 1 ? ' class' : ' classes') . '</span></button>';
@@ -130,7 +130,7 @@ if ($term === null) {
     principal_page_end();
     exit;
 }
-echo '<div class="ui-grid ui-grid--main-aside-wide"><div class="ui-stack">';
+echo '<div class="ui-grid ui-grid--main-aside-wide p06"><div class="ui-stack">';
 ui_card_start(['title' => 'Classes', 'id' => 'classes', 'sub' => 'Choose one or more classes']);
 if ($classes === []) {
     ui_state(['kind' => 'empty', 'title' => 'No report in progress', 'text' => 'Reports appear here when classes are set up for this school year.']);
@@ -141,7 +141,7 @@ if ($classes === []) {
     foreach ($classes as $c) {
         $status = report_class_status($c);
         $desc = $c['students'] . ($c['students'] === 1 ? ' student' : ' students') . ' · ' . match ($c['state']) {
-            'ready' => 'all ' . $c['subjects'] . ' subjects are in' . ($c['up_to_date'] > 0 ? ', ' . $c['up_to_date'] . ' published' : ''),
+            'ready' => ((int) $c['subjects'] === 1 ? 'the 1 subject is in' : 'all ' . $c['subjects'] . ' subjects are in') . ($c['up_to_date'] > 0 ? ', ' . $c['up_to_date'] . ' published' : ''),
             'missing' => implode(', ', $c['missing']) . (count($c['missing']) === 1 ? ' is' : ' are') . ' missing',
             'changed' => 'grades of ' . implode(', ', $c['changed']) . ' changed after sending',
             'published' => 'published ' . (new DateTimeImmutable((string) $c['published_at'], new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('j F'),
@@ -167,8 +167,8 @@ if ($classes === []) {
 ui_card_end();
 echo '</div><div class="ui-stack">';
 ui_card_start(['title' => 'Before you publish', 'id' => 'before']);
-ui_facts(['Classes chosen' => (string) count($chosen), 'Reports' => (string) ($preview['reports'] ?? 0), 'Students without a result' => (string) ($preview['no_result'] ?? 0)], 'ui-facts--row');
-echo '<p class="ui-card__foot">Students and their approved parents can read a report at once after it is published.</p>';
+ui_facts(['Classes chosen' => (string) count($chosen), 'Reports' => (string) ($preview['reports'] ?? 0), 'Students without a result' => (string) ($preview['no_result'] ?? 0)], 'p06-kv');
+echo '<p class="p06-note">Students and their approved parents can read a report at once after it is published.</p>';
 if ($preview !== null && $preview['refused'] !== []) {
     ui_alert(['kind' => 'info', 'title' => 'Not published with the others', 'text' => implode(', ', array_map(static fn(string $n, string $s): string => 'Class ' . $n . ' (' . report_class_status(['state' => $s, 'missing' => []])['label'] . ')',
         array_keys($preview['refused']), $preview['refused'])) . '.']);
@@ -177,9 +177,9 @@ ui_card_end();
 ui_card_start(['title' => 'Earlier publications', 'id' => 'earlier']);
 $pubs = report_publications($db, $school, (int) $term['term_id']);
 if ($pubs === []) {
-    echo '<p class="ui-card__foot">Nothing is published for this term yet.</p>';
+    echo '<p class="p06-note">Nothing is published for this term yet.</p>';
 } else {
-    echo '<ul class="ui-list">';
+    echo '<ul class="ui-list p06-records">';
     foreach ($pubs as $p) {
         ui_list_row(['title' => $term['term_name'] . ' report, ' . ($p['classes'] === 1 ? 'Class ' . $p['class_names'] : $p['classes'] . ' classes'),
             'detail' => principal_person_name($p['first_name'], $p['last_name']) . ', ' . (new DateTimeImmutable((string) $p['published_at'], new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('j F Y')
@@ -192,18 +192,19 @@ echo '</div></div>';
 
 if ($ask === 'publish' && $preview !== null) {
     $n = (int) $preview['reports'];
-    ui_dialog_start(['id' => 'publish-dialog', 'title' => $n > 0 ? 'Publish ' . $n . ($n === 1 ? ' report?' : ' reports?') : 'Nothing to publish', 'return' => $here(['class' => $chosen])]);
+    $names = $preview !== null ? array_map(static fn(string $c): string => 'Class ' . $c, array_values($preview['classes'])) : [];
+    $namesText = $names === [] ? '' : (count($names) === 1 ? $names[0] : implode(', ', array_slice($names, 0, -1)) . ' and ' . end($names));
+    ui_dialog_start(['id' => 'publish-dialog', 'title' => $n > 0 ? 'Publish ' . $n . ($n === 1 ? ' report?' : ' reports?') : 'Nothing to publish', 'return' => $here(['class' => $chosen]),
+        'text' => $n > 0 ? $namesText . ' · ' . $term['term_name'] . ' report' : '']);
     if ($n === 0) {
         echo '<p class="ui-dialog__text">None of the chosen classes can be published now. Choose classes that are Ready, or that miss a subject.</p>';
         echo '<div class="ui-dialog__actions">';
         ui_link_button(['href' => $here(['class' => $chosen]), 'label' => 'Back', 'variant' => 'secondary']);
         echo '</div>';
     } else {
-        $names = array_map(static fn(string $c): string => 'Class ' . $c, array_values($preview['classes']));
-        ui_facts(['Classes' => count($names) === 1 ? $names[0] : implode(', ', array_slice($names, 0, -1)) . ' and ' . end($names), 'Report' => report_title($term),
-            'Students' => (string) $n, 'Parents with an approved link' => (string) $preview['parents']], 'ui-facts--row');
-        echo '<p class="ui-dialog__text">They can read them at once. Print copies and downloads stay with them if you take a report back.</p>';
-        echo '<form method="post" action="' . bs2_e($here()) . '" class="ui-stack">';
+        echo '<form method="post" action="' . bs2_e($here()) . '" class="p06-publish">';
+        ui_facts(['Students' => (string) $n, 'Parents with an approved link' => (string) $preview['parents']], 'p06-kv');
+        ui_alert(['kind' => 'info', 'title' => 'They can read them at once', 'text' => 'Print copies and downloads stay with them if you take a report back.']);
         ui_csrf_input('csrf', principal_csrf_token('report-publish'));
         echo '<input type="hidden" name="action" value="report-publish"><input type="hidden" name="term" value="' . (int) $term['term_id'] . '"><input type="hidden" name="expected" value="' . $n . '">';
         foreach (array_keys($preview['classes']) as $cid) {

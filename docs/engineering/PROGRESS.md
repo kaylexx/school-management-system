@@ -1053,3 +1053,16 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Kept, as recorded by Codex in the V2-15 handoff: "Your conversations" (the only place where family replies are found), the Teachers audience and the Recipients column.
 - Not run: sending, taking back, opening a conversation as a reviewer, and `tools/design/cdp_communications.mjs` (updated for the select, the review-step Show until and the new key values), because they change the shared QA data. The read-only conversation page (161:20214) was compared in code only for the same reason.
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p05/`. Not independently reviewed.
+
+## 2026-12-25 [Claude] P-06 Publish reports and Review one report against the frames (159:48769, 159:49162, 159:49436, 159:50176, dialogs 159:50734 and 159:50770)
+
+- Academic reports: no breadcrumbs, the header button lines up with the bottom of the title, columns of 1fr and 392 px. Cards have 8 px between title, subtitle and content. Class rows are 62 px with the 30 px chip centred, 12 px apart. "Before you publish" uses the Key value rows, with the note in Body/Small. Earlier publications are record items 8 px apart. Measured at 1440: button 130, classes card 190 (752 wide), rows every 74 px from 271, the second card 200, earlier publications 406.
+- Publish dialog: the description names the classes and the report, then the key values Students and "Parents with an approved link", then the info alert "They can read them at once" (16 px apart). The missing-subjects warning and its checkbox stay.
+- Review one report: Person summary panel with 24 px padding. The facts are Student ID, Subjects and Version. Student ID reads "Not available": the institution has not supplied student numbers; the student record page does the same. Results table: Result column 110 px, Letter 90 px, rows 62 px, header 38 px; measured text edges at 870 and 894, as in the frame. Attendance and About this report use the Key value rows. Comments are record items.
+- Return a subject: "What should change?" is now the placeholder, and the hint is "[teacher] sees this text." Measured positions match the frame within 2 px (actions 343 against 342, height 412 against 410). If several subjects can be returned, the hint says "The teacher sees this text.", because it is rendered before a subject is chosen.
+- Phone: a back link "Back to academic reports" replaces the breadcrumbs. The chip sits on its own row above two equal buttons. The facts become key values, and the results become record items reading "Teacher · result · letter".
+- Fix: "all 1 subjects are in" now reads "the 1 subject is in".
+- Kept, not drawn: the Previous and Next student buttons (they move through the chosen classes one student at a time; not in the frames, needs an owner decision), the Versions card and the Take back dialog (states the frames do not draw).
+- Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
+- Not run: publishing, returning a subject and taking a report back, because they change the shared QA data. The dialogs were opened read-only through their links.
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p06/`. Not independently reviewed.
