@@ -1017,3 +1017,15 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Deviation: the phone subject list has no chevron, because opening a subject is Proposed and not built; a chevron with no destination would mislead.
 - Not verified: how a screen reader announces the distribution on phones, where the table rows are laid out as a grid.
 - Evidence: `docs/engineering/evidence/principal-p02/`. Not independently reviewed.
+
+## 2026-12-25 [Claude] P-03 lesson page against the frames (159:43624, 159:44642, notes 159:44960)
+
+- Layout: the lesson summary spans the page (24 px inset, three facts of equal width), then Marks beside a 392 px side column.
+- Marks table: Student, Saved mark and Request (150 px), Actions (110 px) with text actions Review and Correct; an empty Request cell when nothing was asked; no row highlight. Phones: record items with the mark chip and a chevron that open Review or Correct; "Back to attendance" instead of the breadcrumb.
+- Dialogs as in the notes: "Correct this mark?" with the teacher's request (saved mark, asked by and time, the teacher's words, New mark Present/Absent/Late, Your reason, Keep [mark] / Correct mark); "Keep the saved mark?" (Reason, "[teacher] sees this text.", Back / Keep [mark]); "Correct this mark?" without a request. Phones: main action first, full width.
+- Reasons are 5 to 300 characters (spec), checked on the page before any service call.
+- States: "[Student] is now [mark]" / "The old mark is kept in the history."; "Already decided" with the decision time; "The mark was not corrected" / "Nothing was changed. Try again in a few minutes."
+- Fix: the Reports lesson link used `id=` and opened "not found"; it now uses `session=`.
+- Deviations: no student ID under the name (no source, as on P-07); the families paragraph stays out until family notices exist (Codex's earlier note); a request applies only the mark the teacher asked for, because the request service has no other mark, so choosing another mark shows "This request asks for Late. For another mark, keep Present, then correct the mark."; focus is not moved to the result message (the alert is announced as a status).
+- Checked in the browser without writing: a 3-character reason is refused; another mark on a request is refused; the request stayed waiting. Not run: a real correction, apply or keep, and `tools/design/cdp_principal.mjs` (updated for the new notices and the required reason), because they change the shared QA data.
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p03-lesson/`. Not independently reviewed.

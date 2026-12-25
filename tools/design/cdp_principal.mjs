@@ -71,8 +71,9 @@ try {
   const modal = await b.evalJs(`(() => { const d = document.querySelector('dialog[data-bs2-modal]'); return { open: !!d?.open, ready: d?.hasAttribute('data-bs2-modal-ready'), focus: d?.contains(document.activeElement) }; })()`);
   check('the request dialog opens as a modal with focus inside', modal.open && modal.ready && modal.focus, JSON.stringify(modal));
   await b.shot(join(outDir, 'P-03-request-dialog-1440.png'), false);
+  await b.setValue('#reason', 'Confirmed with the teacher (fictional).');
   await b.navigating(`document.querySelector('button[name=decision][value=apply]').click()`);
-  check('applying the request returns to the lesson with a notice', (await text('.ui-alert__title')).startsWith('The request was applied'), await text('.ui-alert__title'));
+  check('applying the request returns to the lesson with a notice', (await text('.ui-alert__title')).includes(' is now '), await text('.ui-alert__title'));
   check('the corrected mark and its history are shown', (await text('#corrections-title')) !== '' && (await b.evalJs(`document.querySelector('#corrections-title').closest('section').textContent.includes('Late to Present')`)));
 
   // Direct correction: a reason is required; then the mark changes and the history grows.
@@ -86,7 +87,7 @@ try {
   await b.setValue('#reason', 'Seen leaving before the register (fictional).');
   await b.evalJs(`document.querySelector('input[name=mark][value=absent]').checked = true`);
   await b.navigating(`document.querySelector('#correct-dialog form button[type=submit]').click()`);
-  check('a correction with a reason is saved', (await text('.ui-alert__title')).startsWith('The mark was corrected'), await text('.ui-alert__title'));
+  check('a correction with a reason is saved', (await text('.ui-alert__title')).endsWith(' is now Absent'), await text('.ui-alert__title'));
   check('the saved mark now reads Absent', await b.evalJs(`document.querySelector('#marks-title').closest('section').querySelector('.ui-mark--absent') !== null`));
   await b.shot(join(outDir, 'P-03-lesson-after-390.png'));
 

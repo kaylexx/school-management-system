@@ -1,0 +1,86 @@
+/* P-03 lesson (frames 159:43624 at 1440, 159:44642 at 390; dialogs in notes 159:44960). */
+
+/* Person summary: 24 px inset, title row with the status, three facts of equal width 24 px apart. */
+.p03l-summary { display: grid; gap: var(--bs2-space-stack-m); padding: var(--bs2-space-inset-2xl); border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-component-panel-radius); background: var(--bs2-surface-raised); }
+.p03l-summary__head { display: flex; align-items: center; gap: var(--bs2-space-inline-m); }
+.p03l-summary__text { flex: 1 1 0; min-width: 0; }
+.p03l-summary .ui-status { flex: none; min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); }
+.p03l-summary__title { margin: 0; font: var(--bs2-type-heading-section); color: var(--bs2-text-primary); }
+.p03l-summary__sub { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-secondary); }
+.p03l-summary__facts { display: flex; gap: var(--bs2-space-inline-l); margin: 0; }
+.p03l-summary__facts > div { display: grid; flex: 1 1 0; gap: var(--bs2-space-stack-2xs); min-width: 0; }
+.p03l-summary__facts dt { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p03l-summary__facts dd { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
+
+/* Columns: main and a 392 px side, 16 px apart. */
+.p03l-cols { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: var(--bs2-layout-grid-gutter); align-items: start; margin-top: var(--bs2-layout-grid-gutter); }
+.p03l-main, .p03l-side { display: grid; gap: var(--bs2-layout-grid-gutter); min-width: 0; }
+.p03l-cols .ui-card { margin: 0; }
+.p03l-cols .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.p03l-cols .ui-card__sub { margin-top: var(--bs2-space-stack-xs); }
+
+/* Marks table (86:88): 14 px inset, 12 px between cells, Saved mark and Request 150 px, Actions 110 px. */
+.p03l-table .ui-table :is(th, td) { padding: 0 0 0 var(--bs2-space-inline-s); }
+.p03l-table .ui-table :is(th, td):first-child { padding-left: var(--bs2-component-table-row-inset); }
+.p03l-table .ui-table :is(th, td):last-child { padding-right: var(--bs2-component-table-row-inset); }
+.p03l-table .ui-table :is(th, td):nth-child(2), .p03l-table .ui-table :is(th, td):nth-child(3) { width: 162px; }
+.p03l-table .ui-table :is(th, td):nth-child(4) { width: 136px; }
+.p03l-table tbody :is(th, td) { height: 62px; }
+.p03l-table .ui-identity { gap: var(--bs2-space-inline-xs); }
+.p03l-table .ui-identity__text strong { font-weight: 600; }
+.p03l-table td:nth-child(3) { font: var(--bs2-type-body-default); }
+.p03l-table .ui-btn--quiet { min-height: 44px; padding-inline: var(--bs2-space-inset-l); margin-right: 0; }
+.p03l-cards { display: none; }
+.p03l-shown { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+
+/* Side cards: record items (82:414) and Body/Small text 8 px apart. */
+.p03l-text { margin: 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p03l-text + .p03l-text { margin-top: var(--bs2-space-stack-xs); }
+.p03l-records { display: grid; gap: var(--bs2-space-stack-xs); }
+.p03l-records .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.p03l-records .ui-list__link { padding: 12px 12px 25px; }
+.p03l-records .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.p03l-records .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+
+/* Dialogs: key-value rows, the teacher's words, a radio list and the reason. */
+.ui-dialog:has(.p03l-dialog) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+.ui-dialog:has(.p03l-dialog) .ui-dialog__text { margin-top: 4px; }
+.ui-dialog form.p03l-dialog { display: grid; gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+.p03l-kv { display: grid; gap: var(--bs2-space-stack-m); margin: 0; }
+.p03l-kv > div { display: flex; justify-content: space-between; align-items: center; gap: var(--bs2-space-inline-s); }
+.p03l-kv dt { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p03l-kv dd { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); text-align: right; }
+.p03l-quote { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
+.p03l-marks-choice { display: grid; gap: var(--bs2-space-stack-s); border: 0; margin: 0; padding: 0; }
+.p03l-marks-choice legend { margin-bottom: var(--bs2-space-stack-s); padding: 0; font: var(--bs2-type-label-strong); }
+.p03l-marks-choice .ui-check__label { align-items: center; padding-block: 0; margin-block: 0; min-height: 20px; }
+.p03l-marks-choice .ui-check__box { margin-top: 0; }
+.p03l-dialog .ui-field__hint { font: var(--bs2-type-caption-default); }
+.p03l-dialog .ui-dialog__actions { gap: var(--bs2-space-inline-s); }
+
+@media (max-width: 1050px) {
+  .p03l-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .bs2-main:has(.p03l-summary) .bs2-breadcrumbs { display: none; }
+  /* Phone summary (113:1386): 16 px inset, the status under the title, facts as key-value rows 12 px apart. */
+  .p03l-summary { padding: var(--bs2-space-inset-l); }
+  .p03l-summary__head { flex-direction: column; align-items: flex-start; gap: var(--bs2-space-stack-s); }
+  .p03l-summary__facts { flex-direction: column; gap: var(--bs2-space-stack-s); }
+  .p03l-summary__facts > div { display: flex; justify-content: space-between; align-items: center; }
+  .p03l-summary__facts dd { text-align: right; }
+  .p03l-table { display: none; }
+  .p03l-cards { display: grid; gap: var(--bs2-space-stack-xs); list-style: none; margin: 0; padding: 0; }
+  .p03l-cards li { border-bottom: 1px solid var(--bs2-border-divider); }
+  .p03l-card { display: flex; align-items: center; gap: var(--bs2-space-inline-s); min-height: 77px; padding: 12px 12px 25px; color: var(--bs2-text-primary); text-decoration: none; }
+  a.p03l-card:hover { background: var(--bs2-surface-hover); }
+  a.p03l-card:focus-visible { outline: none; box-shadow: var(--bs2-focus-ring-style); border-radius: var(--bs2-radius-small); }
+  .p03l-card__text { display: grid; flex: 1 1 0; min-width: 0; }
+  .p03l-card__text strong { font: var(--bs2-type-body-strong); }
+  .p03l-card__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+  .p03l-card svg { flex: none; color: var(--bs2-icon-subdued); }
+  /* Phone dialog (159:45210): the main action first, both full width. */
+  .p03l-dialog .ui-dialog__actions { flex-direction: column-reverse; }
+  .p03l-dialog .ui-dialog__actions .ui-btn { width: 100%; }
+}

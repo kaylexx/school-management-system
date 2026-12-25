@@ -206,7 +206,7 @@ if ($show && $failed) {
     <thead><tr><th scope="col">Lesson</th><th scope="col">Teacher</th><th scope="col" class="ui-num">Marks not recorded</th></tr></thead>
     <tbody>
 <?php foreach ($result['missing'] as $m): $l = $m['lesson']; ?>
-      <tr><th scope="row"><span class="ui-identity__text"><strong><a href="<?= bs2_e(principal_url('lesson', ['id' => $l['session_id']])) ?>"><?= bs2_e(bs2_class_label((string) $l['class_ref']) . ' · ' . bs2_subject_label((string) $l['subject_ref'])) ?></a></strong>
+      <tr><th scope="row"><span class="ui-identity__text"><strong><a href="<?= bs2_e(principal_url('lesson', ['session' => $l['session_id']])) ?>"><?= bs2_e(bs2_class_label((string) $l['class_ref']) . ' · ' . bs2_subject_label((string) $l['subject_ref'])) ?></a></strong>
         <small><?= bs2_e(principal_day_label((string) $l['school_day']) . ' · ' . principal_lesson_time($l)) ?></small></span></th>
         <td data-label="Teacher"><?= bs2_e(principal_person_name($l['teacher_first'] ?? null, $l['teacher_last'] ?? null)) ?></td>
         <td class="ui-num" data-label="Marks not recorded"><strong><?= (int) $m['count'] ?></strong></td></tr>
