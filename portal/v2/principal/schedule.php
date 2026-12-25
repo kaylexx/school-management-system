@@ -168,6 +168,11 @@ foreach ($view['slots'] as $lesson) {
             'text' => 'This lesson is outside the current bell schedule.'];
     }
 }
+// The decision of each lesson, for the note in its Change panel.
+$pending = [];
+foreach ($decisions as $d) {
+    $pending[(int) $d['slot']['slot_id']] = $d;
+}
 principal_page_start($context, 'Schedule', 'schedule', [
     'description' => 'School year ' . $view['year']['year_name'],
     'actions' => [['label' => 'Add lesson', 'href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'add' => 1]) . '#lesson-dialog', 'variant' => 'primary']],
@@ -215,6 +220,14 @@ if ($entity === null) {
     ui_card_end();
 } else {
     $count = count($shown);
+    if ($shown !== []) {
+        // Phones (118:4357): the day tabs sit between the alert and the card; the card is titled with the day.
+        echo '<div class="ui-narrow-block p04-daytabs">';
+        ui_tabs(['label' => 'Days', 'items' => array_map(static fn(int $n, string $name): array => [
+            'label' => substr($name, 0, 3), 'href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'day' => $n]) . '#timetable', 'current' => $n === $day,
+        ], array_keys(TIMETABLE_DAYS), TIMETABLE_DAYS)]);
+        echo '</div>';
+    }
     ui_card_start(['title' => $entityName, 'id' => 'timetable', 'sub' => $count === 1 ? '1 lesson a week' : $count . ' lessons a week']);
     if ($shown === []) {
         ui_state(['kind' => 'empty', 'heading_level' => 3, 'title' => 'No lessons yet', 'text' => match ($kind) {
@@ -229,7 +242,7 @@ if ($entity === null) {
       <caption class="bs2-visually-hidden">Weekly lessons of <?= bs2_e($entityName) ?>, by period and day.</caption>
       <thead><tr><th scope="col">Period<small>Time</small></th>
 <?php foreach (TIMETABLE_DAYS as $n => $name): ?>
-        <th scope="col"<?= $n === $todayWeekday ? ' class="ui-timetable__today"' : '' ?>><?= bs2_e($name) ?></th>
+        <th scope="col"<?= $n === $todayWeekday ? ' class="ui-timetable__today"' : '' ?>><?= bs2_e($name) ?><small><?= $n === $todayWeekday ? 'Today' : '&#8203;' ?></small></th>
 <?php endforeach; ?>
       </tr></thead>
       <tbody>
@@ -244,11 +257,8 @@ if ($entity === null) {
       </tbody>
     </table>
   </div>
-  <div class="ui-narrow-block">
+  <div class="ui-narrow-block p04-day">
 <?php
-        ui_tabs(['label' => 'Days', 'items' => array_map(static fn(int $n, string $name): array => [
-            'label' => substr($name, 0, 3), 'href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'day' => $n]) . '#timetable', 'current' => $n === $day,
-        ], array_keys(TIMETABLE_DAYS), TIMETABLE_DAYS)]);
         $onDay = count(array_filter($shown, static fn(array $s): bool => (int) $s['weekday'] === $day));
 ?>
     <h3 class="ui-day__title"><?= bs2_e(TIMETABLE_DAYS[$day]) ?></h3>
@@ -277,7 +287,7 @@ if ($decisions === []) {
         ? 'Both lessons stay as they are until someone decides'
         : 'The lessons stay as they are until someone decides';
     ui_card_start(['title' => 'Needs a decision', 'id' => 'decisions', 'sub' => $subtitle]);
-    echo '<ul class="ui-list">';
+    echo '<ul class="ui-list p04-decisions">';
     foreach ($decisions as $d) {
         $s = $d['slot'];
         if ($d['kind'] === 'period_changed') {
@@ -322,7 +332,7 @@ if ($panel === 'remove' && $open !== null) {
     if (isset($errors['form'])) {
         ui_alert(['kind' => 'error', 'title' => 'Lesson not removed', 'text' => $errors['form']]);
     }
-    echo '<form method="post" action="' . bs2_e($here) . '">';
+    echo '<form method="post" action="' . bs2_e($here) . '" class="p04-remove">';
     $hidden('remove-lesson', $open);
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'lesson' => $open['slot_id']]) . '#lesson-dialog', 'label' => 'Keep lesson', 'variant' => 'secondary']);
@@ -396,11 +406,15 @@ if ($panel === 'remove' && $open !== null) {
         'class' => ['class_id' => $entity],
         'room' => ['room_id' => $entity],
     };
-    ui_dialog_start(['id' => 'lesson-dialog', 'title' => $open !== null ? 'Change lesson' : 'Add lesson', 'return' => $here]);
+    // Side panel (notes 118:4959): header and actions with dividers, 440 px from the right.
+    echo '<dialog class="ui-dialog ui-sidepanel p04-panel" id="lesson-dialog" aria-labelledby="lesson-dialog-title" open data-bs2-modal data-bs2-return="' . bs2_e(bs2_href($here)) . '">';
+    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-sidepanel__form">';
+    echo '<div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="lesson-dialog-title">' . ($open !== null ? 'Change lesson' : 'Add lesson') . '</h2>'
+        . '<a class="bs2-icon-btn bs2-icon-btn--plain" href="' . bs2_e(bs2_href($here)) . '" aria-label="Close">' . bs2_icon_svg('close') . '</a></div>';
+    echo '<div class="ui-sidepanel__body">';
     if (isset($errors['form'])) {
         ui_alert(['kind' => 'error', 'title' => $open !== null ? 'Lesson not changed' : 'Lesson not saved', 'text' => $errors['form']]);
     }
-    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
     $hidden('save-lesson', $open);
     ui_select(['id' => 'subject', 'label' => 'Subject', 'required' => true, 'placeholder' => 'Choose a subject',
         'options' => array_combine(array_map(static fn(array $s): int => (int) $s['subject_id'], $view['subjects']) ?: [0], array_map(static fn(array $s): string => $s['subject_name'], $view['subjects']) ?: ['No subjects yet']),
@@ -412,7 +426,7 @@ if ($panel === 'remove' && $open !== null) {
         'options' => array_combine(array_map(static fn(array $c): int => (int) $c['class_id'], $view['classes']) ?: [0],
             array_map(static fn(array $c): string => 'Class ' . $c['class_name'] . ' · ' . (int) $c['students'] . ((int) $c['students'] === 1 ? ' student' : ' students'), $view['classes']) ?: ['No classes yet']),
         'selected' => $value('class', $default['class_id'] ?? null)]);
-    echo '<div class="ui-form-pair">';
+    echo '<div class="ui-sidepanel__pair">';
     ui_select(['id' => 'day', 'label' => 'Day', 'required' => true, 'options' => TIMETABLE_DAYS, 'selected' => $value('day', $default['weekday'] ?? $day)]);
     ui_select(['id' => 'period', 'label' => 'Period', 'required' => true,
         'options' => array_combine(array_map(static fn(array $p): int => (int) $p['period_id'], $view['periods']), array_map(static fn(array $p): string => $p['period_label'], $view['periods'])),
@@ -436,15 +450,14 @@ if ($panel === 'remove' && $open !== null) {
         ui_alert(['kind' => 'warning', 'title' => 'This room is already in use', 'text' => $errors['room'] . $why
             . (str_ends_with($errors['room'], 'Choose another room.') ? '' : ' Choose another room.')]);
     }
-    echo '<div class="ui-dialog__actions">';
+    echo '</div><div class="ui-sidepanel__actions">';
     if ($open !== null) {
         ui_link_button(['href' => principal_url('schedule', ['view' => $kind, 'id' => $entity, 'lesson' => $open['slot_id'], 'remove' => 1]) . '#lesson-dialog',
             'label' => 'Remove', 'variant' => 'quiet']);
     }
     ui_link_button(['href' => $here, 'label' => 'Cancel', 'variant' => 'secondary']);
     ui_button(['label' => $open !== null ? 'Change lesson' : 'Add lesson']);
-    echo '</div></form>';
-    ui_dialog_end();
+    echo '</div></form></dialog>';
 }
 
 principal_page_end();

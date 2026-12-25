@@ -1029,3 +1029,15 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Deviations: no student ID under the name (no source, as on P-07); the families paragraph stays out until family notices exist (Codex's earlier note); a request applies only the mark the teacher asked for, because the request service has no other mark, so choosing another mark shows "This request asks for Late. For another mark, keep Present, then correct the mark."; focus is not moved to the result message (the alert is announced as a status).
 - Checked in the browser without writing: a 3-character reason is refused; another mark on a request is refused; the request stayed waiting. Not run: a real correction, apply or keep, and `tools/design/cdp_principal.mjs` (updated for the new notices and the required reason), because they change the shared QA data.
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p03-lesson/`. Not independently reviewed.
+
+## 2026-12-25 [Claude] P-04 Schedule page and lesson panel against the frames (118:3600, 118:4357, notes 118:4708)
+
+- Header: Add lesson sits on the header's last line; 16 px to the first card; cards 8 px between title, subtitle and content; 16 px around the decision alert (it touched the timetable before).
+- Week grid: Timetable header and row in Label/Strong with a Caption line, lesson blocks of at least 84 px in Body/Strong and Body/Small, free cells on the canvas colour; 8 px between the head and the first row (Chrome doubled it). The current day keeps its tint and now also says "Today", as the Timetable header component asks.
+- Needs a decision: record items 8 px apart with the 30 px chip and an 18 px chevron.
+- Add lesson / Change lesson is now the side panel of the notes (header and actions with dividers, 440 px), not a centred dialog. "Remove this lesson?" keeps the centred dialog (not drawn) with the title spacing of the drawn dialogs.
+- Phones: day tabs between the alert and the card; the card shows the day; Lesson block rows (76 px time column, 12 px inset).
+- Fix: the Change panel never showed its "Needs a decision" note (the lookup held lessons, not decisions, and missed lessons outside the bell schedule).
+- Not changed: the phone shell starts the page title 8 px higher than the frames on every portal; the QA data has 69 lessons outside the bell schedule, so the decision list is long and the grid shows "No class" while the subtitle counts the lessons.
+- Not run: saving, changing or removing a lesson, and `tools/design/cdp_timetable.mjs` (its selectors still fit), because they change the shared QA data.
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p04/`. Not independently reviewed.

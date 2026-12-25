@@ -41,3 +41,59 @@
 /* The frame keeps "Room · Day, Period" right under the title: the close button may not push it down. */
 .ui-dialog:has(.p04-share) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
 .ui-dialog:has(.p04-share) .ui-dialog__text { margin-top: 4px; }
+
+/* P-04 frame 118:3600: the action sits on the header's last line; 16 px down to the first card. */
+.bs2-main:has(.ui-schedule-pick) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.bs2-main:has(.ui-schedule-pick) .bs2-page-header__row { align-items: flex-end; }
+.bs2-main:has(.ui-schedule-pick) .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.bs2-main:has(.ui-schedule-pick) .ui-card__sub { margin-top: var(--bs2-space-stack-xs); }
+.bs2-main:has(.ui-schedule-pick) .ui-card + .ui-alert, .bs2-main:has(.ui-schedule-pick) .ui-alert + .ui-card { margin-top: var(--bs2-layout-grid-gutter); }
+
+/* Timetable row, header and lesson block (116:13312, 116:13284, 116:13333): 8 px inset, Label/Strong
+   with a Caption line, lessons in Body/Strong and Body/Small, at least 84 px high; free cells on the canvas. */
+[aria-labelledby="timetable-title"] .ui-timetable__table :is(thead, tbody) th { padding: var(--bs2-space-inset-s); font: var(--bs2-type-label-strong); }
+[aria-labelledby="timetable-title"] .ui-timetable__table :is(thead, tbody) th small { font: var(--bs2-type-caption-default); }
+[aria-labelledby="timetable-title"] .ui-slot { gap: 0; min-height: 84px; padding: var(--bs2-space-inset-s); border-radius: var(--bs2-radius-small); }
+[aria-labelledby="timetable-title"] .ui-slot a, [aria-labelledby="timetable-title"] .ui-slot strong { font: var(--bs2-type-body-strong); }
+[aria-labelledby="timetable-title"] .ui-slot small { font: var(--bs2-type-body-small); }
+[aria-labelledby="timetable-title"] .ui-slot--free { background: var(--bs2-surface-canvas); font: var(--bs2-type-body-small); }
+
+/* Needs a decision: record items (82:414), 8 px apart, with an 18 px chevron. */
+.p04-decisions { display: grid; gap: var(--bs2-space-stack-xs); }
+.p04-decisions .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.p04-decisions .ui-list__row + .ui-list__row { border-top: 0; }
+.p04-decisions .ui-list__link { gap: var(--bs2-space-inline-s); padding: 12px 12px 25px; }
+.p04-decisions .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.p04-decisions .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.p04-decisions .ui-list__chevron svg { width: 18px; height: 18px; }
+/* With separate borders, Chrome puts the 8 px spacing twice between the head and body row groups;
+   the frame has 8 px. Lift the body rows by 8 px and take it back at the bottom. */
+[aria-labelledby="timetable-title"] .ui-timetable__table tbody > tr > * { position: relative; top: -8px; }
+[aria-labelledby="timetable-title"] .ui-timetable__table { margin-bottom: -16px; }
+.p04-decisions .ui-status { flex: none; min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); }
+/* Add lesson / Change lesson side panel (118:4959): fields start 16 px under the header. */
+.p04-panel .ui-sidepanel__body { padding-top: var(--bs2-space-inset-l); }
+.p04-panel .ui-sidepanel__actions .ui-btn--quiet { margin-right: auto; }
+/* "Remove this lesson?" (not drawn): the same title and text spacing as the drawn dialogs. */
+.ui-dialog:has(.p04-remove) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
+.ui-dialog:has(.p04-remove) .ui-dialog__text { margin-top: 4px; }
+
+/* Phones (118:4357): tabs outside the card, the card shows the day and its lesson rows (Lesson block, Row):
+   76 px time column, 12 px inset, Label/Strong and Caption, Body/Strong and Body/Small, rows 8 px apart. */
+.p04-daytabs { margin-top: var(--bs2-space-stack-s); }
+.p04-daytabs .ui-tabs { margin: 0; }
+@media (max-width: 767px) {
+    .p04-daytabs + .ui-card { margin-top: var(--bs2-space-stack-s); }
+    .p04-daytabs ~ [aria-labelledby="timetable-title"] > .ui-card__head { display: none; }
+    .p04-day .ui-day__title { margin: 0; }
+    .p04-day .ui-day__sub { margin: var(--bs2-space-stack-xs) 0; font: var(--bs2-type-body-small); }
+    .p04-day .ui-lesson__link { grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: var(--bs2-space-inline-s);
+        min-height: 0; padding: var(--bs2-space-inset-m); border-radius: var(--bs2-radius-small); }
+    .p04-day .ui-lesson__when, .p04-day .ui-lesson__what { gap: 0; }
+    .p04-day .ui-lesson__when strong { font: var(--bs2-type-label-strong); }
+    .p04-day .ui-lesson__when small { font: var(--bs2-type-caption-default); }
+    .p04-day .ui-lesson__what .ui-slot a { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); text-decoration: none; }
+    .p04-day .ui-lesson__what .ui-slot small, .p04-day .ui-lesson__what .ui-text-muted { font: var(--bs2-type-body-small); }
+    .p04-day .ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-canvas); }
+    .p04-day .ui-lesson--free .ui-lesson__when :is(strong, small) { color: var(--bs2-text-secondary); }
+}

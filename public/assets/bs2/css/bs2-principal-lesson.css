@@ -39,6 +39,7 @@
 .p03l-text + .p03l-text { margin-top: var(--bs2-space-stack-xs); }
 .p03l-records { display: grid; gap: var(--bs2-space-stack-xs); }
 .p03l-records .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.p03l-records .ui-list__row + .ui-list__row { border-top: 0; }
 .p03l-records .ui-list__link { padding: 12px 12px 25px; }
 .p03l-records .ui-list__text strong { font: var(--bs2-type-body-strong); }
 .p03l-records .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
