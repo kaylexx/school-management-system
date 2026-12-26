@@ -1,0 +1,18 @@
+/* P-06 Reports, phone (159:48458): Attendance by class has a one-line 38 px header and 42 px rows;
+   columns Class, Present / recorded 120 px and Rate 50 px, 12 px apart, inside a 14 px row inset.
+   The Teacher report (T-09) keeps its own 37 px rows. */
+@media (max-width: 767.98px) {
+  .ui-t09 .ui-report .p06-att thead th { height: 38px; padding-block: 0; white-space: nowrap; }
+  .ui-t09 .ui-report .p06-att tbody th, .ui-t09 .ui-report .p06-att tbody td { height: 42px; }
+  .p06-att :is(th, td) { padding: 0 0 0 var(--bs2-space-inline-s); }
+  .p06-att :is(th, td):first-child { padding-left: 14px; }
+  .p06-att :is(th, td):last-child { padding-right: 14px; }
+  .p06-att thead th:nth-child(4) { width: 132px; }
+  .p06-att thead th:nth-child(5) { width: 76px; }
+}
+/* Card 116:812 on this page: subtitle 8 px under the heading, subtitle and notes in Body/Small. */
+.ui-t09 .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.ui-t09 p.ui-card__foot { font: var(--bs2-type-body-small); }
+.ui-t09 .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.ui-t09 .ui-card__foot { margin-top: var(--bs2-space-stack-xs); }
+.bs2-main:has(.ui-t09) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }

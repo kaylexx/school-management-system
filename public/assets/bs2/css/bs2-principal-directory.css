@@ -38,3 +38,20 @@
   .ui-dirlist { display: block; }
   .ui-dirlist .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
 }
+
+/* Phone pass: the frames start the content one grid gutter under the page header (16 px at 1440, 12 px at 390). */
+.bs2-main .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+/* Administration, phone (119:16758): Card 116:812 spacing (heading, subtitle and content 8 apart, subtitle
+   in Body/Small) and Record items for staff and rooms: 78 px, 8 px apart, 12/12/25 inset, divider under each. */
+@media (max-width: 767.98px) {
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"], [aria-labelledby="scale-title"], [aria-labelledby="school-title"], [aria-labelledby="rights-title"]) .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"], [aria-labelledby="rights-title"]) .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list { display: grid; gap: var(--bs2-space-stack-xs); }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__row { border-top: 0; border-bottom: 1px solid var(--bs2-border-divider); }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__link { min-height: 77px; padding: 12px 12px 25px; align-items: flex-start; }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__link > .ui-status { margin-top: 5px; }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__chevron { margin-top: 12px; }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__text strong { font: var(--bs2-type-body-strong); }
+  .ui-card:is([aria-labelledby="staff-title"], [aria-labelledby="rooms-title"]) .ui-list__text small { font: var(--bs2-type-body-small); }
+  .ui-card[aria-labelledby="staff-title"] .ui-list + * { margin-top: var(--bs2-space-stack-xs); }
+}

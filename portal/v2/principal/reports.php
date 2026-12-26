@@ -83,7 +83,7 @@ $periodLabel = $period !== null ? principal_range_label($period['start_day'], $p
 $notice = principal_flash();
 
 principal_page_start($context, 'Reports', 'reports', [
-    'description' => 'Ready-made answers for ' . $context['school_name'],
+    'description' => 'Ready-made answers for ' . $context['school_name'], 'css' => ['css/bs2-principal-reports.css'],
     'alerts' => array_values(array_filter([$notice !== null ? ['kind' => 'success', 'title' => $notice] : null])),
 ]);
 echo '<div class="ui-grid ui-grid--main-aside-wide ui-t09"><div class="ui-stack">';
@@ -158,7 +158,7 @@ if ($show && $failed) {
         } else {
             ?>
 <div class="ui-table-wrap">
-  <table class="ui-table ui-t09-att">
+  <table class="ui-table ui-t09-att p06-att">
     <caption class="bs2-visually-hidden"><?= bs2_e('Attendance by class, ' . $periodLabel) ?></caption>
     <thead><tr><th scope="col">Class</th><th scope="col" class="ui-num ui-t09-desk">Recorded marks</th><th scope="col" class="ui-num ui-t09-desk">Present or late</th><th scope="col" class="ui-num ui-t09-phone">Present / recorded</th><th scope="col" class="ui-num">Rate</th></tr></thead>
     <tbody>

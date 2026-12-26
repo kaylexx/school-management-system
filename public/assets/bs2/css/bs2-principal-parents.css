@@ -5,7 +5,7 @@
  */
 
 /* Tabs follow the page header and lead the cards (frame: header 24 → tabs 118 → card 179). */
-.bs2-main > .ui-tabs { margin-bottom: var(--bs2-space-stack-m); }
+.bs2-main > .ui-tabs { margin-bottom: var(--bs2-layout-grid-gutter); } /* 16 at 1440, 12 on phones (119:14563) */
 
 /* "Family link" row (113:1402): identity, date 200, status 170, action; 16 px between, 70 px high. */
 .p09-links { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -83,3 +83,12 @@
 #review-dialog form.p09-review__actions { margin-top: var(--bs2-space-stack-m); }
 /* "Decline request?" is the small dialog (119:15831, 400 px); "Remove link?" follows it. */
 :is(#decline-dialog, #remove-dialog) { width: min(var(--bs2-component-dialog-width-s), calc(100vw - 32px)); }
+
+/* Phone pass: the frames start the content one grid gutter under the page header (16 px at 1440, 12 px at 390). */
+.bs2-main .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.bs2-main .ui-card__sub { font: var(--bs2-type-body-small); } /* Card 116:812: subtitle in Body/Small */
+/* Family record, phone (159:20037): the summary card 12 px under the back link, the status chip 12 px under the name. */
+@media (max-width: 767.98px) {
+  .bs2-main:has(.p09-links, .ui-record) .bs2-back { margin-bottom: var(--bs2-layout-grid-gutter); }
+  .bs2-main .ui-record .ui-record__top { row-gap: var(--bs2-space-stack-s); }
+}

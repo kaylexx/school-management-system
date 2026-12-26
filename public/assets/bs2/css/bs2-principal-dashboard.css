@@ -199,3 +199,23 @@
   .p01-metrics .ui-metric__icon { display: none; }
   .p01-metrics .ui-metric { min-height: 0; }
 }
+/* Phone pass (116:9065): the period select 16 px under the heading and 12 px above the first card,
+   the coverage panel as the component (22 px heading row, 5 px between its parts), metric cards 156 high. */
+@media (max-width: 767.98px) {
+  :root:has([data-principal-dashboard]) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+  .p01-period { margin-top: 0; }
+  .p01-overview .ui-meter { display: flex; flex-direction: column; gap: var(--bs2-component-chart-value-gap); }
+  .p01-overview .ui-meter > * { margin: 0; }
+  .p01-overview .p01-coverage { min-height: 22px; align-items: center; }
+  /* Figma draws the stroke inside the 14 px inset; 13 px plus the 1 px border keeps the 145 px text width. */
+  .p01-metrics .ui-metric { min-height: 156px; padding: 13px; }
+  .p01-metrics .ui-metric__detail { font: var(--bs2-type-body-small); }
+  .p01-metrics .ui-metric__label { font: var(--bs2-type-body-strong); }
+  .p01-metrics .ui-metric__value { font: var(--bs2-type-metric-standard); }
+  /* Daily records: content 8 px under the heading, rows of 42 px. */
+  .p01-records .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+  .p01-records .ui-table tbody :is(th, td) { height: 42px; }
+  .p01-legend--mobile { height: 26px; }
+  /* The 390 frame paints the hero with Gradient/Feature; its paint transform there gives 140deg, edge colour at 77 %. */
+  .p01-overview .ui-feature { background: linear-gradient(140deg, var(--bs2-surface-feature) 0%, var(--bs2-surface-feature-edge) 77%); }
+}

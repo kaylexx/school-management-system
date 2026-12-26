@@ -62,3 +62,7 @@
 /* P-08 dialog "End <subject> in Class <name>?" (Notes 161:22716): the description 4 under the title. */
 .ui-dialog:has(.p08-end) .ui-dialog__head .bs2-icon-btn { margin: -8px -8px -12px 0; }
 .ui-dialog:has(.p08-end) .ui-dialog__text { margin-top: 4px; }
+/* Phone pass (159:37479, 161:22342): the summary starts one grid gutter (12 px) under the back link. */
+@media (max-width: 767.98px) {
+  .ui-studentrec__back { margin-bottom: var(--bs2-layout-grid-gutter); }
+}

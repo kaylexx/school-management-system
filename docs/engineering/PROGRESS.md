@@ -1076,3 +1076,26 @@ Built from the T-06 notes (122:12864). Not independently reviewed.
 - Not built: "Leave without saving?" is Proposed in the spec, so it was not built. Nothing was saved and no password was changed (shared QA account). The page calls Codex's password service but does not change it.
 - Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-p11/`. Not independently reviewed.
+
+## 2026-12-26 [Claude] Principal phone pass: every screen at 390 against its frame
+
+Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 Students (120:32645) and Student record (159:37479), P-08 Teachers (119:12484) and Teacher record (161:22342), P-09 Parents (119:14563), Families (119:15467) and Family record (159:20037), and P-10 Administration (119:16758). P-02 to P-06 and P-11 had their phone check earlier in this session.
+
+- Dashboard, phone only (the 1440 baseline is untouched):
+  - the period select sits 16 px under the heading and 12 px above the first card;
+  - the coverage panel follows the component: 22 px heading row and 5 px between parts, 106 px tall;
+  - the metric cards are 156 px tall, with the label in Body/Strong, the value in Metric/Standard and the context in Body/Small; 13 px padding plus the border keeps Figma's 145 px text width;
+  - the daily records have 42 px rows, 8 px under the heading;
+  - the hero uses Gradient/Feature, as the 390 frame does. The 1440 baseline keeps Codex's flat colour.
+  - Measured: every card starts where the frame puts it, within 1 px.
+- Reports:
+  - Attendance by class on phone has a one-line 38 px header and 42 px rows, with column positions as in the frame. The class `p06-att` keeps the Teacher report's 37 px rows.
+  - The card subtitle and notes are in Body/Small, with heading, subtitle and content 8 px apart.
+  - The page header is one gutter above the content. At 1440 the cards now start at 190 and 612, as in the frame; they were 196 and 618.
+- Students, Teachers, Parents, Administration: the content starts one grid gutter under the page header (16 px at 1440, 12 px at 390). At 1440 it was 22 px (content at 196 instead of 190). The Parents tabs use the same gutter, and the Parents card subtitle is in Body/Small.
+- Record pages: the back link has 12 px under it on phone (Principal only; the Teacher portal keeps its own). On the family record the status chip is 12 px under the name.
+- Administration, phone: Staff accounts and Rooms use record items (78 px, 8 px apart, 12/12/25 inset, divider below), with the chip and chevron centred on the two-line text. The card spacing follows Card 116:812. Staff accounts is 486 px tall, as in the frame.
+- Differences left, all from data or recorded deviations: longer QA names wrap to more lines; Rooms lists all ten rooms; Reports keeps the reviewed-period select instead of From/To dates. Edit details, Add student, student and employee IDs, the record tabs, Change class and Help with sign-in are recorded as deferred.
+- Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
+- Not seen: the read-only conversation page (161:20533), because it needs a named reviewer.
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-phone-pass/`. Not independently reviewed.
