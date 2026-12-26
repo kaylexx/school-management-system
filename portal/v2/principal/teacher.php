@@ -186,7 +186,7 @@ principal_page_start($context, $name, 'teacher', [
     'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Teachers', 'href' => principal_url('teachers')], ['label' => $name, 'href' => null]],
 ]);
 ?>
-<a class="ui-studentrec__back" href="<?= bs2_e(principal_url('teachers')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to teachers</a>
+<a class="ui-studentrec__back" href="<?= bs2_e(principal_back_href('teacher', principal_url('teachers'))) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
 <section class="ui-studentrec__summary p08-summary" aria-labelledby="teacher-title">
   <div class="ui-studentrec__head">
     <div class="ui-studentrec__identity"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>

@@ -196,7 +196,7 @@ principal_page_start($context, $title, 'lesson', [
 ]);
 $marked = count(array_filter($lesson['roster'], static fn(array $r): bool => $r['mark'] !== null));
 ?>
-<a class="ui-studentrec__back" href="<?= bs2_e(principal_url('attendance')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to attendance</a>
+<a class="ui-studentrec__back" href="<?= bs2_e(principal_back_href('lesson', principal_url('attendance'))) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
 <section class="p03l-summary" aria-labelledby="lesson-title">
   <div class="p03l-summary__head">
     <div class="p03l-summary__text">

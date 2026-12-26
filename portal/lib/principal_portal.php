@@ -69,6 +69,40 @@ function principal_url(string $page, array $query = []): string
 }
 
 /**
+ * Where the "Back" link of a record page leads (owner request 2026-12-26: Back returns to the screen the
+ * person came from, not to a fixed list). The referring page counts only when it is a Principal page of this
+ * site and another page than this one; it is remembered per page in the session, so dialogs, saves and
+ * redirects on the record keep the original screen. Without such a referrer the link goes to $fallback.
+ * Only a path and query of a Principal page are returned, never another host. $recordKey names the query
+ * parameter of a record when the record and its list share one file (parents.php?family=…).
+ */
+function principal_back_href(string $page, string $fallback, string $recordKey = ''): string
+{
+    $self = bs2_url(PRINCIPAL_PAGES[$page] ?? throw new InvalidArgumentException("Unknown principal page: $page"));
+    $ref = is_string($_SERVER['HTTP_REFERER'] ?? null) ? parse_url($_SERVER['HTTP_REFERER']) : false;
+    if (!is_array($ref) || !isset($ref['path'])) {
+        return $fallback;
+    }
+    $host = strtolower((string) ($ref['host'] ?? '')) . (isset($ref['port']) ? ':' . $ref['port'] : '');
+    if ($host !== strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''))) {
+        return $fallback;
+    }
+    $path = (string) $ref['path'];
+    $known = array_map(static fn(string $p): string => bs2_url($p), PRINCIPAL_PAGES);
+    if (!in_array($path, $known, true)) {
+        return $fallback;
+    }
+    parse_str((string) ($ref['query'] ?? ''), $refQuery);
+    if ($path === $self && ($recordKey === '' || isset($refQuery[$recordKey]))) {
+        $kept = $_SESSION['principal_back'][$page] ?? null;
+        return is_string($kept) ? $kept : $fallback;
+    }
+    $href = $path . (isset($ref['query']) && $ref['query'] !== '' ? '?' . $ref['query'] : '');
+    $_SESSION['principal_back'][$page] = $href;
+    return $href;
+}
+
+/**
  * Every Principal page starts with:
  *   principal_precheck();
  *   $context = principal_context(require_role(ROLE_PRINCIPAL));

@@ -164,7 +164,7 @@ principal_page_start($context, $term['term_name'] . ' report: ' . $name, 'report
     'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Academic reports', 'href' => principal_url('academic', ['term' => $term['term_id']])], ['label' => $name, 'href' => null]],
 ]);
 // On a phone the breadcrumbs give way to a back link (159:50176).
-echo '<a class="ui-studentrec__back" href="' . bs2_e(principal_url('academic', ['term' => $term['term_id']])) . '">' . bs2_icon_svg('chevron-left', null, 16) . 'Back to academic reports</a>';
+echo '<a class="ui-studentrec__back" href="' . bs2_e(principal_back_href('report', principal_url('academic', ['term' => $term['term_id']]))) . '">' . bs2_icon_svg('chevron-left', null, 16) . 'Back</a>';
 ui_card_start(['class' => 'ui-record p06-summary']);
 ?>
 <div class="ui-record__top">

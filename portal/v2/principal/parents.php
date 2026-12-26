@@ -170,7 +170,7 @@ if ($familyId !== null) {
         'breadcrumbs' => [['label' => 'Dashboard', 'href' => principal_url('dashboard')], ['label' => 'Parents', 'href' => principal_url('parents', ['tab' => 'families'])], ['label' => $guardianName, 'href' => null]],
     ]);
     // Phone frame 159:20037: "Back to parents" in place of the breadcrumbs.
-    echo '<a class="bs2-back p09-back" href="' . bs2_e(principal_url('parents', ['tab' => 'families'])) . '">' . bs2_icon_svg('chevron-left') . '<span>Back to parents</span></a>';
+    echo '<a class="bs2-back p09-back" href="' . bs2_e(principal_back_href('parents', principal_url('parents', ['tab' => 'families']), 'family')) . '">' . bs2_icon_svg('chevron-left') . '<span>Back</span></a>';
     ui_card_start(['class' => 'ui-record p09-record']);
     ?>
 <div class="ui-record__top">

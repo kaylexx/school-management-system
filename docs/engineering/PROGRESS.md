@@ -1099,3 +1099,17 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
 - Not changed: the phone shell starts the page title 8 px higher than the frames on every portal.
 - Not seen: the read-only conversation page (161:20533), because it needs a named reviewer.
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-phone-pass/`. Not independently reviewed.
+
+## 2026-12-26 [Claude] Back link returns to the previous screen (D-049)
+
+- The owner asked that "Back to …" on record pages become "Back" and return to the screen the person came from. This is now done on the teacher, student, family, lesson and report pages, through `principal_back_href()` in `portal/lib/principal_portal.php`.
+- Checked in the browser at 390, by clicking:
+  - Administration → teacher: Back goes to Administration. After the Turn off dialog was opened (not confirmed), it still goes there.
+  - Teachers → teacher: Back goes to Teachers.
+  - Opening the URL directly: Back goes to Teachers.
+  - Students page 2 → student: back to page 2.
+  - Families page 2 → family: back to that page.
+  - Family → student: back to the family.
+  - Academic reports → Review chosen classes → Next student: Back goes to Academic reports.
+- Only a same-host Principal page is accepted as the target. Anything else, or no referrer, falls back to the list.
+- Tests: shell 142 passed, route guards 178 passed. Not independently reviewed.
