@@ -153,18 +153,31 @@ function shell_start(array $o): void
     </div>
 <?php if ($name !== ''): ?>
     <details class="bs2-account-chip">
-      <summary aria-label="<?= bs2_e($name . ($role !== '' ? ', ' . $role : '')) ?>">
+      <summary aria-label="<?= bs2_e('Account: ' . $name . ($role !== '' ? ', ' . $role : '')) ?>" aria-haspopup="menu">
         <span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials($name)) ?></span>
         <span class="bs2-account-chip__text bs2-wide-only"><strong><?= bs2_e($name) ?></strong><?php if ($role !== ''): ?><small><?= bs2_e($role) ?></small><?php endif; ?></span>
         <span class="bs2-account-chip__arrow bs2-wide-only"><?= bs2_icon_svg('chevron-down') ?></span>
       </summary>
-      <div class="bs2-account-chip__panel">
-        <p><strong><?= bs2_e($name) ?></strong></p>
-        <p><?= bs2_e(implode(' · ', array_filter([$role, $school]))) ?></p>
+<?php
+        // Account menu (board 6.1 Menu; owner-approved design 262:18050): Your account, divider, Sign out.
+        $out = $o['sign_out'] ?? null;
+        $canSignOut = is_array($out) && isset($out['action'], $out['csrf_token']); ?>
+<?php if ($accountHref !== null || $canSignOut): ?>
+      <div class="bs2-account-menu" role="menu" aria-label="Account">
 <?php if ($accountHref !== null): ?>
-        <p><a href="<?= bs2_e(bs2_href($accountHref)) ?>">Your account</a></p>
+        <a class="bs2-account-menu__item" role="menuitem" href="<?= bs2_e(bs2_href($accountHref)) ?>"><?= bs2_icon_svg('user') ?><span>Your account</span></a>
+<?php endif; ?>
+<?php if ($accountHref !== null && $canSignOut): ?>
+        <hr class="bs2-account-menu__divider" role="separator">
+<?php endif; ?>
+<?php if ($canSignOut): ?>
+        <form method="post" action="<?= bs2_e(bs2_href((string) $out['action'])) ?>" role="none">
+          <?php ui_csrf_input((string) ($out['csrf_field'] ?? 'csrf'), (string) $out['csrf_token']); ?>
+          <button class="bs2-account-menu__item" role="menuitem" type="submit"><?= bs2_icon_svg('logout') ?><span>Sign out</span></button>
+        </form>
 <?php endif; ?>
       </div>
+<?php endif; ?>
     </details>
 <?php endif; ?>
   </header>

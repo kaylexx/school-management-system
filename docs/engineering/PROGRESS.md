@@ -1113,3 +1113,12 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
   - Academic reports → Review chosen classes → Next student: Back goes to Academic reports.
 - Only a same-host Principal page is accepted as the target. Anything else, or no referrer, falls back to the list.
 - Tests: shell 142 passed, route guards 178 passed. Not independently reviewed.
+
+## 2026-12-26 [Claude] Account menu and Leave without saving (D-050)
+
+- Designed in Figma for owner review (page 13, section 262:18050: account menu at 1440 and 390, the dialog over P-11 at 1440 and 390, and notes). The owner approved, then Claude built both.
+- Account menu: `templates/shell/app.php`, `bs2-shell.css`, `bs2-shell.js`. Menu with Your account, a divider and Sign out (a POST form with the sign-out token). Opening moves focus to the first item; arrow keys, Home and End move; Escape closes and returns focus to the chip; Tab or a click elsewhere closes it.
+- Leave without saving: `portal/v2/principal/account.php`, `bs2-principal-account.css`, `bs2-portal.js` (opt-in `data-bs2-leave`). It asks before a link, the account menu or the Sign out button is used with unsaved changes. Keep editing has focus first. Reloading or closing the tab shows the browser warning.
+- Measured against the frames: the desktop menu is at 1172, 62.5, 240 × 103 (frame: 1171, 63, 240 × 103); the phone menu right edge is at 374 (frame: 374). The dialog is 400 × 166 with the title 24 px from the top and the buttons 98 px down, as in the frame; on phone it is 358 × 206, with Leave above Keep editing.
+- Checked by clicking: Keep editing keeps the change; Leave goes on without saving; with no changes nothing asks. Leave was not used on Sign out.
+- Not checked: the other portals in the browser, where the menu also appears; the browser beforeunload warning (headless). Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-account-menu/`. Not independently reviewed.

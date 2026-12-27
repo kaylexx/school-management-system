@@ -3,7 +3,8 @@
  * Pages work without it: navigation is plain links, forms post normally, the account chip is <details>.
  * 1. Drawer: native <dialog>. Focus goes to Close; Escape, Close, a link or a tap outside closes it;
  *    focus returns to Menu. It closes when the window reaches 1280 px.
- * 2. Account chip: Escape or a click elsewhere closes it.
+ * 2. Account chip: opens the account menu and moves focus to its first item. Arrow keys, Home and End
+ *    move between items; Escape closes it and returns focus to the chip; Tab or a click elsewhere closes it.
  * 3. Forms marked data-bs2-busy: the pressed button shows its busy state and a second press is ignored.
  */
 (function () {
@@ -55,10 +56,31 @@
 
   var chips = document.querySelectorAll('.bs2-account-chip');
   Array.prototype.forEach.call(chips, function (chip) {
+    var items = function () { return Array.prototype.slice.call(chip.querySelectorAll('[role="menuitem"]')); };
+    chip.addEventListener('toggle', function () {
+      if (chip.open && items().length) items()[0].focus();
+    });
     chip.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && chip.open) {
+      if (!chip.open) return;
+      if (event.key === 'Escape') {
         chip.open = false;
         chip.querySelector('summary').focus();
+        return;
+      }
+      if (event.key === 'Tab') {
+        chip.open = false;
+        return;
+      }
+      var list = items();
+      var at = list.indexOf(document.activeElement);
+      var next = null;
+      if (event.key === 'ArrowDown') next = list[(at + 1) % list.length];
+      else if (event.key === 'ArrowUp') next = list[(at - 1 + list.length) % list.length];
+      else if (event.key === 'Home') next = list[0];
+      else if (event.key === 'End') next = list[list.length - 1];
+      if (next) {
+        event.preventDefault();
+        next.focus();
       }
     });
   });
