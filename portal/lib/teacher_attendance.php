@@ -86,13 +86,37 @@ function teacher_lessons(PDO $db, array $context, string $from, string $to): arr
 /** Room of a timetable lesson of the teacher's school (the slot's room, as on T-01), or null. */
 function teacher_lesson_room(PDO $db, array $context, int $sessionId): ?string
 {
-    $ref = (string) school_query($db, 'SELECT timetable_ref FROM verified_class_session WHERE session_id=?', [$sessionId])->fetchColumn();
-    if (preg_match('/\Atimetable-slot:([1-9][0-9]{0,9})\z/', $ref, $m) !== 1) {
-        return null;
+    return teacher_lesson_rooms($db, $context, [$sessionId])[$sessionId] ?? null;
+}
+
+/** Rooms of several lessons in two queries, as [session_id => room name]; a lesson without a room is left out. */
+function teacher_lesson_rooms(PDO $db, array $context, array $sessionIds): array
+{
+    $sessionIds = array_values(array_unique(array_map('intval', $sessionIds)));
+    if ($sessionIds === []) {
+        return [];
     }
-    $room = school_query($db, 'SELECT r.room_name FROM timetable_slot t LEFT JOIN school_room r ON r.room_id=t.room_id AND r.school_id=t.school_id
-        WHERE t.slot_id=? AND t.school_id=?', [(int) $m[1], $context['school']])->fetchColumn();
-    return is_string($room) && $room !== '' ? $room : null;
+    $slots = [];
+    $in = implode(',', array_fill(0, count($sessionIds), '?'));
+    foreach (school_query($db, "SELECT session_id, timetable_ref FROM verified_class_session WHERE session_id IN ($in)", $sessionIds)->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (preg_match('/\Atimetable-slot:([1-9][0-9]{0,9})\z/', (string) $row['timetable_ref'], $m) === 1) {
+            $slots[(int) $m[1]][] = (int) $row['session_id'];
+        }
+    }
+    if ($slots === []) {
+        return [];
+    }
+    $rooms = [];
+    $in = implode(',', array_fill(0, count($slots), '?'));
+    foreach (school_query($db, "SELECT t.slot_id, r.room_name FROM timetable_slot t JOIN school_room r ON r.room_id=t.room_id AND r.school_id=t.school_id
+        WHERE t.school_id=? AND t.slot_id IN ($in)", array_merge([$context['school']], array_keys($slots)))->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if ((string) $row['room_name'] !== '') {
+            foreach ($slots[(int) $row['slot_id']] as $session) {
+                $rooms[$session] = (string) $row['room_name'];
+            }
+        }
+    }
+    return $rooms;
 }
 
 /** Status chip of a lesson for lists: words, never colour alone. */

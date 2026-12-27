@@ -1132,3 +1132,20 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
   3. Back (D-051): `bs2_back_href()` shared by both portals. Teacher student record: from roster page 2, Back goes to page 2; opened directly, it goes to the roster. Principal: Administration → teacher still goes back to Administration.
 - Not checked: Take attendance in the dialog for a lesson today (the walk-through ran on a Saturday).
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/teacher-walkthrough/`. Not independently reviewed.
+
+## 2026-12-26 [Claude] Teacher pixel pass: T-07 Schedule
+
+- 1440 (frame 120:8365):
+  - The grid now starts at the card's inner edge, with cells 8 apart: period column 112, day columns 195, header 50, rows 84 high on a 92 pitch. This uses the same fixes as the P-04 grid.
+  - Headers are in Label/Strong with a Caption line. Lesson titles are in Body/Strong in the text colour, not the link colour, with a Body/Small "Class · Room" line.
+  - Now uses the selection colours. Free cells sit on the canvas. The card subtitle is in Body/Small, 8 px under the title.
+- Data:
+  - The cells show the room of each timetable slot instead of the student count. The rooms are read in one batch (`teacher_lesson_rooms()`; `teacher_lesson_room()` now uses it).
+  - The description reads "Name · School year 2026–27". The year label is built from the current school year's dates, as on the Parent pages, because the QA year's stored name is a fixture label. When no year is current, the description shows the week instead. A failed room or year lookup leaves the timetable working.
+- 390 (frame 120:9022):
+  - The day tabs now sit under the page header, outside the card, with 4 px tab padding as in the frame.
+  - The card is titled with the chosen day ("Friday, 25 December"), with "Today · N lessons" under it. The rows are T-01's Lesson block rows (66 high, 76 px period column), and a lesson row opens the lesson dialog.
+  - The "This week" card shows from 768 px only.
+- Measured against the frames: 1440 card and grid positions as above. At 390: tabs at 166, card at 223, title +17, subtitle +53, rows +81 on a 74 pitch.
+- Now state: checked only by adding the class in the browser, because today is a Saturday.
+- Tests: shell 142 passed, route guards 178 passed. `teacher_portal_test` did not run, because the shared preview data is loaded. Evidence: `docs/engineering/evidence/teacher-walkthrough/schedule-*.png`. Not independently reviewed.

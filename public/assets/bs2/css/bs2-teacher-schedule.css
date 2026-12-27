@@ -16,3 +16,29 @@
   #lesson-dialog { padding: calc(var(--bs2-space-inset-l) - 1px); }
   #lesson-dialog .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
 }
+/*
+ * T-07 week grid (frame 120:8365): Timetable row, header and lesson block (116:13312, 116:13284, 116:13333).
+ * The grid starts at the card's inner edge, cells 8 apart; headers 8 px inset in Label/Strong with a Caption
+ * line, vertically centred; lessons at least 84 px high, Body/Strong title in the text colour (not a link
+ * colour) and a Body/Small "Class · Room" line; Now in the selection colours; free cells on the canvas.
+ * The same fixes as the P-04 grid (bs2-principal-schedule.css).
+ */
+[aria-labelledby="week-title"] .ui-timetable__table { width: calc(100% + 16px); margin: -8px -8px -16px; }
+/* With separate borders Chrome puts the 8 px spacing twice between the head and body rows: lift the body 8 px. */
+[aria-labelledby="week-title"] .ui-timetable__table tbody > tr > * { position: relative; top: -8px; }
+[aria-labelledby="week-title"] .ui-timetable__table :is(thead, tbody) th { padding: var(--bs2-space-inset-s); vertical-align: middle; font: var(--bs2-type-label-strong); }
+[aria-labelledby="week-title"] .ui-timetable__table :is(thead, tbody) th small { font: var(--bs2-type-caption-default); }
+[aria-labelledby="week-title"] .ui-timetable__table .ui-timetable__today, [aria-labelledby="week-title"] .ui-timetable__table .ui-timetable__today small { color: var(--bs2-selection-text); }
+[aria-labelledby="week-title"] .ui-slot { gap: 0; min-height: 84px; padding: var(--bs2-space-inset-s); }
+[aria-labelledby="week-title"] .ui-slot a { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); text-decoration: none; }
+[aria-labelledby="week-title"] .ui-slot a:hover { text-decoration: underline; }
+[aria-labelledby="week-title"] .ui-slot small { font: var(--bs2-type-body-small); }
+[aria-labelledby="week-title"] .ui-slot--now :is(a, small, .ui-lesson__now) { color: var(--bs2-selection-text); }
+[aria-labelledby="week-title"] .ui-slot--free { background: var(--bs2-surface-canvas); font: var(--bs2-type-body-small); }
+/* Card head of 120:8365 (and the phone day card): the Body/Small subtitle 8 under the title, the grid 8 under the subtitle. */
+/* The same head on the phone day card (120:9022), 12 px under the day tabs. */
+:is([aria-labelledby="week-title"], [aria-labelledby="day-title"]) .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+:is([aria-labelledby="week-title"], [aria-labelledby="day-title"]) .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.t07-tabs { margin-bottom: var(--bs2-space-stack-s); }
+/* Tab (116:13950) in 120:9022: 4 px side padding (Space/Inset/XS). */
+.t07-tabs .ui-tabs a { padding: 0 var(--bs2-space-inset-xs); }
