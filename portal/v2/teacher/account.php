@@ -97,14 +97,15 @@ $shown = $values ?? $profile;
 $name = principal_person_name($profile['firstName'], $profile['surName']);
 
 teacher_page_start($context, 'Your account', 'account', [
-    'description' => $name . ' · Teacher at ' . $context['school_name'],
+    // T-10 has the layout of P-11 ("same layout as every other portal"), so it uses the P-11 page styles.
+    'description' => $name . ' · Teacher at ' . $context['school_name'], 'css' => ['css/bs2-principal-account.css'],
     'alerts' => array_values(array_filter([
         teacher_flash(),
         isset($errors['form']) ? ['kind' => 'error', 'title' => $errors['form']] : null,
     ])),
 ]);
 ?>
-<div class="ui-grid ui-grid--main-aside">
+<div class="ui-grid ui-grid--main-aside p11">
   <div class="ui-stack">
 <?php ui_card_start(['title' => 'Personal details', 'id' => 'details']); ?>
     <form id="profile-form" method="post" action="<?= bs2_e(teacher_url('account')) ?>" class="ui-stack" novalidate data-bs2-dirty="bs2-savebar-status" data-bs2-leave="leave-dialog">
@@ -137,14 +138,14 @@ echo '</div>';
   <div class="ui-stack">
 <?php
 ui_card_start(['title' => 'School information', 'sub' => 'Kept by the school office', 'id' => 'school']);
-ui_facts(['Role' => 'Teacher', 'School' => $context['school_name']]);
+ui_facts(['Role' => 'Teacher', 'School' => $context['school_name']], 'p11-kv');
 ui_card_end();
 ui_card_start(['title' => 'Sign out', 'id' => 'sign-out']);
-echo '<p>Sign out when you use a shared computer.</p>';
+echo '<div class="p11-signout"><p>Sign out when you use a shared computer.</p>';
 echo '<form method="post" action="' . bs2_e(bs2_url('portal/v2/sign-out.php')) . '">';
 ui_csrf_input('csrf', account_csrf_token('sign-out'));
 ui_button(['label' => 'Sign out', 'variant' => 'secondary']);
-echo '</form>';
+echo '</form></div>';
 ui_card_end();
 ?>
   </div>

@@ -1,4 +1,4 @@
-/* P-11 Your account: frames 118:22954 (1440) and 118:23411 (390). */
+/* P-11 Your account: frames 118:22954 (1440) and 118:23411 (390). Also T-10 (120:12074, 120:12626), the same layout. */
 .bs2-main:has(.p11) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
 .p11.ui-grid { grid-template-columns: minmax(0, 1fr) 392px; }
 @media (max-width: 1050px) { .p11.ui-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -22,6 +22,8 @@
 @media (max-width: 767.98px) {
   /* Phone: the two fields of a pair stack 16 apart; the save bar stacks status over a full-width button, 8 apart. */
   .p11 .ui-form-pair { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-m); }
+  /* Personal details: the frames keep two groups, First/Last and Phone/Email, 8 apart (16 within a group). */
+  .p11 #profile-form .ui-form-pair > :nth-child(3) { margin-top: calc(var(--bs2-space-stack-xs) - var(--bs2-space-stack-m)); }
   .bs2-main:has(.p11) .ui-savebar { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-xs); }
   .bs2-main:has(.p11) .ui-savebar .ui-btn { width: 100%; }
 }

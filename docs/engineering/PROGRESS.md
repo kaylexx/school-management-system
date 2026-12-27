@@ -1175,3 +1175,19 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
   - The Student hint ("N students have no verified family account") and the reach sentence are live data, so those fields can be taller than in the frame.
 - Not checked: sending a reply or a message (no writes on the shared fixtures), the Responded chip on a real answered conversation, and `communications_test` (it writes to the shared dev database; the library did not change).
 - Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/teacher-walkthrough/messages-*.png`. Not independently reviewed.
+
+## 2026-12-27 [Claude] Teacher pixel pass: T-10 Your account (and a P-11 phone fix)
+
+- T-10 has the same layout as P-11 (spec: "same layout as every other portal"), and the markup was already a copy. The teacher page now uses the P-11 classes and `bs2-principal-account.css` instead of a second copy:
+  - columns 752/392, card heads 8 apart;
+  - fields 8 apart, columns 16 apart, label 4 above the control;
+  - read-only email fill, Key value rows, the Sign out card.
+- Phone fix for both pages: the frames (118:23411 and 120:12626) keep First/Last and Phone/Email as two groups, 8 px apart, with 16 px between the fields of a group. The app had 16 everywhere, so the Personal details card was 8 px too tall on P-11 too. That was missed in the P-11 pass and is fixed in the shared stylesheet.
+- Measured T-10:
+  - 1440: cards 752 × 246 and 752 × 298 at 190/452, labels 243/323/505/585, controls 267/347/529/609, save bar 766 × 72.
+  - 390: cards 446/386 at 166/624, save bar 120.
+  - P-11 at 390: first card now 446, as in its frame.
+  - The save bar after one edit reads "1 unsaved change · Personal details", as in the frame.
+- School information lists Role and School. The frame also shows Employee ID and Department, which have no verified source (as on P-11). That makes the card 30 px shorter and moves the Sign out card up by the same amount.
+- Not checked: saving details or changing the password (no writes to the shared QA account).
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/teacher-walkthrough/account-*.png`. Not independently reviewed.
