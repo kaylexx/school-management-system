@@ -137,6 +137,7 @@ teacher_page_start($context, 'Messages', 'messages', [
     'description' => 'Replies from the families of your students',
     'actions' => $students !== [] ? [['label' => 'Write to a family', 'href' => teacher_url('messages', ['write' => 1, 'tab' => $tab === 'all' ? null : $tab]), 'variant' => 'secondary']] : [],
     'alerts' => array_values(array_filter([teacher_flash()])),
+    'css' => ['css/bs2-teacher-messages.css'],
 ]);
 ?>
 <p class="bs2-visually-hidden" role="status" aria-live="polite"><?= bs2_e($unreadCount === 0 ? 'No new messages.' : $unreadCount . ($unreadCount === 1 ? ' conversation has' : ' conversations have') . ' new messages.') ?></p>
@@ -146,7 +147,7 @@ if ($all === []) {
         'action' => $students !== [] ? ['href' => teacher_url('messages', ['write' => 1]), 'label' => 'Write to a family'] : null]);
 } else {
 ?>
-<div class="ui-grid ui-messages<?= $explicit && $open !== null ? ' ui-messages--open' : '' ?>">
+<div class="ui-grid ui-messages t08<?= $explicit && $open !== null ? ' ui-messages--open' : '' ?>">
   <div class="ui-messages__list">
     <nav class="ui-tabs" aria-label="Which messages">
       <ul>
@@ -184,8 +185,8 @@ if ($all === []) {
         $reachNow = comm_family_reach($db, $family);
         $title = implode(' and ', $family) ?: 'Family';
         ?>
+  <a class="ui-btn ui-btn--quiet ui-messages__back" href="<?= bs2_e($self) ?>"><?= bs2_icon_svg('chevron-left', null, 18) ?>Back</a>
   <section class="ui-card ui-messages__open" aria-labelledby="conversation-title" id="conversation">
-    <a class="ui-messages__back" href="<?= bs2_e($self) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
     <div class="ui-card__head"><div>
       <h2 class="ui-card__title" id="conversation-title" tabindex="-1"><?= bs2_e($title) ?></h2>
       <p class="ui-card__sub">About <?= bs2_e($open['student_name'] ?? '') ?><?= $open['class_name'] !== null ? ' · Class ' . bs2_e($open['class_name']) : '' ?> · <?= bs2_e($open['topic_label'] ?? '') ?></p>
@@ -200,7 +201,7 @@ if ($all === []) {
         if ($replyError !== null) {
             ui_alert(['kind' => 'error', 'title' => 'Response not sent', 'text' => $replyError]);
         }
-        ui_textarea(['id' => 'reply-body', 'name' => 'body', 'label' => 'Your response', 'value' => $replyText, 'maxlength' => COMM_BODY_MAX, 'required' => true,
+        ui_textarea(['id' => 'reply-body', 'name' => 'body', 'label' => 'Your response', 'placeholder' => 'Write a short answer', 'value' => $replyText, 'maxlength' => COMM_BODY_MAX, 'required' => true,
             'hint' => comm_reach_sentence(array_values($reachNow['text']), array_values($reachNow['portal'])) . ' ' . COMM_TEXT_LENGTH . ' characters fit in one text.']);
         if (notify_is_simulated()) {
             ui_alert(['kind' => 'info', 'title' => 'Test environment', 'text' => 'Messages are simulated. No SMS or email is sent.']);
@@ -239,18 +240,24 @@ if ($notices !== []) {
 }
 
 if ($writeOpen && $students !== []) {
-    ui_dialog_start(['id' => 'write-dialog', 'title' => 'Write to a family', 'return' => $self, 'text' => 'One family at a time. The family can answer you here.']);
-    if ($formError !== null) {
-        ui_alert(['kind' => 'error', 'title' => 'Message not sent', 'text' => $formError]);
-    }
+    // Write to a family: the Side panel of the notes (120:10438), 440 px from the right.
+    echo '<dialog class="ui-dialog ui-sidepanel t08-write" id="write-dialog" aria-labelledby="write-dialog-title" open data-bs2-modal data-bs2-return="' . bs2_e(bs2_href($self)) . '">';
+    echo '<div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="write-dialog-title">Write to a family</h2>'
+        . '<a class="bs2-icon-btn bs2-icon-btn--plain" href="' . bs2_e(bs2_href($self)) . '" aria-label="Close">' . bs2_icon_svg('close') . '</a></div>';
     if ($choices === []) {
+        echo '<div class="ui-sidepanel__body">';
         ui_state(['kind' => 'unavailable', 'title' => 'No family to write to', 'text' => 'None of your students has a verified family account yet. Call the school office.', 'heading_level' => 3]);
+        echo '</div>';
     } else {
 ?>
-  <form method="post" action="<?= bs2_e($self) ?>" data-bs2-guard data-bs2-write>
+  <form method="post" action="<?= bs2_e($self) ?>" class="ui-sidepanel__form" data-bs2-guard data-bs2-write>
+    <div class="ui-sidepanel__body">
     <?php ui_csrf_input('csrf', teacher_csrf_token('message')); ?>
     <input type="hidden" name="action" value="message">
 <?php
+        if ($formError !== null) {
+            ui_alert(['kind' => 'error', 'title' => 'Message not sent', 'text' => $formError]);
+        }
         ui_select(['id' => 'write-student', 'name' => 'student', 'label' => 'Student', 'placeholder' => 'Choose a student', 'options' => $choices, 'selected' => $form['student'],
             'error' => $errors['student'] ?? '', 'hint' => $noFamily > 0 ? $noFamily . ($noFamily === 1 ? ' student has no verified family account and is not listed.' : ' students have no verified family account and are not listed.') : '']);
         ui_select(['id' => 'write-topic', 'name' => 'topic', 'label' => 'Reason', 'placeholder' => 'Choose a reason', 'options' => COMM_TOPICS, 'selected' => $form['topic'] !== '' ? $form['topic'] : null,
@@ -263,7 +270,8 @@ if ($writeOpen && $students !== []) {
         }
 ?>
     <script type="application/json" id="write-reach"><?= json_encode($reach, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
-    <div class="ui-dialog__actions">
+    </div>
+    <div class="ui-sidepanel__actions">
       <a class="ui-btn ui-btn--secondary" href="<?= bs2_e($self) ?>">Cancel</a>
       <?php ui_button(['label' => 'Send message', 'variant' => 'primary']); ?>
     </div>

@@ -1149,3 +1149,29 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
 - Measured against the frames: 1440 card and grid positions as above. At 390: tabs at 166, card at 223, title +17, subtitle +53, rows +81 on a 74 pitch.
 - Now state: checked only by adding the class in the browser, because today is a Saturday.
 - Tests: shell 142 passed, route guards 178 passed. `teacher_portal_test` did not run, because the shared preview data is loaded. Evidence: `docs/engineering/evidence/teacher-walkthrough/schedule-*.png`. Not independently reviewed.
+
+## 2026-12-26 [Claude] Teacher pixel pass: T-08 Messages
+
+- New page stylesheet: `bs2-teacher-messages.css`.
+- List (frames 120:9372, 120:9902):
+  - Tabs have 4 px side padding, and the list sits 12 px under them.
+  - Message items follow 119:17959: 12/16 inset, 34 px avatar, lines 4 apart. The name is in Navigation/Item (Body/Strong when unread). The preview is in Body/Small, secondary when read, cut at two lines. The New badge and the Responded chip carry no extra margin.
+  - The open item's avatar sits on the raised surface. The list corners are 18 px.
+  - Measured: list at 247, rows 109 (133 with New, checked by adding the class in the browser). Phone: tabs at 226, list at 283.
+- Conversation (1440):
+  - Card head as on other cards. All gaps are 8 px.
+  - Author and time sit 6 apart. The bubble is up to 400 wide, with 12/16 inset.
+  - The field has 4 px gaps and a 7/11 textarea inset. The reply box has the frame's placeholder, "Write a short answer".
+  - Measured: card 744 × 464, bubble 400 × 68 at 293, field 369/393/493, alert 521, button 593, as in the frame.
+- Phone conversation (120:10083):
+  - The page header is hidden.
+  - Back is a tertiary button above the card (18 px chevron, labelled "Back" per D-049; the frame says "Back to messages"). The card is 12 px under it.
+  - Measured: Back at 88, card 358 × 500 at 144.
+  - The title takes focus on arrival and shows the shared focus ring (bs2-portal.css). The frame shows only the resting state.
+- Write to a family is now the Side panel of the notes (120:10438), not a centred dialog:
+  - 440 wide from the right; header 77; fields start 16 under the header and are 16 apart; the message box is 96 tall; actions 69.
+  - The description line that was not in the frame is gone.
+  - Checked: choosing a student and a reason fills the draft and the hint. Escape returns to the list. An empty student choice reopens the panel with "Choose a student." and keeps the text, and nothing is sent.
+  - The Student hint ("N students have no verified family account") and the reach sentence are live data, so those fields can be taller than in the frame.
+- Not checked: sending a reply or a message (no writes on the shared fixtures), the Responded chip on a real answered conversation, and `communications_test` (it writes to the shared dev database; the library did not change).
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/teacher-walkthrough/messages-*.png`. Not independently reviewed.

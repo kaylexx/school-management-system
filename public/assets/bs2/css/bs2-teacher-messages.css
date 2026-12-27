@@ -1,0 +1,53 @@
+/*
+ * T-08 Messages (frames 120:9372 at 1440, 120:9902 and 120:10083 at 390).
+ * Tabs (116:13950): 4 px side padding; the list 12 under the tabs.
+ */
+.t08 .ui-tabs a { padding: 0 var(--bs2-space-inset-xs); }
+.t08 .ui-messages__list .ui-tabs { margin-bottom: var(--bs2-space-stack-s); }
+
+/* Message item (119:17959): 12/16 inset, 34 px avatar 12 from the text, lines 4 apart; name in
+   Navigation/Item (Body/Strong when unread), time and "About" in Caption, the preview in Body/Small,
+   secondary when read, at most two lines; New is a 20 px brand badge, Responded a status chip.
+   Each item has a divider under it; the open item's avatar sits on the raised surface. */
+.t08 .ui-msglist { border-radius: var(--bs2-radius-card-large); }
+.t08 .ui-msglist__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.t08 .ui-msglist__row + .ui-msglist__row { border-top: 0; }
+.t08 .ui-msglist__link { gap: var(--bs2-space-inline-s); padding: var(--bs2-space-inset-m) var(--bs2-space-inset-l); }
+.t08 .ui-msglist__text { gap: var(--bs2-space-stack-2xs); }
+.t08 .ui-msglist__top strong { font: var(--bs2-type-navigation-item); }
+.t08 .ui-msglist__row.is-unread .ui-msglist__top strong { font: var(--bs2-type-body-strong); }
+.t08 .ui-msglist__preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.t08 .ui-msglist__row.is-unread .ui-msglist__preview { font: var(--bs2-type-body-small); color: var(--bs2-text-primary); }
+.t08 .ui-msglist__new { margin-top: 0; padding: 0 var(--bs2-space-inline-icon); }
+.t08 .ui-msglist__text .ui-status { margin-top: 0; }
+.t08 .ui-msglist__row.is-open .bs2-avatar { background: var(--bs2-surface-raised); }
+
+/* Conversation card (116:812 with Message entry 120:9787): everything 8 apart. The author in Label/Strong and
+   the time in Caption, 6 apart, 4 above a bubble up to 400 wide (12/16 inset, Body/Default). Textarea: label,
+   control and helper 4 apart. */
+.t08 .ui-messages__open .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.t08 .ui-messages__open .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.t08 .ui-thread { margin: 0 0 var(--bs2-space-stack-xs); gap: var(--bs2-space-stack-xs); }
+.t08 .ui-thread__meta { display: flex; align-items: center; gap: var(--bs2-space-inline-icon); margin: 0 0 var(--bs2-space-stack-2xs); }
+.t08 .ui-thread__item--mine .ui-thread__meta { justify-content: flex-end; }
+.t08 .ui-thread__bubble { display: block; box-sizing: border-box; width: 100%; max-width: 400px; padding: var(--bs2-space-inset-m) var(--bs2-space-inset-l); border-radius: var(--bs2-radius-card); }
+.t08 .ui-thread__item--mine .ui-thread__bubble { margin-left: auto; }
+.t08 .ui-thread__reply { gap: var(--bs2-space-stack-xs); }
+.t08 .ui-thread__reply .ui-field { display: grid; gap: var(--bs2-space-stack-2xs); margin: 0; }
+.t08 .ui-thread__reply .ui-field > * { margin: 0; }
+/* Textarea control (116:14612): 8/12 inset measured from the outer edge, so 7 px inside the 1 px border. */
+.t08 .ui-field__control--area { padding: 7px 11px; }
+
+/* Phone conversation (120:10083): a page of its own. No page header; a tertiary Back button (8/16 inset, 18 px
+   chevron, 8 apart) 24 under the top bar, the card 12 under it. The title takes focus on arrival (notes) and shows
+   the shared focus ring when the browser treats that focus as keyboard focus (bs2-portal.css). */
+@media (max-width: 767.98px) {
+  .bs2-main:has(.t08.ui-messages--open) .bs2-page-header { display: none; }
+  .t08.ui-messages--open { gap: var(--bs2-space-stack-s); }
+  .t08.ui-messages--open .ui-messages__back { justify-self: start; gap: var(--bs2-space-inline-xs); margin: 0; padding: var(--bs2-space-inset-s) var(--bs2-space-inset-l); font: var(--bs2-type-action-button); text-decoration: none; }
+}
+
+/* Write to a family (Side panel 120:10438): fields start 16 under the header, 16 apart; the message box is the
+   96 px textarea of the frame. */
+.t08-write .ui-sidepanel__body { padding-top: var(--bs2-space-inset-l); gap: var(--bs2-space-stack-m); }
+.t08-write .ui-sidepanel__body .ui-field__control--area { height: auto; min-height: var(--bs2-size-textarea-min); padding: 7px 11px; }
