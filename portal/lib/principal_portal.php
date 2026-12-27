@@ -78,7 +78,18 @@ function principal_url(string $page, array $query = []): string
  */
 function principal_back_href(string $page, string $fallback, string $recordKey = ''): string
 {
-    $self = bs2_url(PRINCIPAL_PAGES[$page] ?? throw new InvalidArgumentException("Unknown principal page: $page"));
+    return bs2_back_href(PRINCIPAL_PAGES, 'principal_back', $page, $fallback, $recordKey);
+}
+
+/**
+ * The same rule for any portal (D-049): $pages is the portal's page map, and the remembered screen is kept
+ * in $_SESSION[$sessionKey][$page]. Only a path and query of a page in $pages on this host is returned.
+ *
+ * @param array<string, string> $pages
+ */
+function bs2_back_href(array $pages, string $sessionKey, string $page, string $fallback, string $recordKey = ''): string
+{
+    $self = bs2_url($pages[$page] ?? throw new InvalidArgumentException("Unknown page: $page"));
     $ref = is_string($_SERVER['HTTP_REFERER'] ?? null) ? parse_url($_SERVER['HTTP_REFERER']) : false;
     if (!is_array($ref) || !isset($ref['path'])) {
         return $fallback;
@@ -88,17 +99,17 @@ function principal_back_href(string $page, string $fallback, string $recordKey =
         return $fallback;
     }
     $path = (string) $ref['path'];
-    $known = array_map(static fn(string $p): string => bs2_url($p), PRINCIPAL_PAGES);
+    $known = array_map(static fn(string $p): string => bs2_url($p), $pages);
     if (!in_array($path, $known, true)) {
         return $fallback;
     }
     parse_str((string) ($ref['query'] ?? ''), $refQuery);
     if ($path === $self && ($recordKey === '' || isset($refQuery[$recordKey]))) {
-        $kept = $_SESSION['principal_back'][$page] ?? null;
+        $kept = $_SESSION[$sessionKey][$page] ?? null;
         return is_string($kept) ? $kept : $fallback;
     }
     $href = $path . (isset($ref['query']) && $ref['query'] !== '' ? '?' . $ref['query'] : '');
-    $_SESSION['principal_back'][$page] = $href;
+    $_SESSION[$sessionKey][$page] = $href;
     return $href;
 }
 

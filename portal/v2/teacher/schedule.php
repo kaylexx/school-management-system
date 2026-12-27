@@ -7,6 +7,8 @@ declare(strict_types=1);
  * day and period headers on a large screen, one day at a time on a phone (?day=).
  * States: empty (no lessons this week), unavailable (503), denied (teacher_context()).
  * Attendance opens only for today's lessons (notes: "Take attendance only for today").
+ * ?lesson=<session> opens the lesson dialog (notes 120:9315): class, day, period and time; Room, Students and
+ * Attendance; Open roster, and Take attendance for today's lessons only. Only a lesson of this week's list opens.
  * Deviations, recorded in the handoff: rows are the periods that hold a lesson this week, because
  * no verified bell schedule exists (V2-08); room and school year have no verified source and are left out.
  */
@@ -47,21 +49,29 @@ uasort($periods, static fn(array $a, array $b): int => $a['order'] <=> $b['order
 $chosen = is_string($_GET['day'] ?? null) && in_array($_GET['day'], $days, true) ? $_GET['day'] : (in_array($context['today'], $days, true) ? $context['today'] : $monday);
 $name = principal_person_name($context['viewer']['firstName'] ?? '', $context['viewer']['surName'] ?? '');
 
-/** One cell: the lesson, a link to attendance when it is today, Now as a word. */
-$cell = static function (array $list) use ($context): void {
+$dayParam = isset($_GET['day']) && in_array($_GET['day'], $days, true) ? (string) $_GET['day'] : null;
+$here = teacher_url('schedule', ['day' => $dayParam]);
+$openId = auth_positive_id($_GET['lesson'] ?? null);
+$open = null;
+foreach ($lessons as $l) {
+    if ($openId !== null && $l['session_id'] === $openId) {
+        $open = $l;
+    }
+}
+
+/** One cell: the lesson opens its dialog; Now as a word. */
+$cell = static function (array $list) use ($dayParam): void {
     foreach ($list as $l) {
-        $today = $l['school_day'] === $context['today'];
         echo '<div class="ui-slot' . ($l['now'] ? ' ui-slot--now' : '') . '">';
         if ($l['now']) {
             echo '<span class="ui-lesson__now">' . bs2_icon_svg('clock', null, 14) . 'Now</span>';
         }
-        echo $today ? '<a href="' . bs2_e(teacher_url('attendance', ['session' => $l['session_id']])) . '">' . bs2_e($l['lesson_label']) . '</a>'
-            : '<strong>' . bs2_e($l['lesson_label']) . '</strong>';
+        echo '<a href="' . bs2_e(teacher_url('schedule', ['day' => $dayParam, 'lesson' => $l['session_id']])) . '">' . bs2_e($l['lesson_label']) . '</a>';
         echo '<small>' . bs2_e(bs2_class_label($l['class_ref'])) . ' · ' . $l['students'] . ' students</small></div>';
     }
 };
 
-teacher_page_start($context, 'Schedule', 'schedule', ['description' => $name . ' · ' . principal_range_label($monday, $friday)]);
+teacher_page_start($context, 'Schedule', 'schedule', ['description' => $name . ' · ' . principal_range_label($monday, $friday), 'css' => ['css/bs2-teacher-schedule.css']]);
 ui_card_start(['title' => 'This week', 'id' => 'week', 'sub' => principal_range_label($monday, $friday) . ' · ' . count($lessons) . (count($lessons) === 1 ? ' lesson' : ' lessons')]);
 if ($lessons === []) {
     ui_state(['kind' => 'empty', 'title' => 'No lessons in your timetable', 'heading_level' => 3,
@@ -112,4 +122,25 @@ if ($lessons === []) {
 <?php
 }
 ui_card_end();
+
+if ($open !== null) {
+    $isToday = $open['school_day'] === $context['today'];
+    try {
+        $room = teacher_lesson_room($context['db'], $context, $open['session_id']);
+    } catch (Throwable $error) {
+        error_log('[teacher] Lesson room unavailable (' . get_class($error) . ').');
+        $room = null;
+    }
+    $attendance = match ($open['state']) { 'finalized' => 'Saved', 'draft' => 'Not finished', default => 'Not saved yet' };
+    ui_dialog_start(['id' => 'lesson-dialog', 'title' => $open['lesson_label'] . ', ' . bs2_class_label($open['class_ref']), 'return' => $here,
+        'text' => (new DateTimeImmutable($open['school_day']))->format('l') . ', ' . $open['period_label'] . ' · ' . teacher_lesson_time($open)]);
+    ui_facts(['Room' => $room ?? 'Not recorded', 'Students' => (string) $open['students'], 'Attendance' => $attendance], 't07-kv');
+    echo '<div class="ui-dialog__actions">';
+    ui_link_button(['href' => teacher_url('students', ['class' => $open['class_ref']]), 'label' => 'Open roster', 'variant' => 'secondary']);
+    if ($isToday) {
+        ui_link_button(['href' => teacher_url('attendance', ['session' => $open['session_id']]), 'label' => 'Take attendance']);
+    }
+    echo '</div>';
+    ui_dialog_end();
+}
 teacher_page_end();

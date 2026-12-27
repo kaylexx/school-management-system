@@ -185,7 +185,7 @@ if ($all === []) {
         $title = implode(' and ', $family) ?: 'Family';
         ?>
   <section class="ui-card ui-messages__open" aria-labelledby="conversation-title" id="conversation">
-    <a class="ui-messages__back" href="<?= bs2_e($self) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to messages</a>
+    <a class="ui-messages__back" href="<?= bs2_e($self) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
     <div class="ui-card__head"><div>
       <h2 class="ui-card__title" id="conversation-title" tabindex="-1"><?= bs2_e($title) ?></h2>
       <p class="ui-card__sub">About <?= bs2_e($open['student_name'] ?? '') ?><?= $open['class_name'] !== null ? ' · Class ' . bs2_e($open['class_name']) : '' ?> · <?= bs2_e($open['topic_label'] ?? '') ?></p>

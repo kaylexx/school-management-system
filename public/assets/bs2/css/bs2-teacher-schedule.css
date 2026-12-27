@@ -1,0 +1,18 @@
+/*
+ * T-07 Schedule: the lesson dialog (notes 120:9315, Dialog Small 400): title and description 4 apart,
+ * a 44 px Close button beside them, key values 16 apart, actions 12 apart; header, content and actions 16 apart.
+ * Phone: the actions stack at full width with the main action first.
+ */
+#lesson-dialog { width: min(400px, calc(100vw - 32px)); max-width: none; padding: calc(var(--bs2-space-inset-2xl) - 1px); } /* the 1 px border sits inside the frame */
+#lesson-dialog .ui-dialog__head { gap: var(--bs2-space-inline-s); }
+#lesson-dialog .ui-dialog__head .bs2-icon-btn { margin: 0; flex: none; width: 44px; height: 44px; }
+#lesson-dialog .ui-dialog__text { margin-top: calc(var(--bs2-space-stack-2xs) - 16px); font: var(--bs2-type-body-default); } /* 4 px under the 28 px title, beside the 44 px Close */
+#lesson-dialog .t07-kv { gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+#lesson-dialog .t07-kv div { align-items: center; gap: var(--bs2-space-inline-s); }
+#lesson-dialog .t07-kv dt { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-small); }
+#lesson-dialog .t07-kv dd { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-default); text-align: right; }
+#lesson-dialog .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); gap: var(--bs2-space-inline-s); }
+@media (max-width: 767.98px) {
+  #lesson-dialog { padding: calc(var(--bs2-space-inset-l) - 1px); }
+  #lesson-dialog .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+}

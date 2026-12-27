@@ -68,6 +68,12 @@ function teacher_url(string $page, array $query = []): string
     return bs2_url($path) . ($query !== [] ? '?' . http_build_query($query) : '');
 }
 
+/** "Back" on a Teacher record page: the Teacher screen the person came from (D-049), else $fallback. */
+function teacher_back_href(string $page, string $fallback, string $recordKey = ''): string
+{
+    return bs2_back_href(TEACHER_PAGES, 'teacher_back', $page, $fallback, $recordKey);
+}
+
 /** Signed out: to the sign-in page (absolute address). Another role: 403 with the shell's denied state. */
 function teacher_precheck(): void
 {
@@ -212,7 +218,7 @@ function teacher_page_start(array $context, string $title, string $current, arra
             'hidden' => $o['hidden'] ?? false,
         ],
         'alerts' => $o['alerts'] ?? [],
-        'css' => ['css/bs2-portal.css'],
+        'css' => array_merge(['css/bs2-portal.css'], array_map('strval', (array) ($o['css'] ?? []))),
     ]);
 }
 

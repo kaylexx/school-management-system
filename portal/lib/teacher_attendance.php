@@ -83,6 +83,18 @@ function teacher_lessons(PDO $db, array $context, string $from, string $to): arr
     return $rows;
 }
 
+/** Room of a timetable lesson of the teacher's school (the slot's room, as on T-01), or null. */
+function teacher_lesson_room(PDO $db, array $context, int $sessionId): ?string
+{
+    $ref = (string) school_query($db, 'SELECT timetable_ref FROM verified_class_session WHERE session_id=?', [$sessionId])->fetchColumn();
+    if (preg_match('/\Atimetable-slot:([1-9][0-9]{0,9})\z/', $ref, $m) !== 1) {
+        return null;
+    }
+    $room = school_query($db, 'SELECT r.room_name FROM timetable_slot t LEFT JOIN school_room r ON r.room_id=t.room_id AND r.school_id=t.school_id
+        WHERE t.slot_id=? AND t.school_id=?', [(int) $m[1], $context['school']])->fetchColumn();
+    return is_string($room) && $room !== '' ? $room : null;
+}
+
 /** Status chip of a lesson for lists: words, never colour alone. */
 function teacher_lesson_status(array $lesson): array
 {

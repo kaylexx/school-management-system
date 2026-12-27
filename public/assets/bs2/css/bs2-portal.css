@@ -1136,3 +1136,14 @@ form[data-bs2-autosubmit-ready].ui-worktools > .ui-worktools__submit { display: 
   .ui-t09-att thead th:nth-child(4) { width: 34%; }
   .ui-t09-att thead th:nth-child(5) { width: 22%; }
 }
+
+/* Leave without saving? on Your account, Principal and Teacher (owner-approved design 262:18050, Confirm dialog Default):
+   400 wide, padding 24, question and message 8 apart, actions 16 below and 12 apart.
+   Phone: 358 wide, padding 16, Leave above Keep editing at full width. */
+.ui-dialog--leave { width: min(400px, calc(100vw - 32px)); max-width: none; padding: calc(var(--bs2-space-inset-2xl) - 1px); } /* Figma draws the 1 px border inside the padding */
+.ui-dialog--leave .ui-dialog__text { margin-top: var(--bs2-space-stack-xs); }
+.ui-dialog--leave .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); gap: var(--bs2-space-inline-s); }
+@media (max-width: 767.98px) {
+  .ui-dialog--leave { padding: calc(var(--bs2-space-inset-l) - 1px); }
+  .ui-dialog--leave .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+}

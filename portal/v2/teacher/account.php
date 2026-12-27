@@ -107,7 +107,7 @@ teacher_page_start($context, 'Your account', 'account', [
 <div class="ui-grid ui-grid--main-aside">
   <div class="ui-stack">
 <?php ui_card_start(['title' => 'Personal details', 'id' => 'details']); ?>
-    <form id="profile-form" method="post" action="<?= bs2_e(teacher_url('account')) ?>" class="ui-stack" novalidate data-bs2-dirty="bs2-savebar-status">
+    <form id="profile-form" method="post" action="<?= bs2_e(teacher_url('account')) ?>" class="ui-stack" novalidate data-bs2-dirty="bs2-savebar-status" data-bs2-leave="leave-dialog">
 <?php
 ui_csrf_input('csrf', teacher_csrf_token('profile'));
 echo '<input type="hidden" name="action" value="profile"><div class="ui-form-pair">';
@@ -153,5 +153,14 @@ ui_card_end();
   <p id="bs2-savebar-status" role="status"><strong>Personal details</strong><small>Changes are kept when you save them</small></p>
   <button class="ui-btn ui-btn--primary" type="submit" form="profile-form"><span class="ui-btn__label">Save details</span></button>
 </div>
+<?php // Leave without saving? (T-10 notes; same dialog as P-11, owner-approved design 262:18050). ?>
+<dialog class="ui-dialog ui-dialog--leave" id="leave-dialog" role="alertdialog" data-bs2-modal-ready aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-text">
+  <h2 class="ui-dialog__title" id="leave-dialog-title">Leave without saving?</h2>
+  <p class="ui-dialog__text" id="leave-dialog-text">Your changes to the personal details will be lost.</p>
+  <div class="ui-dialog__actions">
+    <button class="ui-btn ui-btn--secondary" type="button" data-bs2-keep autofocus><span class="ui-btn__label">Keep editing</span></button>
+    <button class="ui-btn ui-btn--primary" type="button" data-bs2-leave-go><span class="ui-btn__label">Leave</span></button>
+  </div>
+</dialog>
 <?php
 teacher_page_end();

@@ -57,7 +57,7 @@ teacher_page_start($context, $name, 'student', [
     'breadcrumbs' => [['label' => 'Overview', 'href' => teacher_url('overview')], ['label' => 'Roster', 'href' => teacher_url('students')], ['label' => $name, 'href' => null]],
 ]);
 ?>
-<a class="ui-studentrec__back" href="<?= bs2_e(teacher_url('students')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back to roster</a>
+<a class="ui-studentrec__back" href="<?= bs2_e(teacher_back_href('student', teacher_url('students'))) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
 <section class="ui-studentrec__summary" aria-labelledby="student-title">
   <div class="ui-studentrec__head">
     <div class="ui-studentrec__identity"><span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($name)) ?></span>

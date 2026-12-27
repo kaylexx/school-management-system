@@ -154,7 +154,7 @@ ui_card_end();
   <button class="ui-btn ui-btn--primary" type="submit" form="profile-form"><span class="ui-btn__label">Save details</span></button>
 </div>
 <?php // Leave without saving? (owner-approved design 262:18050): opened by the page script when a link or another form is used with unsaved changes. ?>
-<dialog class="ui-dialog" id="leave-dialog" role="alertdialog" data-bs2-modal-ready aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-text">
+<dialog class="ui-dialog ui-dialog--leave" id="leave-dialog" role="alertdialog" data-bs2-modal-ready aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-text">
   <h2 class="ui-dialog__title" id="leave-dialog-title">Leave without saving?</h2>
   <p class="ui-dialog__text" id="leave-dialog-text">Your changes to the personal details will be lost.</p>
   <div class="ui-dialog__actions">

@@ -1122,3 +1122,13 @@ Covered this session: P-01 Dashboard (116:9065), P-06 Reports (159:48458), P-07 
 - Measured against the frames: the desktop menu is at 1172, 62.5, 240 × 103 (frame: 1171, 63, 240 × 103); the phone menu right edge is at 374 (frame: 374). The dialog is 400 × 166 with the title 24 px from the top and the buttons 98 px down, as in the frame; on phone it is 358 × 206, with Leave above Keep editing.
 - Checked by clicking: Keep editing keeps the change; Leave goes on without saving; with no changes nothing asks. Leave was not used on Sign out.
 - Not checked: the other portals in the browser, where the menu also appears; the browser beforeunload warning (headless). Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/principal-account-menu/`. Not independently reviewed.
+
+## 2026-12-26 [Claude] Teacher portal walk-through and the three missing pieces
+
+- Walk-through: 53 pages and dialogs reached by a crawler logged in as the QA teacher, no console errors. Report given to the owner.
+- Built after the owner said yes:
+  1. T-07 lesson dialog (notes 120:9315): ?lesson=<session> on Schedule. Title, day, period and time; Room (slot room, "Not recorded" without one), Students, Attendance (Saved, Not finished, Not saved yet); Open roster (roster filtered to the class) and Take attendance for today only. Every lesson in the week opens it. Measured at 1440: 400 × 276, with the text at 56, key values at 94/132/170 and the actions at 208, as in the frame. At 390: 358 wide, with the actions stacked. Escape returns to the same day.
+  2. T-10 "Leave without saving?": the P-11 dialog. Its styles moved to `bs2-portal.css` as `.ui-dialog--leave`, for both account pages. Measured 400 × 166.
+  3. Back (D-051): `bs2_back_href()` shared by both portals. Teacher student record: from roster page 2, Back goes to page 2; opened directly, it goes to the roster. Principal: Administration → teacher still goes back to Administration.
+- Not checked: Take attendance in the dialog for a lesson today (the walk-through ran on a Saturday).
+- Tests: shell 142 passed, route guards 178 passed. Evidence: `docs/engineering/evidence/teacher-walkthrough/`. Not independently reviewed.
