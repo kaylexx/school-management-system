@@ -307,18 +307,32 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
     $details = $year ? $url . '&year=' . (int)$year['year_id'] : $url;
     $actions = [];
     if (!$year) {
-        echo '<section class="academic-panel"><h2>District school years</h2>';
-        academic_table(['School year','First day','Last day','Terms','Status'],array_map(static fn(array $entry): array => [
-            [$entry['year_name'],$url.'&year='.$entry['year_id']],
-            academic_display_date($entry['begins']),academic_display_date($entry['ends']),$entry['term_count'],
-            ['label'=>ucfirst($entry['status']),'kind'=>$entry['status'] === 'current' ? 'success' : 'neutral'],
-        ],$years));
+        // A-05 list (140:2624; phone 140:3552): the current year first, then planned, then closed.
+        $order = ['current'=>0,'planned'=>1,'closed'=>2];
+        usort($years, static fn(array $a, array $b): int => [$order[$a['status']] ?? 3, $b['begins']] <=> [$order[$b['status']] ?? 3, $a['begins']]);
+        if ($years === []) {
+            ui_state(['kind'=>'empty','title'=>'No school years yet','text'=>$district ? 'Add the first school year.' : 'The district office adds school years.']);
+        } else {
+            $kinds = ['current'=>'success','planned'=>'info','closed'=>'neutral'];
+            echo '<div class="admin-years"><table aria-label="School years"><thead><tr><th scope="col">School year</th><th scope="col">Dates</th>'
+                . '<th scope="col">Terms</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>';
+            foreach ($years as $entry) {
+                $terms = (int)$entry['term_count'];
+                $dates = academic_long_date($entry['begins']) . ' to ' . academic_long_date($entry['ends']);
+                echo '<tr><th scope="row"><strong>' . bs2_e($entry['year_name']) . '</strong><span class="admin-years__mobile">' . bs2_e($dates) . '</span></th>'
+                    . '<td>' . bs2_e($dates) . '</td><td>' . bs2_e($terms === 0 ? 'No terms yet' : ($terms === 1 ? '1 term' : $terms . ' terms')) . '</td><td>';
+                ui_status(['kind'=>$kinds[$entry['status']] ?? 'neutral','label'=>ucfirst($entry['status'])] + ($entry['status'] === 'closed' ? ['icon'=>'info'] : []));
+                echo '</td><td><a href="' . bs2_e(bs2_href($url . '&year=' . (int)$entry['year_id'])) . '" aria-label="' . bs2_e('Open ' . $entry['year_name']) . '">'
+                    . '<span>Open</span>' . bs2_icon_svg('chevron-right', null, 18) . '</a></td></tr>';
+            }
+            echo '</tbody></table></div>';
+        }
+        echo '<section class="ui-card admin-years__note"><h2 class="ui-card__title">One year is current</h2>'
+            . '<p>Teachers mark attendance and grades in the current year. A closed year can be read, but not changed.</p>'
+            . ($district ? '' : '<p>Only the district office can add or change school years.</p>') . '</section>';
         if ($district) {
             $actions['year-add'] = 'Add school year';
-        } else {
-            echo '<p>District changes require a current grant covering every school in the district.</p>';
         }
-        echo '</section>';
     } else {
         // A-05 school year record (140:3691, 140:4249; exceptions 160:52863, 160:53172): the year name
         // is the page heading, its facts sit in the summary, the calendar in cards below.
@@ -398,13 +412,6 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
         echo '<section class="ui-card admin-card"><h2 class="ui-card__title">Where this is used</h2><p class="admin-card__note">'
             . 'Attendance, grades, reports and timetables use these dates. Marks that are already saved do not change when you edit them.</p></section>';
         echo '</div></div></div>';
-    }
-    if ($actions && !$year) {
-        echo '<div class="academic-toolbar">';
-        foreach ($actions as $action=>$label) {
-            ui_link_button(['href'=>$details.'&panel='.$action,'label'=>$label,'variant'=>'secondary']);
-        }
-        echo '</div>';
     }
     if (!isset($actions[$panel])) {
         return;

@@ -221,6 +221,12 @@ if ($view === 'bell' && $scope && $district) {
     $bellData = admin_bell_data($db,(int)$org);
     $header = admin_bell_header($bellData,$url,$district);
 }
+if ($view === 'years' && $yearRecord === null) {
+    // A-05 list (140:2624, 140:3552): district years, so the description counts the schools and the
+    // one action sits in the header.
+    $header = ['description'=>count($schools) === 1 ? 'Used by 1 school' : 'Used by all '.count($schools).' schools',
+        'actions'=>$scope && $district ? [['label'=>'Add school year','href'=>$url.'&panel=year-add']] : []];
+}
 if ($yearRecord !== null) {
     $header = ['hidden'=>true,'description'=>$scope['schoolName'] ?? null,
         'back'=>['label'=>'Back','href'=>admin_back_href('setup',$url,'year')],
@@ -229,13 +235,13 @@ if ($yearRecord !== null) {
 }
 shell_start([
     'title'=>$view==='schools' && $grading ? 'Grading scale' : ($yearRecord ?? $pages[$view]), 'portal'=>'admin',
-    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css','css/bs2-admin-record.css'] : ($view === 'bell' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-bell.css'] : []))),
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-years.css'] : ($view === 'bell' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-bell.css'] : []))),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
-    'header'=>(in_array($view,['schools','classes','bell'],true) || $yearRecord !== null) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
+    'header'=>(in_array($view,['schools','classes','bell','years'],true) || $yearRecord !== null) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
     'alerts'=>$error && $bellPanel === null ? [['kind'=>'error','title'=>$view==='schools' ? ($grading?'Scale not saved':'School not saved') : ($view==='classes' ? ($action==='grade-add' ? 'Grade not saved' : 'Class not saved') : 'Academic setup'),'text'=>$error]]
         : (is_string($notice) ? [['kind'=>'success','title'=>($view==='classes' ? $notice : 'Academic setup'),'text'=>($view!=='classes' ? $notice : (str_starts_with($notice,'Class ') && str_ends_with($notice,' was added') ? 'The principal can now add students.' : ''))]] : []),
 ]);
@@ -275,7 +281,7 @@ if ($view === 'classes') {
 }
 ?>
 <link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
-<?php if ($yearRecord === null && $view !== 'bell'): ?>
+<?php if ($yearRecord === null && !in_array($view,['bell','years'],true)): ?>
 <section class="academic-panel" aria-label="School filter">
   <form method="get" action="<?= bs2_e($base) ?>" class="academic-toolbar">
     <input type="hidden" name="view" value="<?= bs2_e($view) ?>">
