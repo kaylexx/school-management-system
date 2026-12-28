@@ -289,8 +289,17 @@ try {
     $auth = bell_grant_school_authorization($db, $admin, $school, $authForm);
     $check($invalid(static fn() => bell_grant_school_authorization($db, $admin, $school, $authForm)) === 'reference'
         && count(bell_school_authorizations($db, $school)) >= 1, 'an authorization is issued once per reference and listed as open');
-    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['approval_ref' => '']))) === 'approval_ref'
-        && $invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['effective_from' => date('m/d/Y', strtotime($today))]))) === 'effective_from'
+    // D-057: Add exception asks only for the days; the reference is generated and the reason is fixed. Ending it needs no reason.
+    $plain = bell_grant_school_authorization($db, $admin, $school, ['valid_from' => $authForm['valid_from'], 'valid_until' => $authForm['valid_until']]);
+    $plainRow = school_query($db, 'SELECT reference, reason FROM bell_authorization WHERE authorization_id=?', [$plain])->fetch(PDO::FETCH_ASSOC);
+    bell_revoke_school_authorization($db, $admin, $plain, '');
+    $check(str_starts_with((string) $plainRow['reference'], 'exception-') && trim((string) $plainRow['reason']) !== ''
+        && school_query($db, 'SELECT revoke_reason FROM bell_authorization WHERE authorization_id=?', [$plain])->fetchColumn() !== '',
+        'an exception needs only its days; it gets a reference and a reason, and ends without a typed reason');
+    // Its generated reference is not tagged for the fixture cleanup, so it goes now.
+    school_query($db, "DELETE FROM timetable_audit WHERE action IN ('bell_authorization','revoke_bell_authorization') AND entity_id=?", [$plain]);
+    school_query($db, 'DELETE FROM bell_authorization WHERE authorization_id=?', [$plain]);
+    $check($invalid(static fn() => bell_save_school_schedule($db, $context, $form($full, ['effective_from' => date('m/d/Y', strtotime($today))]))) === 'effective_from'
         && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '09:00'), $row('Period 2', '08:30', '09:30')]))) === 'period_1_starts'
         && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Period 1', '08:00', '09:00'), $row('period 1', '10:00', '11:00')]))) === 'period_1_name'
         && $invalid(static fn() => bell_save_school_schedule($db, $context, $form([$row('Lunch', '12:00', '12:30', 'break')]))) === 'periods'
@@ -358,7 +367,35 @@ try {
     school_query($db, 'UPDATE bell_schedule SET cancelled_by=NULL, cancelled_at=NULL WHERE schedule_id=?', [$f['schedule']]);
     $check($fallback !== null && $fallback['source'] === 'district' && (int) $fallback['schedule_id'] === $district['schedule'],
         'without its own schedule a school follows the district default');
-    bell_cancel_district_schedule($db, $admin, (int) $f['year']['org'], $district['schedule']);
+    // D-057 Edit period: one period of the planned district change is changed; the change is written again whole.
+    $org = (int) $f['year']['org'];
+    $p1 = (int) school_query($db, "SELECT period_id FROM school_period WHERE schedule_id=? AND period_label='Period 1'", [$district['schedule']])->fetchColumn();
+    $check($invalid(static fn() => bell_replace_district_period($db, $admin, $org, $district['schedule'], $p1,
+            ['name' => 'Period 1', 'kind' => 'lesson', 'starts' => '08:10', 'ends' => '09:20', 'days' => [1, 2, 3, 4, 5]])) === 'period_1_starts'
+        && school_query($db, 'SELECT cancelled_at FROM bell_schedule WHERE schedule_id=?', [$district['schedule']])->fetchColumn() === null,
+        'an edited period that overlaps another is refused and the planned change stays as it was');
+    $check($raises(static fn() => bell_replace_district_period($db, $principal, $org, $district['schedule'], $p1, [])) === SchoolScopeDenied::class,
+        'only an administrator edits a period of the district change');
+    $edited = bell_replace_district_period($db, $admin, $org, $district['schedule'], $p1,
+        ['name' => 'First period', 'kind' => 'lesson', 'starts' => '08:05', 'ends' => '08:55', 'days' => [1, 2, 3, 4, 5]]);
+    $editedRows = bell_periods($db, $edited['schedule']);
+    $editedFirst = array_values(array_filter($editedRows, static fn(array $x): bool => $x['period_label'] === 'First period'))[0] ?? null;
+    $check($edited['from'] === $from && count($editedRows) === count($full) && $editedFirst !== null && $editedFirst['starts_time'] === '08:05:00'
+        && school_query($db, 'SELECT cancelled_at FROM bell_schedule WHERE schedule_id=?', [$district['schedule']])->fetchColumn() !== null
+        && count(array_filter(bell_planned($db, $school, $today), static fn(array $x): bool => $x['school_id'] === null)) === 1,
+        'editing a period keeps the name, the first day and the other periods, and leaves one planned district change');
+    bell_cancel_district_schedule($db, $admin, $org, $edited['schedule']);
+    // D-057 Plan a change starts from the district default in force today, or is refused when there is none.
+    $hasDefault = (bool) school_query($db, 'SELECT 1 FROM bell_schedule WHERE organization_id=? AND school_id IS NULL AND cancelled_at IS NULL AND effective_from<=? AND (ends_before IS NULL OR ends_before>?)',
+        [$org, $today, $today])->fetchColumn();
+    if ($hasDefault) {
+        $copied = bell_plan_district_from_current($db, $admin, $org, ['schedule_name' => 'Copied bell periods', 'effective_from' => $us]);
+        $check(count(bell_periods($db, $copied['schedule'])) > 0, 'a planned change starts with the current district periods');
+        bell_cancel_district_schedule($db, $admin, $org, $copied['schedule']);
+    } else {
+        $check($invalid(static fn() => bell_plan_district_from_current($db, $admin, $org, ['schedule_name' => 'Copied', 'effective_from' => $us])) === 'start_from',
+            'without current district periods a change cannot start from them');
+    }
 
     // Teacher account status (Codex's principal_change_school_teacher_status, consumed on the P-08 record).
     require_once dirname(__DIR__, 2) . '/portal/lib/admin_accounts.php';

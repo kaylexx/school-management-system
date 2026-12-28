@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /*
  * A-10 Bell periods (Figma 281:5704 / 281:6181, panels 284:1772 and 284:1892, Notes 284:2751).
- * Only the save rules that exist are used: a planned change is written whole and can be cancelled,
- * and a school exception is a district authorization (reference and reason are still required).
+ * D-057 save rules: Plan a change starts from the current district periods and each period of a planned
+ * change is edited on its own; a school exception is a district authorization asked for by its days only.
  */
 
 /** The district default in force today, its planned changes, the district schools and the school exceptions. */
@@ -89,7 +89,10 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
             .'<thead><tr><th scope="col">Period</th><th scope="col">Type</th><th scope="col">Time</th><th scope="col" class="admin-bell__num">Minutes</th></tr></thead><tbody>';
         foreach ($periods as $p) {
             $minutes = (int)round(((new DateTimeImmutable('2000-01-01 '.$p['ends_time']))->getTimestamp() - (new DateTimeImmutable('2000-01-01 '.$p['starts_time']))->getTimestamp()) / 60);
-            echo '<tr><th scope="row">'.bs2_e($p['period_label']).'</th><td>'.($p['period_kind'] === 'break' ? 'Break' : 'Lesson').'</td>'
+            // A planned change opens each period in Edit period (284:1892).
+            $edit = $isPlanned ? bs2_href($url.'&schedule='.(int)$shown['schedule_id'].'&panel=bell-period&period='.(int)$p['period_id']) : null;
+            $label = $edit !== null ? '<a href="'.bs2_e($edit).'">'.bs2_e($p['period_label']).'</a>' : bs2_e($p['period_label']);
+            echo '<tr><th scope="row">'.$label.'</th><td>'.($p['period_kind'] === 'break' ? 'Break' : 'Lesson').'</td>'
                 .'<td><span class="admin-bell__time">'.bs2_e(admin_bell_time($p['starts_time']).' to '.admin_bell_time($p['ends_time'])).'</span>'
                 .'<small>'.bs2_e(bell_days_label((int)$p['weekdays'])).'</small></td><td class="admin-bell__num">'.$minutes.'</td></tr>';
         }
@@ -97,7 +100,8 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
         // Phones: Record items without chevrons (Notes 284:2759).
         echo '<ul class="admin-items admin-bell__items" aria-label="'.bs2_e($isPlanned ? $shown['schedule_name'] : 'District default bell periods').'">';
         foreach ($periods as $p) {
-            echo '<li><strong>'.bs2_e($p['period_label']).'</strong><span>'.bs2_e(($p['period_kind'] === 'break' ? 'Break' : 'Lesson').' · '
+            $edit = $isPlanned ? bs2_href($url.'&schedule='.(int)$shown['schedule_id'].'&panel=bell-period&period='.(int)$p['period_id']) : null;
+            echo '<li><strong>'.($edit !== null ? '<a href="'.bs2_e($edit).'">'.bs2_e($p['period_label']).'</a>' : bs2_e($p['period_label'])).'</strong><span>'.bs2_e(($p['period_kind'] === 'break' ? 'Break' : 'Lesson').' · '
                 .admin_bell_time($p['starts_time']).' to '.admin_bell_time($p['ends_time'])).'</span>'
                 .($sameDays === null ? '<span>'.bs2_e(bell_days_label((int)$p['weekdays'])).'</span>' : '').'</li>';
         }
@@ -156,12 +160,26 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
             .($hint !== '' ? '<p class="ui-field__hint" id="'.bs2_e($id).'-hint">'.bs2_e($hint).'</p>' : '').'</div>';
     };
     if ($panel === 'bell-plan' && !$data['planned']) {
-        // Plan a change (284:1772). The server writes a change whole, so its periods are set here,
-        // filled in from the current ones; a planned change cannot be edited period by period yet.
-        $rows = is_array($values['periods'] ?? null) ? array_values($values['periods']) : array_map(static fn(array $p): array => [
-            'name'=>$p['period_label'], 'kind'=>$p['period_kind'], 'starts'=>substr((string)$p['starts_time'], 0, 5), 'ends'=>substr((string)$p['ends_time'], 0, 5),
-            'days'=>array_map('strval', array_keys(array_filter(BELL_DAY_NAMES, static fn(string $label, int $d): bool => bell_has_day((int)$p['weekdays'], $d), ARRAY_FILTER_USE_BOTH)))],
-            $data['current'] ? ($data['periods'][(int)$data['current']['schedule_id']] ?? []) : []);
+        if ($data['current'] !== null) {
+            // Plan a change (284:1772): Name, First day, Start from. Each period is then edited in Edit period.
+            ui_dialog_start(['id'=>'bell-plan','title'=>'Plan a change','return'=>$url,'panel'=>true]);
+            echo '<form method="post" action="'.bs2_e($url.'&panel=bell-plan').'" class="ui-sidepanel__form"><div class="ui-sidepanel__body admin-bell__form">';
+            $hidden('district-bell-plan');
+            $refused();
+            ui_field(['id'=>'bell-plan-name','name'=>'schedule_name','label'=>'Name','required'=>true,'maxlength'=>60,'value'=>$text($values['schedule_name'] ?? null)]);
+            $date('bell-plan-from', 'effective_from', 'First day', $text($values['effective_from'] ?? null), 'Schools without an exception use the new bell periods from this day.');
+            ui_select(['id'=>'bell-plan-start','name'=>'start_from','label'=>'Start from','options'=>['current'=>'Current bell periods'],'selected'=>'current',
+                'required'=>true,'hint'=>'You can change each period before the first day.']);
+            echo '</div><div class="ui-sidepanel__actions">';
+            ui_link_button(['href'=>$url,'label'=>'Cancel','variant'=>'secondary']);
+            ui_button(['label'=>'Plan change','type'=>'submit']);
+            echo '</div></form>';
+            ui_dialog_end();
+            echo '<script defer src="'.bs2_e(bs2_asset('js/bs2-portal.js')).'"></script>';
+            return;
+        }
+        // No current district periods to start from: the first change is written with its periods here.
+        $rows = is_array($values['periods'] ?? null) ? array_values($values['periods']) : [];
         $count = min(BELL_MAX_PERIODS, max(count($rows) + 2, 4));
         ui_dialog_start(['id'=>'bell-plan','title'=>'Plan a change','return'=>$url,'panel'=>true]);
         echo '<form method="post" action="'.bs2_e($url.'&panel=bell-plan').'" class="ui-sidepanel__form"><div class="ui-sidepanel__body admin-bell__form">';
@@ -169,7 +187,7 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
         $refused();
         ui_field(['id'=>'bell-plan-name','name'=>'schedule_name','label'=>'Name','required'=>true,'maxlength'=>60,'value'=>$text($values['schedule_name'] ?? null)]);
         $date('bell-plan-from', 'effective_from', 'First day', $text($values['effective_from'] ?? null), 'Schools without an exception use the new bell periods from this day.');
-        echo '<p class="admin-bell__note">'.($data['current'] ? 'Filled in from the current bell periods. ' : '').'Leave unused rows blank.</p>';
+        echo '<p class="admin-bell__note">There are no district bell periods yet, so fill in the first ones. Leave unused rows blank.</p>';
         for ($i = 0; $i < $count; ++$i) {
             $row = is_array($rows[$i] ?? null) ? $rows[$i] : [];
             $name = 'periods['.$i.']';
@@ -196,6 +214,49 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
         ui_button(['label'=>'Plan change','type'=>'submit']);
         echo '</div></form>';
         ui_dialog_end();
+    } elseif ($panel === 'bell-period' && $isPlanned) {
+        // Edit period (284:1892): Name, Type, Starts, Ends, Days.
+        $periodId = auth_positive_id($_GET['period'] ?? null);
+        $p = null;
+        foreach ($data['periods'][(int)$shown['schedule_id']] ?? [] as $candidate) {
+            if ((int)$candidate['period_id'] === $periodId) {
+                $p = $candidate;
+            }
+        }
+        if ($p !== null) {
+            $back = $url.'&schedule='.(int)$shown['schedule_id'];
+            $posted = $error !== null && ($values['action'] ?? null) === 'district-bell-period';
+            $mask = $posted && is_string($values['days'] ?? null) && ctype_digit($values['days']) ? (int)$values['days'] : (int)$p['weekdays'];
+            // Days: the common choices, plus the period's own days when they are another mix.
+            $dayOptions = ['31'=>'Monday to Friday'];
+            foreach (BELL_DAY_NAMES as $weekday=>$label) {
+                $dayOptions[(string)(1 << ($weekday - 1))] = $label;
+            }
+            if (!isset($dayOptions[(string)$mask]) && $mask > 0) {
+                $dayOptions[(string)$mask] = bell_days_label($mask);
+            }
+            ui_dialog_start(['id'=>'bell-period','title'=>'Edit period','return'=>$back,'panel'=>true]);
+            echo '<form method="post" action="'.bs2_e($back.'&panel=bell-period&period='.(int)$p['period_id']).'" class="ui-sidepanel__form"><div class="ui-sidepanel__body admin-bell__form">';
+            $hidden('district-bell-period', ['schedule'=>(int)$shown['schedule_id'], 'period'=>(int)$p['period_id']]);
+            $refused();
+            ui_field(['id'=>'bell-period-name','name'=>'name','label'=>'Name','required'=>true,'maxlength'=>32,
+                'value'=>$posted ? $text($values['name'] ?? null) : (string)$p['period_label']]);
+            $kind = $posted ? (($values['kind'] ?? '') === 'break' ? 'break' : 'lesson') : (string)$p['period_kind'];
+            ui_select(['id'=>'bell-period-kind','name'=>'kind','label'=>'Type','options'=>['lesson'=>'Lesson','break'=>'Break'],'selected'=>$kind,'required'=>true]);
+            echo '<div class="ui-sidepanel__pair">';
+            foreach (['starts'=>['Starts','starts_time'],'ends'=>['Ends','ends_time']] as $key=>[$label,$column]) {
+                $value = $posted ? $text($values[$key] ?? null) : substr((string)$p[$column], 0, 5);
+                echo '<div class="ui-field"><label class="ui-field__label" for="bell-period-'.$key.'">'.$label.'</label>'
+                    .'<input class="ui-field__control" id="bell-period-'.$key.'" name="'.$key.'" type="time" required value="'.bs2_e($value).'"></div>';
+            }
+            echo '</div>';
+            ui_select(['id'=>'bell-period-days','name'=>'days','label'=>'Days','options'=>$dayOptions,'selected'=>(string)$mask,'required'=>true]);
+            echo '</div><div class="ui-sidepanel__actions">';
+            ui_link_button(['href'=>$back,'label'=>'Cancel','variant'=>'secondary']);
+            ui_button(['label'=>'Save period','type'=>'submit']);
+            echo '</div></form>';
+            ui_dialog_end();
+        }
     } elseif ($panel === 'bell-cancel' && $isPlanned) {
         $back = $url.'&schedule='.(int)$shown['schedule_id'];
         ui_dialog_start(['id'=>'bell-cancel','title'=>'Cancel '.$shown['schedule_name'].'?','return'=>$back,
@@ -219,10 +280,8 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
         $date('bell-exception-from', 'valid_from', 'First day', $text($values['valid_from'] ?? null));
         $date('bell-exception-until', 'valid_until', 'Last day', $text($values['valid_until'] ?? null));
         echo '</div>';
-        // Kept until the owner decides on the save rule (D-057 leaves these two out).
-        ui_field(['id'=>'bell-exception-reference','name'=>'reference','label'=>'District reference','required'=>true,'maxlength'=>96,
-            'value'=>$text($values['reference'] ?? null),'hint'=>'The principal enters it to set the school’s own bell periods.']);
-        ui_textarea(['id'=>'bell-exception-reason','name'=>'reason','label'=>'Reason','required'=>true,'maxlength'=>240,'value'=>$text($values['reason'] ?? null)]);
+        // D-057: no reference or reason. The principal's save finds this exception by its days.
+        echo '<p class="admin-bell__note">The principal can then plan the school’s own bell periods, starting on a day between these two.</p>';
         echo '</div><div class="ui-sidepanel__actions">';
         ui_link_button(['href'=>$url,'label'=>'Cancel','variant'=>'secondary']);
         ui_button(['label'=>'Add exception','type'=>'submit']);
@@ -243,7 +302,6 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
             echo '<div class="ui-sidepanel__form"><div class="ui-sidepanel__body admin-bell__form">';
             $refused();
             ui_facts(['Dates'=>academic_date_range((string)$entry['valid_from'], (string)$entry['valid_until']),
-                'District reference'=>$entry['reference'], 'Reason'=>$entry['reason'],
                 'Own bell periods'=>$open ? 'Not set yet' : 'Set by the principal']);
             if ($open) {
                 echo '<form method="post" action="'.bs2_e($url.'&panel=bell-exception&authorization='.(int)$entry['authorization_id']).'" id="bell-withdraw" class="admin-bell__form">';
@@ -251,7 +309,7 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
                 foreach (['school'=>(int)$entry['school_id'], 'action'=>'bell-authorization-revoke', 'authorization'=>(int)$entry['authorization_id']] as $key=>$value) {
                     echo '<input type="hidden" name="'.$key.'" value="'.bs2_e((string)$value).'">';
                 }
-                ui_textarea(['id'=>'bell-withdraw-reason','name'=>'reason','label'=>'Reason for ending it','required'=>true,'maxlength'=>240]);
+                ui_textarea(['id'=>'bell-withdraw-reason','name'=>'reason','label'=>'Reason for ending it (optional)','maxlength'=>240]);
                 echo '</form>';
             } else {
                 echo '<p class="admin-bell__note">The principal has set the school’s own bell periods. They cancel them first, then you can end the exception.</p>';

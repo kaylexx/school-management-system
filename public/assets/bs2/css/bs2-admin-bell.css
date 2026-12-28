@@ -34,3 +34,4 @@
     .admin-bell__items li { gap: 2px; background: var(--bs2-surface-raised); }
     .admin-bell .ui-list__link { flex-wrap: nowrap; }
 }
+.admin-bell__back { text-decoration: none; }

@@ -125,7 +125,10 @@ function bell_schedule_input(array $input, string $today, array $year, bool $sch
     }
     $approval = $reason = null;
     if ($school) {
-        $approval = $text('approval_ref', 96, 'Enter the reference of the district authorization, in up to 96 characters.');
+        // Registered mode (D-057): the save finds the district exception that covers the first day.
+        // Only the local reference mode still takes a typed reference.
+        $approval = bell_authorization_mode() === 'reference'
+            ? $text('approval_ref', 96, 'Enter the reference of the district authorization, in up to 96 characters.') : null;
         $reason = $text('reason', 240, 'Say why the school needs its own bell periods, in up to 240 characters.');
     }
     $rows = is_array($input['periods'] ?? null) ? $input['periods'] : [];
@@ -307,8 +310,10 @@ function bell_schedule_write(PDO $db, int $actor, int $org, ?int $school, array 
         array_merge([$org, $year['year_id']], $sameArgs, [$today]))->fetchColumn()) {
         throw new TimetableConflict('bell_planned', 'A change of these bell periods is already planned. Cancel it first, then plan the new one.');
     }
-    $authorization = $school !== null && bell_authorization_mode() === 'registered'
-        ? bell_open_authorization($db, $school, (string) $data['approval'], $data['from'], $actor) : null;
+    $authorization = null;
+    if ($school !== null && bell_authorization_mode() === 'registered') {
+        [$authorization, $data['approval']] = bell_open_authorization($db, $school, $data['from'], $actor);
+    }
     school_query($db, "UPDATE bell_schedule SET ends_before=? WHERE organization_id=? AND year_id=? AND $same AND cancelled_at IS NULL
         AND effective_from<? AND (ends_before IS NULL OR ends_before>?)", array_merge([$data['from'], $org, $year['year_id']], $sameArgs, [$data['from'], $data['from']]));
     school_query($db, 'INSERT INTO bell_schedule(organization_id,school_id,year_id,schedule_name,effective_from,approval_ref,reason,created_by,created_at)
@@ -410,6 +415,77 @@ function bell_cancel_district_schedule(PDO $db, int $administrator, int $org, in
     });
 }
 
+/** Periods of a schedule as form rows (name, kind, starts, ends, days), for bell_schedule_input(). */
+function bell_period_rows(array $periods): array
+{
+    return array_map(static fn(array $p): array => ['name' => (string) $p['period_label'], 'kind' => (string) $p['period_kind'],
+        'starts' => substr((string) $p['starts_time'], 0, 5), 'ends' => substr((string) $p['ends_time'], 0, 5),
+        'days' => array_values(array_filter(array_keys(BELL_DAY_NAMES), static fn(int $d): bool => bell_has_day((int) $p['weekdays'], $d)))], $periods);
+}
+
+/**
+ * A-10 Plan a change (D-057): a district change named $input['schedule_name'] from $input['effective_from'] that
+ * starts with the periods of the district default in force today. Its periods are then edited one at a time.
+ */
+function bell_plan_district_from_current(PDO $db, int $administrator, int $org, array $input): array
+{
+    return school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $input): array {
+        bell_assert_active($db, $administrator, 1);
+        if (!academic_district_granted($db, $administrator, $org)) {
+            throw new SchoolScopeDenied();
+        }
+        $today = timetable_today();
+        $current = school_query($db, "SELECT b.schedule_id FROM bell_schedule b
+            JOIN academic_year y ON y.year_id=b.year_id AND y.status IN ('current','closed') AND ? BETWEEN y.begins AND y.ends
+            WHERE b.organization_id=? AND b.school_id IS NULL AND b.cancelled_at IS NULL AND b.effective_from<=?
+            AND (b.ends_before IS NULL OR b.ends_before>?) ORDER BY b.effective_from DESC LIMIT 1", [$today, $org, $today, $today])->fetchColumn();
+        if ($current === false) {
+            throw new BellScheduleInvalid('start_from', 'There are no current district bell periods to start from. Fill in the periods instead.');
+        }
+        return bell_schedule_write($db, $administrator, $org, null, ['schedule_name' => $input['schedule_name'] ?? null,
+            'effective_from' => $input['effective_from'] ?? null, 'periods' => bell_period_rows(bell_periods($db, (int) $current))]);
+    });
+}
+
+/**
+ * A-10 Edit period (D-057): one period of a planned district change that has not started gets new values
+ * ($input: name, kind, starts, ends, days). The change is written again whole with the same name and first day,
+ * through the same cancel and write rules, so every check (overlaps, names, lessons that move) applies, and
+ * nothing changes when one fails. Returns the result of bell_schedule_write() (a new schedule id).
+ */
+function bell_replace_district_period(PDO $db, int $administrator, int $org, int $schedule, int $period, array $input): array
+{
+    return school_transaction($db, [$administrator], static function () use ($db, $administrator, $org, $schedule, $period, $input): array {
+        bell_assert_active($db, $administrator, 1);
+        if (!academic_district_granted($db, $administrator, $org)) {
+            throw new SchoolScopeDenied();
+        }
+        $row = school_query($db, 'SELECT * FROM bell_schedule WHERE schedule_id=? AND organization_id=? AND school_id IS NULL FOR UPDATE',
+            [$schedule, $org])->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            throw new SchoolScopeDenied();
+        }
+        if ($row['cancelled_at'] !== null || $row['effective_from'] <= timetable_today()) {
+            throw new TimetableConflict('bell_started', 'Only a planned change that has not started can be edited. Plan a new change instead.');
+        }
+        $periods = bell_periods($db, $schedule);
+        $index = array_search($period, array_map('intval', array_column($periods, 'period_id')), true);
+        if ($index === false) {
+            throw new SchoolScopeDenied();
+        }
+        $rows = bell_period_rows($periods);
+        $rows[$index] = ['name' => $input['name'] ?? '', 'kind' => $input['kind'] ?? 'lesson', 'starts' => $input['starts'] ?? '',
+            'ends' => $input['ends'] ?? '', 'days' => is_array($input['days'] ?? null) ? $input['days'] : []];
+        // A blank name, start and end would drop the row in bell_schedule_input(); editing never removes a period.
+        if (trim((string) $rows[$index]['name']) === '') {
+            throw new BellScheduleInvalid('name', 'Give the period a name of up to 32 characters.');
+        }
+        bell_schedule_cancel($db, $administrator, $org, null, $schedule);
+        return bell_schedule_write($db, $administrator, $org, null, ['schedule_name' => $row['schedule_name'],
+            'effective_from' => (new DateTimeImmutable((string) $row['effective_from']))->format('m/d/Y'), 'periods' => $rows]);
+    });
+}
+
 function bell_assert_active(PDO $db, int $actor, ?int $category = null): void
 {
     if (!school_query($db, 'SELECT 1 FROM usertable WHERE userID=? AND account_disabled=0' . ($category !== null ? ' AND categoryID=' . (int) $category : ''), [$actor])->fetchColumn()) {
@@ -425,15 +501,19 @@ function bell_authorization_mode(): string
     return app_env() !== 'production' && config('bell.authorization') === 'reference' ? 'reference' : 'registered';
 }
 
-/** The open authorization of $school named $reference covering $from, locked; refused otherwise. Its issuer cannot use it. */
-function bell_open_authorization(PDO $db, int $school, string $reference, string $from, int $actor): int
+/**
+ * The open district exception of $school that covers $from (the earliest one), locked, as [id, reference];
+ * refused otherwise. Its issuer cannot use it (D-057: the principal no longer types the reference).
+ */
+function bell_open_authorization(PDO $db, int $school, string $from, int $actor): array
 {
-    $row = school_query($db, 'SELECT authorization_id, granted_by FROM bell_authorization WHERE school_id=? AND reference=? AND revoked_at IS NULL
-        AND used_schedule_id IS NULL AND valid_from<=? AND valid_until>=? FOR UPDATE', [$school, $reference, $from, $from])->fetch(PDO::FETCH_ASSOC);
-    if (!$row || (int) $row['granted_by'] === $actor) {
-        throw new BellScheduleInvalid('approval_ref', 'This reference is not an open district authorization for your school that covers the first day. The district office issues authorizations; each is used once.');
+    $row = school_query($db, 'SELECT authorization_id, reference FROM bell_authorization WHERE school_id=? AND revoked_at IS NULL
+        AND used_schedule_id IS NULL AND valid_from<=? AND valid_until>=? AND granted_by<>? ORDER BY valid_from, authorization_id LIMIT 1 FOR UPDATE',
+        [$school, $from, $from, $actor])->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        throw new BellScheduleInvalid('approval_ref', 'The district office has not given your school an exception that covers this first day. Ask it for one, or choose a first day inside an exception. Each exception is used once.');
     }
-    return (int) $row['authorization_id'];
+    return [(int) $row['authorization_id'], (string) $row['reference']];
 }
 
 /** Open (unused, unrevoked, not ended) authorizations of a school, for the P-10 editor. */
@@ -450,12 +530,18 @@ function bell_school_authorizations(PDO $db, int $school): array
  */
 function bell_grant_school_authorization(PDO $db, int $administrator, int $school, array $input): int
 {
+    // D-057: the Add exception panel asks only for the school and the days. A reference and a reason are
+    // still accepted (and checked) when given; otherwise the reference is generated and the reason is fixed.
     $reference = is_string($input['reference'] ?? null) ? trim($input['reference']) : '';
-    if (preg_match('/\A[A-Za-z0-9._:-]{1,96}\z/', $reference) !== 1) {
+    if ($reference === '') {
+        $reference = 'exception-' . bin2hex(random_bytes(8));
+    } elseif (preg_match('/\A[A-Za-z0-9._:-]{1,96}\z/', $reference) !== 1) {
         throw new BellScheduleInvalid('reference', 'Enter the reference using letters, numbers, dots, underscores, colons or hyphens.');
     }
     $reason = is_string($input['reason'] ?? null) ? trim($input['reason']) : '';
-    if ($reason === '' || mb_strlen($reason, 'UTF-8') > 240) {
+    if ($reason === '') {
+        $reason = 'District exception: the school keeps its own bell periods between these days.';
+    } elseif (mb_strlen($reason, 'UTF-8') > 240) {
         throw new BellScheduleInvalid('reason', 'Give the reason in up to 240 characters.');
     }
     $day = static function (string $field) use ($input): string {
@@ -503,8 +589,11 @@ function bell_grant_school_authorization(PDO $db, int $administrator, int $schoo
 /** The issuing district withdraws an authorization that no planned or running schedule uses. */
 function bell_revoke_school_authorization(PDO $db, int $administrator, int $authorization, string $reason): void
 {
+    // A reason is optional since D-057; without one a fixed text is recorded (the column requires one).
     $reason = trim($reason);
-    if ($reason === '' || mb_strlen($reason, 'UTF-8') > 240) {
+    if ($reason === '') {
+        $reason = 'Ended by the district office.';
+    } elseif (mb_strlen($reason, 'UTF-8') > 240) {
         throw new BellScheduleInvalid('reason', 'Give the reason in up to 240 characters.');
     }
     school_transaction($db, [$administrator], static function () use ($db, $administrator, $authorization, $reason): void {

@@ -26,7 +26,7 @@ $actions = [
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
-    'bell'=>['district-bell-save','district-bell-cancel','bell-authorization-issue','bell-authorization-revoke'],
+    'bell'=>['district-bell-save','district-bell-plan','district-bell-period','district-bell-cancel','bell-authorization-issue','bell-authorization-revoke'],
 ];
 $view = $_GET['view'] ?? 'schools';
 if (!is_string($view) || !isset($pages[$view])) {
@@ -71,6 +71,22 @@ if ($method === 'POST') {
                 admin_school_governance($db,(int)$actor,(int)$school,$action,$_POST);
             } elseif ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,admin_bell_dates($_POST,['effective_from']));
+            } elseif ($action === 'district-bell-plan') {
+                // A-10 Plan a change: starts from the current district periods (D-057).
+                $planned = bell_plan_district_from_current($db,$actor,$org,admin_bell_dates($_POST,['effective_from']));
+                $bellReturn = '&schedule='.(int)$planned['schedule'];
+            } elseif ($action === 'district-bell-period') {
+                // A-10 Edit period of a planned change (D-057). Days come as one choice of the Days list.
+                $schedule = auth_positive_id($_POST['schedule'] ?? null);
+                $period = auth_positive_id($_POST['period'] ?? null);
+                if (!$schedule || !$period) {
+                    throw new SchoolScopeDenied();
+                }
+                $mask = is_string($_POST['days'] ?? null) && ctype_digit($_POST['days']) ? (int)$_POST['days'] : 0;
+                $input = ['name'=>$_POST['name'] ?? '','kind'=>$_POST['kind'] ?? '','starts'=>$_POST['starts'] ?? '','ends'=>$_POST['ends'] ?? '',
+                    'days'=>array_values(array_filter(array_keys(BELL_DAY_NAMES), static fn(int $d): bool => bell_has_day($mask,$d)))];
+                $replaced = bell_replace_district_period($db,$actor,$org,$schedule,$period,$input);
+                $bellReturn = '&schedule='.(int)$replaced['schedule'];
             } elseif ($action === 'district-bell-cancel') {
                 $schedule = auth_positive_id($_POST['schedule'] ?? null);
                 if (!$schedule) {
@@ -128,7 +144,7 @@ if ($method === 'POST') {
                     };
                 }
                 $yearQuery = $year === null ? '' : '&year=' . $year;
-                header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
+                header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery . ($bellReturn ?? ''), true, 303);
                 exit;
             }
         } catch (SchoolScopeDenied) {

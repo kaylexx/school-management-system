@@ -214,11 +214,21 @@ if ($bellEdit && $bellForm !== null):
     ui_field(['id' => 'effective_from', 'label' => 'First day', 'required' => true, 'maxlength' => 10, 'inputmode' => 'numeric', 'placeholder' => 'MM/DD/YYYY',
         'value' => $bellForm['effective_from'], 'hint' => 'Tomorrow or later, in this school year' . ($bell['year'] !== null ? ' (ends ' . $us($bell['year']['ends']) . ')' : ''),
         'error' => $bellErrors['effective_from'] ?? '']);
-    ui_field(['id' => 'approval_ref', 'label' => 'District authorization reference', 'required' => true, 'maxlength' => 96, 'autocomplete' => 'off',
-        'value' => $bellForm['approval_ref'], 'error' => $bellErrors['approval_ref'] ?? '',
-        'hint' => ($bell['mode'] ?? 'registered') !== 'registered' ? 'The reference of the district office\'s approval.'
-            : (($bell['authorizations'] ?? []) === [] ? 'The district office has issued no open authorization for your school. Ask it for one first.'
-                : 'Open authorizations: ' . implode('; ', array_map(static fn(array $a): string => $a['reference'] . ' (' . $us($a['valid_from']) . ' to ' . $us($a['valid_until']) . ')', $bell['authorizations'])) . '. Each is used once.')]);
+    if (($bell['mode'] ?? 'registered') !== 'registered') {
+        ui_field(['id' => 'approval_ref', 'label' => 'District authorization reference', 'required' => true, 'maxlength' => 96, 'autocomplete' => 'off',
+            'value' => $bellForm['approval_ref'], 'error' => $bellErrors['approval_ref'] ?? '', 'hint' => 'The reference of the district office\'s approval.']);
+    } else {
+        // D-057: the save uses the district exception that covers the first day; nothing is typed.
+        $exceptionText = ($bell['authorizations'] ?? []) === []
+            ? 'The district office has not given your school an exception. Ask it for one first.'
+            : 'The district office lets your school use its own bell periods ' . implode('; ', array_map(static fn(array $a): string =>
+                'from ' . $us($a['valid_from']) . ' to ' . $us($a['valid_until']), $bell['authorizations'])) . '. Choose a first day inside it.';
+        echo '<div class="ui-field"><p class="ui-field__label">District exception</p><p class="ui-field__hint">' . bs2_e($exceptionText) . '</p>';
+        if (isset($bellErrors['approval_ref'])) {
+            echo '<p class="ui-field__error">' . bs2_icon_svg('alert-triangle', null, 16) . '<span>' . bs2_e($bellErrors['approval_ref']) . '</span></p>';
+        }
+        echo '</div>';
+    }
     ui_field(['id' => 'reason', 'label' => 'Reason', 'required' => true, 'maxlength' => 240, 'value' => $bellForm['reason'],
         'hint' => 'Your name, the time and the reason are recorded.', 'error' => $bellErrors['reason'] ?? '']);
     echo '</div>';
@@ -349,7 +359,9 @@ if ($bell === null) {
     }
     echo '</tbody></table></div>';
     ui_facts(array_filter(['In force since' => principal_day_label($cur['effective_from'], 'full'),
-        'Authorization' => $cur['source'] === 'school' && $cur['approval_ref'] !== 'pre-043' ? $cur['approval_ref'] : null]));
+        // Generated exception references (D-057) mean nothing to read; name the exception instead.
+        'Authorization' => $cur['source'] === 'school' && $cur['approval_ref'] !== 'pre-043'
+            ? (str_starts_with((string) $cur['approval_ref'], 'exception-') ? 'District exception' : $cur['approval_ref']) : null]));
 }
 if ($bell !== null && $bell['planned'] !== []) {
     echo $cur === null ? '<div class="ui-stack">' : '';
