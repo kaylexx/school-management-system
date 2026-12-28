@@ -1,0 +1,47 @@
+/*
+ * T-03 Auto-absence (update frames 159:42062 at 1440, 159:42438 at 390).
+ * Columns 752 and 392, 16 apart; cards 16 apart. Card (116:812): heading, subtitle and content 8 apart.
+ */
+.t03.ui-grid { grid-template-columns: minmax(0, 1fr) 392px; }
+@media (max-width: 1050px) { .t03.ui-grid { grid-template-columns: minmax(0, 1fr); } }
+.t03 .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.t03 .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+
+/* Record items (82:414), as on P-04: 12 px inset, a divider under each, 8 apart; title Body/Strong,
+   detail Body/Small; 78 px high with the status chip. Then the alert and the button, 8 apart. */
+.t03 .ui-list { display: grid; gap: var(--bs2-space-stack-xs); }
+.t03 .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.t03 .ui-list__row + .ui-list__row { border-top: 0; }
+.t03 .ui-list__link { gap: var(--bs2-space-inline-s); padding: 12px 12px 25px; }
+.t03 .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.t03 .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.t03 .ui-list__row .ui-status { flex: none; }
+.t03 .ui-list + .ui-alert, .t03 .ui-alert + .ui-card__actions { margin-top: var(--bs2-space-stack-xs); }
+.t03 .ui-card__actions { margin-top: var(--bs2-space-stack-xs); }
+
+/* How it works: Key value rows 8 apart (Body/Small key, Body/Default value); the note 8 under them in Body/Small. */
+.t03 .ui-facts { gap: var(--bs2-space-stack-xs); }
+.t03 .ui-facts div { display: flex; align-items: center; gap: var(--bs2-space-inline-s); }
+.t03 .ui-facts dt { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-small); }
+.t03 .ui-facts dd { flex: 1 1 0; min-width: 0; font: var(--bs2-type-body-default); text-align: right; }
+.t03 .ui-card__foot { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.t03 .ui-card__head + .ui-text-muted { margin: 0; font: var(--bs2-type-body-small); }
+
+/* Status chip (112:1781): 30 high, 8/12 inset, 16 px icon 6 from the label. Attendance tones in the lists
+   (Unmarked outlined, Absent with a close icon); feedback tones, and neutral with an info icon, in the table. */
+.t03 .ui-mark, .t03 .ui-status { flex: none; min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); }
+.t03 .ui-mark--unmarked { border-style: solid; }
+
+/* Your lessons today (table 86:88): cells 200, 90, 70, 90 and 190 wide, 12 apart, 14 from the row edges;
+   numbers end-aligned; the status cell has its own 12 px inset. Widths include the 12 px gap before each cell. */
+.t03 [aria-labelledby="today-title"] .ui-table { table-layout: fixed; width: 100%; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td) { box-sizing: border-box; padding-left: var(--bs2-space-inline-s); padding-right: 0; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td):nth-child(1) { width: 214px; padding-left: 14px; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td):nth-child(2) { width: 102px; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td):nth-child(3) { width: 82px; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td):nth-child(4) { width: 102px; }
+.t03 [aria-labelledby="today-title"] .ui-table :is(th, td):nth-child(5) { padding-left: calc(2 * var(--bs2-space-inline-s)); padding-right: 14px; }
+
+/* Phones (frame 159:42438): Your lessons today is a list of Record items with the status chip; the table is hidden. */
+.t03 .t03-lessons { display: none; }
+@media (max-width: 767.98px) { .t03 .t03-lessons { display: grid; } }

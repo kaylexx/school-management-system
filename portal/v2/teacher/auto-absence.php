@@ -70,12 +70,23 @@ $waiting = array_filter($lessons, static fn(array $l): bool => $l['missing'] !==
 $noPhone = teacher_no_sms($db, array_merge([], ...array_map(static fn(array $l): array => array_keys($l['missing']), array_values($waiting))));
 $day = (new DateTimeImmutable($context['today']))->format('l, j F Y');
 
+/** A Record item (82:414) with an attendance Status chip (112:1781): Unmarked is the draft state with a minus-circle (D-030). */
+$row = static function (string $title, string $detail, ?string $mark): void {
+    echo '<li class="ui-list__row"><div class="ui-list__link"><span class="ui-list__text"><strong>' . bs2_e($title) . '</strong><small>' . bs2_e($detail) . '</small></span>';
+    if ($mark === null) {
+        echo '<span class="ui-mark ui-mark--unmarked">' . bs2_icon_svg('minus-circle', null, 16) . '<span>Unmarked</span></span>';
+    } else {
+        ui_mark($mark);
+    }
+    echo '</div></li>';
+};
+
 teacher_page_start($context, 'Auto-absence', 'auto-absence', [
-    'description' => $day,
+    'description' => $day, 'css' => ['css/bs2-teacher-auto-absence.css'],
     'alerts' => array_values(array_filter([teacher_flash(), $formError !== null && ($confirm === null || !isset($waiting[$confirm])) ? ['kind' => 'error', 'title' => 'Nothing was written', 'text' => $formError] : null])),
 ]);
 ?>
-<div class="ui-grid ui-grid--main-aside-wide">
+<div class="ui-grid ui-grid--main-aside-wide t03">
   <div class="ui-stack">
 <?php
 if ($waiting === []) {
@@ -87,8 +98,7 @@ foreach ($waiting as $sid => $l) {
         'sub' => $l['period_label'] . ' started at ' . teacher_clock($l['starts_at'], $zone) . '. Auto-absence is possible since ' . $l['possible_at']->setTimezone(new DateTimeZone($zone))->format('g:i A') . '.']);
     echo '<ul class="ui-list">';
     foreach ($l['missing'] as $student => $name) {
-        ui_list_row(['title' => $name, 'detail' => bs2_class_label($l['class_ref']) . ' · ' . (isset($noPhone[$student]) ? 'No phone number' : $l['period_label']),
-            'status' => ['kind' => 'neutral', 'label' => 'Unmarked']]);
+        $row($name, bs2_class_label($l['class_ref']) . ' · ' . (isset($noPhone[$student]) ? 'No phone number' : $l['period_label']), null);
     }
     echo '</ul>';
     ui_alert(['kind' => 'info', 'title' => 'Nothing is written until you confirm', 'text' => 'Check the room first. Take attendance for students who are here.']);
@@ -103,22 +113,24 @@ if ($lessons === []) {
     ui_state(['kind' => 'empty', 'title' => 'No lessons today', 'text' => 'Your reviewed lessons for today appear here.', 'heading_level' => 3]);
 } else {
 ?>
-<div class="ui-table-wrap">
+<div class="ui-table-wrap ui-wide-only">
   <table class="ui-table ui-table--stack">
     <caption class="bs2-visually-hidden">Your lessons today with their marks</caption>
     <thead><tr><th scope="col">Period</th><th scope="col" class="ui-num">Present</th><th scope="col" class="ui-num">Late</th><th scope="col" class="ui-num">Absent</th><th scope="col">Status</th></tr></thead>
     <tbody>
-<?php foreach ($lessons as $sid => $l):
+<?php $narrow = [];
+foreach ($lessons as $sid => $l):
         $counts = $l['counts'] ?? null;
         $started = new DateTimeImmutable($l['starts_at'], new DateTimeZone('UTC')) <= $context['now'];
         $status = match (true) {
             $l['state'] === 'finalized' => ['kind' => 'success', 'label' => 'Recorded'],
             $l['missing'] !== [] => ['kind' => 'warning', 'label' => count($l['missing']) . ' without a mark'],
-            !$started => ['kind' => 'neutral', 'label' => 'Not started'],
+            !$started => ['kind' => 'neutral', 'label' => 'Not started', 'icon' => 'info'],
             $l['state'] === 'draft' => ['kind' => 'warning', 'label' => 'Not final'],
-            default => ['kind' => 'neutral', 'label' => 'Not taken yet'],
+            default => ['kind' => 'neutral', 'label' => 'Not taken yet', 'icon' => 'info'],
         };
         $cell = static fn(string $mark): string => $counts === null ? '<span aria-label="None yet">—</span>' : (string) (int) ($counts[$mark] ?? 0);
+        $narrow[] = [$l['period_label'], teacher_clock($l['starts_at'], $zone) . '–' . teacher_clock($l['ends_at'], $zone) . ' · ' . bs2_class_label($l['class_ref']), $status];
         ?>
       <tr>
         <th scope="row"><span class="ui-identity__text"><strong><?= bs2_e($l['period_label']) ?></strong><small><?= bs2_e(teacher_clock($l['starts_at'], $zone) . '–' . teacher_clock($l['ends_at'], $zone) . ' · ' . bs2_class_label($l['class_ref'])) ?></small></span></th>
@@ -132,6 +144,14 @@ if ($lessons === []) {
   </table>
 </div>
 <?php
+    // Phones show the lessons as Record items (Figma 159:42438), not a stacked table.
+    echo '<ul class="ui-list t03-lessons ui-narrow-block" aria-label="Your lessons today">';
+    foreach ($narrow as [$title, $detail, $status]) {
+        echo '<li class="ui-list__row"><div class="ui-list__link"><span class="ui-list__text"><strong>' . bs2_e($title) . '</strong><small>' . bs2_e($detail) . '</small></span>';
+        ui_status($status);
+        echo '</div></li>';
+    }
+    echo '</ul>';
 }
 ui_card_end();
 ?>
@@ -150,10 +170,7 @@ if ($marked === []) {
 } else {
     echo '<ul class="ui-list">';
     foreach ($marked as $m) {
-        $now = $m['mark_now'];
-        ui_list_row(['title' => $m['name'], 'detail' => bs2_class_label($m['class_ref']) . ' · ' . teacher_clock($m['confirmed_at'], $zone),
-            'status' => match ($now) { 'absent' => ['kind' => 'error', 'label' => 'Absent'], 'late' => ['kind' => 'warning', 'label' => 'Late'],
-                'present' => ['kind' => 'success', 'label' => 'Present'], default => ['kind' => 'neutral', 'label' => 'Unmarked'] }]);
+        $row($m['name'], bs2_class_label($m['class_ref']) . ' · ' . teacher_clock($m['confirmed_at'], $zone), in_array($m['mark_now'], ['present', 'late', 'absent'], true) ? $m['mark_now'] : null);
     }
     echo '</ul>';
 }
