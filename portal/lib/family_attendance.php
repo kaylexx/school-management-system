@@ -57,11 +57,13 @@ function family_portal_nav(string $portal, ?int $child, string $current): array
                 $item('index','Overview','home'),
                 $item('grades','Grades','chart'),
                 $item('attendance','Attendance','calendar-check'),
-                $item('assignments','Assignments','file-text'),
+                $item('assignments','Assignments','note'),
             ]],
+            // S-08: Documents under Learning, below Courses (Icon/File text in the frames; Assignments is Icon/Note).
             ['label'=>'Learning', 'items'=>[
                 $item('schedule','Schedule','calendar'),
-                $item('courses','Courses','bookshelf'),
+                $item('courses','Courses','book'),
+                $item('documents','Documents','file-text'),
             ]],
         ];
     }

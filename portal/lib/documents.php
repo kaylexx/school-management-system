@@ -1169,9 +1169,12 @@ function document_log_access(PDO $db, int $doc, int $version, int $user, int $ro
 /**
  * Send the stored file of a version that the caller has already authorized: stored type, attachment with
  * the safe name, no sniffing, no shared caching. Never returns.
+ * $inline (S-08 Open, in a new tab) shows a PDF in the browser's own viewer instead of saving it; any other
+ * type is still sent as an attachment. The inline PDF loads nothing else and cannot be framed.
  */
-function document_send_file(array $version): never
+function document_send_file(array $version, bool $inline = false): never
 {
+    $inline = $inline && $version['file_mime'] === 'application/pdf';
     $path = document_storage_path((string) $version['storage_key']);
     if (!is_file($path)) {
         http_response_code(404);
@@ -1184,10 +1187,11 @@ function document_send_file(array $version): never
     $ascii = preg_replace('/[^A-Za-z0-9._ -]+/', '_', $name) ?: 'document';
     header('Content-Type: ' . $version['file_mime']);
     header('X-Content-Type-Options: nosniff');
-    header('Content-Disposition: attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+    header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name));
     header('Cache-Control: private, no-store, max-age=0');
     header('Pragma: no-cache');
-    header('Content-Security-Policy: sandbox; default-src \'none\'');
+    // A sandboxed document keeps browsers from showing a PDF, so the inline PDF drops sandbox and keeps the rest.
+    header('Content-Security-Policy: ' . ($inline ? 'default-src \'none\'; frame-ancestors \'none\'' : 'sandbox; default-src \'none\''));
     header('Content-Length: ' . filesize($path));
     readfile($path);
     exit;

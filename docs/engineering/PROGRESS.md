@@ -1264,3 +1264,47 @@ Owner decision (2026-12-27): Claude takes over Codex's Student and Administrator
   - An empty week no longer says "No lessons in your timetable". It reads "No lessons this week" with the next published weekday lesson (searched 3 weeks ahead).
   - The duplicate seen in the audit was the hidden phone copy, not a visible duplicate.
 - Checked as the QA student at 1440 and 390. Tests: shell 142 passed, route guards 178 passed; no Student page has its own test. Not independently reviewed.
+
+## 2026-12-27 — S-08 Documents for students [Claude]
+
+Built from the S-08 frames (159:5991, 159:6936, 159:7094, 159:7426, 159:7570, 159:8351), the Notes frame 159:8723 and the S-08 specification. Codex's draft (a bare list, a details page with only Download, and a separate unstyled Reports page) is replaced.
+
+- **Menu:** Documents is under Learning, below Courses, with Icon/File text. Two icons now match the frames: Assignments uses Icon/Note and Courses uses Icon/Book.
+- **List** (`student/documents.php`):
+  - Documents released to the student and the student's published reports, in one list, newest first.
+  - Search by title (narrows as you type), Type (Academic report plus the district's document types). On phones, Filters opens the same choice in a side panel.
+  - Columns: Document (link and row header, with file type and size, or "Report page"), Type, From, Added, Open. Phone rows are one link, 78 px high.
+  - From is the teacher by name, the District office or the School office (as F-06). For a report it is the person who published it.
+  - States: Loading documents, No documents yet, No document matches · Clear filters, Documents not available · Try again.
+- **Document details** (`?id=N`):
+  - Summary with Download and Open, which opens a PDF in a new tab. The facts are From, Added and File.
+  - Two cards: About this document, and Cannot open it? with the school office phone.
+  - A missing or not-yours document gives one answer: "This document is no longer available · Go to overview".
+  - A missing stored file shows "The file did not open".
+- **Academic report** (`?report=N`, reached from the list):
+  - Summary with Print (the browser's print). The facts are Student ID, Class teacher and School year.
+  - Results by subject, with the letter column only when the report has letters. On phones the results become record items.
+  - Comments from teachers is shown only when there are comments.
+  - Side cards: Attendance this term and About this report.
+  - `student/reports.php` now redirects to Documents.
+- **File access** (`document_send_file`): a new inline option for Open. It applies only to PDFs; any other type is still sent as an attachment. The inline response keeps nosniff, no-store, `default-src 'none'` and `frame-ancestors 'none'`, and drops `sandbox`, which stops browsers from showing PDFs. Download is unchanged.
+- **Removed:** `portal/lib/family_release_page.php`, which only these two Student pages used.
+- **Deviations:**
+  - Back reads "Back" (D-052).
+  - Student ID reads "Not available", because the institution has not supplied student numbers (as on P-06 and P-07).
+  - A document without a description reads "Not recorded".
+- **Measured** as the QA student:
+  - 1440 list: title 96, toolbar 190, table 306, rows 62; columns at 762, 974, 1156.
+  - 1440 details and report: breadcrumbs 96, summary 132 (162 tall), columns 310.
+  - 390: list title 88, toolbar 166, count 250, rows 282. Details: Back 88, summary 144 (246 tall), cards 402 (frame 402).
+  - No sideways scrolling at 390.
+- **Interactions checked:**
+  - live search with the count, and the no-match state;
+  - Type on desktop and in the phone Filters panel;
+  - the Download and Open response headers, tested with a temporary fictional PDF that was removed afterwards (the stored file of the QA document is not in this checkout);
+  - the missing-file alert, Print, and Back to the referring page;
+  - an unknown id and someone else's report both give a 404.
+  - Opening a document records an access row in the dev database, by design.
+- **Not verified:** that a real browser's PDF viewer shows the inline file (headless Chromium cannot show PDFs). The empty and unavailable states were not reproduced with data.
+
+Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has only the expected "stored file missing" line. documents_test was not run, because it writes to the shared dev DB. Evidence: `docs/engineering/evidence/student-walkthrough/`. Not independently reviewed.
