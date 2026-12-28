@@ -1366,3 +1366,14 @@ Frames 122:26639 (1440) and 122:27379 (390), Notes 122:27552, spec S-04. Measure
 - "Nothing to do" text now matches the spec ("New work appears here when a teacher creates it.").
 - Not done: the spec lists an "Overdue" status filter. Work is not handed in online, so the data cannot tell overdue work from work waiting for a grade. Left for the owner.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-27 [Claude] S-05 Schedule pixel pass
+
+Frames 122:27686 (1440) and 122:28338 (390), Notes 122:28515, spec S-05. Measured with the QA student on the week of 14 December (fictional data). Evidence: docs/engineering/evidence/student-walkthrough/schedule-*.png.
+
+- Card: subtitle 8 under the title (was 12), the grid 8 under the subtitle; card 608 high, as in the frame.
+- Week grid: the T-07 fixes applied: the 8 px double spacing between the head and body rows removed (body rows at 329, 92 apart), headers in Label/Strong with a Caption line, lesson detail in Body/Small, Today and Now in the selection colours (were the success colours), free cells on the canvas.
+- Phones: page header 24 under the top bar and 12 above the tabs; day tabs 24 apart with a 4 px inset; the day list uses the Lesson block rows (66 high, 82 with Now, 8 apart; was 84).
+- Now was checked by adding the state in the browser (no lesson runs on the test day); it renders as in the frame.
+- Deviation kept: the Previous week / This week / Next week links are not in the frames (they show a single week). They keep other weeks reachable; left in place for the owner to confirm.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

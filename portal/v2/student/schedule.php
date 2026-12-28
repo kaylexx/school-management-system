@@ -222,7 +222,7 @@ $lessonText = static function (array $lesson, bool $showTime = false): void {
                 <?php ui_state(['kind'=>'empty','title'=>$lessons === [] ? 'No lessons this week' : ($selected === $today ? 'No lessons today' : 'No lessons on this day'),
                     'text'=>$nextText,'heading_level'=>3]); ?>
             <?php else: ?>
-                <ol class="ui-lessons">
+                <ol class="ui-lessons ui-lesson-blocks">
                     <?php foreach ($selectedLessons as $lesson): ?>
                         <li class="ui-lesson<?= $lesson['now'] ? ' ui-lesson--now' : '' ?>"<?= $lesson['now'] ? ' aria-current="time"' : '' ?>>
                             <div class="ui-lesson__link">

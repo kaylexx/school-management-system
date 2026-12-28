@@ -1,47 +1,37 @@
+/* S-05 Schedule (frames 122:27686 / 122:28338). */
+.bs2-app--student .bs2-main:has([data-student-schedule]) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
 .student-schedule__mobile { display: none; }
 
+/* Card (116:812): title, Body/Small subtitle 8 below, the grid or day list 8 below that. */
+[data-student-schedule] .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+[data-student-schedule] .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+
+/*
+ * Week grid: Timetable row, header and lesson block (116:13312, 116:13284, 116:13333), as in T-07.
+ * The grid starts at the card's inner edge, cells 8 apart; headers 8 px inset in Label/Strong with a Caption line;
+ * lessons at least 84 high, Body/Strong title and a Body/Small "Teacher · Room" line; Now and Today in the selection colours.
+ */
+.student-schedule__table { width: calc(100% + 16px); margin: -8px -8px -16px; }
+/* With separate borders Chrome puts the 8 px spacing twice between the head and body rows: lift the body 8 px. */
+.student-schedule__table tbody > tr > * { position: relative; top: -8px; }
+.student-schedule__table :is(thead, tbody) th { height: 50px; padding: var(--bs2-space-inset-s); vertical-align: middle; font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); }
+.student-schedule__table :is(thead, tbody) th small { font: var(--bs2-type-caption-default); }
+.student-schedule__table .ui-timetable__today,
+.student-schedule__table .ui-timetable__today small { color: var(--bs2-selection-text); }
+.student-schedule__table .ui-slot { gap: 0; min-height: 84px; padding: var(--bs2-space-inset-s); overflow-wrap: anywhere; }
+.student-schedule__table .ui-slot strong { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); }
+.student-schedule__table .ui-slot small { font: var(--bs2-type-body-small); }
+.student-schedule__table .ui-slot--now :is(strong, small, .ui-lesson__now) { color: var(--bs2-selection-text); }
+.student-schedule__table .ui-lesson__now { gap: var(--bs2-space-inline-2xs); }
+.student-schedule__table .ui-slot--free { background: var(--bs2-surface-canvas); font: var(--bs2-type-body-small); }
+
+/* Week links: not in the frames (they show one week); kept so earlier and later weeks stay reachable. */
 .student-schedule__weeks {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--bs2-space-inline-xs);
-}
-
-.student-schedule__table th,
-.student-schedule__table td,
-.student-schedule__mobile .ui-lesson__what { overflow-wrap: anywhere; }
-
-.student-schedule__desktop .ui-card__head { margin-bottom: var(--bs2-space-stack-2xs); }
-.student-schedule__desktop .ui-card__sub { margin-top: var(--bs2-space-stack-s); }
-.student-schedule__desktop .student-schedule__weeks { margin-top: var(--bs2-space-stack-s); }
-
-.student-schedule__desktop .ui-timetable {
-  margin: calc(-1 * var(--bs2-space-inline-xs));
-}
-
-.student-schedule__table thead th {
-  height: 50px;
-  vertical-align: middle;
-  color: var(--bs2-text-primary);
-}
-
-.student-schedule__table tbody th { vertical-align: middle; }
-
-.student-schedule__table .ui-slot {
-  min-height: 84px;
-  padding-block: var(--bs2-space-inset-s);
-}
-
-.student-schedule__table .ui-timetable__today,
-.student-schedule__table .ui-slot--now,
-.student-schedule__mobile .ui-lesson--now { color: var(--bs2-feedback-success-ink); }
-
-.student-schedule__table .ui-timetable__today small,
-.student-schedule__table .ui-slot--now :is(small, .ui-lesson__now),
-.student-schedule__mobile .ui-lesson--now :is(small, .ui-lesson__now) { color: inherit; }
-
-@media (min-width: 1001px) {
-  .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+  margin-top: var(--bs2-space-stack-s);
 }
 
 .student-schedule__skeleton {
@@ -59,15 +49,18 @@
 
 .student-schedule__skeleton span:last-child { width: 70%; }
 
+/* Below 1000 px: day tabs and the day list (Lesson block rows, 66 high, 82 with Now, 8 apart). */
 @media (max-width: 1000px) {
   .student-schedule__desktop { display: none; }
-  .student-schedule__mobile { display: grid; gap: var(--bs2-layout-grid-gutter); }
-  .student-schedule__mobile .ui-tabs { margin-bottom: 0; }
-  .student-schedule__mobile .ui-tabs ul { gap: var(--bs2-space-inline-s); flex-wrap: wrap; }
-  .student-schedule__mobile .ui-tabs a { min-height: var(--bs2-control-touch-target); }
-  .student-schedule__mobile .ui-lesson__link {
-    grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr);
-    min-height: var(--bs2-component-lesson-min-height);
-  }
+  .student-schedule__mobile { display: block; }
+  .student-schedule__mobile .ui-tabs { margin-bottom: var(--bs2-space-stack-s); }
+  .student-schedule__mobile .ui-tabs ul { gap: var(--bs2-space-inline-l); }
+  .student-schedule__mobile .ui-tabs a { min-height: var(--bs2-control-touch-target); padding: 0 var(--bs2-space-inset-xs); }
+  .student-schedule__mobile .ui-lesson__what { overflow-wrap: anywhere; }
   .student-schedule__weeks { justify-content: flex-start; }
+}
+
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has([data-student-schedule]) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has([data-student-schedule]) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
 }
