@@ -5,6 +5,11 @@ require_once __DIR__.'/../../lib/account_flow.php';
 require_once __DIR__.'/../../lib/db.php';
 require_once __DIR__.'/../../lib/documents.php';
 
+/* A-08 Rules: the Allowed files select. Only PDF is in the example values; a saved value outside this
+   list is offered as "Current setting" so saving the size alone never changes it. */
+const DOCUMENT_FILE_PRESETS = ['pdf' => ['label' => 'PDF', 'types' => ['application/pdf' => ['pdf']]]];
+const DOCUMENT_SIZE_CHOICES = [2097152 => '2 MB', 5242880 => '5 MB', 10485760 => '10 MB', 20971520 => '20 MB', 41943040 => '40 MB'];
+
 $viewer = require_role(ROLE_ADMIN);
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if (!in_array($method,['GET','HEAD','POST'],true)) {
@@ -66,33 +71,35 @@ try {
                 document_update($db,$district,$id,$revision,$input,$file);
             }
         } elseif ($action === 'rules') {
-            $files = [];
-            foreach (preg_split('/\R/',(string)($_POST['accepted_files'] ?? '')) as $line) {
-                if (trim($line) === '') {
-                    continue;
+            // A-08 Rules (159:17109): the Files card and the Change types panel each send their own part;
+            // the part not sent keeps its saved value.
+            $files = $rules['file_types'];
+            $preset = $_POST['file_types'] ?? 'keep';
+            if ($preset !== 'keep') {
+                if (!is_string($preset) || !isset(DOCUMENT_FILE_PRESETS[$preset])) {
+                    throw new InvalidArgumentException('Choose the allowed files.');
                 }
-                $parts = explode('=',trim($line),2);
-                if (count($parts) !== 2) {
-                    throw new InvalidArgumentException('Enter file types as mime=extensions.');
-                }
-                $files[trim($parts[0])] = preg_split('/\s*,\s*/',trim($parts[1]));
+                $files = DOCUMENT_FILE_PRESETS[$preset]['types'];
             }
-            $types = is_array($_POST['types'] ?? null) ? $_POST['types'] : [];
-            foreach (array_keys($types) as $key) {
-                if (is_array($types[$key]) && ($types[$key]['remove'] ?? null) === '1') {
-                    unset($types[$key]);
+            $types = $rules['types'];
+            if (($_POST['part'] ?? '') === 'types') {
+                $types = is_array($_POST['types'] ?? null) ? $_POST['types'] : [];
+                foreach (array_keys($types) as $key) {
+                    if (is_array($types[$key]) && ($types[$key]['remove'] ?? null) === '1') {
+                        unset($types[$key]);
+                    }
                 }
-            }
-            $newKey = is_string($_POST['new_type_key'] ?? null) ? trim($_POST['new_type_key']) : '';
-            $newLabel = is_string($_POST['new_type_label'] ?? null) ? trim($_POST['new_type_label']) : '';
-            if ($newKey !== '' || $newLabel !== '') {
-                if (!preg_match('/\A[a-z][a-z0-9_]{1,39}\z/', $newKey) || $newLabel === '' || array_key_exists($newKey,$rules['types'])) {
-                    throw new InvalidArgumentException('Enter a new type key and label. Use letters, numbers or underscores in the key.');
+                $newKey = is_string($_POST['new_type_key'] ?? null) ? trim($_POST['new_type_key']) : '';
+                $newLabel = is_string($_POST['new_type_label'] ?? null) ? trim($_POST['new_type_label']) : '';
+                if ($newKey !== '' || $newLabel !== '') {
+                    if (!preg_match('/\A[a-z][a-z0-9_]{1,39}\z/', $newKey) || $newLabel === '' || array_key_exists($newKey,$rules['types'])) {
+                        throw new InvalidArgumentException('Enter a new type key and label. Use letters, numbers or underscores in the key.');
+                    }
+                    $types[$newKey] = ['label'=>$newLabel,'teacher'=>($_POST['new_type_teacher'] ?? null) === '1'];
                 }
-                $types[$newKey] = ['label'=>$newLabel,'teacher'=>($_POST['new_type_teacher'] ?? null) === '1'];
             }
             document_rules_save($db,$actor,$org,['types'=>$types,'file_types'=>$files,
-                'max_bytes'=>$_POST['max_bytes'] ?? null]);
+                'max_bytes'=>$_POST['max_bytes'] ?? $rules['max_bytes']]);
 
         } elseif (in_array($action,['release','withdraw','replace','new-version'],true)) {
             $id = auth_positive_id($_POST['document'] ?? null);
@@ -145,7 +152,7 @@ shell_start([
     'account_links'=>admin_account_links($rules !== null ? $school : null),
     'nav'=>admin_portal_navigation('documents',$rules !== null ? $school : null),
     'header'=>[
-        'description'=>'District documents for all schools, or for chosen schools',
+        'description'=>$mode === 'rules' ? 'Rules for all schools' : 'District documents for all schools, or for chosen schools',
         'actions'=>$rules !== null && $mode === 'documents'
             ? [['label'=>'Add document','href'=>bs2_url('portal/v2/admin/documents.php').'?school='.(int)$school.'&add=1']] : [],
     ],
@@ -182,13 +189,22 @@ if ($mode === 'documents'):
         && ($target === null || (isset($districtSchools[$target]) && ((bool)$row['all_schools']
             || in_array($target,array_map('intval',$row['targets']['school'] ?? []),true)))));
 ?>
-<form method="get" class="document-filters">
+<form method="get" class="document-filters" role="search">
     <input type="hidden" name="school" value="<?= (int)$school ?>">
-    <?php ui_field(['id'=>'q','label'=>'Search documents','placeholder'=>'Title','type'=>'search','value'=>$search,'maxlength'=>120]); ?>
-    <?php ui_select(['id'=>'target','label'=>'School','options'=>[''=>'All schools']+$districtSchools,'selected'=>$target]); ?>
-    <?php ui_select(['id'=>'state','label'=>'Status','options'=>[''=>'All','draft'=>'Draft','released'=>'Released','withdrawn'=>'Withdrawn'],'selected'=>$state]); ?>
+    <div class="document-search">
+        <?php ui_field(['id'=>'q','label'=>'Search documents','placeholder'=>'Title','type'=>'search','value'=>$search,'maxlength'=>120]); ?>
+        <button type="submit" aria-label="Search documents"><?= bs2_icon_svg('search') ?></button>
+    </div>
+    <details class="document-more" open<?= $target !== null || $state !== '' ? ' data-active' : '' ?>>
+        <summary><?= bs2_icon_svg('filter') ?> Filters</summary>
+        <div>
+            <?php ui_select(['id'=>'target','label'=>'School','options'=>[''=>'All schools']+$districtSchools,'selected'=>$target]); ?>
+            <?php ui_select(['id'=>'state','label'=>'Status','options'=>[''=>'All','draft'=>'Draft','released'=>'Released','withdrawn'=>'Withdrawn'],'selected'=>$state]); ?>
+        </div>
+    </details>
     <?php ui_button(['label'=>'Apply filters','type'=>'submit','variant'=>'secondary']); ?>
 </form>
+<script src="<?= bs2_e(bs2_asset('js/bs2-admin-documents.js')) ?>" defer></script>
 <?php
 ?>
 <p class="document-count" role="status"><?= count($visible) ?> <?= count($visible) === 1 ? 'document' : 'documents' ?></p>
@@ -203,14 +219,15 @@ if ($mode === 'documents'):
     <tbody role="rowgroup">
     <?php foreach ($visible as $row): ?>
       <tr role="row">
-        <th scope="row" role="rowheader"><?= bs2_e($row['title']) ?>
+        <th scope="row" role="rowheader"><strong><?= bs2_e($row['title']) ?></strong>
           <small><?= bs2_e($rules['types'][$row['doc_type']]['label'] ?? $row['doc_type']) ?></small>
+          <span class="document-mobile"><?= bs2_e($row['for_label'].' · '.(DOCUMENT_VISIBILITY[$row['visibility']] ?? 'Confirmed on release')) ?></span>
         </th>
         <td role="cell" data-label="For"><?= bs2_e($row['for_label']) ?></td>
         <td role="cell" data-label="Who can see it"><?= bs2_e(DOCUMENT_VISIBILITY[$row['visibility']] ?? 'Confirmed on release') ?></td>
         <td role="cell" data-label="Changed"><?= bs2_e(document_day_label($row['changed_at'])) ?></td>
-        <td role="cell" data-label="Status"><?php ui_status(['label'=>ucfirst($row['state']),'kind'=>$row['state']==='released' ? 'success' : 'neutral']); ?></td>
-        <td role="cell" data-label="Actions"><a href="<?= bs2_e($base.'&edit='.(int)$row['document_id']) ?>" aria-label="Open <?= bs2_e($row['title']) ?>">Open</a></td>
+        <td role="cell" data-label="Status"><?php ui_status(['label'=>ucfirst($row['state']),'kind'=>$row['state']==='released' ? 'success' : 'neutral'] + ($row['state']==='released' ? [] : ['icon'=>'info'])); ?></td>
+        <td role="cell" data-label="Actions"><a href="<?= bs2_e($base.'&edit='.(int)$row['document_id']) ?>" aria-label="Open <?= bs2_e($row['title']) ?>"><span>Open</span><?= bs2_icon_svg('chevron-right',null,18) ?></a></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
@@ -311,33 +328,100 @@ if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Document not saved','
 <script src="<?= bs2_e(bs2_asset('js/bs2-portal.js')) ?>" defer></script>
 <?php endif; ?>
 <?php else: ?>
-<section class="academic-panel" aria-labelledby="district-document-rules">
-    <h2 id="district-document-rules">Document rules</h2>
-    <?php if ($rules['example']): ?><p>Example settings are in use.</p><?php endif; ?>
-    <form method="post">
-        <input type="hidden" name="csrf" value="<?= $token ?>">
-        <input type="hidden" name="action" value="rules">
-        <?php foreach ($rules['types'] as $key=>$type): ?>
-            <fieldset>
-                <legend><?= bs2_e($key) ?></legend>
-                <label>Name <input name="types[<?= bs2_e($key) ?>][label]" required maxlength="60" value="<?= bs2_e($type['label']) ?>"></label>
-                <label><input type="checkbox" name="types[<?= bs2_e($key) ?>][teacher]" value="1"<?= $type['teacher'] ? ' checked' : '' ?>> Teachers may prepare</label>
-            </fieldset>
-        <?php endforeach; ?>
-        <fieldset>
-            <legend>Add a document type</legend>
-            <label>New type key <input name="new_type_key" maxlength="40"></label>
-            <label>New type name <input name="new_type_label" maxlength="60"></label>
-            <label><input type="checkbox" name="new_type_teacher" value="1"> Teachers may prepare this type</label>
-        </fieldset>
-        <label>File types (one MIME type and its extensions per line)
-            <textarea name="accepted_files" required><?php foreach ($rules['file_types'] as $mime=>$types) {
-                echo bs2_e($mime.'='.implode(',',$types))."\n";
-            } ?></textarea>
-        </label>
-        <label>Maximum file size in bytes <input type="number" name="max_bytes" min="1024" max="41943040" required value="<?= (int)$rules['max_bytes'] ?>"></label>
-        <?php ui_button(['label'=>'Save rules','type'=>'submit']); ?>
-    </form>
-</section>
+<?php
+// A-08 Rules (159:17109, phone 159:17903). Types are read in a table and changed in a side panel;
+// the Files card saves the allowed files and the largest size.
+$presetKey = 'keep';
+foreach (DOCUMENT_FILE_PRESETS as $k=>$preset) {
+    if ($preset['types'] == $rules['file_types']) { $presetKey = $k; }
+}
+$fileOptions = array_map(static fn(array $p): string => $p['label'],DOCUMENT_FILE_PRESETS);
+if ($presetKey === 'keep') {
+    $fileOptions = ['keep'=>'Current setting ('.preg_replace('/, up to .*/','',document_rules_hint($rules)).')'] + $fileOptions;
+}
+$sizeOptions = DOCUMENT_SIZE_CHOICES;
+if (!isset($sizeOptions[(int)$rules['max_bytes']])) {
+    $sizeOptions = [(int)$rules['max_bytes']=>document_size_label((int)$rules['max_bytes'])] + $sizeOptions;
+    ksort($sizeOptions);
+}
+$typesOpen = ($_GET['panel'] ?? null) === 'types';
+$ruleBase = $base.'&tab=rules';
+?>
+<div class="document-rules">
+<div class="document-rules__main">
+<?php ui_card_start(['id'=>'document-types','title'=>'Types of documents','sub'=>$rules['example'] ? 'Example values. The district confirms them' : '']); ?>
+<div class="document-types">
+  <table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Who may prepare it</th></tr></thead>
+    <tbody>
+    <?php foreach ($rules['types'] as $type): ?>
+      <tr><th scope="row"><?= bs2_e($type['label']) ?></th><td><?= $type['teacher'] ? 'Teacher or principal' : 'Principal' ?></td></tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+</div>
+<?php ui_link_button(['label'=>'Change types','href'=>$ruleBase.'&panel=types','variant'=>'secondary']); ?>
+<?php ui_card_end(); ?>
+<?php ui_card_start(['id'=>'document-files','title'=>'Files','sub'=>$rules['example'] ? 'Example values' : '']); ?>
+<form method="post" class="document-files">
+    <input type="hidden" name="csrf" value="<?= $token ?>">
+    <input type="hidden" name="action" value="rules">
+    <input type="hidden" name="part" value="files">
+    <div class="document-files__fields">
+        <?php ui_select(['id'=>'file_types','label'=>'Allowed files','options'=>$fileOptions,'selected'=>$presetKey]); ?>
+        <?php ui_select(['id'=>'max_bytes','label'=>'Largest file','options'=>$sizeOptions,'selected'=>(int)$rules['max_bytes']]); ?>
+    </div>
+    <?php ui_button(['label'=>'Save rules','type'=>'submit']); ?>
+</form>
+<?php ui_card_end(); ?>
+</div>
+<div class="document-rules__side">
+<?php ui_card_start(['id'=>'document-always','title'=>'Always on']); ?>
+<ul class="document-always">
+<?php foreach (['Only the principal releases school documents','Each document says who can see it',
+    'Nobody sees a document before its release','Each release and withdrawal is recorded'] as $rule): ?>
+  <li><strong><?= bs2_e($rule) ?></strong><span>Cannot be turned off</span></li>
+<?php endforeach; ?>
+</ul>
+<?php ui_card_end(); ?>
+<?php ui_card_start(['id'=>'document-keeping','title'=>'Keeping documents']); ?>
+<?php ui_status(['label'=>'Not set yet','kind'=>'warning']); ?>
+<?php ui_facts(['Kept for'=>'Not set yet'],'document-keeping'); ?>
+<p class="document-keeping__note">The period needs an approved policy. Until then, nothing is deleted automatically.</p>
+<?php ui_card_end(); ?>
+</div>
+</div>
+<?php if ($typesOpen):
+ui_dialog_start(['id'=>'document-types-panel','title'=>'Change types','return'=>$ruleBase,'panel'=>true]);
+echo '<div class="ui-sidepanel__body">';
+if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Types not saved','text'=>$error]); }
+?>
+<form method="post" id="document-types-form" class="ui-stack">
+    <input type="hidden" name="csrf" value="<?= $token ?>">
+    <input type="hidden" name="action" value="rules">
+    <input type="hidden" name="part" value="types">
+    <p class="ui-sidepanel__note">The types count for new documents only. Released documents stay as they are.</p>
+    <?php $n = 0; foreach ($rules['types'] as $key=>$type): $n++; ?>
+    <fieldset class="document-type-edit">
+        <legend><?= bs2_e($type['label']) ?></legend>
+        <?php ui_field(['id'=>'type-'.$n,'name'=>'types['.$key.'][label]','label'=>'Name','required'=>true,'maxlength'=>60,'value'=>$type['label']]); ?>
+        <?php ui_checkbox(['id'=>'type-'.$n.'-teacher','name'=>'types['.$key.'][teacher]','label'=>'Teachers may prepare it','checked'=>$type['teacher']]); ?>
+    </fieldset>
+    <?php endforeach; ?>
+    <fieldset class="document-type-edit">
+        <legend>Add a type</legend>
+        <?php ui_field(['id'=>'new_type_label','label'=>'Name','maxlength'=>60]); ?>
+        <?php ui_field(['id'=>'new_type_key','label'=>'Short key','maxlength'=>40,'hint'=>'Lower-case letters, numbers or underscores']); ?>
+        <?php ui_checkbox(['id'=>'new_type_teacher','label'=>'Teachers may prepare it']); ?>
+    </fieldset>
+</form>
+</div>
+<div class="ui-sidepanel__actions">
+    <?php ui_link_button(['label'=>'Cancel','href'=>$ruleBase,'variant'=>'secondary']); ?>
+    <button class="ui-btn ui-btn--primary" type="submit" form="document-types-form"><span class="ui-btn__label">Save types</span></button>
+</div>
+<?php ui_dialog_end(); ?>
+<script src="<?= bs2_e(bs2_asset('js/bs2-portal.js')) ?>" defer></script>
+<?php endif; ?>
 <?php endif; endif;
 shell_end();
