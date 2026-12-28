@@ -284,7 +284,25 @@ function academic_display_date(string $value): string
     return (new DateTimeImmutable($value))->format('M j, Y');
 }
 
-function academic_calendar_view(PDO $db, int $school, array $years, ?array $year, bool $district, string $url, ?string $panel): void
+/** 31 August 2026, as the A-05 frames. */
+function academic_long_date(string $value): string
+{
+    return (new DateTimeImmutable($value))->format('j F Y');
+}
+
+/** 26 to 27 November 2026; 29 March to 2 April 2027; 21 December 2026 to 1 January 2027. */
+function academic_date_range(string $begins, string $ends): string
+{
+    $a = new DateTimeImmutable($begins);
+    $b = new DateTimeImmutable($ends);
+    if ($a->format('Y-m-d') === $b->format('Y-m-d')) {
+        return $a->format('j F Y');
+    }
+    $first = $a->format('Y') !== $b->format('Y') ? $a->format('j F Y') : ($a->format('m') !== $b->format('m') ? $a->format('j F') : $a->format('j'));
+    return $first . ' to ' . $b->format('j F Y');
+}
+
+function academic_calendar_view(PDO $db, int $school, array $years, ?array $year, bool $district, string $url, ?string $panel, string $schoolName = ''): void
 {
     $details = $year ? $url . '&year=' . (int)$year['year_id'] : $url;
     $actions = [];
@@ -302,27 +320,86 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
         }
         echo '</section>';
     } else {
+        // A-05 school year record (140:3691, 140:4249; exceptions 160:52863, 160:53172): the year name
+        // is the page heading, its facts sit in the summary, the calendar in cards below.
         $id = (int)$year['year_id'];
-        echo '<section class="academic-panel"><h2>' . bs2_e($year['year_name']) . '</h2><h3>Terms</h3>';
-        $terms = school_query($db,'SELECT term_name,begins,ends FROM academic_term WHERE year_id=? ORDER BY begins',[$id])->fetchAll(PDO::FETCH_NUM);
-        academic_table(['Term','First day','Last day'],array_map(static fn(array $t): array => [$t[0],academic_display_date($t[1]),academic_display_date($t[2])],$terms));
-        echo '<h3>Days without lessons and school exceptions</h3>';
-        $days = school_query($db,"SELECT event_name,begins,ends,kind,IF(school_id IS NULL,'District','Selected school')
-            FROM academic_calendar_day WHERE year_id=? AND (school_id IS NULL OR school_id=?) ORDER BY begins,day_id",[$id,$school])->fetchAll(PDO::FETCH_NUM);
-        academic_table(['Entry','First day','Last day','Status','Applies to'],array_map(static fn(array $d): array =>
-            [$d[0],academic_display_date($d[1]),academic_display_date($d[2]),ucfirst($d[3]),$d[4]],$days));
-        echo '<h3>Where this is used</h3><p>School calendars set dates for terms, classes and scheduled lessons.</p></section>';
-        if ($year['status'] !== 'closed') {
-            $actions['calendar-exception-add'] = 'Add school exception';
+        $open = $year['status'] !== 'closed';
+        if ($open) {
+            $actions['calendar-exception-add'] = 'Add an exception';
             if ($district) {
-                $actions += ['term-add'=>'Add term','closed-day-add'=>'Add days without lessons'];
+                $actions += ['term-add'=>'Add term','closed-day-add'=>'Add days'];
                 if ($year['status'] === 'planned') {
-                    $actions += ['year-current'=>'Make current','year-delete'=>'Delete planned year'];
+                    $actions += ['year-current'=>'Make current','year-delete'=>'Delete year'];
                 }
             }
         }
+        $terms = school_query($db,'SELECT term_name,begins,ends FROM academic_term WHERE year_id=? ORDER BY begins',[$id])->fetchAll(PDO::FETCH_NUM);
+        $days = school_query($db,'SELECT event_name,begins,ends FROM academic_calendar_day WHERE year_id=? AND school_id IS NULL ORDER BY begins,day_id',[$id])->fetchAll(PDO::FETCH_NUM);
+        $exceptions = school_query($db,'SELECT event_name,begins,ends,kind FROM academic_calendar_day WHERE year_id=? AND school_id=? ORDER BY begins,day_id',[$id,$school])->fetchAll(PDO::FETCH_NUM);
+        $button = static function (string $action) use ($actions,$details): void {
+            if (isset($actions[$action])) {
+                ui_link_button(['href'=>$details.'&panel='.$action,'label'=>$actions[$action],'variant'=>'secondary']);
+            }
+        };
+        $items = static function (array $rows, callable $line): void {
+            echo '<ul class="admin-items">';
+            foreach ($rows as $row) {
+                [$title,$text] = $line($row);
+                echo '<li><strong>' . bs2_e($title) . '</strong><span>' . bs2_e($text) . '</span></li>';
+            }
+            echo '</ul>';
+        };
+        echo '<div class="admin-record-page">';
+        echo '<a class="bs2-back" href="' . bs2_e(admin_back_href('setup',$url,'year')) . '">' . bs2_icon_svg('chevron-left') . '<span>Back</span></a>';
+        echo '<section class="ui-card ui-record admin-record"><div class="ui-record__top"><div class="ui-identity"><span class="ui-identity__text">'
+            . '<h1 class="ui-record__title">' . bs2_e($year['year_name']) . '</h1><span class="ui-record__sub">School year</span></span></div>'
+            . '<div class="admin-record__side">';
+        ui_status(match ($year['status']) {
+            'current' => ['kind'=>'success','label'=>'Current'],
+            'planned' => ['kind'=>'info','label'=>'Planned'],
+            default => ['kind'=>'neutral','label'=>'Closed'],
+        });
+        if (isset($actions['year-current']) || isset($actions['year-delete'])) {
+            echo '<div class="admin-record__actions">';
+            $button('year-current');
+            $button('year-delete');
+            echo '</div>';
+        }
+        echo '</div></div>';
+        ui_facts(['First day'=>academic_long_date($year['begins']),'Last day'=>academic_long_date($year['ends']),
+            'Terms'=>(string)count($terms),'Days without lessons'=>count($days) === 1 ? '1 entry' : count($days).' entries'],
+            'ui-facts--row admin-record__facts');
+        echo '</section><div class="ui-grid admin-columns"><div class="ui-stack">';
+        echo '<section class="ui-card admin-card"><h2 class="ui-card__title">Days without lessons</h2>';
+        if ($days) {
+            $items($days,static fn(array $d): array => [$d[0],academic_date_range($d[1],$d[2])]);
+        } else {
+            echo '<p class="admin-card__note">No days without lessons yet.</p>';
+        }
+        $button('closed-day-add');
+        echo '</section></div><div class="ui-stack">';
+        echo '<section class="ui-card admin-card"><h2 class="ui-card__title">Terms</h2>';
+        if ($terms) {
+            $items($terms,static fn(array $t): array => [$t[0],academic_date_range($t[1],$t[2])]);
+        } else {
+            echo '<p class="admin-card__note">No terms yet.</p>';
+        }
+        $button('term-add');
+        echo '</section>';
+        echo '<section class="ui-card admin-card"><h2 class="ui-card__title">Exceptions for a school</h2><p class="ui-card__sub">All other schools use these dates</p>';
+        if ($exceptions) {
+            $items($exceptions,static fn(array $e): array => [$schoolName !== '' ? $schoolName : $e[0],
+                ($e[3] === 'open' ? 'School day ' : 'Closed ') . academic_date_range($e[1],$e[2]) . ($schoolName !== '' ? ' · ' . $e[0] : '')]);
+        } else {
+            echo '<p class="admin-card__note">No exceptions' . ($schoolName !== '' ? ' for ' . bs2_e($schoolName) : '') . '.</p>';
+        }
+        $button('calendar-exception-add');
+        echo '</section>';
+        echo '<section class="ui-card admin-card"><h2 class="ui-card__title">Where this is used</h2><p class="admin-card__note">'
+            . 'Attendance, grades, reports and timetables use these dates. Marks that are already saved do not change when you edit them.</p></section>';
+        echo '</div></div></div>';
     }
-    if ($actions) {
+    if ($actions && !$year) {
         echo '<div class="academic-toolbar">';
         foreach ($actions as $action=>$label) {
             ui_link_button(['href'=>$details.'&panel='.$action,'label'=>$label,'variant'=>'secondary']);
@@ -361,7 +438,7 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
         ui_dialog_end();
     } else {
         // Create forms are 440 side panels (Notes 140:4613 and 160:53399).
-        ui_dialog_start(['id'=>'academic-panel','title'=>$panel === 'calendar-exception-add' ? 'Add an exception' : $actions[$panel],'return'=>$details,'panel'=>true]);
+        ui_dialog_start(['id'=>'academic-panel','title'=>$panel === 'closed-day-add' ? 'Add days without lessons' : $actions[$panel],'return'=>$details,'panel'=>true]);
         echo '<form method="post" action="' . $postUrl . '" class="ui-sidepanel__form"><div class="ui-sidepanel__body">';
         $hidden();
         academic_field($panel,'name','Name',$panel === 'year-add' ? ['hint'=>'For example 2027–28.'] : []);

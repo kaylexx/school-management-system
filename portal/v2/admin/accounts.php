@@ -372,7 +372,7 @@ shell_start([
     'title'=>$account !== null ? ($rows ? (trim($rows[0]['firstName'].' '.$rows[0]['surName']) ?: (string)$rows[0]['email']) : 'Account details')
         : ($view==='users' ? 'Users' : 'Dashboard'),
     'portal'=>'admin',
-    'css'=>$view === 'dashboard' ? ['css/bs2-portal.css','css/bs2-admin-dashboard.css'] : ['css/bs2-portal.css','css/bs2-admin-users.css'],
+    'css'=>$view === 'dashboard' ? ['css/bs2-portal.css','css/bs2-admin-dashboard.css'] : ['css/bs2-portal.css','css/bs2-admin-users.css','css/bs2-admin-record.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
@@ -490,9 +490,9 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
             $facts['Last signed in'] = 'Not recorded';
         }
         ?>
-      <article class="users-profile">
+      <article class="admin-record-page">
         <a class="bs2-back" href="<?= bs2_e(admin_back_href('accounts',$backUrl,'account')) ?>"><?= bs2_icon_svg('chevron-left') ?><span>Back</span></a>
-        <section class="ui-card ui-record users-record">
+        <section class="ui-card ui-record admin-record">
             <div class="ui-record__top">
                 <div class="ui-identity">
                     <?php $renderUserAvatar($row); ?>
@@ -501,21 +501,21 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
                         <span class="ui-record__sub"><?= bs2_e($roleLabels[$role].' · '.$schools[$school]) ?></span>
                     </span>
                 </div>
-                <div class="users-record__side">
+                <div class="admin-record__side">
                     <?php $renderUserStatus($row);
                     if ($canEditContact) {
                         ui_link_button(['href'=>$recordUrl.'&edit=1','label'=>'Edit details','variant'=>'secondary']);
                     } ?>
                 </div>
             </div>
-            <?php ui_facts($facts,'ui-facts--row users-record__facts'); ?>
+            <?php ui_facts($facts,'ui-facts--row admin-record__facts'); ?>
         </section>
-        <div class="ui-grid users-columns">
+        <div class="ui-grid admin-columns">
         <div class="ui-stack">
         <?php if ($invitation): ?>
-            <section class="ui-card users-card">
+            <section class="ui-card admin-card">
                 <h2 class="ui-card__title">Invitation</h2>
-                <?php ui_facts(['Sent to'=>$row['email'],'Ends'=>(new DateTimeImmutable($row['expires_at']))->format('j F Y')],'users-card__facts'); ?>
+                <?php ui_facts(['Sent to'=>$row['email'],'Ends'=>(new DateTimeImmutable($row['expires_at']))->format('j F Y')],'admin-card__facts'); ?>
                 <?php if (notify_is_simulated()):
                     ui_alert(['kind'=>'info','title'=>'Test environment','text'=>'The email is simulated. No email was sent.']); ?>
                     <?php foreach (['resend'=>'Send again','cancel'=>'Cancel invitation'] as $op=>$label): ?>
@@ -529,9 +529,9 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
                 <?php endif; ?>
             </section>
         <?php else: ?>
-            <section class="ui-card users-card" aria-labelledby="account-access-help">
+            <section class="ui-card admin-card" aria-labelledby="account-access-help">
                 <h2 class="ui-card__title" id="account-access-help">Sign-in</h2>
-                <?php ui_facts(['Email address'=>$row['email_verified'] ? 'Confirmed' : 'Not confirmed','Last signed in'=>'Not recorded'],'users-card__facts'); ?>
+                <?php ui_facts(['Email address'=>$row['email_verified'] ? 'Confirmed' : 'Not confirmed','Last signed in'=>'Not recorded'],'admin-card__facts'); ?>
                 <?php if ($staff): ?>
                     <p>Staff reset their password through account recovery.</p>
                     <?php ui_link_button(['href'=>bs2_url('portal/staff_recover.php'),'label'=>'Help with sign-in','variant'=>'secondary']); ?>
@@ -578,7 +578,7 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
                 WHERE m.teacher_id=? AND s.current_school_id=? AND g.administrator_id=?
                 ORDER BY m.starts_on DESC',[$target,$school,$actor])->fetchAll(PDO::FETCH_ASSOC);
             ?>
-            <section class="ui-card users-card" aria-labelledby="staff-memberships">
+            <section class="ui-card admin-card" aria-labelledby="staff-memberships">
                 <h2 class="ui-card__title" id="staff-memberships">School membership</h2>
                 <?php if (!$membership): ?><p>No verified membership at this school.</p><?php endif; ?>
                 <?php if ($membership): ?><ul class="users-periods"><?php foreach ($membership as $period): ?>
@@ -603,7 +603,7 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
             </section>
         <?php } ?>
         <?php if ($role === ROLE_STUDENT): ?>
-          <section class="ui-card users-card">
+          <section class="ui-card admin-card">
           <details>
             <summary>Match a school-issued Student ID</summary>
             <p>Use the authorized enrollment and intake records. Matching sends the request for Principal review.</p>
@@ -620,7 +620,7 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
         <?php endif; ?>
         </div><div class="ui-stack">
         <?php if ($canManageStatus): ?>
-        <section class="ui-card users-card">
+        <section class="ui-card admin-card">
             <h2 class="ui-card__title">Account</h2>
             <p><?= $disabled ? 'Restore access to allow signing in again.' : 'Turning off stops signing in. Records stay.' ?></p>
             <?php ui_link_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','href'=>$recordUrl . '&status=1',

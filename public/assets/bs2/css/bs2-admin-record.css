@@ -1,0 +1,57 @@
+/*
+ * Administrator records: the A-02 user record (123:10088, 123:10507, 159:22475, 159:22836) and the
+ * A-05 school year record (140:3691, 140:4249, 160:52863, 160:53172).
+ * Summary (24 inset, radius 18, 16 gap): optional 44 avatar, the name as the page heading, status and
+ * actions on the right, then up to four facts in equal columns 24 apart. Below it the main column and
+ * the 392 side column, 16 apart; each card has a 16 inset and 8 between its parts.
+ */
+.admin-record-page { display: grid; gap: var(--bs2-layout-grid-gutter); min-width: 0; }
+.admin-record-page > :not(dialog), .admin-record-page > .ui-card + .ui-grid { margin: 0; }
+.admin-record-page > .bs2-back { justify-self: start; }
+.admin-record { padding: var(--bs2-space-inset-2xl); border-radius: var(--bs2-component-panel-radius); gap: var(--bs2-space-stack-m); }
+.admin-record .ui-record__top { align-items: center; flex-wrap: nowrap; }
+.admin-record .ui-identity { flex: 1; gap: var(--bs2-space-inline-s); }
+.admin-record .ui-identity__text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.admin-record .ui-record__title { margin: 0; }
+.admin-record .bs2-avatar { width: var(--bs2-component-avatar-size-l); height: var(--bs2-component-avatar-size-l); font-size: 14px; line-height: 20px; }
+.admin-record__side { display: flex; align-items: center; gap: var(--bs2-space-inline-m); flex: none; }
+.admin-record__actions { display: flex; flex-wrap: wrap; gap: var(--bs2-space-inline-s); }
+.admin-record .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
+.admin-record__facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--bs2-space-inline-l); }
+.admin-record__facts div { align-content: start; }
+.admin-record__facts dt { font: var(--bs2-type-body-small); }
+.admin-record__facts dd { overflow-wrap: anywhere; }
+.admin-columns { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: var(--bs2-layout-grid-gutter); align-items: start; }
+.admin-columns > .ui-stack { display: grid; gap: var(--bs2-layout-grid-gutter); min-width: 0; }
+.admin-card { display: grid; gap: var(--bs2-space-stack-xs); justify-items: start; padding: var(--bs2-space-inset-l); border-radius: var(--bs2-radius-card-large); min-width: 0; margin: 0; }
+.admin-card > :not(dialog) { margin: 0; max-width: 100%; }
+.admin-card > :is(.ui-card__title, .ui-card__sub, .ui-facts, .ui-alert, details, .admin-items) { justify-self: stretch; }
+.admin-card .ui-card__title { font: var(--bs2-type-heading-section); }
+.admin-card > p { font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
+.admin-card > p.admin-card__note { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.admin-card .ui-card__sub { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); margin-top: calc(-1 * var(--bs2-space-stack-xs) + 0px); }
+.admin-card__facts { gap: var(--bs2-space-stack-xs); }
+.admin-card__facts dt { font: var(--bs2-type-body-small); }
+.admin-card__facts dd { font: var(--bs2-type-body-default); overflow-wrap: anywhere; }
+.admin-card summary { font: var(--bs2-type-body-strong); cursor: pointer; padding: 12px 0; }
+.admin-card details form { display: grid; gap: 12px; justify-items: start; }
+.admin-card details form > :is(div,label) { width: 100%; }
+/* Record items (116:1788): 12 inset, divider below, 8 apart; title Body/Strong, line Body/Small. */
+.admin-items { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; padding: 0; list-style: none; }
+.admin-items li { display: grid; padding: var(--bs2-space-inset-m); border-bottom: 1px solid var(--bs2-border-divider); line-height: 20px; }
+.admin-items strong { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); }
+.admin-items span { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+
+@media (max-width: 1120px) {
+    .admin-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767.98px) {
+    /* Phone frames: name, then the status, then the actions; the facts become rows. */
+    .admin-record { padding: var(--bs2-space-inset-l); }
+    .admin-record .ui-record__top { flex-direction: column; align-items: flex-start; gap: var(--bs2-space-stack-m); }
+    .admin-record__side { flex-direction: column; align-items: flex-start; }
+    .admin-record__facts { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); }
+    .admin-record__facts div { display: flex; justify-content: space-between; gap: var(--bs2-space-inline-m); }
+    .admin-record__facts dd { text-align: right; }
+    .admin-card__facts div { flex-wrap: wrap; }
+}

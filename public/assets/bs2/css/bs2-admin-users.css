@@ -75,7 +75,7 @@
 .users-identity > span:last-child { min-width: 0; }
 .users-identity strong, .users-identity small { display: block; }
 .users-identity small, .users-mobile { font-size: 12px; line-height: 16px; color: var(--bs2-text-secondary); }
-.users-screen .bs2-avatar, .users-profile .bs2-avatar {
+.users-screen .bs2-avatar {
     flex: none;
     display: grid;
     place-items: center;
@@ -179,57 +179,11 @@
 .users-invite form > :is(div,label) { width: 100%; }
 .users-invite .ui-field { min-width: 0; width: 100%; }
 
-/*
- * A-02 user record: staff 123:10088 / 123:10507, parent or student 159:22475 / 159:22836.
- * Person summary (24 inset, radius 18, 16 gap): 44 avatar, name as the page heading, status and
- * Edit details on the right, then up to four facts in equal columns 24 apart. Below it the main
- * column and the 392 side column, 16 apart; each card has a 16 inset and 8 between its parts.
- */
-.users-profile { display: grid; gap: var(--bs2-layout-grid-gutter); min-width: 0; }
-.users-profile > :not(dialog), .users-profile > .ui-card + .ui-grid { margin: 0; }
-.users-profile > .bs2-back { justify-self: start; }
-.users-record { padding: var(--bs2-space-inset-2xl); border-radius: var(--bs2-component-panel-radius); gap: var(--bs2-space-stack-m); }
-.users-record .ui-record__top { align-items: center; flex-wrap: nowrap; }
-.users-record .ui-identity { flex: 1; gap: var(--bs2-space-inline-s); }
-.users-record .ui-identity__text { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.users-record .ui-record__title { margin: 0; }
-.users-record .bs2-avatar { width: var(--bs2-component-avatar-size-l); height: var(--bs2-component-avatar-size-l); font-size: 14px; line-height: 20px; }
-.users-record__side { display: flex; align-items: center; gap: var(--bs2-space-inline-m); flex: none; }
-.users-record .ui-status { min-height: var(--bs2-component-chip-height); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); gap: var(--bs2-space-inline-icon); }
-.users-record__facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--bs2-space-inline-l); }
-.users-record__facts div { align-content: start; }
-.users-record__facts dt { font: var(--bs2-type-body-small); }
-.users-record__facts dd { overflow-wrap: anywhere; }
-.users-profile .users-columns { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: var(--bs2-layout-grid-gutter); align-items: start; }
-.users-profile .users-columns > .ui-stack { display: grid; gap: var(--bs2-layout-grid-gutter); min-width: 0; }
-.users-card { display: grid; gap: var(--bs2-space-stack-xs); justify-items: start; padding: var(--bs2-space-inset-l); border-radius: var(--bs2-radius-card-large); min-width: 0; margin: 0; }
-.users-card > :not(dialog) { margin: 0; max-width: 100%; }
-.users-card > :is(.ui-card__title, .ui-facts, .ui-alert, details) { justify-self: stretch; }
-.users-card .ui-card__title { font: var(--bs2-type-heading-section); }
-.users-card > p { font: var(--bs2-type-body-default); color: var(--bs2-text-primary); }
-.users-card__facts { gap: var(--bs2-space-stack-xs); }
-.users-card__facts dt { font: var(--bs2-type-body-small); }
-.users-card__facts dd { font: var(--bs2-type-body-default); overflow-wrap: anywhere; }
-.users-card summary { font: var(--bs2-type-body-strong); cursor: pointer; padding: 12px 0; }
-.users-card details form, .users-confirm { display: grid; gap: 12px; justify-items: start; }
-.users-card details form > :is(div,label), .users-confirm > :is(div,label) { width: 100%; }
+/* A-02 user record: the parts only it has (shared layout in bs2-admin-record.css). */
+.users-confirm { display: grid; gap: 12px; justify-items: start; }
+.users-confirm > :is(div,label) { width: 100%; }
 .users-periods { margin: 0; padding-left: 20px; }
 .users-panel__note { color: var(--bs2-text-secondary); font: var(--bs2-type-body-small); margin: 0; }
 .users-confirm .ui-dialog__actions { justify-self: stretch; margin-top: var(--bs2-space-stack-xs); }
 #account-status .ui-dialog__text { margin: 0; }
 #family-help .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
-
-@media (max-width: 1120px) {
-    .users-profile .users-columns { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 767.98px) {
-    /* 123:10507: identity, then the status, then Edit details; the facts become rows. */
-    .users-profile > .bs2-back { margin: 0; }
-    .users-record { padding: var(--bs2-space-inset-l); }
-    .users-record .ui-record__top { flex-direction: column; align-items: flex-start; gap: var(--bs2-space-stack-m); }
-    .users-record__side { flex-direction: column; align-items: flex-start; }
-    .users-record__facts { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); }
-    .users-record__facts div { display: flex; justify-content: space-between; gap: var(--bs2-space-inline-m); }
-    .users-record__facts dd { text-align: right; }
-    .users-card__facts div { flex-wrap: wrap; }
-}

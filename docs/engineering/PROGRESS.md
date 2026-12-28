@@ -1455,3 +1455,14 @@ Step 4, first part. Built from 123:10088 / 123:10507 (staff) and 159:22475 / 159
 - Kept, not in the frames (documented deviations, all existing behaviour): there is no employee ID, so staff show Email first; Phone shows only for principals, as before; "Last signed in" reads "Not recorded" because it is not stored; the Turn off dialog keeps its Reason list, which the save needs; staff Help with sign-in goes to staff recovery, and the local-only assisted recovery disclosure stays; teachers keep the School membership card (End membership); students keep "Match a school-issued Student ID". Help with sign-in for families still says to contact the school office (V2-11 not built).
 - Not seen in the browser: the invited state (needs an invitation, which would write data) and saving Edit details (form fields and handler unchanged).
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] Administrator school year record (A-05)
+
+Step 4, second part. Built from 140:3691 / 140:4249 and the update 160:52863 / 160:53172 (spec A-05 and its update). Measured with the QA administrator (fictional data) at 1440 and 390.
+- The page header and the school picker are hidden on the record. The year name in the summary is the page heading (h1); breadcrumb on wider screens, "Back" on phones (D-055).
+- Summary: name, "School year", status (Current, Planned or Closed), then First day, Last day, Terms and Days without lessons. Dates read "31 August 2026"; ranges "26 to 27 November 2026".
+- Cards: Days without lessons (district days) with Add days; Terms with Add term; Exceptions for a school ("All other schools use these dates": the selected school's exceptions) with Add an exception; Where this is used. Each list is the record item of the library.
+- Shared layout: the record styles moved from bs2-admin-users.css to the new bs2-admin-record.css, which the user record and the year record both load. The user record looks the same (checked at 1440).
+- Deviations: there is no "Edit dates" action on the server, so the summary shows Make current and Delete year for a Planned year instead (no buttons for a Current or Closed year). Items have no chevron because there is no page or panel to open them. Panels and dialogs open as before (Add term, Add days without lessons, Add an exception: modal 440 side panels).
+- Follow-up for the data-connection phase: Employee ID on the user record. The owner has the IDs in the real database; until that is connected the record shows no ID (no invented values on a working page).
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

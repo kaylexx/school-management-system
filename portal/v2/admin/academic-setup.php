@@ -197,14 +197,14 @@ if ($view === 'years' && $org !== null && ($yearId = auth_positive_id($_GET['yea
     $yearRecord = school_query($db,'SELECT year_name FROM academic_year WHERE organization_id=? AND year_id=?',[$org,$yearId])->fetchColumn() ?: null;
 }
 if ($yearRecord !== null) {
-    $header = ['description'=>$scope['schoolName'] ?? null,
+    $header = ['hidden'=>true,'description'=>$scope['schoolName'] ?? null,
         'back'=>['label'=>'Back','href'=>admin_back_href('setup',$url,'year')],
         'breadcrumbs'=>[['label'=>'Dashboard','href'=>bs2_url('portal/v2/admin/accounts.php?view=dashboard').($scope ? '&school='.$school : '')],
             ['label'=>'School years','href'=>$url],['label'=>(string)$yearRecord,'href'=>null]]];
 }
 shell_start([
     'title'=>$view==='schools' && $grading ? 'Grading scale' : ($yearRecord ?? $pages[$view]), 'portal'=>'admin',
-    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css'] : [])),
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css','css/bs2-admin-record.css'] : [])),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),
@@ -250,6 +250,7 @@ if ($view === 'classes') {
 }
 ?>
 <link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
+<?php if ($yearRecord === null): ?>
 <section class="academic-panel" aria-label="School filter">
   <form method="get" action="<?= bs2_e($base) ?>" class="academic-toolbar">
     <input type="hidden" name="view" value="<?= bs2_e($view) ?>">
@@ -257,6 +258,7 @@ if ($view === 'classes') {
     <?php ui_button(['label'=>'Show school','type'=>'submit','variant'=>'secondary']); ?>
   </form>
 </section>
+<?php endif; ?>
 <?php
 $years = school_query($db, 'SELECT y.*,(SELECT COUNT(*) FROM academic_term t WHERE t.year_id=y.year_id) AS term_count FROM academic_year y WHERE organization_id=? ORDER BY begins DESC', [$org])->fetchAll(PDO::FETCH_ASSOC);
 $selectedYear = auth_positive_id($_GET['year'] ?? $_POST['year'] ?? null);
@@ -268,7 +270,7 @@ foreach ($years as $entry) {
 }
 if ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
-    academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
+    academic_calendar_view($db,$school,$years,$year,$district,$url,$panel,(string)($scope['schoolName'] ?? ''));
 } elseif ($view === 'bell') {
     require __DIR__ . '/../../lib/admin_bell_view.php';
     admin_bell_view($db,$school,$url,$district,$_POST);
