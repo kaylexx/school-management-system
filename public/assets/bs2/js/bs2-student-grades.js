@@ -49,11 +49,13 @@ if (gradesPage) {
   }
 
   gradesPage.addEventListener('change', (event) => {
-    const field = event.target.closest('#grades-subject');
+    const field = event.target.closest('#grades-subject, #grades-type');
     if (!field) return;
     const url = new URL(field.form.action);
-    if (field.value) url.searchParams.set('subject', field.value);
-    updateGrades(url, '#grades-subject');
+    for (const select of field.form.querySelectorAll('select')) {
+      if (select.value) url.searchParams.set(select.name, select.value);
+    }
+    updateGrades(url, '#' + field.id);
   });
 
   gradesPage.addEventListener('click', (event) => {

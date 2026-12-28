@@ -1,49 +1,52 @@
+/* S-02 Grades (frames 122:23606 / 122:24544). */
+.bs2-app--student .bs2-main:has([data-student-grades-page]) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+
+/* Class picker (116:9980): Subject and Type side by side, 12 apart. */
 .student-grades__filters {
   display: flex;
   align-items: end;
   gap: var(--bs2-space-inline-s);
 }
 
-.student-grades__filters .ui-field { flex: 1; }
+.student-grades__filters .ui-field { flex: 1 1 0; min-width: 0; margin: 0; }
 
 .student-grades__metrics,
 .student-grades__layout { margin-top: var(--bs2-layout-grid-gutter); }
 
 .student-grades__metrics { align-items: stretch; }
 
-.student-grades__desktop small {
-  display: block;
-  color: var(--bs2-text-secondary);
-  font: var(--bs2-type-body-supporting);
-}
-
-.student-grades__desktop .ui-table tbody th { padding-block: var(--bs2-space-inset-m); }
-.student-grades__letter { margin-inline-start: 4px; color: var(--bs2-text-secondary); }
+.student-grades__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); align-items: start; }
+.student-grades__layout .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
 .student-grades__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
-.student-grades__layout .student-grades__mobile { display: none; }
 
-.student-grades__facts {
-  display: grid;
-  gap: var(--bs2-space-stack-s);
-  margin: 0;
-}
+/* Graded work (Data table 112:2311): Work fills; Graded on, Points and Percentage 110 each, 12 apart. */
+.student-grades__desktop { border-radius: var(--bs2-component-panel-radius); }
+.student-grades__desktop .ui-table { table-layout: fixed; }
+.student-grades__desktop .ui-table th, .student-grades__desktop .ui-table td { padding: var(--bs2-space-inset-xs) 6px; height: 62px; }
+.student-grades__desktop .ui-table thead th { height: 38px; padding-block: 0; }
+.student-grades__desktop .ui-table :is(th, td):first-child { padding-left: var(--bs2-component-table-row-inset); }
+.student-grades__desktop .ui-table :is(th, td):last-child { padding-right: var(--bs2-component-table-row-inset); }
+.student-grades__desktop .ui-table :is(th, td):not(:first-child) { width: 122px; }
+.student-grades__desktop .ui-table :is(th, td):last-child { width: 130px; }
+.student-grades__desktop tbody th a { display: block; font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); }
+.student-grades__desktop small { display: block; font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+.student-grades__desktop td { font: var(--bs2-type-body-default); }
+.student-grades__desktop td strong { font: var(--bs2-type-body-strong); }
+.student-grades__letter { margin-inline-start: var(--bs2-space-inline-icon); font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
 
-.student-grades__facts > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--bs2-space-inline-s);
-}
+/* By subject: rows of 22, 12 apart; Grade value (Number, or Pending with the clock). */
+.student-grades__facts { display: grid; gap: var(--bs2-space-stack-s); margin: 0; }
+.student-grades__facts > div { display: flex; align-items: center; justify-content: space-between; gap: var(--bs2-space-inline-s); }
+.student-grades__facts dt { flex: 1 1 auto; min-width: 0; font: var(--bs2-type-body-default); }
+.student-grades__facts dd { flex: none; display: flex; align-items: center; justify-content: flex-end; margin: 0; text-align: end; line-height: 20px; }
+.student-grades__facts dd strong { font: var(--bs2-type-body-strong); }
+.student-grades__pending { display: inline-flex; align-items: center; gap: var(--bs2-space-inline-icon); font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.student-grades__pending svg { color: var(--bs2-icon-subdued); }
 
-.student-grades__facts dd {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 4px;
-  margin: 0;
-  text-align: end;
-}
-
-.student-grades__facts--count dt { color: var(--bs2-text-secondary); }
+/* How this is counted: Key value rows (116:10528), 22 high, 8 apart. */
+.student-grades__facts--count { gap: var(--bs2-space-stack-xs); }
+.student-grades__facts--count dt { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.student-grades__facts--count dd { font: var(--bs2-type-body-default); color: var(--bs2-text-primary); flex: 1 1 auto; }
 
 .student-grades__skeleton {
   display: grid;
@@ -60,11 +63,19 @@
 
 .student-grades__skeleton span:last-child { width: 70%; }
 
-@media (max-width: 767px) {
+@media (max-width: 1000px) {
+  .student-grades__layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has([data-student-grades-page]) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has([data-student-grades-page]) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
   .student-grades__desktop { display: none; }
-  .student-grades__layout .student-grades__mobile { display: block; }
+  .student-grades__metrics, .student-grades__layout { margin-top: var(--bs2-space-stack-s); }
+  .student-grades__metrics, .student-grades__layout, .student-grades__layout .ui-stack { gap: var(--bs2-space-stack-s); }
   .student-grades__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .student-grades__metrics .ui-metric__icon { display: none; }
-  .student-grades__metrics .ui-metric__label { padding-right: 0; }
-  .student-grades__filters { flex-direction: column; align-items: stretch; }
+  .student-grades__metrics .ui-metric__label { padding: 0; }
+  .student-grades__metrics .ui-metric__value { margin-top: 0; }
+  .student-grades__filters { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-s); }
 }

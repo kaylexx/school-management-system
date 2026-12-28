@@ -1333,3 +1333,13 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - Latest grades: rows of 22, 12 apart, percentage then letter; the "View all grades" button is removed (not in the frame).
 - Phone: content starts at 24, header to metrics 12, gaps 12, metric cards without icon tile (value at 41, detail at 87).
 - Not seen with real data: lesson rows and due work (the QA student has none today). shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-27 — Student pixel pass: S-02 Grades [Claude]
+
+- Measured against 122:23606 (1440) and 122:24544 (390); now matches: filter card at 118 (106 / 190 high), metrics at 240, columns at 412 with 752 / 392, card heading to content 8.
+- Class picker now has Subject and Type, side by side (stacked on phones). Type lists the kinds of work in this term's released work (`?type=`, validated against GRADE_WORK_TYPES); the list, metrics and By subject follow; live update keeps focus on the changed field. An unknown type or subject shows "No grades for this choice".
+- Graded work table: Work fills, Graded on / Points / Percentage 110 each, 12 apart, rows 62, header 38, work title Label/Strong with Caption below, panel radius. Column "Released on" now reads "Graded on" as in the frame.
+- Phone: Record items with chevron (`ui-workcards`), 78 high, 8 apart.
+- By subject: rows 22, 12 apart; "Not graded yet" with a 16 px clock (Grade value, Pending). How this is counted: Key value rows 22, 8 apart; "Left out, never 0".
+- Kept on purpose: "All shown graded work" and the scale text, because they follow the filters and the school's scale (G-1), not the frame's sample text; subjects stay in alphabetical order.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

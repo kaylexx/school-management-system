@@ -61,9 +61,15 @@ try {
     $state = 'unavailable';
 }
 
-$validSelection = $selection === '' || ($subject !== null && isset($subjects[$subject]));
+// Type (S-02 "Filter by subject or type"): the kinds of work that occur in this term's released work.
+$types = array_intersect_key(GRADE_WORK_TYPES, array_flip(array_column($rows, 'work_type')));
+$typeSelection = is_string($_GET['type'] ?? null) ? $_GET['type'] : '';
+$validSelection = ($selection === '' || ($subject !== null && isset($subjects[$subject])))
+    && ($typeSelection === '' || isset($types[$typeSelection]));
+$type = $validSelection && $typeSelection !== '' ? $typeSelection : null;
 $shownSubjects = $validSelection ? ($subject === null ? $subjects : [$subject => $subjects[$subject]]) : [];
-$shown = array_values(array_filter($rows, static fn(array $row): bool => isset($shownSubjects[(int) $row['subject_id']])));
+$shown = array_values(array_filter($rows, static fn(array $row): bool => isset($shownSubjects[(int) $row['subject_id']])
+    && ($type === null || $row['work_type'] === $type)));
 $graded = $waiting = $scores = [];
 foreach ($shown as $row) {
     if ($row['percent'] === null) {
@@ -96,7 +102,8 @@ shell_start([
     'nav'=>family_portal_nav('student', $student, 'grades'),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'), 'csrf_field'=>'csrf', 'csrf_token'=>account_csrf_token('sign-out')],
 ]);
-$retry = $subject !== null ? $address.'?subject='.$subject : $address;
+$query = http_build_query(array_filter(['subject'=>$subject, 'type'=>$type], static fn($v): bool => $v !== null));
+$retry = $address.($query !== '' ? '?'.$query : '');
 ?>
 <div data-student-grades-page>
     <template data-student-grades-loading>
@@ -117,6 +124,8 @@ $retry = $subject !== null ? $address.'?subject='.$subject : $address;
     <form class="student-grades__filters" method="get" action="<?= bs2_e($address) ?>" aria-label="Filter grades">
         <?php ui_select(['id'=>'grades-subject','name'=>'subject','label'=>'Subject','options'=>[''=>'All subjects'] + $subjects,
             'selected'=>$validSelection && $subject !== null ? (string) $subject : '']); ?>
+        <?php ui_select(['id'=>'grades-type','name'=>'type','label'=>'Type','options'=>[''=>'All types'] + $types,
+            'selected'=>$type ?? '']); ?>
         <span data-student-grades-submit><?php ui_button(['type'=>'submit','label'=>'Apply filter','variant'=>'secondary']); ?></span>
     </form>
     <?php ui_card_end(); ?>
@@ -136,15 +145,15 @@ $retry = $subject !== null ? $address.'?subject='.$subject : $address;
     <?php endif; ?>
     <div class="ui-grid ui-grid--main-aside student-grades__layout">
         <?php ui_card_start(['title'=>'Graded work','id'=>'student-graded-work']); ?>
-        <?php if (!$validSelection || ($subject !== null && !$graded)): ?>
-            <?php ui_state(['kind'=>'no_results','title'=>'No grades for this choice','text'=>'Choose another subject.','heading_level'=>3,
+        <?php if (!$validSelection || (($subject !== null || $type !== null) && !$graded)): ?>
+            <?php ui_state(['kind'=>'no_results','title'=>'No grades for this choice','text'=>$type !== null ? 'Choose another subject or type.' : 'Choose another subject.','heading_level'=>3,
                 'action'=>['label'=>'Clear filters','href'=>$address]]); ?>
         <?php elseif (!$hasAnyGrade): ?>
             <?php ui_state(['kind'=>'empty','title'=>'No grades yet','text'=>'Grades appear here after your school releases them.','heading_level'=>3]); ?>
         <?php else: ?>
             <div class="ui-table-wrap student-grades__desktop">
                 <table class="ui-table" aria-labelledby="student-graded-work-title">
-                    <thead><tr><th scope="col">Work</th><th scope="col">Released on</th><th scope="col" class="ui-num">Points</th><th scope="col" class="ui-num">Percentage</th></tr></thead>
+                    <thead><tr><th scope="col">Work</th><th scope="col">Graded on</th><th scope="col" class="ui-num">Points</th><th scope="col" class="ui-num">Percentage</th></tr></thead>
                     <tbody>
                     <?php foreach ($graded as $row): ?>
                         <?php $released = new DateTimeImmutable($row['published_at'], new DateTimeZone('UTC')); ?>
@@ -160,12 +169,12 @@ $retry = $subject !== null ? $address.'?subject='.$subject : $address;
                     </tbody>
                 </table>
             </div>
-            <ul class="ui-list student-grades__mobile">
+            <ul class="ui-workcards" aria-label="Graded work, newest first">
             <?php foreach ($graded as $row): ?>
-                <?php ui_list_row(['title'=>$row['title'],
-                    'detail'=>$row['subject_name'].' · '.grade_points_label($row['points']).' / '.grade_points_label((string) $row['max_points'])
-                        .' points · '.grade_percent_label($row['percent']).($row['letter'] !== null ? ' '.$row['letter'] : ''),
-                    'href'=>$assignments.'?work='.(int) $row['work_id']]); ?>
+                <li><a class="ui-workcards__link" href="<?= bs2_e($assignments.'?work='.(int) $row['work_id']) ?>">
+                    <span class="ui-workcards__text"><strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($row['subject_name'].' · '.grade_points_label($row['points']).' / '.grade_points_label((string) $row['max_points'])
+                        .' points · '.grade_percent_label($row['percent']).($row['letter'] !== null ? ' '.$row['letter'] : '')) ?></span></span>
+                    <?= bs2_icon_svg('chevron-right', null, 18) ?></a></li>
             <?php endforeach; ?>
             </ul>
         <?php endif; ?>
@@ -180,7 +189,7 @@ $retry = $subject !== null ? $address.'?subject='.$subject : $address;
                     <?php foreach ($shownSubjects as $id => $label): ?>
                         <?php $mean = family_mean($scores[$id] ?? []); ?>
                         <div><dt><?= bs2_e($label) ?></dt><dd>
-                            <?php if ($mean === null): ?><?= bs2_icon_svg('clock', null, 14) ?> Not graded yet
+                            <?php if ($mean === null): ?><span class="student-grades__pending"><?= bs2_icon_svg('clock', null, 16) ?>Not graded yet</span>
                             <?php else: ?><strong><?= bs2_e(grade_percent_label($mean)) ?></strong><?php endif; ?>
                         </dd></div>
                     <?php endforeach; ?>
@@ -190,7 +199,7 @@ $retry = $subject !== null ? $address.'?subject='.$subject : $address;
             <?php ui_card_start(['title'=>'How this is counted','id'=>'student-grades-count']); ?>
             <dl class="student-grades__facts student-grades__facts--count">
                 <div><dt>Average</dt><dd>All shown graded work</dd></div>
-                <div><dt>Not graded</dt><dd>Left out, never zero</dd></div>
+                <div><dt>Not graded</dt><dd>Left out, never 0</dd></div>
                 <div><dt>Scale</dt><dd><?= $hasLetters ? 'Approved letters on graded work' : 'Percentages' ?></dd></div>
             </dl>
             <?php ui_card_end(); ?>
