@@ -1351,3 +1351,5 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - By month: Summary rows 42 (45 when the month wraps), columns 178 fill / 100 / 100 / 70 / 80 / 100, 12 apart; on phones Month 76, Late 44, Absent 60, Attended 78.
 - Not changed: the week label still ends on the last day with a released mark (the QA data has Saturday marks, so it reads "14–19 December"); the frame shows Monday to Friday. Left for the owner to decide with the Saturday-marks note from the audit.
 - shell_test 142 PASS. Not independently reviewed.
+
+- 2026-12-27 [Claude] S-03 follow-up (D-053): the week stops at Friday; weekend marks are left out of the week, counts and months. QA student week now reads "14–18 December 2026" (19 Present, 2 Late, 1 Absent).

@@ -36,7 +36,9 @@ try {
             return [$name ?: null, family_class_names($database, $student, $today), $names];
         }
     );
-    $records = family_attendance_records($database, $student, ROLE_STUDENT, $student, $epoch);
+    // The school week is Monday to Friday (owner, 2026-12-27): marks on a Saturday or Sunday are not shown or counted.
+    $records = array_values(array_filter(family_attendance_records($database, $student, ROLE_STUDENT, $student, $epoch),
+        static fn(array $row): bool => (int) (new DateTimeImmutable($row['date']))->format('N') <= 5));
 } catch (SchoolScopeDenied) {
     http_response_code(404);
     $state = 'placement';
@@ -53,7 +55,7 @@ $subjectOf = static function (array $row): ?int {
 $subjects = [];
 foreach ($records as $record) {
     [$start, $end] = family_week($record['date']);
-    $weeks[$start] = max($weeks[$start] ?? $end, $record['date']);
+    $weeks[$start] = $end;
     $id = $subjectOf($record);
     if ($id !== null && isset($subjectNames[$id])) {
         $subjects[$id] = $subjectNames[$id];
