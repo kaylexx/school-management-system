@@ -1343,3 +1343,11 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - By subject: rows 22, 12 apart; "Not graded yet" with a 16 px clock (Grade value, Pending). How this is counted: Key value rows 22, 8 apart; "Left out, never 0".
 - Kept on purpose: "All shown graded work" and the scale text, because they follow the filters and the school's scale (G-1), not the frame's sample text; subjects stay in alphabetical order.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-27 — Student pixel pass: S-03 Attendance [Claude]
+
+- CSS only (`bs2-student-attendance.css`), measured against 122:25066 (1440) and 122:25969 (390); now matches: filter card at 118, count tiles at 240 (78 high, 12 apart, 6 / 10 inset, radius 12, Label/Default), columns at 334 with 752 / 392, card heading 8 to subtitle and content.
+- Late and absent: Record items with the status chip, 78 high (98 when the title wraps on phones), 8 apart.
+- By month: Summary rows 42 (45 when the month wraps), columns 178 fill / 100 / 100 / 70 / 80 / 100, 12 apart; on phones Month 76, Late 44, Absent 60, Attended 78.
+- Not changed: the week label still ends on the last day with a released mark (the QA data has Saturday marks, so it reads "14–19 December"); the frame shows Monday to Friday. Left for the owner to decide with the Saturday-marks note from the audit.
+- shell_test 142 PASS. Not independently reviewed.

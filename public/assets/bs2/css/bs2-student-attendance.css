@@ -1,21 +1,52 @@
+/* S-03 Attendance (frames 122:25066 / 122:25969). */
+.bs2-app--student .bs2-main:has(.student-attendance__filters) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+
+/* Class picker: Week and Subject side by side, 12 apart. */
 .student-attendance__filters {
   display: flex;
   align-items: end;
   gap: var(--bs2-space-inline-s);
 }
 
-.student-attendance__filters .ui-field { flex: 1; }
-.student-attendance__layout { margin-top: var(--bs2-layout-grid-gutter); }
-.student-attendance__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
+.student-attendance__filters .ui-field { flex: 1 1 0; min-width: 0; margin: 0; }
 
-.student-attendance__exceptions .ui-list__link {
-  justify-content: space-between;
-  padding: var(--bs2-space-inset-l) var(--bs2-space-inset-m);
+/* Count tiles (112:3609): 78 high, 12 apart; Figma draws the 1 px border inside the 6 / 10 px inset. */
+.student-attendance__counts { gap: var(--bs2-space-inline-s); }
+.student-attendance__counts .ui-count {
+  min-height: 78px;
+  padding: calc(var(--bs2-space-inline-icon) - 1px) calc(var(--bs2-component-count-tile-inset) - 1px) calc(var(--bs2-component-count-tile-inset) - 1px);
+  border-radius: var(--bs2-radius-panel);
 }
+.student-attendance__counts .ui-count__label { font: var(--bs2-type-label-default); }
 
+.student-attendance__layout { margin-top: var(--bs2-layout-grid-gutter); grid-template-columns: minmax(0, 1fr) minmax(0, 392px); align-items: start; }
+.student-attendance__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
+.student-attendance__layout .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.student-attendance__layout .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.student-attendance__layout .ui-card > p { margin: 0; }
+
+/* Late and absent: Record items (116:1788) with the status chip, 78 high, 8 apart. */
+.student-attendance__exceptions { display: grid; gap: var(--bs2-space-stack-xs); }
+.student-attendance__exceptions .ui-list__row { border: 0; border-bottom: 1px solid var(--bs2-border-divider); }
+.student-attendance__exceptions .ui-list__link {
+  min-height: 0;
+  padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) + var(--bs2-space-stack-s) + 1px);
+}
+.student-attendance__exceptions .ui-list__text small { font: var(--bs2-type-body-small); }
 .student-attendance__exceptions .ui-mark { flex: none; }
-.student-attendance__months th,
-.student-attendance__months td { height: var(--bs2-component-table-header-height); }
+
+/* By month (Table row, Summary 42): Month fills; Lessons 100, Present 100, Late 70, Absent 80, Attended 100; 12 apart. */
+.student-attendance__layout .ui-table-wrap { border-radius: var(--bs2-component-panel-radius); }
+.student-attendance__months { table-layout: fixed; }
+.student-attendance__months th, .student-attendance__months td { height: 42px; padding: var(--bs2-space-inset-xs) 6px; }
+.student-attendance__months thead th { height: 38px; padding-block: 0; }
+.student-attendance__months :is(th, td):first-child { padding-left: var(--bs2-component-table-row-inset); }
+.student-attendance__months :is(th, td):last-child { padding-right: var(--bs2-component-table-row-inset); width: 120px; }
+.student-attendance__months :is(th, td):nth-child(2), .student-attendance__months :is(th, td):nth-child(3) { width: 112px; }
+.student-attendance__months :is(th, td):nth-child(4) { width: 82px; }
+.student-attendance__months :is(th, td):nth-child(5) { width: 92px; }
+.student-attendance__months tbody th { font: var(--bs2-type-label-strong); }
+.student-attendance__months td strong { font: var(--bs2-type-body-strong); }
 
 .student-attendance__skeleton {
   display: grid;
@@ -32,10 +63,21 @@
 
 .student-attendance__skeleton span:last-child { width: 70%; }
 
-@media (max-width: 767px) {
-  .student-attendance__filters { flex-direction: column; align-items: stretch; }
-  .student-attendance__counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 1000px) {
+  .student-attendance__layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has(.student-attendance__filters) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has(.student-attendance__filters) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
+  .student-attendance__filters { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-s); }
+  .student-attendance__counts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--bs2-space-stack-s); }
+  .student-attendance__layout { margin-top: var(--bs2-space-stack-s); }
+  .student-attendance__layout, .student-attendance__layout .ui-stack { gap: var(--bs2-space-stack-s); }
+  /* Phone month table: Month 76, Late 44, Absent 60, Attended 78. */
   .student-attendance__months .student-attendance__wide { display: none; }
-  .student-attendance__months th,
-  .student-attendance__months td { padding-inline: var(--bs2-space-inset-s); }
+  .student-attendance__months :is(th, td):nth-child(4) { width: 56px; }
+  .student-attendance__months :is(th, td):nth-child(5) { width: 72px; }
+  .student-attendance__months :is(th, td):last-child { width: 98px; }
 }
