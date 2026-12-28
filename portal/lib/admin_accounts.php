@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/school_authority.php';
+require_once __DIR__ . '/teacher_invitation_request.php';
 require_once __DIR__ . '/staff_school.php';
 require_once __DIR__ . '/account_flow.php';
 
@@ -42,13 +43,19 @@ function admin_managed_accounts(PDO $db, int $actor, int $school, string $search
     if (!school_query($db, 'SELECT 1 FROM active_verified_school_grant WHERE administrator_id=? AND school_id=?', [$actor,$school])->fetchColumn()) {
         throw new SchoolScopeDenied();
     }
-    $columns = $summaryKeys ? 'u.userID,u.categoryID,u.account_disabled' : ($totals ? 'u.categoryID,COUNT(*) AS total,SUM(u.account_disabled=0) AS active' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled,u.email_verified,CASE WHEN u.categoryID=2 AND u.userID=? THEN u.phone ELSE NULL END AS contact_phone');
+    $columns = $summaryKeys ? 'u.userID,u.categoryID,u.account_disabled' : ($totals ? 'u.categoryID,COUNT(*) AS total,SUM(u.account_disabled=0) AS active' : 'u.userID,u.firstName,u.surName,u.email,u.categoryID,u.account_disabled,u.email_verified,u.created_at,CASE WHEN u.categoryID=2 AND u.userID=? THEN u.phone ELSE NULL END AS contact_phone');
     $values = $totals || $summaryKeys ? [] : [$account];
     $order = $summaryKeys ? '' : ($totals ? 'GROUP BY u.categoryID' : 'ORDER BY u.surName,u.firstName,u.userID LIMIT '
         . ($page === null ? '100' : ADMIN_USERS_PAGE_SIZE . ' OFFSET ' . (max(1,min($page,1000000))-1)*ADMIN_USERS_PAGE_SIZE));
-    return school_query($db, "SELECT $columns
-        FROM usertable u
-        WHERE (u.categoryID=1 AND EXISTS(SELECT 1 FROM active_verified_school_grant g
+    [$where, $params] = admin_directory_scope($actor,$school,$search,$role,$account,$disabled);
+    return school_query($db, "SELECT $columns FROM usertable u WHERE $where $order",
+        [...$values,...$params])->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Single source of authorization for scoped records, summaries and the combined directory. */
+function admin_directory_scope(int $actor, int $school, string $search, ?int $role, ?int $account, ?bool $disabled): array
+{
+    return ["(u.categoryID=1 AND EXISTS(SELECT 1 FROM active_verified_school_grant g
             WHERE g.school_id=? AND g.administrator_id=u.userID)
           OR u.categoryID=2 AND u.email_verified=1 AND EXISTS(
             SELECT 1 FROM principal_school_review_assignment p
@@ -86,19 +93,18 @@ function admin_managed_accounts(PDO $db, int $actor, int $school, string $search
         AND (? IS NULL OR u.userID=?)
         AND (? IS NULL OR u.categoryID=?)
         AND (? IS NULL OR u.account_disabled=?)
-        AND LOCATE(?, CONCAT_WS(' ',u.firstName,u.surName,u.email))>0
-        $order", [...$values,$school,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$disabled === null ? null : (int)$disabled,(int)$disabled,$search])->fetchAll(PDO::FETCH_ASSOC);
+        AND LOCATE(?, CONCAT_WS(' ',u.firstName,u.surName,u.email))>0", [$school,$school,$school,$school,$school,$school,$actor,$school,$account,$account,$role,$role,$disabled === null ? null : (int)$disabled,(int)$disabled,$search]];
 }
 
 /** Aggregate only account keys visible through the actor's current verified school grants. */
-function admin_dashboard_summary(PDO $db, int $actor, ?int $organization = null): array
+function admin_dashboard_summary(PDO $db, int $actor, ?int $organization = null, bool $attention = false): array
 {
-    $summarize = static function () use ($db,$actor,$organization): array {
+    $summarize = static function () use ($db,$actor,$organization,$attention): array {
         if ($organization !== null && !academic_district_granted($db,$actor,$organization,true)) {
             throw new SchoolScopeDenied();
         }
         $schools = academic_subject_schools($db,$actor);
-        $keys = $missing = [];
+        $keys = $missing = $studentSchools = $items = $requests = [];
         $schoolCount = 0;
         foreach ($schools as $school) {
             $id = (int)$school['schoolID'];
@@ -110,13 +116,31 @@ function admin_dashboard_summary(PDO $db, int $actor, ?int $organization = null)
             foreach (admin_managed_accounts($db,$actor,$id,summaryKeys:true) as $account) {
                 $role = (int)$account['categoryID'];
                 $keys[$role][(int)$account['userID']] = true;
+                if ($role === ROLE_STUDENT) {
+                    $studentSchools[$id] = true;
+                }
                 $hasPrincipal = $hasPrincipal || ($role === ROLE_PRINCIPAL && !(bool)$account['account_disabled']);
+            }
+            if ($attention && count($items) < 6) {
+                $items += admin_dashboard_attention($db, $actor, $id, $school['schoolName']);
+            }
+            if ($attention && count($requests) < 3) {
+                foreach (array_slice(teacher_invitation_pending($db,$actor,$id),0,3-count($requests)) as $request) {
+                    $requests[] = ['school'=>$id, 'schoolName'=>$school['schoolName'],
+                        'name'=>trim($request['first_name'].' '.$request['last_name'])];
+                }
             }
             if (!$hasPrincipal) {
                 $missing[$id] = $school['schoolName'];
             }
         }
-        return ['schools'=>$schoolCount,'counts'=>array_map('count',$keys),'missing'=>$missing];
+        $result = ['schools'=>$schoolCount,'counts'=>array_map('count',$keys),'missing'=>$missing];
+        if ($attention) {
+            $result['studentSchools'] = count($studentSchools);
+            $result['attention'] = array_slice($items,0,6,true);
+            $result['requests'] = $requests;
+        }
+        return $result;
     };
     return $db->inTransaction() ? $summarize() : school_transaction($db,[$actor],$summarize);
 }
@@ -320,4 +344,29 @@ function principal_change_school_teacher_status(PDO $db, int $principal, int $ep
         }
         admin_account_event($db,$principal,$teacher,$disable ? 'disabled' : 'enabled',$reason);
     });
+}
+
+
+
+/** Reuse the directory's verified relationships for every account link. */
+function admin_dashboard_attention(PDO $db, int $actor, int $school, string $name): array
+{
+    $items = [];
+    $invitations = school_query($db, 'SELECT target_id, MAX(issued_at) AS issued FROM staff_activation_invitation
+        WHERE school_id=? AND consumed_at IS NULL AND superseded_at IS NULL
+        AND issued_at<=UTC_TIMESTAMP(6) AND expires_at>UTC_TIMESTAMP(6)
+        GROUP BY target_id ORDER BY issued DESC, target_id LIMIT 3', [$school])->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($invitations as $invite) {
+        $id = (int)$invite['target_id'];
+        $row = admin_managed_accounts($db, $actor, $school, account:$id, disabled:false)[0] ?? null;
+        if ($row !== null) {
+            $items[$id] = ['school'=>$school, 'name'=>trim($row['firstName'].' '.$row['surName']),
+                'role'=>$row['categoryID'], 'schoolName'=>$name, 'date'=>$invite['issued']];
+        }
+    }
+    foreach (array_slice(admin_managed_accounts($db,$actor,$school,page:1,disabled:true),0,3) as $row) {
+        $items[(int)$row['userID']] = ['school'=>$school, 'name'=>trim($row['firstName'].' '.$row['surName']),
+            'role'=>$row['categoryID'], 'schoolName'=>$name, 'date'=>null];
+    }
+    return $items;
 }

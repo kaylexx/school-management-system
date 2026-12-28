@@ -357,124 +357,29 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
     echo '</form></dialog><script defer src="' . bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) . '"></script>';
 }
 
-function academic_classes_view(PDO $db, int $actor, int $org, int $school, array $years, bool $district, string $url): void
+function class_editor_value(string $field, string $fallback=''): string
 {
-    $grades = school_query($db, 'SELECT grade_id,grade_name,display_order FROM academic_grade WHERE organization_id=? ORDER BY display_order', [$org])->fetchAll(PDO::FETCH_ASSOC);
-    $classes = school_query($db, 'SELECT c.*,g.grade_name,y.year_name,y.status,y.begins,y.ends FROM academic_class c
-        JOIN academic_grade g ON g.grade_id=c.grade_id JOIN academic_year y ON y.year_id=c.year_id
-        WHERE c.school_id=? AND g.organization_id=? AND y.organization_id=? ORDER BY c.archived_at IS NOT NULL,y.begins DESC,g.display_order,c.class_name',
-        [$school,$org,$org])->fetchAll(PDO::FETCH_ASSOC);
-    $activeYears = array_column(array_filter($years, static fn(array $y):bool=>$y['status']!=='closed'),'year_name','year_id');
-    $gradeOptions = array_column($grades,'grade_name','grade_id');
-    echo '<section class="academic-panel"><h2>Classes</h2>';
-    if ($gradeOptions !== [] && $activeYears !== []) {
-        ui_link_button(['href'=>$url.'&panel=class-add','label'=>'Add class']);
+    return is_string($_POST[$field] ?? null) ? $_POST[$field] : $fallback;
+}
+
+function class_editor_start(string $url, int $school, string $action, array $extra=[]): void
+{
+    echo '<form method="post" class="class-editor" action="'.bs2_e($url).'">';
+    ui_csrf_input('csrf',account_csrf_token('academic-setup'));
+    foreach (['school'=>$school,'action'=>$action]+$extra as $name=>$value) {
+        echo '<input type="hidden" name="'.bs2_e($name).'" value="'.bs2_e((string)$value).'">';
     }
-    $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']),0,60) : '';
-    $grade = auth_positive_id($_GET['grade_filter'] ?? null);
-    $yearFilter = auth_positive_id($_GET['year_filter'] ?? null);
-    $status = in_array($_GET['status_filter'] ?? null,['active','archived','closed'],true) ? $_GET['status_filter'] : '';
-    $classStatus = static fn(array $row): string => $row['archived_at'] ? 'archived' : ($row['status']==='closed' ? 'closed' : 'active');
-    $visible = array_filter($classes,static fn(array $row): bool =>
-        ($search==='' || mb_stripos($row['class_name'],$search)!==false)
-        && ($grade===null || (int)$row['grade_id']===$grade)
-        && ($yearFilter===null || (int)$row['year_id']===$yearFilter)
-        && ($status==='' || $classStatus($row)===$status));
-    echo '<form method="get" class="academic-toolbar"><input type="hidden" name="view" value="classes">'
-        .'<input type="hidden" name="school" value="'.$school.'">';
-    ui_field(['id'=>'q','label'=>'Class name','type'=>'search','value'=>$search,'maxlength'=>60]);
-    ui_select(['id'=>'grade_filter','label'=>'Grade','options'=>[''=>'All grades']+array_column($grades,'grade_name','grade_id'),'selected'=>$grade]);
-    ui_select(['id'=>'year_filter','label'=>'Year','options'=>[''=>'All years']+array_column($years,'year_name','year_id'),'selected'=>$yearFilter]);
-    ui_select(['id'=>'status_filter','label'=>'Status','options'=>[''=>'All statuses','active'=>'Active','archived'=>'Archived','closed'=>'Closed year'],'selected'=>$status]);
-    ui_button(['label'=>'Apply filters','type'=>'submit','variant'=>'secondary']);
-    ui_link_button(['label'=>'Clear filters','href'=>$url,'variant'=>'secondary']);
-    echo '</form>';
-    if ($visible === []) {
-        echo '<p>'.($classes === [] ? 'No classes in this school yet.' : 'No class matches. Clear the filters to see all classes.').'</p>';
-    } else {
-        require_once __DIR__.'/academic_enrollment.php';
-        $now = new DateTimeImmutable('now');
-        $day = $now->format('Y-m-d');
-        require_once __DIR__.'/class_teacher_designation.php';
-        $teachers = admin_class_teachers($db,$actor,$school);
-        $data = [];
-        foreach ($visible as $class) {
-            $count = 'Not available';
-            if ($class['status'] === 'current' && !$class['archived_at'] && $day >= $class['begins'] && $day <= $class['ends']) {
-                try {
-                    $count = count(academic_class_roster_on($db,$school,(int)$class['class_id'],$day,$now));
-                } catch (SchoolStateConflict) {
-                    // Unreconciled enrollment is unknown, not zero.
-                }
-            }
-            $state = $classStatus($class);
-            $data[] = [$state==='active' ? [$class['class_name'],$url.'&class='.$class['class_id']] : $class['class_name'],
-                $class['grade_name'],$class['year_name'],$teachers[(int)$class['class_id']] ?? 'Not designated',$count,$state==='closed' ? 'Closed year' : ucfirst($state)];
-        }
-        academic_table(['Class','Grade','School year','Class teacher','Verified students','Status'],$data);
-    }
-    echo '</section>';
-    $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : '';
-    echo '<section class="academic-panel"><h2>Grades</h2>';
-    academic_table(['Grade','Order'],array_map(static fn(array $g):array=>[$g['grade_name'],$g['display_order']],$grades));
-    if ($district) {
-        ui_link_button(['href'=>$url.'&panel=grade-add','label'=>'Add grade','variant'=>'secondary']);
-    }
-    echo '</section>';
-    if ($panel === 'grade-add' && $district) {
-        ui_dialog_start(['id'=>'add-grade','title'=>'Add grade','return'=>$url]);
-        academic_form($url.'&panel=grade-add',$school,'grade-add','Grade details');
-        academic_field('grade','name','Grade name');
-        academic_field('grade','order','Place in list',['inputmode'=>'numeric']);
-        academic_submit('Add grade');
-        ui_dialog_end();
-        return;
-    }
-    if ($gradeOptions === [] || $activeYears === []) {
-        echo '<section class="academic-panel"><p>Add a grade and an open school year before creating a class.</p></section>';
-        return;
-    }
-    $editing = null;
-    $classId = auth_positive_id($_GET['class'] ?? null);
-    foreach ($classes as $record) {
-        if ((int)$record['class_id']===$classId && !$record['archived_at'] && $record['status']!=='closed') {
-            $editing=$record;
-            break;
-        }
-    }
-    if ($editing === null && $classId !== null) {
-        shell_state(['kind'=>'not_found','title'=>'Class unavailable','text'=>'Choose a class from this school.']);
-        return;
-    }
-    if (!$editing && $panel !== 'class-add') {
-        return;
-    }
-    $action = $editing ? 'class-save' : 'class-add';
-    $target = $editing ? $url.'&class='.(int)$editing['class_id'] : $url.'&panel=class-add';
-    if ($editing && $panel === 'class-archive') {
-        ui_dialog_start(['id'=>'archive-class','title'=>'Archive '.$editing['class_name'].'?','return'=>$target]);
-        academic_form($target.'&panel=class-archive',$school,'class-archive','Keep class history',['class'=>$editing['class_id']]);
-        academic_confirm('class-archive','Keep this class and its history as archived.');
-        academic_submit('Archive class');
-        ui_dialog_end();
-        return;
-    }
-    ui_dialog_start(['id'=>'edit-class','title'=>$editing ? 'Edit class' : 'Add class','return'=>$url]);
-    $hidden = $editing ? ['class'=>$editing['class_id'],'grade'=>$editing['grade_id'],'year'=>$editing['year_id']] : [];
-    academic_form($target,$school,$action,'Class details',$hidden);
-    academic_field('class','name','Class name',['value'=>$editing['class_name'] ?? '']);
-    if (!$editing) {
-        academic_options('class','grade','Grade',$gradeOptions);
-        academic_options('class','year','School year',$activeYears);
-    } else {
-        echo '<p>' . bs2_e($editing['grade_name'].' ? '.$editing['year_name']) . '</p>';
-    }
-    academic_submit($editing ? 'Save class' : 'Add class');
-    if ($editing) {
-        ui_link_button(['href'=>$target.'&panel=class-archive','label'=>'Archive class','variant'=>'secondary']);
-    }
+}
+
+function class_editor_end(string $url, string $label, string $cancel='Cancel'): void
+{
+    echo '<div class="class-actions">';
+    ui_link_button(['href'=>$url,'label'=>$cancel,'variant'=>'secondary']);
+    ui_button(['label'=>$label,'type'=>'submit','variant'=>$label==='Archive class'?'danger':'primary']);
+    echo '</div></form>';
     ui_dialog_end();
 }
+
 function academic_rooms_view(PDO $db, int $school, int $actor, string $url): void
 {
     $rooms = academic_rooms($db,$school,$actor,ROLE_ADMIN);

@@ -84,11 +84,14 @@ function account_unified_preview_landing(array $identity, PDO $db): ?string
 {
     if (app_env() !== 'local' || config('db.name') !== 'baltimoreschool_dev'
         || config('notify.driver') !== 'log' || config('notify.live_enabled') !== false
-        || (string)($_SERVER['SERVER_PORT'] ?? '') !== '8082'
         || !in_array($_SERVER['REMOTE_ADDR'] ?? null,['127.0.0.1','::1'],true)) {
         return null;
     }
     $role = $identity['categoryID'] ?? null;
+    $port = (string) ($_SERVER['SERVER_PORT'] ?? '');
+    if ($port !== '8082' && !($port === '8091' && in_array($role, [ROLE_ADMIN, ROLE_STUDENT, ROLE_PRINCIPAL], true))) {
+        return null;
+    }
     $id = auth_positive_id($identity['userID'] ?? null);
     $preview = [
         ROLE_ADMIN=>['qa-administrator@example.test','v2/admin/accounts.php?view=dashboard'],

@@ -12,6 +12,14 @@ $subjectsAvailable = false;
 if ($actor['categoryID'] === ROLE_ADMIN) {
     require_once __DIR__ . '/lib/academic_subjects.php';
     require_once __DIR__ . '/lib/db.php';
+    if (($_SERVER['SERVER_PORT'] ?? '') === '8091') {
+        require_once __DIR__ . '/lib/account_flow.php';
+        $destination = account_unified_preview_landing($actor, db());
+        if ($destination !== null) {
+            header('Location: ' . $destination, true, 303);
+            exit;
+        }
+    }
     $subjectsAvailable = academic_subject_schools(db(), $actor['userID']) !== [];
 }
 $logout = match ($actor['categoryID']) {

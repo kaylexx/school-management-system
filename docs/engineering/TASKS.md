@@ -38,6 +38,55 @@ The design is accepted and frozen (D-043). V2-01 is closed (D-045). Parallel imp
 
 ### Current checkpoint
 
+#### Codex · 2026-12-27 · V2-06 A-07 Subjects
+Codex since 2026-12-27, in progress, 8091 v2/claude/08-timetable 344c91d uncommitted. Read 140:6953, 140:8083, Notes 140:8264 and D-043 update 160:51402. Added responsive catalogue, filters, assignment status, add/edit panels and archive confirmation. DR-10 keeps assignment on P-08 using current verified school staff in the list.
+Files portal/v2/admin/subjects.php, templates/ui/admin_subjects.php, public/assets/bs2/css/bs2-admin-subjects.css, public/assets/bs2/js/bs2-admin-subjects.js, docs/engineering/TASKS.md. No migrations. Last reported development 053.
+[V] Codex 2026-12-27 academic_subjects_test.php exit 0 (9 passes), 2 PHP lints, Node syntax and diff check passed. Granted development query and eight synthetic render cases passed after supplying the missing search term in the no-match fixture. Anonymous 302, CSS and JS 200.
+[R] Claude review pending since 2026-12-27. No known blockers. Authenticated visual comparison and keyboard interaction unverified, Playwright MCP unavailable. Next git status --short then compare portal/v2/admin/subjects.php to 1440 and 390 with a synthetic administrator and verify principal assignment changes and archive flows.
+
+
+#### Codex · 2026-12-27 · V2-06 A-06 Grades and classes
+In progress since 2026-12-27 Codex, 8091 v2/claude/08-timetable 344c91d, uncommitted. Implemented roster counts, school and grade filtering, class/grade panels and archive confirmation for 140:5048, 140:6299 and notes 140:6591.
+Files portal/v2/admin/academic-setup.php, portal/lib/academic_setup_views.php, templates/ui/admin_classes.php, public/assets/bs2/css/bs2-admin-classes.css, public/assets/bs2/js/bs2-admin-classes.js, docs/engineering/TASKS.md. Last reported dev 053, no migration changes.
+[V] Codex 2026-12-27 academic_setup_test.php exit 0, eight isolated render checks passed with synthetic stubs, three PHP lints, JS syntax, whitespace passed, anonymous route 302 and both assets 200. Authenticated Playwright and visual checks outstanding.
+[R] Claude independent review pending 2026-12-27. A-06 teacher picker conflicts with principal-only service class_teacher_designate. Shows a read-only value until authority resolved. Saved grade and year locked. Next git status --short then verify academic-setup.php?view=classes at 1440 and 390 including keyboard and write flows using synthetic grants.
+
+
+#### Codex · 2026-12-27 · V2-12 A-08 Documents and Administrator navigation correction
+In progress, Codex 2026-12-27, local 8091 v2/claude/08-timetable 6e9ab29, uncommitted. Aligned the seven sidebar links to 159:16040, moved secondary tools to the menu and revised list presentation.
+Files portal/lib/admin_navigation.php, portal/v2/admin/{accounts,academic-setup,change-password,subjects,documents,reports}.php, templates/shell/app.php, public/assets/bs2/css/bs2-admin-documents.css and docs/engineering/TASKS.md. No migration. Last reported 053.
+[V] Codex 2026-12-27 PHP syntax eight passed, 11 synthetic shell checks and two synthetic Documents checks passed, CSS 200. No database tests. No known critical defects.
+[R] Claude independent review pending 2026-12-27. Playwright MCP unavailable. Next git status --short then compare documents.php with 159:16040 and 159:16942 and verify menu at both widths. Apply filters retained for keyboard submission. Multi-school context picker conditional.
+
+
+#### Codex · 2026-12-27 · A-04 Administrator Change password (V2-07 account flow)
+Codex since 2026-12-27, in progress, 8091 v2/claude/08-timetable ca64d23, uncommitted. Added A-04 form, account links, sign-out card and result states using existing password rotation and session checks.
+Files portal/v2/admin/{accounts,academic-setup,subjects,change-password}.php, templates/ui/admin_password.php, public/assets/bs2/css/bs2-admin-password.css, docs/engineering/TASKS.md. No schema changes, last reported development 053.
+[V] Codex 2026-12-27 PHP lint five passed, four isolated renders passed with stub CSRF after default CLI session folder failed. Admin account lifecycle development suite ran with temporary session path and reported passing checks. Anonymous 302 and CSS 200. No known critical defects.
+[R] Claude review pending since 2026-12-27. Playwright MCP needed for authenticated visual and keyboard checks. Next git status --short then compare change-password.php at 1440 and 390 with 123:13247 and verify autofocus on results.
+
+
+#### Codex · 2026-12-26 · V2-06 A-03 Schools
+In progress since 2026-12-26, Codex, local 8091 v2/claude/08-timetable, uncommitted. Integrated the directory, school editor, private office drafts, district grading scale and school exceptions following the amended Figma notes.
+Changed portal/v2/admin/academic-setup.php, portal/lib/{academic_setup,admin_school_governance,admin_school_profile,admin_school_directory}.php, templates/ui/{admin_school_state,admin_schools,admin_scale}.php, public/assets/bs2/{css/bs2-admin-schools.css,js/bs2-admin-schools.js}, database/migrations/053_school_office_drafts.sql and docs/engineering/TASKS.md.
+[V] Development through 053. Down drops private drafts. Codex 2026-12-26 PHP lint (8), Node syntax, diff whitespace, academic_setup_test, 10 synthetic rendering checks and 7 profile checks passed. Extended in-memory scale suite passed after allowing for two extra audited saves. HTTP anonymous 302, CSS and JS 200. No known failing checks.
+[R] Claude independent review pending since 2026-12-26. Principal proposals require separate verified authority. Authenticated visual and keyboard checks pending Playwright MCP. Next run git status --short then compare academic-setup.php?view=schools at 1440 and 390 with A-03 including dialogs and exception approval.
+
+
+#### Codex · 2026-12-26 · V2-07 A-02 Users
+Codex began the requested Administrator directory and record on 2026-12-26, local 8091 worktree v2/claude/08-timetable at 5553812, uncommitted. A-01 changes predate this slice. Changed portal/lib/admin_accounts.php, portal/lib/admin_navigation.php and portal/v2/admin/accounts.php. Added portal/lib/admin_users.php, templates/ui/admin_users.php, public/assets/bs2/css/bs2-admin-users.css and public/assets/bs2/js/bs2-admin-users.js. This checkpoint is in docs/engineering/TASKS.md. No migration changes. Applied status unverified.
+[V] Reviewed A-02 desktop, mobile, account, Notes and the family account update. PHP syntax and JS parse passed. Synthetic CLI rendering covered list, record, invites, contact, status, empty, unavailable and access denied. In-memory SQLite with MySQL syntax adaptations exercised directory authorization, duplicate identities, paging, revoked grants and invitation visibility. Local unauthenticated route redirects and both new assets return 200. [R] Live authenticated comparison, MariaDB lifecycle tests and independent Claude review pending. Family assisted recovery depends on V2-11. No reliable last-login field located. Current release gates on staff approval and simulated notification apply.
+Next run git status --short and compare the authorized synthetic Users route at 1440 and 390 with Figma 123:8644 and 123:9864, then verify the invitation lifecycle on the isolated development fixture.
+
+
+#### Codex · 2026-12-26 · V2-07 Administrator A-01
+Owner requested A-01 first. Codex implemented the dashboard on v2/claude/08-timetable (8091), uncommitted. Changed portal/lib/admin_accounts.php, portal/v2/admin/accounts.php, new templates/ui/admin_dashboard.php and public/assets/bs2/css/bs2-admin-dashboard.css, plus this note. Read Figma 123:7711, 123:8272, Notes 123:8549 and the handoff. No schema changes. Applied migration status unverified. PHP lint and isolated synthetic renders (full, empty, unavailable, denied) passed. Browser, database and independent Claude review pending. Next run git status, then verify the authorized synthetic administrator session at accounts.php?view=dashboard at 1440 and 390 against the frames.
+
+
+#### Codex · 2026-12-24 · V2-08 P-04 owner override
+Local preview branch v2/claude/08-timetable, uncommitted after f6921b2. Codex updated portal/v2/principal/schedule.php and public/assets/bs2/css/bs2-principal-schedule.css, plus this checkpoint. Decisions now include active lessons outside current periods and an empty state. No migration changes, applied status unverified. PHP lint and diff check passed. Browser and database suites pending. Visible grid mismatch remains runtime-pending. Independent review pending from Claude. Next run git status and check synthetic Schedule decision links, Add/Change, Remove and eligible sharing on 8091.
+
+
 Replace this table at the end of every session. Older checkpoints stay in the Git history and in PROGRESS.md.
 
 | # | Field | Content (2026-12-19, Claude) |

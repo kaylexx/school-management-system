@@ -10,6 +10,8 @@ require_once __DIR__ . '/../../lib/teacher_invitation_request.php';
 require_once __DIR__ . '/../../lib/staff_school.php';
 require_once __DIR__ . '/../../lib/admin_family_reconciliation.php';
 
+require_once __DIR__.'/../../lib/admin_users.php';
+
 $viewer = require_role(ROLE_ADMIN);
 $db = db();
 $actor = $viewer['userID'];
@@ -24,8 +26,17 @@ if (!in_array($view, ['dashboard','users'], true)) {
     http_response_code(404);
     exit;
 }
-$schools = array_column(academic_subject_schools($db,$actor),'schoolName','schoolID');
-$school = isset($_GET['school']) ? auth_positive_id($_GET['school']) : array_key_first($schools);
+$loadFailed = false;
+try {
+    $schools = array_column(academic_subject_schools($db,$actor),'schoolName','schoolID');
+} catch (PDOException $failure) {
+    $schools = [];
+    $loadFailed = true;
+    http_response_code(503);
+    error_log('[admin dashboard] School list unavailable.');
+}
+$allSchools = $view === 'users' && ($_GET['school'] ?? '') === '' && !isset($_GET['account']) && !isset($_GET['invite']) && $method !== 'POST';
+$school = isset($_GET['school']) && $_GET['school'] !== '' ? auth_positive_id($_GET['school']) : array_key_first($schools);
 $scope = $school !== null && isset($schools[$school]);
 $query = $_GET['q'] ?? '';
 $search = is_string($query) ? substr(trim($query),0,100) : '';
@@ -42,7 +53,7 @@ if ($view === 'users' && isset($_GET['account']) && $account === null) {
 }
 $error = null;
 $assistedCode = null;
-if (isset($_GET['school']) && !$scope) {
+if (isset($_GET['school']) && !$scope && !$loadFailed) {
     http_response_code(403);
 }
 if ($method === 'POST' && ($_POST['action'] ?? null) === 'assisted-recovery') {
@@ -228,6 +239,41 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'assisted-recovery') {
             $error = 'The invitation could not be completed. Try again later.';
         }
     }
+} elseif ($method === 'POST' && in_array($_POST['action'] ?? null,['resend-invitation','cancel-invitation'],true)) {
+    try {
+        $id = auth_positive_id($_POST['invitation'] ?? null);
+        if ($view !== 'users' || !$scope || !$account || !$id || !notify_is_simulated()
+            || !account_csrf_valid('admin-staff-invite',$_POST['csrf'] ?? null)) {
+            throw new SchoolScopeDenied();
+        }
+        if ($_POST['action'] === 'cancel-invitation') {
+            admin_cancel_invitation($db,$actor,(int)$school,$account,$id);
+            $_SESSION['admin_account_notice'] = 'Invitation canceled.';
+            header('Location: accounts.php?view=users&school='.$school,true,303);
+        } else {
+            $issued = admin_current_invitation($db,$actor,(int)$school,$account);
+            if (!$issued || (int)$issued['invitation_id'] !== $id) {
+                throw new SchoolScopeDenied();
+            }
+            if (!recovery_budget($db,'invitation-issuer:'.$actor,20)) {
+                throw new InvalidArgumentException('Too many invitations. Try again later.');
+            }
+            staff_invite_principal($db,$actor,(int)$school,$issued['email'],$issued['firstName'],$issued['surName'],
+                null,['middle_name'=>$issued['middleName'] ?? '','phone'=>$issued['contact_phone'] ?? '']);
+            $_SESSION['admin_account_notice'] = 'Invitation sent again. Email delivery was simulated.';
+            header('Location: accounts.php?view=users&school='.$school.'&account='.$account,true,303);
+        }
+        exit;
+    } catch (SchoolScopeDenied) {
+        http_response_code(403);
+        $error = 'This invitation is no longer available.';
+    } catch (InvalidArgumentException $issue) {
+        http_response_code(422);
+        $error = $issue->getMessage();
+    } catch (Throwable) {
+        http_response_code(503);
+        $error = 'The invitation could not be changed. Try again later.';
+    }
 } elseif ($method === 'POST') {
     $target = auth_positive_id($_POST['target'] ?? null);
     $action = $_POST['action'] ?? null;
@@ -255,36 +301,32 @@ if ($method === 'POST' && ($_POST['action'] ?? null) === 'assisted-recovery') {
         }
     }
 }
+$invitation = null;
 $rows = [];
-$linkedStudents = [];
-$loadFailed = false;
+
 $total = 0;
 $dashboard = null;
+$requests = [];
 $currentPage = 1;
 $lastPage = 1;
-if ($scope) {
+if ($scope && $view === 'users') {
     try {
-        if ($view === 'dashboard') {
-            $dashboard = admin_dashboard_summary($db,$actor);
-            $rows = $dashboard['counts'];
-        } elseif ($account !== null) {
-            [$rows,$linkedStudents] = school_transaction($db,[$actor,$account],static function () use ($db,$actor,$school,$account): array {
+        if ($account !== null) {
+            [$rows,$invitation] = school_transaction($db,[$actor,$account],static function () use ($db,$actor,$school,$account): array {
                 $record = admin_managed_accounts($db,$actor,(int)$school,'',null,false,$account);
-                $links = (int)($record[0]['categoryID'] ?? 0) === ROLE_PARENT
-                    ? school_parent_children($db,$account,null,(int)$school)
-                    : [];
-                return [$record,$links];
+                $invitation = admin_current_invitation($db,$actor,(int)$school,$account);
+                if (!$record && $invitation) {
+                    $record = [$invitation];
+                }
+                return [$record,$invitation];
             });
         } else {
-            $totals = admin_managed_accounts($db,$actor,(int)$school,$search,$filterRole,true,disabled:$disabledOnly);
-            $total = (int)array_sum(array_column($totals,'total'));
-            $lastPage = max(1,(int)ceil($total/ADMIN_USERS_PAGE_SIZE));
-            $currentPage = min($lastPage,auth_positive_id($_GET['page'] ?? null) ?? 1);
-            $rows = admin_managed_accounts($db,$actor,(int)$school,$search,$filterRole,false,null,$currentPage,disabled:$disabledOnly);
+            [$rows,$total,$currentPage,$lastPage] = admin_users_page($db,$actor,
+                $allSchools ? array_keys($schools) : [(int)$school],$search,$filterRole,$disabledOnly,
+                auth_positive_id($_GET['page'] ?? null) ?? 1);
         }
     } catch (SchoolScopeDenied) {
         $rows = [];
-        $linkedStudents = [];
         if ($account === null) {
             http_response_code(403);
             $scope = false;
@@ -303,17 +345,40 @@ require dirname(__DIR__,3) . '/templates/shell/app.php';
 $base = bs2_url('portal/v2/admin/accounts.php');
 $schoolQuery = $scope ? '&school=' . $school : '';
 $url = $base . '?view=' . $view . $schoolQuery;
+$inviteRole = (($_GET['staff_role'] ?? '') === 'principal' || ($_POST['action'] ?? '') === 'invite-principal') ? 'principal' : 'teacher';
+$directoryParams = ['view'=>'users'];
+if ($search !== '') {
+    $directoryParams['q'] = $search;
+}
+if ($filterRole !== null) {
+    $directoryParams['role'] = $filterRole;
+}
+if ($disabledOnly) {
+    $directoryParams['status_filter'] = 'disabled';
+}
+$directoryUrl = $base.'?'.http_build_query($directoryParams);
+if ($allSchools || isset($_GET['all'])) {
+    $directoryUrl .= '&all=1';
+}
+$backUrl = $directoryUrl . ($allSchools || isset($_GET['all']) ? '' : $schoolQuery)
+    . ($currentPage > 1 ? '&page='.$currentPage : '');
+$pagerUrl = $directoryUrl . ($allSchools ? '' : $schoolQuery);
+$directoryDescription = count($schools) === 1 ? 'All accounts in 1 school' : 'All accounts in '.count($schools).' schools';
 $notice = $_SESSION['admin_account_notice'] ?? null;
 unset($_SESSION['admin_account_notice']);
 require_once __DIR__.'/../../lib/admin_navigation.php';
+require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 shell_start([
     'title'=>$account !== null ? 'Account details' : ($view==='users' ? 'Users' : 'Dashboard'),
     'portal'=>'admin',
-    'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null],
+    'css'=>$view === 'dashboard' ? ['css/bs2-portal.css','css/bs2-admin-dashboard.css'] : ['css/bs2-portal.css','css/bs2-admin-users.css'],
+    'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
+    'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'header'=>[
-        'description'=>$view === 'dashboard' ? 'Schools and accounts' : ($scope ? $schools[$school] : null),
+        'back'=>$account !== null ? ['label'=>'Back to users','href'=>$backUrl] : null,
+        'description'=>$view === 'dashboard' ? 'Schools and accounts' : ($account === null && !$loadFailed && $scope ? $directoryDescription : null),
         'actions'=>$view === 'users' && $account === null && $scope && notify_is_simulated()
             ? [['label'=>'Invite staff','href'=>$url . '&invite=1','variant'=>'primary']] : [],
     ],
@@ -321,129 +386,38 @@ shell_start([
         : (is_string($notice) ? [['kind'=>'success','title'=>'Account status','text'=>$notice]] : []),
 ]);
 ?>
-<link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
-<section class="academic-panel" aria-label="School and account filters">
-  <form method="get" action="<?= bs2_e($base) ?>" class="academic-toolbar">
-    <input type="hidden" name="view" value="<?= bs2_e($view) ?>">
-    <?php if ($view === 'users') {
-        ui_field(['id'=>'admin-search','name'=>'q','label'=>'Search users','type'=>'search',
-            'placeholder'=>'Name or email','value'=>$search,'maxlength'=>100]);
-        ui_select(['id'=>'admin-role','name'=>'role','label'=>'Role','options'=>[''=>'All roles']+$roleLabels,
-            'selected'=>$filterRole === null ? '' : (string)$filterRole]);
-    } ?>
-    <?php if ($view === 'users' && $disabledOnly): ?>
-        <input type="hidden" name="status_filter" value="disabled">
-        <?php ui_link_button(['href'=>$base.'?view=users'.$schoolQuery,'label'=>'Show all accounts','variant'=>'secondary']); ?>
-    <?php endif; ?>
-    <?php ui_select(['id'=>'admin-school','name'=>'school','label'=>'School','required'=>true,
-        'options'=>[''=>'Choose an authorized school']+$schools,'selected'=>$scope ? (string)$school : '']); ?>
-    <?php ui_button(['label'=>$view==='users' ? 'Apply filters' : 'Open school','type'=>'submit','variant'=>'secondary']); ?>
-  </form>
-</section>
-<?php if (!$scope) { ?>
-  <section class="academic-panel"><h2>No verified school selected</h2><p>Select a school covered by your verified grants.</p></section>
-<?php } elseif ($view === 'dashboard') { ?>
-  <section aria-label="Account and school totals" class="admin-metric-grid">
-    <?php
-    $metrics = [
-        ['Schools',$dashboard['schools'] ?? count($schools),'Covered by your verified grants'],
-        ['Staff accounts',array_sum(array_intersect_key($rows,array_flip([ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER]))),'Administrators, principals and teachers'],
-        ['Family accounts',(int)($rows[ROLE_PARENT] ?? 0),'Verified parent relationships'],
-        ['Student accounts',(int)($rows[ROLE_STUDENT] ?? 0),'Verified student placements'],
-    ];
-    foreach ($metrics as [$label,$value,$description]) { ?>
-      <article class="academic-panel admin-metric">
-        <h2><?= bs2_e($label) ?></h2>
-        <p class="admin-metric__value"><?= $loadFailed && $label !== 'Schools' ? 'Not available' : $value ?></p>
-        <p><?= bs2_e($description) ?></p>
-      </article>
-    <?php } ?>
-  </section>
-  <div class="admin-dashboard-details">
-  <section class="academic-panel">
-    <h2>Needs attention</h2>
-    <?php if ($dashboard === null) { ?>
-      <p>Counts are unavailable. Users and Schools are still available.</p>
-      <?php ui_link_button(['label'=>'Try again','href'=>$base.'?view=dashboard'.$schoolQuery,'variant'=>'secondary']); ?>
-    <?php } elseif ($dashboard['missing'] === []) { ?>
-      <p>All schools have an active Principal with a verified assignment.</p>
-    <?php } else { ?>
-      <ul><?php foreach ($dashboard['missing'] as $id=>$name) { ?>
-        <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=schools&school='.(int)$id)) ?>"><?= bs2_e($name) ?></a>
-          <?php ui_status(['kind'=>'warning','label'=>'Needs a Principal']); ?></li>
-      <?php } ?></ul>
-    <?php } ?>
-    <?php
-    try {
-        $disabledAccounts = admin_managed_accounts($db,$actor,(int)$school,page:1,disabled:true);
-        if ($disabledAccounts) {
-            echo '<h3>Turned-off accounts at '.bs2_e($schools[$school]).'</h3><ul>';
-            foreach (array_slice($disabledAccounts,0,3) as $disabledAccount) {
-                echo '<li><a href="'.bs2_e($base.'?view=users'.$schoolQuery.'&account='.(int)$disabledAccount['userID']).'">'
-                    .bs2_e(trim($disabledAccount['firstName'].' '.$disabledAccount['surName'])).'</a></li>';
-            }
-            echo '</ul>';
-            ui_link_button(['href'=>$base.'?view=users'.$schoolQuery.'&status_filter=disabled',
-                'label'=>'View turned-off accounts','variant'=>'secondary']);
+
+<?php if ($view === 'dashboard') {
+    if ($scope) {
+        echo '<div class="admin-loading">';
+        ui_state(['kind'=>'loading','title'=>'Loading the dashboard','text'=>'Counting schools and accounts.']);
+        echo '</div>';
+        try {
+            $dashboard = admin_dashboard_summary($db,$actor,attention:true);
+        } catch (SchoolScopeDenied) {
+            $scope = false;
+        } catch (PDOException) {
+            $loadFailed = true;
+            error_log('[admin dashboard] Counts unavailable.');
         }
-        $attention = array_slice(teacher_invitation_pending($db,$actor,(int)$school),0,3);
-        if ($attention) {
-            echo '<h3>Teacher invitation requests</h3><ul>';
-            foreach ($attention as $request) {
-                echo '<li>'.bs2_e(trim($request['first_name'].' '.$request['last_name'])).' ? Pending district review</li>';
-            }
-            echo '</ul>';
-            ui_link_button(['href'=>$base.'?view=users'.$schoolQuery.'&invite=1','label'=>'Review invitation requests','variant'=>'secondary']);
-        } elseif ($dashboard !== null && $dashboard['missing'] === []) {
-            echo '<p>No teacher invitation requests need review.</p>';
-        }
-    } catch (Throwable) {
-        echo '<p>Teacher invitation requests could not be loaded.</p>';
-        error_log('[Administrator dashboard] Invitation queue unavailable.');
     }
+    require dirname(__DIR__,3).'/templates/ui/admin_dashboard.php';
+} else {
+    require dirname(__DIR__,3).'/templates/ui/admin_users.php';
+if ($scope && $account === null && notify_is_simulated() && ($_GET['invite'] ?? null) === '1') {
+    ui_dialog_start(['id'=>'invite-staff','title'=>'Invite staff','return'=>$url]);
     ?>
-</section>
-<section class="academic-panel">
-    <h3>School workflows</h3>
-    <ul>
-      <li><a href="<?= bs2_e($base . '?view=users' . $schoolQuery) ?>">Manage school accounts</a></li>
-      <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=schools' . $schoolQuery)) ?>">School settings and grading scales</a></li>
-      <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=years' . $schoolQuery)) ?>">School years and terms</a></li>
-      <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.php?view=classes' . $schoolQuery)) ?>">Grades and classes</a></li>
-      <li><a href="<?= bs2_e(bs2_url('portal/v2/admin/reports.php?school='.(int)$school)) ?>">District publication activity</a></li>
-    </ul>
-  </section>
-  </div>
-<?php } else { ?>
-  <section class="academic-panel">
-    <?php if ($account !== null) { ?>
-      <p><a href="<?= bs2_e($url) ?>">Back to users</a></p>
-      <h2>Verified account</h2>
-    <?php } else { ?>
-      <h2>Verified school accounts</h2>
-      <?php if ($scope): ?>
-        <details>
-          <summary>Confirm Teacher school membership</summary>
-          <form method="post" action="<?= bs2_e($url) ?>">
-            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
-            <input type="hidden" name="action" value="confirm-membership">
-            <p>Use the independently verified district staffing record for this school.</p>
-            <?php ui_field(['id'=>'teacher-membership-id','name'=>'teacher','label'=>'Verified Teacher account reference','required'=>true]); ?>
-            <label>Starts on <input id="membership-start" name="start" type="date" required></label>
-            <label>Ends before <input id="membership-end" name="end" type="date"></label>
-            <?php ui_field(['id'=>'membership-reference','name'=>'approval','label'=>'Staffing evidence reference','required'=>true]); ?>
-            <?php ui_button(['label'=>'Confirm school membership','type'=>'submit']); ?>
-          </form>
-        </details>
-      <?php endif; ?>
-      <?php if (notify_is_simulated() && ($_GET['invite'] ?? null) === '1') { ?>
-        <dialog open class="academic-panel academic-editor academic-dialog" aria-labelledby="invite-staff-title"
-          data-academic-dialog-dismiss="<?= bs2_e($url) ?>">
-        <h3 id="invite-staff-title">Invite staff</h3>
-        <?php if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Invitation','text'=>$error]); } ?>
-        <details>
-          <summary>Invite a Teacher</summary>
-          <form method="post" action="<?= bs2_e($url . '&invite=1') ?>">
+    <div class="users-invite">
+    <?php if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Invitation','text'=>$error]); } ?>
+    <form method="get" action="<?= bs2_e($base) ?>">
+        <input type="hidden" name="view" value="users">
+        <input type="hidden" name="invite" value="1">
+        <?php ui_select(['id'=>'invite-school','name'=>'school','label'=>'School','options'=>$schools,'selected'=>(string)$school]);
+        ui_select(['id'=>'invite-role','name'=>'staff_role','label'=>'Role','options'=>['teacher'=>'Teacher','principal'=>'Principal'],'selected'=>$inviteRole]);
+        ui_button(['label'=>'Update role and school','type'=>'submit','variant'=>'secondary']); ?>
+    </form>
+    <?php if ($inviteRole === 'teacher') { ?>
+          <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
             <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
             <input type="hidden" name="action" value="invite-teacher">
             <p>Use the activation reference approved by two district officers. School assignment is handled separately.</p>
@@ -456,11 +430,11 @@ shell_start([
             ?>
             <?php ui_field(['id'=>'authority','label'=>'Approved activation reference','type'=>'text','inputmode'=>'numeric','required'=>true]); ?>
             <?php ui_field(['id'=>'teacher-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
-            <?php ui_field(['id'=>'teacher-phone','name'=>'phone','label'=>'Fictional phone (optional)','type'=>'tel']); ?>
+            <?php ui_field(['id'=>'teacher-phone','name'=>'phone','label'=>'Phone number (optional)','type'=>'tel']); ?>
             <?php ui_button(['label'=>'Send teacher invitation','type'=>'submit']); ?>
           </form>
           <?php if (count($requests)>1) { ?>
-            <form method="post" action="<?= bs2_e($url . '&invite=1') ?>">
+            <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
               <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
               <input type="hidden" name="action" value="decline-teacher-request">
               <?php ui_select(['id'=>'decline-teacher-request','name'=>'teacher_request','label'=>'Pending request to decline',
@@ -468,97 +442,90 @@ shell_start([
               <?php ui_button(['label'=>'Decline request','type'=>'submit','variant'=>'secondary']); ?>
             </form>
           <?php } ?>
-        </details>
-        <details>
-          <summary>Invite a Principal</summary>
-          <form method="post" action="<?= bs2_e($url . '&invite=1') ?>">
+    <?php } else { ?>
+          <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
             <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
             <input type="hidden" name="action" value="invite-principal">
-            <p>School: <?= bs2_e($schools[$school]) ?>. Use a fictional email address.</p>
+            <p>Use an example.test address. Delivery is simulated.</p>
             <?php ui_field(['id'=>'first_name','label'=>'First name','type'=>'text','autocomplete'=>'given-name','required'=>true]); ?>
             <?php ui_field(['id'=>'last_name','label'=>'Last name','type'=>'text','autocomplete'=>'family-name','required'=>true]); ?>
             <?php ui_field(['id'=>'email','label'=>'Email address','type'=>'email','autocomplete'=>'email','required'=>true]); ?>
             <?php ui_field(['id'=>'principal-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
-            <?php ui_field(['id'=>'principal-phone','name'=>'phone','label'=>'Fictional phone (optional)','type'=>'tel']); ?>
+            <?php ui_field(['id'=>'principal-phone','name'=>'phone','label'=>'Phone number (optional)','type'=>'tel']); ?>
             <?php ui_button(['label'=>'Send invitation','type'=>'submit']); ?>
           </form>
-        </details>
-        <?php ui_link_button(['label'=>'Cancel','href'=>$url,'variant'=>'secondary']); ?>
-        </dialog>
-        <script src="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) ?>" defer></script>
-      <?php } ?>
     <?php } ?>
-    <?php if ($loadFailed) { ?>
-      <?php ui_state(['kind'=>'error','title'=>'User list not available','text'=>'Try again in a few minutes.','action'=>['href'=>$url,'label'=>'Try again']]); ?>
-    <?php } elseif (!$rows) { ?>
-      <?php ui_state(['kind'=>$account === null ? 'empty' : 'denied',
-          'title'=>$account === null ? 'No account matches' : 'You cannot open this account',
-          'text'=>$account === null ? 'Check the spelling or clear the filters.' : 'It may not exist, or your account may not have access.',
-          'action'=>['href'=>$url,'label'=>$account === null ? 'Clear filters' : 'Back to users']]); ?>
-    <?php } elseif ($account === null) { ?>
-      <div class="academic-table-wrap">
-        <table class="academic-table" aria-label="Verified school accounts" role="table">
-          <thead role="rowgroup"><tr role="row"><th scope="col">Name</th><th scope="col">Role</th>
-            <th scope="col">School</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-          <tbody role="rowgroup">
-          <?php foreach ($rows as $row) {
-              $name = trim($row['firstName'].' '.$row['surName']);
-              $disabled = (bool)$row['account_disabled'];
-              ?>
-            <tr role="row">
-              <th scope="row" role="rowheader"><?= bs2_e($name) ?><small><?= bs2_e($row['email']) ?></small></th>
-              <td role="cell" data-label="Role"><?= bs2_e($roleLabels[(int)$row['categoryID']]) ?></td>
-              <td role="cell" data-label="School"><?= bs2_e($schools[$school]) ?></td>
-              <td role="cell" data-label="Status"><?php ui_status(['kind'=>$disabled ? 'neutral' : (!(bool)$row['email_verified'] ? 'warning' : 'success'),
-                  'label'=>$disabled ? 'Turned off' : (!(bool)$row['email_verified'] ? 'Verification pending' : 'Active')]); ?></td>
-              <td role="cell" data-label="Actions"><a href="<?= bs2_e($url . '&account=' . (int)$row['userID']) ?>"
-                aria-label="<?= bs2_e('Open ' . $name) ?>">Open</a></td>
-            </tr>
-          <?php } ?>
-          </tbody>
-        </table>
-      </div>
-      <nav aria-label="User directory pages">
-        <p>Showing <?= ($currentPage-1)*ADMIN_USERS_PAGE_SIZE+1 ?>&ndash;<?= ($currentPage-1)*ADMIN_USERS_PAGE_SIZE+count($rows) ?>
-          of <?= $total ?> <?= $total === 1 ? 'account' : 'accounts' ?></p>
-        <?php $pageUrl = $url . ($disabledOnly ? '&status_filter=disabled' : '') . ($search !== '' ? '&q=' . rawurlencode($search) : '') . ($filterRole === null ? '' : '&role=' . $filterRole); ?>
-        <?php if ($currentPage > 1) {
-            ui_link_button(['label'=>'Previous page','href'=>$pageUrl . '&page=' . ($currentPage-1),'variant'=>'secondary']);
-        } ?>
-        <?php if ($currentPage < $lastPage) {
-            ui_link_button(['label'=>'Next page','href'=>$pageUrl . '&page=' . ($currentPage+1),'variant'=>'secondary']);
-        } ?>
-      </nav>
-    <?php } else { foreach ($rows as $row) {
+    <?php ui_link_button(['label'=>'Cancel','href'=>$url,'variant'=>'secondary']); ?>
+    </div>
+    <?php ui_dialog_end();
+}
+if ($account !== null && $rows && !$loadFailed && $scope) {
+        $row = $rows[0];
         $canEditContact = in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_STUDENT,ROLE_TEACHER],true);
-        $canManageStatus = $canEditContact || in_array((int)$row['categoryID'],[ROLE_PARENT,ROLE_TEACHER],true) || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
+        $canManageStatus = $canEditContact || (int)$row['categoryID'] === ROLE_PARENT || ((int)$row['categoryID'] === ROLE_ADMIN && (int)$row['userID'] !== $actor);
         $disabled = (bool)$row['account_disabled'];
         $name = trim($row['firstName'].' '.$row['surName']);
         $target = (int)$row['userID'];
+        $recordUrl = $backUrl.(isset($_GET['all']) ? $schoolQuery : '').'&account='.$target;
+        $role = (int)$row['categoryID'];
+        $canEditContact = $canEditContact && !$invitation;
+        $canManageStatus = $canManageStatus && !$invitation;
+        $fullName = $name ?: $row['email'];
         ?>
-      <article class="academic-panel">
-        <h3><?= bs2_e($name) ?></h3>
-        <p><?= bs2_e($row['email']) ?> &middot; <?= bs2_e($roleLabels[(int)$row['categoryID']]) ?> &middot; <?= $disabled ? 'Turned off' : (!(bool)$row['email_verified'] ? 'Verification pending' : 'Active') ?></p>
-        <?php if ((int)$row['categoryID'] === ROLE_PARENT) { ?>
-          <section aria-labelledby="linked-student-heading">
-            <h4 id="linked-student-heading">Linked students at <?= bs2_e($schools[$school]) ?></h4>
-            <?php if (!$linkedStudents) { ?><p>No verified links at this school.</p><?php } ?>
-            <ul>
-              <?php foreach ($linkedStudents as $child) { ?>
-                <li><a href="<?= bs2_e($url . '&account=' . (int)$child['studentID']) ?>"><?= bs2_e(trim($child['firstName'] . ' ' . $child['surName'])) ?></a></li>
-              <?php } ?>
-            </ul>
-          </section>
-        <?php } ?>
+      <article class="users-profile">
+        <section class="ui-card users-profile-head">
+            <?php $renderUserAvatar($row); ?>
+            <div><h2><?= bs2_e($fullName) ?></h2>
+                <p><?= bs2_e($roleLabels[$role].' · '.$schools[$school]) ?></p>
+            </div>
+            <?php $renderUserStatus($row);
+            if ($canEditContact) {
+                ui_link_button(['href'=>$recordUrl.'&edit=1','label'=>'Edit details','variant'=>'secondary']);
+            } ?>
+        </section>
+        <div class="ui-grid users-columns">
+        <div class="ui-stack">
+        <section class="ui-card" aria-label="Account details">
+            <dl>
+                <div><dt>Email address</dt><dd><?= bs2_e($row['email']) ?></dd></div>
+                <?php if ($role===ROLE_PRINCIPAL): ?>
+                <div><dt>Phone</dt><dd><?= bs2_e($row['contact_phone'] ?: 'Not provided') ?></dd></div>
+                <?php endif; ?>
+                <div><dt>Account created</dt><dd><?= !empty($row['created_at']) ? bs2_e((new DateTimeImmutable($row['created_at']))->format('j F Y')) : 'Not available' ?></dd></div>
+                <div><dt>Last signed in</dt><dd>Not available</dd></div>
+            </dl>
+        </section>
+        <?php if ($invitation): ?>
+            <section class="ui-card">
+                <h2 class="ui-card__title">Invitation</h2>
+                <dl>
+                    <div><dt>Sent to</dt><dd><?= bs2_e($row['email']) ?></dd></div>
+                    <div><dt>Expires</dt><dd><?= bs2_e((new DateTimeImmutable($row['expires_at']))->format('j F Y')) ?></dd></div>
+                </dl>
+                <?php if (notify_is_simulated()):
+                    ui_alert(['kind'=>'info','title'=>'Test environment','text'=>'The email is simulated. No email was sent.']); ?>
+                    <div class="users-actions">
+                        <?php foreach (['resend'=>'Send again','cancel'=>'Cancel invitation'] as $op=>$label): ?>
+                            <form method="post" action="<?= bs2_e($recordUrl) ?>">
+                                <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+                                <input type="hidden" name="action" value="<?= $op ?>-invitation">
+                                <input type="hidden" name="invitation" value="<?= (int)$invitation['invitation_id'] ?>">
+                                <?php ui_button(['type'=>'submit','label'=>$label,'variant'=>'secondary']); ?>
+                            </form>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+        <?php endif; ?>
         <?php if ((int)$row['categoryID'] === ROLE_TEACHER) {
             $membership = school_query($db,'SELECT m.membership_id,m.starts_on,m.ends_before,m.revoked_at
                 FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
-                JOIN active_verified_school_grant g ON g.school_id=s.school_id
+                JOIN active_verified_school_grant g ON g.school_id=s.current_school_id
                 WHERE m.teacher_id=? AND s.current_school_id=? AND g.administrator_id=?
                 ORDER BY m.starts_on DESC',[$target,$school,$actor])->fetchAll(PDO::FETCH_ASSOC);
             ?>
-            <section aria-labelledby="staff-memberships">
-                <h4 id="staff-memberships">Verified school memberships</h4>
+            <section class="ui-card" aria-labelledby="staff-memberships">
+                <h3 class="ui-card__title" id="staff-memberships">Verified school memberships</h3>
                 <?php if (!$membership): ?><p>No verified memberships at this school.</p><?php endif; ?>
                 <ul><?php foreach ($membership as $period): ?>
                     <li><?= bs2_e($period['starts_on']) ?>
@@ -567,7 +534,7 @@ shell_start([
                         <?php if ($period['revoked_at'] === null && ($period['ends_before'] === null || $period['ends_before'] > date('Y-m-d',strtotime('tomorrow')))): ?>
                             <details>
                                 <summary>End membership</summary>
-                                <form method="post" action="<?= bs2_e($url.'&account='.$target) ?>">
+                                <form method="post" action="<?= bs2_e($recordUrl) ?>">
                                     <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
                                     <input type="hidden" name="action" value="end-membership">
                                     <input type="hidden" name="membership" value="<?= (int)$period['membership_id'] ?>">
@@ -581,7 +548,7 @@ shell_start([
                 <?php endforeach; ?></ul>
             </section>
         <?php } ?>
-        <?php if ($account !== null && (int)$row['categoryID'] === ROLE_STUDENT): ?>
+        <?php if ($role === ROLE_STUDENT): ?>
           <details>
             <summary>Match a school-issued Student ID</summary>
             <p>Use the authorized enrollment and intake records. Matching sends the request for Principal review.</p>
@@ -594,11 +561,14 @@ shell_start([
               <?php ui_button(['label'=>'Send for Principal review','type'=>'submit']); ?>
             </form>
           </details>
-        <?php endif; ?>
-        <?php if ($account !== null && $canEditContact) { ?>
-          <section aria-labelledby="principal-contact">
-            <h4 id="principal-contact">Edit contact details</h4>
-            <form method="post" action="<?= bs2_e($url . '&account=' . $account) ?>">
+<?php endif; ?></div><div class="ui-stack">
+        <?php if ($canEditContact) { ?>
+          <?php if (isset($_GET['edit']) || ($_POST['action'] ?? '') === 'edit-contact') {
+              ui_dialog_start(['id'=>'edit-contact','title'=>'Edit details','return'=>$recordUrl]);
+              if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Edit details','text'=>$error]); }
+          ?>
+
+            <form method="post" action="<?= bs2_e($recordUrl) ?>">
               <?php ui_csrf_input('csrf',account_csrf_token('admin-contact-edit')); ?>
               <input type="hidden" name="action" value="edit-contact">
               <?php ui_field(['id'=>'edit-first-name','name'=>'first_name','label'=>'First name','value'=>$row['firstName'],'required'=>true,'maxlength'=>50]); ?>
@@ -607,11 +577,13 @@ shell_start([
                   ui_field(['id'=>'edit-phone','name'=>'phone','label'=>'Phone number','type'=>'tel','value'=>$row['contact_phone'] ?? '','hint'=>'Fictional local number, for example 410-555-0142.']);
               } ?>
               <?php ui_button(['label'=>'Save contact details','type'=>'submit']); ?>
+            <?php ui_link_button(['label'=>'Cancel','href'=>$recordUrl,'variant'=>'secondary']); ?>
             </form>
-          </section>
+          <?php ui_dialog_end(); } ?>
         <?php } ?>
-        <section aria-labelledby="account-access-help">
-            <h4 id="account-access-help">Help with sign-in</h4>
+        <?php if (!$invitation): ?>
+        <section class="ui-card" aria-labelledby="account-access-help">
+            <h2 class="ui-card__title" id="account-access-help">Help with sign-in</h2>
             <?php if (in_array((int)$row['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER],true)): ?>
                 <p>Staff can request recovery through their verified sign-in channel.</p>
                 <?php ui_link_button(['href'=>bs2_url('portal/staff_recover.php'),'label'=>'Open staff recovery','variant'=>'secondary']); ?>
@@ -622,7 +594,7 @@ shell_start([
                         <p><code><?= bs2_e($assistedCode) ?></code></p>
                     <?php else: ?>
                         <details><summary>Initiate assisted recovery</summary>
-                        <form method="post" action="<?= bs2_e($url.'&account='.$target) ?>">
+                        <form method="post" action="<?= bs2_e($recordUrl) ?>">
                             <?php ui_csrf_input('csrf',account_csrf_token('admin-assisted-recovery')); ?>
                             <input type="hidden" name="action" value="assisted-recovery">
                             <?php ui_field(['id'=>'recovery-authority','name'=>'authority','label'=>'Approved recovery reference','required'=>true]); ?>
@@ -632,17 +604,35 @@ shell_start([
                     <?php endif; ?>
                 <?php endif; ?>
             <?php else: ?>
-                <p>Refer the account holder to their school office for help.</p>
+                <dl>
+                    <div><dt>Email address</dt><dd><?= $row['email_verified'] ? 'Verified' : 'Unverified' ?></dd></div>
+                </dl>
+                <?php ui_link_button(['label'=>'Help with sign-in','href'=>$recordUrl.'&help=1','variant'=>'secondary']);
+                if (($_GET['help'] ?? '') === '1') {
+                    ui_dialog_start(['id'=>'family-help','title'=>'Help with sign-in','return'=>$recordUrl]);
+                    if ($disabled) {
+                        ui_state(['kind'=>'denied','title'=>'This account is turned off',
+                            'text'=>'A code does not turn it on again. Contact the person who manages accounts.']);
+                    } else {
+                        ui_state(['kind'=>'unavailable','title'=>'Contact the school office',
+                            'text'=>'The school office can verify the account holder and help them sign in.']);
+                    }
+                    ui_link_button(['label'=>'Back to account','href'=>$recordUrl,'variant'=>'secondary']);
+                    ui_dialog_end();
+                } ?>
             <?php endif; ?>
         </section>
-        <?php if ($canManageStatus) {
-            $recordUrl = $url . '&account=' . $target;
+        <?php endif; ?>
+        <?php if ($canManageStatus): ?>
+        <section class="ui-card">
+            <h2 class="ui-card__title">Account</h2>
+            <p><?= $disabled ? 'Restore access to allow sign-in again.' : 'Turning off stops sign-in. Records stay.' ?></p>
+        <?php
+
             ui_link_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','href'=>$recordUrl . '&status=1',
                 'variant'=>'secondary']);
-            if (($_GET['status'] ?? null) === '1') { ?>
-          <dialog open class="academic-panel academic-editor academic-dialog"
-            aria-labelledby="account-status-heading" data-academic-dialog-dismiss="<?= bs2_e($recordUrl) ?>">
-            <h4 id="account-status-heading"><?= $disabled ? 'Restore access to this account?' : 'Turn off this account?' ?></h4>
+            if (($_GET['status'] ?? null) === '1' || ($error && in_array($_POST['action'] ?? null,['disable','enable'],true))) { ?>
+          <?php ui_dialog_start(['id'=>'account-status','title'=>$disabled ? 'Restore access to this account?' : 'Turn off this account?', 'return'=>$recordUrl]); ?>
             <?php if ($error !== null) {
                 ui_alert(['kind'=>'error','title'=>'Account status','text'=>$error]);
             } ?>
@@ -667,11 +657,33 @@ shell_start([
               <?php ui_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','type'=>'submit',
                   'variant'=>$disabled ? 'primary' : 'danger']); ?>
             </form>
-          </dialog>
-          <script src="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) ?>" defer></script>
-        <?php }} ?>
+          <?php ui_dialog_end(); ?>
+        <?php } ?>
+        </section>
+        <?php endif; ?>
+        </div></div>
       </article>
-    <?php }} ?>
-  </section>
+    <?php
+}
+if ($account === null && $scope && (!$allSchools || count($schools) === 1) && !isset($_GET['invite'])) { ?>
+    <div class="ui-card users-membership">
+        <details>
+          <summary>Confirm Teacher school membership</summary>
+          <p>School: <?= bs2_e($schools[$school]) ?></p>
+          <form method="post" action="<?= bs2_e($url) ?>">
+            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+            <input type="hidden" name="action" value="confirm-membership">
+            <p>Use the independently verified district staffing record for this school.</p>
+            <?php ui_field(['id'=>'teacher-membership-id','name'=>'teacher','label'=>'Verified Teacher account reference','required'=>true]); ?>
+            <label>Starts on <input id="membership-start" name="start" type="date" required></label>
+            <label>Ends before <input id="membership-end" name="end" type="date"></label>
+            <?php ui_field(['id'=>'membership-reference','name'=>'approval','label'=>'Staffing evidence reference','required'=>true]); ?>
+            <?php ui_button(['label'=>'Confirm school membership','type'=>'submit']); ?>
+          </form>
+        </details>
+    </div>
 <?php }
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-portal.js')).'" defer></script>';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-admin-users.js')).'" defer></script>';
+}
 shell_end();

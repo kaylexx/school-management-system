@@ -153,6 +153,20 @@ function auth_deny(string $error, string $mode): never
         shell_end();
         exit;
     }
+    if ($error !== 'forbidden' && auth_portal_script() === 'v2/student/index.php') {
+        http_response_code(401);
+        if (!defined('BS2_TEMPLATE')) {
+            define('BS2_TEMPLATE', true);
+        }
+        require_once __DIR__ . '/../../templates/shell/app.php';
+        shell_start(['title'=>'Student Overview', 'portal'=>'student', 'nav'=>[]]);
+        echo '<div class="bs2-page-state">';
+        ui_state(['kind'=>'signed_out', 'title'=>'You are signed out', 'text'=>'Sign in again to continue.',
+            'action'=>['href'=>bs2_url('portal/index.php'), 'label'=>'Sign in']]);
+        echo '</div>';
+        shell_end();
+        exit;
+    }
     header('Location: ' . auth_portal_location('index.php'), true, 302);
     exit;
 }

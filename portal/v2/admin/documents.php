@@ -140,11 +140,12 @@ require __DIR__.'/../../lib/academic_setup_views.php';
 $token = bs2_e(account_csrf_token('district-documents'));
 require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
-    'title'=>'Documents','portal'=>'admin','css'=>['css/bs2-portal.css'],
+    'title'=>'Documents','portal'=>'admin','css'=>['css/bs2-portal.css','css/bs2-admin-documents.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>'Administrator'],
+    'account_links'=>admin_account_links($rules !== null ? $school : null),
     'nav'=>admin_portal_navigation('documents',$rules !== null ? $school : null),
     'header'=>[
-        'description'=>'District documents for all schools or for selected schools.',
+        'description'=>'District documents for all schools, or for chosen schools',
         'actions'=>$rules !== null && $mode === 'documents'
             ? [['label'=>'Add document','href'=>bs2_url('portal/v2/admin/documents.php').'?school='.(int)$school.'&add=1']] : [],
     ],
@@ -154,10 +155,12 @@ shell_start([
 ]);
 ?>
 <link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
+<?php if (count($schools) > 1 || $rules === null): ?>
 <form method="get" class="academic-toolbar">
     <?php ui_select(['id'=>'school','label'=>'School','options'=>$schools,'selected'=>$school]); ?>
     <?php ui_button(['label'=>'Open district','type'=>'submit','variant'=>'secondary']); ?>
 </form>
+<?php endif; ?>
 <?php if ($rules !== null): ?>
 <?php
 $districtSchools = school_query($db,'SELECT s.schoolID,s.schoolName FROM schooltable s
@@ -179,26 +182,46 @@ if ($mode === 'documents'):
         && ($target === null || (isset($districtSchools[$target]) && ((bool)$row['all_schools']
             || in_array($target,array_map('intval',$row['targets']['school'] ?? []),true)))));
 ?>
-<form method="get" class="academic-toolbar">
+<form method="get" class="document-filters">
     <input type="hidden" name="school" value="<?= (int)$school ?>">
-    <?php ui_field(['id'=>'q','label'=>'Search documents','type'=>'search','value'=>$search,'maxlength'=>120]); ?>
-    <?php ui_select(['id'=>'target','label'=>'Audience school','options'=>[''=>'All schools']+$districtSchools,'selected'=>$target]); ?>
+    <?php ui_field(['id'=>'q','label'=>'Search documents','placeholder'=>'Title','type'=>'search','value'=>$search,'maxlength'=>120]); ?>
+    <?php ui_select(['id'=>'target','label'=>'School','options'=>[''=>'All schools']+$districtSchools,'selected'=>$target]); ?>
     <?php ui_select(['id'=>'state','label'=>'Status','options'=>[''=>'All','draft'=>'Draft','released'=>'Released','withdrawn'=>'Withdrawn'],'selected'=>$state]); ?>
     <?php ui_button(['label'=>'Apply filters','type'=>'submit','variant'=>'secondary']); ?>
 </form>
 <?php
-if ($visible) {
-    academic_table(['Document','For','Who can see it','Changed','Status'],array_map(static fn(array $row): array=>[
-        [$row['title'],$base.'&edit='.(int)$row['document_id']],$row['for_label'],
-        DOCUMENT_VISIBILITY[$row['visibility']] ?? 'Confirmed on release',
-        document_day_label($row['changed_at']),
-        ['label'=>ucfirst($row['state']),'kind'=>$row['state']==='released' ? 'success' : 'neutral'],
-    ],$visible));
-} else {
+?>
+<p class="document-count" role="status"><?= count($visible) ?> <?= count($visible) === 1 ? 'document' : 'documents' ?></p>
+<?php if ($visible): ?>
+<div class="document-list">
+  <table aria-label="District documents" role="table">
+    <thead role="rowgroup"><tr role="row">
+      <?php foreach (['Document','For','Who can see it','Changed','Status','Actions'] as $heading): ?>
+        <th scope="col" role="columnheader"><?= bs2_e($heading) ?></th>
+      <?php endforeach; ?>
+    </tr></thead>
+    <tbody role="rowgroup">
+    <?php foreach ($visible as $row): ?>
+      <tr role="row">
+        <th scope="row" role="rowheader"><?= bs2_e($row['title']) ?>
+          <small><?= bs2_e($rules['types'][$row['doc_type']]['label'] ?? $row['doc_type']) ?></small>
+        </th>
+        <td role="cell" data-label="For"><?= bs2_e($row['for_label']) ?></td>
+        <td role="cell" data-label="Who can see it"><?= bs2_e(DOCUMENT_VISIBILITY[$row['visibility']] ?? 'Confirmed on release') ?></td>
+        <td role="cell" data-label="Changed"><?= bs2_e(document_day_label($row['changed_at'])) ?></td>
+        <td role="cell" data-label="Status"><?php ui_status(['label'=>ucfirst($row['state']),'kind'=>$row['state']==='released' ? 'success' : 'neutral']); ?></td>
+        <td role="cell" data-label="Actions"><a href="<?= bs2_e($base.'&edit='.(int)$row['document_id']) ?>" aria-label="Open <?= bs2_e($row['title']) ?>">Open</a></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+</div>
+<?php else:
     shell_state(['kind'=>'empty','title'=>$rows ? 'No documents match' : 'No district documents yet',
         'text'=>$rows ? 'Clear the filters to see other documents.' : 'Add a district document to get started.',
         'action'=>['href'=>$rows ? $base : $base.'&add=1','label'=>$rows ? 'Clear filters' : 'Add document']]);
-}
+
+endif;
 if ($editing || $adding):
 $selected = $editing['targets'] ?? [];
 $canEdit = $editing === null || in_array('change',$available,true);

@@ -11,6 +11,18 @@ if (current_user() === null) {
     exit;
 }
 $actor = require_role(...AUTH_ROLES);
+if (in_array($actor['categoryID'], [ROLE_ADMIN, ROLE_STUDENT, ROLE_PRINCIPAL], true) && (string) ($_SERVER['SERVER_PORT'] ?? '') === '8091') {
+    require_once __DIR__ . '/../lib/db.php';
+    try {
+        $destination = account_unified_preview_landing($actor, db());
+        if ($destination !== null) {
+            header('Location: ../' . $destination, true, 303);
+            exit;
+        }
+    } catch (Throwable) {
+        error_log('[account] Preview destination unavailable.');
+    }
+}
 // The Parent portal exists (F-01): its Overview keeps its own guard and shows the linked, pending or unlinked state.
 if ($actor['categoryID'] === ROLE_PARENT && is_file(__DIR__ . '/parent/index.php')) {
     header('Location: parent/index.php', true, 303);

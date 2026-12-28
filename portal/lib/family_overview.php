@@ -160,7 +160,7 @@ function family_attendance_records(PDO $db, int $actor, int $role, int $student,
     foreach (family_lesson_releases($db, $actor, $role, $student, $epoch, 'attendance', null, null, 2000) as $row) {
         if (in_array($row['status'], ['present', 'absent', 'late'], true)) {
             $rows[] = ['date' => (string) $row['date'], 'period' => family_period_label((string) $row['period']), 'status' => $row['status'],
-                'lesson' => (string) $row['lesson'], 'teacher' => (string) $row['teacher'], 'sort' => (string) $row['starts_at']];
+                'lesson' => (string) $row['lesson'], 'teacher' => (string) $row['teacher'], 'subject_ref' => (string) $row['subject_ref'], 'sort' => (string) $row['starts_at']];
         }
     }
     foreach (family_released_attendance($db, $actor, $role, $student, $epoch) as $row) {

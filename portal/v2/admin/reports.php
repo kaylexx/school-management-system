@@ -58,6 +58,7 @@ require_once __DIR__.'/../../lib/admin_navigation.php';
 shell_start([
     'title'=>'District reports','portal'=>'admin','css'=>['css/bs2-portal.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>'Administrator'],
+    'account_links'=>admin_account_links($error ? null : $school),
     'nav'=>admin_portal_navigation('reports',$error ? null : $school),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);

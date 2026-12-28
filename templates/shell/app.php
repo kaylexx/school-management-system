@@ -125,6 +125,7 @@ function shell_start(array $o): void
     $name = trim((string) ($person['name'] ?? ''));
     $role = trim((string) ($person['role_label'] ?? ''));
     $school = trim((string) ($person['school_label'] ?? ''));
+    $accountLinks = $o['account_links'] ?? [];
     $accountHref = isset($person['account_href']) && $person['account_href'] !== null ? (string) $person['account_href'] : null;
     $home = isset($o['home']) && $o['home'] !== null ? (string) $o['home'] : null;
     $header = (array) ($o['header'] ?? []);
@@ -162,12 +163,15 @@ function shell_start(array $o): void
         // Account menu (board 6.1 Menu; owner-approved design 262:18050): Your account, divider, Sign out.
         $out = $o['sign_out'] ?? null;
         $canSignOut = is_array($out) && isset($out['action'], $out['csrf_token']); ?>
-<?php if ($accountHref !== null || $canSignOut): ?>
+<?php if ($accountLinks || $accountHref !== null || $canSignOut): ?>
       <div class="bs2-account-menu" role="menu" aria-label="Account">
-<?php if ($accountHref !== null): ?>
+<?php foreach ($accountLinks as $link): ?>
+        <a class="bs2-account-menu__item" role="menuitem" href="<?= bs2_e(bs2_href($link['href'])) ?>"><?= bs2_icon_svg($link['icon']) ?><span><?= bs2_e($link['label']) ?></span></a>
+<?php endforeach; ?>
+<?php if (!$accountLinks && $accountHref !== null): ?>
         <a class="bs2-account-menu__item" role="menuitem" href="<?= bs2_e(bs2_href($accountHref)) ?>"><?= bs2_icon_svg('user') ?><span>Your account</span></a>
 <?php endif; ?>
-<?php if ($accountHref !== null && $canSignOut): ?>
+<?php if (($accountLinks || $accountHref !== null) && $canSignOut): ?>
         <hr class="bs2-account-menu__divider" role="separator">
 <?php endif; ?>
 <?php if ($canSignOut): ?>

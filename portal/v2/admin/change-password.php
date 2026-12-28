@@ -14,6 +14,8 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
     exit;
 }
 $error = null;
+$failed = false;
+$resultTitle = 'Password not changed';
 $errors = [];
 if ($method === 'POST') {
     if (!account_csrf_valid('admin-own-password', $_POST['csrf'] ?? null)) {
@@ -25,9 +27,13 @@ if ($method === 'POST') {
         if (!is_string($current) || $current === '') {
             $errors['current_password'] = 'Enter your current password.';
         }
+        if (isset($errors['confirm_password'])) {
+            $resultTitle = 'The two new passwords are different';
+            $error = 'Type the new password again.';
+        }
         if ($errors !== []) {
             http_response_code(422);
-            $error = 'Check the highlighted fields.';
+            $error ??= 'Check the highlighted fields.';
         } else {
             try {
                 $epoch = admin_own_password_change(db(), $viewer['userID'], $current, $_POST['password']);
@@ -43,14 +49,17 @@ if ($method === 'POST') {
                 exit;
             } catch (SchoolScopeDenied) {
                 http_response_code(422);
-                $errors['current_password'] = 'The current password is incorrect.';
-                $error = 'Check the highlighted fields.';
+                $resultTitle = 'Current password is not correct';
+                $error = 'Your password was not changed. Try again.';
+                $errors['current_password'] = 'Enter your current password again.';
+                $error ??= 'Check the highlighted fields.';
             } catch (SchoolStateConflict) {
                 http_response_code(409);
                 $error = 'Your credentials changed. Sign in and try again.';
             } catch (Throwable) {
                 error_log('[account] Administrator password update failed.');
                 http_response_code(503);
+                $failed = true;
                 $error = 'The password could not be changed. Try again later.';
             }
         }
@@ -61,28 +70,17 @@ unset($_SESSION['admin_password_saved']);
 define('BS2_TEMPLATE', true);
 require dirname(__DIR__, 3) . '/templates/shell/app.php';
 $url = bs2_url('portal/v2/admin/change-password.php');
-$alerts = $error !== null ? [['kind'=>'error','title'=>'Password change','text'=>$error]]
-    : ($success ? [['kind'=>'success','title'=>'Password changed','text'=>'All other sessions were signed out.']] : []);
 require_once __DIR__.'/../../lib/admin_navigation.php';
+$name = trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account';
+$signOut = ['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')];
 shell_start([
     'title'=>'Change password','portal'=>'admin',
-    'person'=>['name'=>trim($viewer['firstName'] . ' ' . $viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null],
+    'header'=>['description'=>$name.' · Administrator'],
+    'person'=>['name'=>$name,'role_label'=>'Administrator','school_label'=>null,'account_href'=>$url],
+    'account_links'=>admin_account_links(null),
     'nav'=>admin_portal_navigation('password',null),
-    'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
-    'alerts'=>$alerts,
+    'sign_out'=>$signOut,
+    'css'=>['css/bs2-admin-password.css'],
 ]);
-?>
-<link rel="stylesheet" href="<?= bs2_e(bs2_url('portal/v2/admin/academic-setup.css')) ?>">
-<section class="academic-panel academic-editor">
-  <h2>Your password</h2>
-  <p>Changing your password signs you out on other devices.</p>
-  <form method="post" action="<?= bs2_e($url) ?>">
-    <?php ui_csrf_input('csrf', account_csrf_token('admin-own-password')); ?>
-    <?php foreach (['current_password'=>'Current password','password'=>'New password','confirm_password'=>'New password again'] as $field=>$label) {
-        ui_field(['id'=>$field,'label'=>$label,'type'=>'password','autocomplete'=>$field==='current_password'?'current-password':'new-password',
-            'required'=>true,'error'=>$errors[$field] ?? null,'hint'=>$field==='password'?'8 to 72 characters':null]);
-    } ?>
-    <?php ui_button(['label'=>'Change password','type'=>'submit']); ?>
-  </form>
-</section>
-<?php shell_end(); ?>
+require dirname(__DIR__,3).'/templates/ui/admin_password.php';
+shell_end();

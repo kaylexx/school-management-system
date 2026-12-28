@@ -1,0 +1,52 @@
+.bs2-main .bs2-page-header { margin-bottom: 16px; }
+.bs2-main .bs2-page-header__row { align-items: flex-end; }
+.bs2-main .ui-tabs { margin-bottom: 16px; }
+.document-filters {
+  display: grid;
+  grid-template-columns: minmax(0,320px) repeat(2,minmax(0,200px)) auto;
+  gap: 12px;
+  align-items: end;
+  justify-content: start;
+}
+.document-filters .ui-field { min-width: 0; }
+.document-filters .ui-btn { justify-self: start; }
+.document-count { margin: 12px 0; color: var(--bs2-text-secondary); font: var(--bs2-type-label-default); }
+.document-list {
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: 18px;
+  background: var(--bs2-surface-raised);
+  overflow: hidden;
+}
+.document-list table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.document-list th, .document-list td {
+  padding: 10px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font: var(--bs2-type-label-default);
+}
+.document-list thead { background: #f1f5f1; color: var(--bs2-text-secondary); }
+.document-list tbody tr { height: 62px; border-top: 1px solid var(--bs2-border-divider); }
+.document-list tbody th { font-weight: 600; }
+.document-list small { display: block; color: var(--bs2-text-secondary); font: 400 12px/16px var(--bs2-font-family-text); }
+.document-list :is(td,th):last-child { text-align: right; }
+.document-list a { color: var(--bs2-action-primary-fill, #175442); font-weight: 600; }
+@media (min-width: 960px) {
+  .document-list thead th { height: 39px; }
+  .document-list thead th:first-child { width: 29%; }
+  .document-list thead th:nth-child(2) { width: 21%; }
+  .document-list thead th:nth-child(3) { width: 18%; }
+  .document-list thead th:nth-child(4) { width: 13%; }
+  .document-list thead th:last-child { width: 9%; }
+}
+@media (max-width: 959px) {
+  .document-filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .document-filters .ui-field:first-of-type { grid-column: 1 / -1; }
+  .document-list table, .document-list tbody, .document-list tr, .document-list tbody th { display: block; }
+  .document-list thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .document-list tbody tr { height: auto; padding: 12px; }
+  .document-list tbody tr:first-child { border: 0; }
+  .document-list tbody :is(th,td) { padding: 4px; }
+  .document-list td { display: flex; justify-content: space-between; gap: 10px; }
+  .document-list td::before { content: attr(data-label); color: var(--bs2-text-secondary); }
+  .document-list a { display: inline-flex; align-items: center; min-height: 44px; }
+}

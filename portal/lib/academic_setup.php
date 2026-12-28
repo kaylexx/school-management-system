@@ -181,16 +181,24 @@ function academic_school_details_write(PDO $db, array $school, array $input): ar
     return [$id, ['previous_website'=>$school['website'],'website'=>$site]];
 }
 
-function academic_contact_write(PDO $db, int $school, int $actor, array $input): array
+function academic_office_fields(array $input): array
 {
     $phone = academic_value($input, 'phone', 30, false);
     $email = academic_value($input, 'email', 254, false);
     $hours = academic_value($input, 'hours', 120, false);
-    $date = academic_date($input, 'confirmed_on');
     if (($email !== null && !filter_var($email, FILTER_VALIDATE_EMAIL))
-        || ($phone !== null && (!preg_match('/\A\+?[0-9(). -]+\z/', $phone) || !preg_match('/\A\d{7,15}\z/', preg_replace('/\D/', '', $phone))))
-        || $date > date('Y-m-d')) {
+        || ($phone !== null && (!preg_match('/\A\+?[0-9(). -]+\z/', $phone) || !preg_match('/\A\d{7,15}\z/', preg_replace('/\D/', '', $phone))))) {
         throw new InvalidArgumentException('Check the contact email, phone and confirmation date.');
+    }
+    return [$phone,$email,$hours];
+}
+
+function academic_contact_write(PDO $db, int $school, int $actor, array $input): array
+{
+    [$phone,$email,$hours] = academic_office_fields($input);
+    $date = academic_date($input,'confirmed_on');
+    if ($date > date('Y-m-d')) {
+        throw new InvalidArgumentException('The confirmation date cannot be in the future.');
     }
     school_query($db, 'INSERT INTO academic_school_contact
         (school_id,phone,email,office_hours,confirmed_on,confirmed_by,confirmed_at)
@@ -371,11 +379,21 @@ function academic_class_write(PDO $db, int $org, int $school, string $action, ar
     return [$id, ['year'=>(int)$year['year_id'],'grade'=>$grade,'name'=>$name]];
 }
 
+/** Bind Save and Approve to the snapshot the administrator actually reviewed. */
+function admin_scale_revision(?array $scale): string
+{
+    return hash('sha256',json_encode($scale,JSON_THROW_ON_ERROR));
+}
+
 function academic_scale_write(PDO $db, int $org, ?int $school, string $action, array $input): array
 {
     $year = academic_year_for_write($db, $org, $input);
     $id = (int)$year['year_id'];
     $scale = school_query($db, 'SELECT * FROM academic_grading_scale WHERE year_id=? AND school_id <=> ? FOR UPDATE', [$id,$school])->fetch(PDO::FETCH_ASSOC);
+    if (isset($input['revision']) && (!is_string($input['revision'])
+        || !hash_equals(admin_scale_revision($scale ?: null),$input['revision']))) {
+        throw new SchoolStateConflict('The scale changed. Open it again to review the saved version.');
+    }
     if ($scale && $scale['approved_at'] !== null) {
         throw new SchoolStateConflict('An approved scale is read only. Use the next school year for a new version.');
     }

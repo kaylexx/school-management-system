@@ -49,6 +49,22 @@ function family_released_attendance(PDO $db, int $actor, int $role, int $student
 function family_portal_nav(string $portal, ?int $child, string $current): array
 {
     $base = bs2_url('portal/v2/'.$portal.'/');
+    if ($portal === 'student') {
+        $item = static fn(string $route, string $label, string $icon): array =>
+            ['label'=>$label, 'href'=>$base.$route.'.php', 'icon'=>$icon, 'current'=>$route === $current];
+        return [
+            ['label'=>'My school', 'items'=>[
+                $item('index','Overview','home'),
+                $item('grades','Grades','chart'),
+                $item('attendance','Attendance','calendar-check'),
+                $item('assignments','Assignments','file-text'),
+            ]],
+            ['label'=>'Learning', 'items'=>[
+                $item('schedule','Schedule','calendar'),
+                $item('courses','Courses','bookshelf'),
+            ]],
+        ];
+    }
     $query = $portal === 'parent' && $child ? '?child='.$child : '';
     $icons = ['index'=>'home','attendance'=>'calendar-check','grades'=>'chart','assignments'=>'file-text',
         'schedule'=>'calendar','documents'=>'book','reports'=>'note','messages'=>'message','courses'=>'bookshelf'];

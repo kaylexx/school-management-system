@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../lib/bell_schedule.php';
 require_once __DIR__.'/../../lib/admin_school_governance.php';
 
 $viewer = require_role(ROLE_ADMIN);
+require_once __DIR__.'/../../lib/admin_school_directory.php';
 $actor = $viewer['userID'];
 $db = db();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -20,7 +21,7 @@ if (!in_array($method, ['GET','HEAD','POST'], true)) {
 
 $pages = ['schools'=>'Schools','years'=>'School years','classes'=>'Grades and classes','rooms'=>'Rooms','bell'=>'Bell periods'];
 $actions = [
-    'schools'=>['school-create','school-identity','principal-appoint','school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
+    'schools'=>['school-register','school-save','school-exception-start','school-create','school-identity','principal-appoint','school-details-save','contact-confirm','district-scale-save','district-scale-approve','school-scale-save','school-scale-approve'],
     'years'=>['year-add','year-current','year-delete','term-add','closed-day-add','calendar-exception-add'],
     'classes'=>['grade-add','class-add','class-save','class-archive'],
     'rooms'=>['room-add','room-save','room-archive'],
@@ -31,12 +32,25 @@ if (!is_string($view) || !isset($pages[$view])) {
     http_response_code(404);
     exit;
 }
-$schools = array_column(academic_subject_schools($db, $actor), 'schoolName', 'schoolID');
-$requested = $method === 'POST' ? ($_POST['school'] ?? null) : ($_GET['school'] ?? null);
-$school = $requested === null && $method !== 'POST' ? array_key_first($schools) : auth_positive_id($requested);
-$scope = $school !== null ? academic_scope($db, $actor, $school) : null;
-$org = $scope ? (int)$scope['organization_id'] : null;
-$district = $org !== null && academic_district_granted($db, $actor, $org);
+$schoolLoadFailed = false;
+try {
+    $schools = array_column(academic_subject_schools($db, $actor), 'schoolName', 'schoolID');
+    $requested = $method === 'POST' ? ($_POST['school'] ?? null) : ($_GET['school'] ?? null);
+    $school = $requested === null && $method !== 'POST' ? array_key_first($schools) : auth_positive_id($requested);
+    $scope = $school !== null ? academic_scope($db, $actor, $school) : null;
+    $org = $scope ? (int)$scope['organization_id'] : null;
+    $district = $org !== null && academic_district_granted($db, $actor, $org);
+} catch (PDOException $unavailable) {
+    if ($view !== 'schools' || $method === 'POST') {
+        throw $unavailable;
+    }
+    http_response_code(503);
+    error_log('[admin schools] Directory not available.');
+    $schools = [];
+    $schoolLoadFailed = true;
+    $requested = $school = $scope = $org = null;
+    $district = false;
+}
 $error = null;
 if ($method === 'POST') {
     $action = $_POST['action'] ?? null;
@@ -48,7 +62,11 @@ if ($method === 'POST') {
         $error = 'Choose a valid action.';
     } else {
         try {
-            if (in_array($action,['school-create','school-identity','principal-appoint'],true)) {
+            if ($action === 'school-register' || $action === 'school-save') {
+                admin_school_profile($db,$actor,$school,$action==='school-register',$_POST);
+            } elseif ($action === 'school-exception-start') {
+                admin_scale_target($db,$school,$org,$_POST);
+            } elseif (in_array($action,['school-create','school-identity','principal-appoint'],true)) {
                 admin_school_governance($db,(int)$actor,(int)$school,$action,$_POST);
             } elseif ($action === 'district-bell-save') {
                 bell_save_district_schedule($db,$actor,$org,$_POST);
@@ -76,9 +94,42 @@ if ($method === 'POST') {
             $_SESSION['academic_setup_notice'] = $action === 'school-create'
                 ? 'School registered. A separate verified grant is required before managing the new school.' : 'Change saved.';
             $year = auth_positive_id($_POST['year'] ?? null);
-            $yearQuery = $year === null ? '' : '&year=' . $year;
-            header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
-            exit;
+            if ($view === 'schools') {
+                if ($action==='school-exception-start') {
+                    unset($_SESSION['academic_setup_notice']);
+                    // Only collect exception details here. The editor still needs a saved draft and a separate approval.
+                    $error = null;
+                } elseif (str_contains($action,'-scale-')) {
+                    $kind = str_starts_with($action,'district-') ? 'district' : 'school';
+                    $return = 'academic-setup.php?view=schools&school='.$school.'&scale='.$kind.'&year='.$year;
+                    $_SESSION['academic_setup_notice'] = str_ends_with($action,'-approve') ? 'Scale approved.' : 'Draft saved. It is not in use yet.';
+                    header('Location: '.$return,true,303);
+                    exit;
+                } else {
+                    $message = match ($action) {
+                        'school-register','school-create'=>'School registered. A separate verified grant is required before managing it.',
+                        'school-save'=>trim((string)($_POST['confirmed_on'] ?? '')) === ''
+                            ? 'School saved. Contact details are not confirmed.' : 'School saved. Contact details confirmed.',
+                        default=>'School saved.',
+                    };
+                    $_SESSION['academic_setup_notice'] = $message;
+                    $query = is_string($_GET['q'] ?? null) ? '&q='.rawurlencode(mb_substr($_GET['q'],0,100)) : '';
+                    header('Location: academic-setup.php?view=schools'.$query,true,303);
+                    exit;
+                }
+            } else {
+                if ($view === 'classes') {
+                    $_SESSION['academic_setup_notice'] = match ($action) {
+                        'class-add'=>'Class '.trim($_POST['name']).' was added',
+                        'grade-add'=>'Grade added',
+                        'class-archive'=>'Class archived',
+                        default=>'Class saved',
+                    };
+                }
+                $yearQuery = $year === null ? '' : '&year=' . $year;
+                header('Location: academic-setup.php?view=' . $view . '&school=' . $school . $yearQuery, true, 303);
+                exit;
+            }
         } catch (SchoolScopeDenied) {
             http_response_code(403);
             $error = 'Your verified grants do not cover this change.';
@@ -113,19 +164,77 @@ $url = $base . '?view=' . $view . ($scope ? '&school=' . $school : '');
 $notice = $_SESSION['academic_setup_notice'] ?? null;
 unset($_SESSION['academic_setup_notice']);
 require_once __DIR__.'/../../lib/admin_navigation.php';
+if ($view === 'schools') {
+    require dirname(__DIR__,3).'/templates/ui/admin_school_state.php';
+}
+if ($view === 'classes' && $scope) {
+    require_once __DIR__.'/../../lib/academic_enrollment.php';
+    require_once __DIR__.'/../../lib/class_teacher_designation.php';
+    $years = school_query($db,'SELECT year_id,year_name,status FROM academic_year WHERE organization_id=? ORDER BY begins DESC',[$org])->fetchAll(PDO::FETCH_ASSOC);
+    $yearOptions = array_column($years,'year_name','year_id');
+    $grades = school_query($db, 'SELECT grade_id,grade_name,display_order FROM academic_grade WHERE organization_id=? ORDER BY display_order', [$org])->fetchAll(PDO::FETCH_ASSOC);
+    $classes = school_query($db, 'SELECT c.*,g.grade_name,y.year_name,y.status,y.begins,y.ends FROM academic_class c
+        JOIN academic_grade g ON g.grade_id=c.grade_id JOIN academic_year y ON y.year_id=c.year_id
+        WHERE c.school_id=? AND g.organization_id=? AND y.organization_id=? ORDER BY c.archived_at IS NOT NULL,y.begins DESC,g.display_order,c.class_name',
+        [$school,$org,$org])->fetchAll(PDO::FETCH_ASSOC);
+    $activeYears = array_column(array_filter($years, static fn(array $y):bool=>$y['status']!=='closed'),'year_name','year_id');
+    $gradeOptions = array_column($grades,'grade_name','grade_id');
+    $defaultYear = auth_positive_id(array_search('current',array_column($years,'status','year_id'),true) ?: array_key_first($yearOptions));
+    $chosen = auth_positive_id($_GET['year_filter'] ?? $_GET['year'] ?? null);
+    if (!isset($yearOptions[$chosen])) {
+        $chosen = $defaultYear;
+    }
+
+    $yearLabel = $yearOptions[$chosen] ?? '';
+    $header = ['description'=>$scope['schoolName'].($yearLabel ? ' · '.$yearLabel : ''),'actions'=>[]];
+    if ($activeYears && $gradeOptions) {
+        $prefill = array_filter(['year_filter'=>$chosen,'grade_filter'=>auth_positive_id($_GET['grade_filter'] ?? null)]);
+        $header['actions'][] = ['label'=>'Add class','href'=>$url.'&panel=class-add'.($prefill ? '&'.http_build_query($prefill) : '')];
+    }
+}
 shell_start([
-    'title'=>$pages[$view], 'portal'=>'admin',
+    'title'=>$view==='schools' && $grading ? 'Grading scale' : $pages[$view], 'portal'=>'admin',
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : []),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
-        'role_label'=>'Administrator','school_label'=>null],
+        'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
+    'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
-    'header'=>['description'=>$scope['schoolName'] ?? null],
-    'alerts'=>$error ? [['kind'=>'error','title'=>'Academic setup','text'=>$error]]
-        : (is_string($notice) ? [['kind'=>'success','title'=>'Academic setup','text'=>$notice]] : []),
+    'header'=>in_array($view,['schools','classes'],true) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
+    'alerts'=>$error ? [['kind'=>'error','title'=>$view==='schools' ? ($grading?'Scale not saved':'School not saved') : ($view==='classes' ? ($action==='grade-add' ? 'Grade not saved' : 'Class not saved') : 'Academic setup'),'text'=>$error]]
+        : (is_string($notice) ? [['kind'=>'success','title'=>($view==='classes' ? $notice : 'Academic setup'),'text'=>($view!=='classes' ? $notice : (str_starts_with($notice,'Class ') && str_ends_with($notice,' was added') ? 'The principal can now add students.' : ''))]] : []),
 ]);
+if ($view === 'schools') {
+    if ($listFailed || (!$scope && $requested === null)) {
+        require dirname(__DIR__,3).'/templates/ui/admin_schools.php';
+    } elseif (!$scope) {
+        shell_state(['kind'=>'denied','title'=>'You cannot open this school','text'=>'A verified school grant is required.',
+            'action'=>['label'=>'Back to schools','href'=>$directory]]);
+    } else {
+        require dirname(__DIR__,3).'/templates/ui/'.($grading ? 'admin_scale.php' : 'admin_schools.php');
+    }
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-portal.js')).'" defer></script>';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-admin-schools.js')).'" defer></script>';
+    shell_end();
+    exit;
+}
 if (!$scope) {
+    if ($view === 'classes') {
+        shell_state($listFailed
+            ? ['kind'=>'unavailable','title'=>'Class list not available','text'=>'Nothing was changed. Try again in a few minutes.']
+            : ['kind'=>'denied','title'=>'You cannot open this page','text'=>'A verified administrator grant for the school is required.']);
+        shell_end();
+        exit;
+    }
     shell_state(['kind'=>$requested === null ? 'unavailable' : 'denied','title'=>'No school available',
         'text'=>'A verified school administration grant is required.']);
+    shell_end();
+    exit;
+}
+if ($view === 'classes') {
+    require dirname(__DIR__,3).'/templates/ui/admin_classes.php';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-portal.js')).'" defer></script>';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-admin-classes.js')).'" defer></script>';
     shell_end();
     exit;
 }
@@ -147,11 +256,7 @@ foreach ($years as $entry) {
         $year = $entry;
     }
 }
-if ($view === 'schools') {
-    academic_school_directory($db,$actor,$schools,$base);
-    academic_school_view($db,$school,$scope,$years,$year,$district,$url);
-    admin_school_governance_view($db,$school,$scope,$district,$url);
-} elseif ($view === 'years') {
+if ($view === 'years') {
     $panel = is_string($_GET['panel'] ?? null) ? $_GET['panel'] : null;
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel);
 } elseif ($view === 'bell') {
@@ -162,7 +267,5 @@ if ($view === 'schools') {
     }
 } elseif ($view === 'rooms') {
     academic_rooms_view($db,$school,$actor,$url);
-} else {
-    academic_classes_view($db,(int)$actor,$org,$school,$years,$district,$url);
 }
 shell_end();
