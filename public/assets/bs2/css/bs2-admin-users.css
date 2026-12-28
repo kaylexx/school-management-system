@@ -91,9 +91,6 @@
 .users-pager span { margin-right: auto; }
 .users-pager :is(button,a) { width: 44px; padding: 0; }
 .users-pager button:disabled { opacity: .45; cursor: default; }
-.users-invite { display:grid; gap:12px; }
-.users-invite .ui-dialog__head { margin-bottom: 16px; }
-.users-invite form { margin-bottom: 12px; }
 @media (min-width: 761px) {
     .users-filters:not([open]) > div { display: flex; }
 }
@@ -140,11 +137,6 @@
 .users-screen .ui-status { min-height:30px; }
 .users-screen .ui-status--success { color:#175442; background:#ddede3; }
 .users-table .users-identity > span:last-child { min-width:0; }
-.users-invite form > p { color:var(--bs2-text-secondary); }
-.users-invite form[method="get"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.users-invite form[method="get"] button { grid-column:1/-1; }
-.users-invite > form:not(:first-child) { border-top:1px solid #e5ebe5; padding-top:12px; }
-.users-invite .ui-select, .users-invite .ui-field { margin:0; }
 .users-filter a { display:inline-flex; align-items:center; min-height:44px; }
 @media(max-width:760px) {
     .users-table td:last-child a { min-width:28px; }
@@ -154,7 +146,6 @@
     .bs2-main:has(.users-screen) .bs2-page-header__actions > a { width:100%; }
 }
 @media(max-width:480px) {
-    .users-invite form[method="get"] { grid-template-columns:minmax(0,1fr); }
 }
 .users-table th, .users-table td { box-sizing:border-box; }
 .users-table .users-mobile svg { display:block; }
@@ -173,11 +164,7 @@
     .users-screen .users-pager > * { min-width:0; }
     .users-table tr > td:nth-child(4) { max-width:42%; }
 }\n
-/* Invite staff dialog (kept until the D-056 rebuild). */
-.users-invite summary { font-weight: 600; cursor: pointer; padding: 12px 0; }
-.users-invite form { display: grid; gap: 12px; justify-items: start; }
-.users-invite form > :is(div,label) { width: 100%; }
-.users-invite .ui-field { min-width: 0; width: 100%; }
+
 
 /* A-02 user record: the parts only it has (shared layout in bs2-admin-record.css). */
 .users-confirm { display: grid; gap: 12px; justify-items: start; }
@@ -187,3 +174,10 @@
 .users-confirm .ui-dialog__actions { justify-self: stretch; margin-top: var(--bs2-space-stack-xs); }
 #account-status .ui-dialog__text { margin: 0; }
 #family-help .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
+
+/* Invite staff side panel (A-02 Notes 123:10739, D-056): one column, fields 16 apart. */
+.users-invite form { display: grid; gap: var(--bs2-space-stack-m); margin: 0; }
+.users-invite form > * { width: 100%; min-width: 0; margin: 0; }
+.users-invite form .ui-btn { width: auto; justify-self: start; }
+.users-invite__decline summary { font: var(--bs2-type-body-strong); cursor: pointer; padding: 12px 0; }
+.users-invite__decline form { margin-top: var(--bs2-space-stack-xs); }

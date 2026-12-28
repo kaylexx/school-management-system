@@ -1466,3 +1466,11 @@ Step 4, second part. Built from 140:3691 / 140:4249 and the update 160:52863 / 1
 - Deviations: there is no "Edit dates" action on the server, so the summary shows Make current and Delete year for a Planned year instead (no buttons for a Current or Closed year). Items have no chevron because there is no page or panel to open them. Panels and dialogs open as before (Add term, Add days without lessons, Add an exception: modal 440 side panels).
 - Follow-up for the data-connection phase: Employee ID on the user record. The owner has the IDs in the real database; until that is connected the record shows no ID (no invented values on a working page).
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] Invite staff panel (D-056, D-058)
+
+Step 5. Reviewed before the change: staff_invite_principal (staff_activation.php) and staff_issue_authorized_code (staff_credential_authority.php). Principal invitations already follow the owner's seven steps; teacher invitations need an approval by two district officers. The owner chose to keep that check (D-058). No service, rule or test changed.
+- Invite staff is the 440 side panel (was a 560 dialog with two forms): Role, School, then for a principal First name, Last name, Middle name (optional), Email address ("The invitation goes to this address."), Phone number (optional); for a teacher Approval reference (with what it is), Middle name and Phone. Test-environment note; Cancel and Send invitation in the footer. Role and School reload the panel (the existing script submits on change).
+- Teachers: "Request from the principal (optional)" and "Decline a request" appear only when a principal has a pending request.
+- Checked at 1440 and 390: modal, 440 at x 1000, full width on phones. A principal invitation with a non-test address returns 422 and the panel reopens with the error and the typed values; no invitation was sent or created. A successful invitation was not run (it creates an account).
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

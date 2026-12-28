@@ -411,57 +411,64 @@ shell_start([
 } else {
     require dirname(__DIR__,3).'/templates/ui/admin_users.php';
 if ($scope && $account === null && notify_is_simulated() && ($_GET['invite'] ?? null) === '1') {
-    ui_dialog_start(['id'=>'invite-staff','title'=>'Invite staff','return'=>$url]);
+    // Invite staff as the 440 side panel (A-02 Notes 123:10739; D-056). Principals: the fields of the
+    // frame. Teachers keep the two-officer approval (owner, 2026-12-28): the name and email come from
+    // that approval, so the panel asks for its reference instead.
+    $posted = static fn(string $key): string => is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+    ui_dialog_start(['id'=>'invite-staff','title'=>'Invite staff','return'=>$url,'panel'=>true]);
     ?>
-    <div class="users-invite">
-    <?php if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Invitation','text'=>$error]); } ?>
-    <form method="get" action="<?= bs2_e($base) ?>">
+    <div class="ui-sidepanel__form">
+    <div class="ui-sidepanel__body users-invite">
+    <?php if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Invitation not sent','text'=>$error]); } ?>
+    <form method="get" action="<?= bs2_e($base) ?>" class="users-invite__choice">
         <input type="hidden" name="view" value="users">
         <input type="hidden" name="invite" value="1">
-        <?php ui_select(['id'=>'invite-school','name'=>'school','label'=>'School','options'=>$schools,'selected'=>(string)$school]);
-        ui_select(['id'=>'invite-role','name'=>'staff_role','label'=>'Role','options'=>['teacher'=>'Teacher','principal'=>'Principal'],'selected'=>$inviteRole]);
-        ui_button(['label'=>'Update role and school','type'=>'submit','variant'=>'secondary']); ?>
+        <?php ui_select(['id'=>'invite-role','name'=>'staff_role','label'=>'Role','options'=>['teacher'=>'Teacher','principal'=>'Principal'],'selected'=>$inviteRole]);
+        ui_select(['id'=>'invite-school','name'=>'school','label'=>'School','options'=>$schools,'selected'=>(string)$school]);
+        ui_button(['label'=>'Show fields','type'=>'submit','variant'=>'secondary']); ?>
     </form>
-    <?php if ($inviteRole === 'teacher') { ?>
-          <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
-            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
-            <input type="hidden" name="action" value="invite-teacher">
-            <p>Use the activation reference approved by two district officers. School assignment is handled separately.</p>
-            <?php
-            $requests = [''=>'No Principal request'];
+    <form method="post" id="invite-staff-form" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
+        <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+        <input type="hidden" name="action" value="invite-<?= $inviteRole ?>">
+        <?php if ($inviteRole === 'teacher') {
+            ui_field(['id'=>'authority','label'=>'Approval reference','type'=>'text','inputmode'=>'numeric','required'=>true,'value'=>$posted('authority'),
+                'hint'=>'The number of the approval by two district officers. The name and email come from it.']);
+            $requests = [''=>'None'];
             foreach (teacher_invitation_pending($db,$actor,(int)$school) as $pending) {
                 $requests[(int)$pending['request_id']] = $pending['first_name'] . ' ' . $pending['last_name'] . ' · ' . $pending['email'];
             }
-            ui_select(['id'=>'teacher-request','name'=>'teacher_request','label'=>'Principal request','options'=>$requests]);
-            ?>
-            <?php ui_field(['id'=>'authority','label'=>'Approved activation reference','type'=>'text','inputmode'=>'numeric','required'=>true]); ?>
-            <?php ui_field(['id'=>'teacher-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
-            <?php ui_field(['id'=>'teacher-phone','name'=>'phone','label'=>'Phone number (optional)','type'=>'tel']); ?>
-            <?php ui_button(['label'=>'Send teacher invitation','type'=>'submit']); ?>
-          </form>
-          <?php if (count($requests)>1) { ?>
+            if (count($requests) > 1) {
+                ui_select(['id'=>'teacher-request','name'=>'teacher_request','label'=>'Request from the principal (optional)','options'=>$requests,'selected'=>$posted('teacher_request')]);
+            }
+        } else {
+            ui_field(['id'=>'first_name','label'=>'First name','type'=>'text','autocomplete'=>'off','required'=>true,'maxlength'=>50,'value'=>$posted('first_name')]);
+            ui_field(['id'=>'last_name','label'=>'Last name','type'=>'text','autocomplete'=>'off','required'=>true,'maxlength'=>50,'value'=>$posted('last_name')]);
+        }
+        ui_field(['id'=>'invite-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50,'value'=>$posted('middle_name')]);
+        if ($inviteRole === 'principal') {
+            ui_field(['id'=>'email','label'=>'Email address','type'=>'email','autocomplete'=>'off','required'=>true,'value'=>$posted('email'),
+                'hint'=>'The invitation goes to this address.']);
+        }
+        ui_field(['id'=>'invite-phone','name'=>'phone','label'=>'Phone number (optional)','type'=>'tel','value'=>$posted('phone'),'hint'=>'For example 410-555-0142.']); ?>
+    </form>
+    <?php if ($inviteRole === 'teacher' && count($requests) > 1) { ?>
+        <details class="users-invite__decline">
+            <summary>Decline a request</summary>
             <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
               <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
               <input type="hidden" name="action" value="decline-teacher-request">
-              <?php ui_select(['id'=>'decline-teacher-request','name'=>'teacher_request','label'=>'Pending request to decline',
-                  'options'=>[''=>'Choose a pending request']+array_diff_key($requests,[''=>true]),'required'=>true]); ?>
-              <?php ui_button(['label'=>'Decline request','type'=>'submit','variant'=>'secondary']); ?>
+              <?php ui_select(['id'=>'decline-teacher-request','name'=>'teacher_request','label'=>'Request','placeholder'=>'Choose a request',
+                  'options'=>array_diff_key($requests,[''=>true]),'required'=>true]);
+              ui_button(['label'=>'Decline request','type'=>'submit','variant'=>'secondary']); ?>
             </form>
-          <?php } ?>
-    <?php } else { ?>
-          <form method="post" action="<?= bs2_e($url . '&invite=1&staff_role='.$inviteRole) ?>">
-            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
-            <input type="hidden" name="action" value="invite-principal">
-            <p>Use an example.test address. Delivery is simulated.</p>
-            <?php ui_field(['id'=>'first_name','label'=>'First name','type'=>'text','autocomplete'=>'given-name','required'=>true]); ?>
-            <?php ui_field(['id'=>'last_name','label'=>'Last name','type'=>'text','autocomplete'=>'family-name','required'=>true]); ?>
-            <?php ui_field(['id'=>'email','label'=>'Email address','type'=>'email','autocomplete'=>'email','required'=>true]); ?>
-            <?php ui_field(['id'=>'principal-middle-name','name'=>'middle_name','label'=>'Middle name (optional)','maxlength'=>50]); ?>
-            <?php ui_field(['id'=>'principal-phone','name'=>'phone','label'=>'Phone number (optional)','type'=>'tel']); ?>
-            <?php ui_button(['label'=>'Send invitation','type'=>'submit']); ?>
-          </form>
+        </details>
     <?php } ?>
-    <?php ui_link_button(['label'=>'Cancel','href'=>$url,'variant'=>'secondary']); ?>
+    <?php ui_alert(['kind'=>'info','title'=>'Test environment','text'=>'The email is simulated. No email is sent.']); ?>
+    </div>
+    <div class="ui-sidepanel__actions">
+        <?php ui_link_button(['label'=>'Cancel','href'=>$url,'variant'=>'secondary']); ?>
+        <button class="ui-btn ui-btn--primary" type="submit" form="invite-staff-form"><span class="ui-btn__label">Send invitation</span></button>
+    </div>
     </div>
     <?php ui_dialog_end();
 }
