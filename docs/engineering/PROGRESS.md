@@ -1416,3 +1416,12 @@ Navigation fixes (owner-approved, D-055):
 - Invite staff: the owner set the seven-step flow (D-056), to be built as its own step.
 - Seen while reading the code, not yet fixed: the Bell periods summaries show "?" where a separator belongs.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] Proposed designs for Rooms, Bell periods and District reports
+
+The owner asked for designs of the three Administrator pages that have no frames, for approval before building. Figma file jyGwpHE6PT3YMphxNM8x0o, new page "14 — Administrator additions (proposed)" (281:4672); no approved frame was changed.
+- A-09 Rooms: 1440 (281:4673), 390 (281:5150), Add room panel (281:6370).
+- A-10 Bell periods: 1440 (281:5704), 390 (281:6181), Plan a change panel (284:1772), Edit period panel (284:1892).
+- A-11 District reports: 1440 (284:2190), 390 (281:5548).
+- Notes (284:2751): sidebar entries, and the draft's reference fields left out (Rooms, school exceptions), which need rule changes when built.
+- Built from copies of approved frames with library components only. Status: proposed, waiting for the owner's approval. Not independently reviewed.
