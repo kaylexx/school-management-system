@@ -1324,3 +1324,12 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - The owner set the limit to 250 characters: a text up to 250 characters is read whole in the card; a longer one shows about 100 characters and opens the panel.
 - A longer announcement now shows the Record item's own chevron (18 px, at the frame's chevron position, text column 304/270 wide), so it reads as something to open. This differs from frame 160:18736, where the chevron is hidden; approved by the owner on 2026-12-27 ("add arrow or whatever you think is better").
 - Tested again with temporary fictional announcements in `baltimoreschool_dev`, removed afterwards. shell_test PASS.
+
+## 2026-12-27 — Student pixel pass: S-01 Overview [Claude]
+
+- Measured against 160:18736 (1440) and 160:19059 (390). Fixed: header to metrics 16 (was 22); columns 752 / 392 (were 753 / 391, `2fr 1.04fr`); card heading to content 8 (was 12).
+- Today's lessons now use the Lesson block styles already matched for the Teacher portal (`ui-lessons` + new alias `.ui-lesson-blocks` next to `.ui-teacher-day` in bs2-portal.css): time column 76, Now above the subject, selected colours. Lessons are not links (Lesson block is not interactive by default; "Open a lesson" is Proposed and the lesson rows carry no subject id).
+- Work to do: Record items with chevron, 8 apart; supporting text "Due today" or "Subject · due 15 December" as in the frame.
+- Latest grades: rows of 22, 12 apart, percentage then letter; the "View all grades" button is removed (not in the frame).
+- Phone: content starts at 24, header to metrics 12, gaps 12, metric cards without icon tile (value at 41, detail at 87).
+- Not seen with real data: lesson rows and due work (the QA student has none today). shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

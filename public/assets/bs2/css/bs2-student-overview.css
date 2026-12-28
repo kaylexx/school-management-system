@@ -1,7 +1,10 @@
+/* S-01 Overview (frames 160:18736 / 160:19059): metrics, Today's lessons, and the side cards. */
 .student-overview {
   display: grid;
   gap: var(--bs2-layout-grid-gutter);
 }
+
+.bs2-app--student .bs2-main:has(.student-overview) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
 
 .student-overview__metrics,
 .student-overview__panels,
@@ -17,13 +20,13 @@
   align-items: stretch;
 }
 
-.student-overview__panels {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.04fr);
-}
+.student-overview__panels { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); }
 
 .student-overview__aside > .ui-card + .ui-card { margin-top: 0; }
+/* Card 116:812: 8 px between the heading and the content. */
+.student-overview .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
 
-.student-overview :is(ul, li) {
+.student-overview :is(ul, ol, li) {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -32,13 +35,13 @@
 .student-overview ul { overflow-wrap: anywhere; }
 
 .student-overview__muted,
-.student-overview small,
-.student-overview__grades li > span:last-child > span {
+.student-overview small {
   color: var(--bs2-text-secondary);
-  font: var(--bs2-type-body-supporting);
+  font: var(--bs2-type-body-small);
 }
 
-.student-overview__muted { margin: 0 0 12px; }
+.student-overview small { display: block; }
+.student-overview__muted { margin: 0 0 var(--bs2-space-stack-xs); }
 
 .student-overview__skeleton {
   display: grid;
@@ -54,75 +57,54 @@
 
 .student-overview__skeleton span:last-child { width: 70%; }
 
-.student-overview__lessons {
-  display: grid;
-  gap: 8px;
+/* Work to do: Record items (116:1788) with chevron, 78 high, 8 apart, then View all work. */
+.student-overview .student-overview__work { display: grid; gap: var(--bs2-space-stack-xs); margin-bottom: var(--bs2-space-stack-xs); }
+.student-overview__work li { border-bottom: 1px solid var(--bs2-border-divider); }
+.student-overview__work a {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bs2-space-inline-s);
+  padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) + var(--bs2-space-stack-s) + 1px);
+  color: var(--bs2-text-primary);
+  text-decoration: none;
+  border-radius: 4px;
 }
+.student-overview__work a > span { flex: 1 1 auto; min-width: 0; }
+.student-overview__work strong { display: block; font: var(--bs2-type-body-strong); }
+.student-overview__work a:hover strong { text-decoration: underline; }
+.student-overview__work a:focus-visible { outline: none; box-shadow: var(--bs2-focus-ring-style); }
+.student-overview__work svg { flex: none; margin-top: 11px; color: var(--bs2-icon-subdued); }
 
-.student-overview .student-overview__lesson {
-  min-height: 66px;
-  display: grid;
-  grid-template-columns: minmax(70px, 88px) minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid var(--bs2-border-divider);
-  border-radius: 8px;
-}
-
-.student-overview .student-overview__lesson--current {
-  background: var(--bs2-feedback-success-surface);
-  border-color: var(--bs2-feedback-success-ink);
-}
-
-.student-overview small { display: block; }
-.student-overview__now {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--bs2-feedback-success-ink);
-}
-
-.student-overview__work li + li { border-top: 1px solid var(--bs2-border-divider); }
-
-.student-overview__work a,
+/* Latest grades: rows of 22, 12 apart; percentage (Number) then letter (Label). */
+.student-overview .student-overview__grades { display: grid; gap: var(--bs2-space-stack-s); }
 .student-overview .student-overview__grades li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
+  gap: var(--bs2-space-inline-s);
+  font: var(--bs2-type-body-default);
 }
-
-.student-overview__work a {
-  min-height: 44px;
-  color: var(--bs2-text-primary);
-  text-decoration: none;
-}
-
-.student-overview__work a:hover strong { text-decoration: underline; }
-.student-overview__work svg { flex: none; }
-.student-overview__grades li > span:last-child { flex: none; }
-.student-overview :is(.student-overview__grades, .student-overview__work) { margin-bottom: 12px; }
+.student-overview__grades li > span:first-child { flex: 1 1 auto; min-width: 0; }
+.student-overview__grades li > span:last-child { flex: none; display: inline-flex; align-items: center; gap: var(--bs2-space-inline-icon); line-height: 20px; }
+.student-overview__grades strong { font: var(--bs2-type-body-strong); }
+.student-overview__grades li > span:last-child > span { font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
 
 @media (max-width: 1000px) {
   .student-overview__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .student-overview__panels { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has(.student-overview) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has(.student-overview) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
   .student-overview,
   .student-overview__metrics,
   .student-overview__panels,
-  .student-overview__aside { gap: 12px; }
-
+  .student-overview__aside { gap: var(--bs2-space-stack-s); }
+  /* Phone Metric card: no icon tile; the label row is 20 high. */
   .student-overview .ui-metric__icon { display: none; }
-  .student-overview .ui-metric__label { padding-right: 0; }
-  .student-overview .student-overview__lesson {
-    grid-template-columns: 70px minmax(0, 1fr);
-    gap: 6px 10px;
-  }
-  .student-overview__now { grid-column: 2; }
+  .student-overview .ui-metric__label { padding: 0; }
+  .student-overview .ui-metric__value { margin-top: 0; }
 }
 /* S-01 update: "From the school" (Card 116:812 with Record items 116:1788 without chevron) and its panel. */
 .s01-news .ui-card__head { margin-bottom: 0; }

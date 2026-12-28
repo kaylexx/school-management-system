@@ -741,19 +741,19 @@ form[data-bs2-autosubmit-ready].ui-work-filters > .ui-btn { display: none; }
 .ui-teacher-cols .ui-card__sub { margin-top: var(--bs2-space-stack-xs); }
 .ui-teacher-cols { grid-template-columns: minmax(0, 1fr) 392px; }
 /* Today's lessons: Lesson block rows (116:13333), 66 / 82 (Now) / 60 (free) high. */
-.ui-teacher-day .ui-lesson__link {
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__link {
   grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: var(--bs2-space-inline-s);
   min-height: 0; padding: var(--bs2-space-inset-m); border-radius: var(--bs2-radius-small);
 }
-.ui-teacher-day .ui-lesson__when, .ui-teacher-day .ui-lesson__what { gap: 0; }
-.ui-teacher-day .ui-lesson__when strong { font: var(--bs2-type-label-strong); }
-.ui-teacher-day .ui-lesson__when small { font: var(--bs2-type-caption-default); }
-.ui-teacher-day .ui-lesson__what strong { font: var(--bs2-type-body-strong); }
-.ui-teacher-day .ui-lesson__what small, .ui-teacher-day .ui-lesson__free { font: var(--bs2-type-body-small); }
-.ui-teacher-day .ui-lesson__now { gap: var(--bs2-space-inline-2xs); font: var(--bs2-type-caption-default); }
-.ui-teacher-day .ui-lesson--now .ui-lesson__link, .ui-teacher-day .ui-lesson--now .ui-lesson__link :is(strong, small, .ui-lesson__now) { color: var(--bs2-selection-text); }
-.ui-teacher-day .ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-canvas); }
-.ui-teacher-day .ui-lesson--free .ui-lesson__when :is(strong, small) { color: var(--bs2-text-secondary); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__when, :is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__what { gap: 0; }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__when strong { font: var(--bs2-type-label-strong); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__when small { font: var(--bs2-type-caption-default); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__what strong { font: var(--bs2-type-body-strong); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__what small, :is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__free { font: var(--bs2-type-body-small); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson__now { gap: var(--bs2-space-inline-2xs); font: var(--bs2-type-caption-default); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson--now .ui-lesson__link, :is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson--now .ui-lesson__link :is(strong, small, .ui-lesson__now) { color: var(--bs2-selection-text); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson--free .ui-lesson__link { background: var(--bs2-surface-canvas); }
+:is(.ui-teacher-day, .ui-lesson-blocks) .ui-lesson--free .ui-lesson__when :is(strong, small) { color: var(--bs2-text-secondary); }
 /* Messages: Message item (119:17959), 133 high with the New badge. */
 .ui-overview-msgs { border-radius: var(--bs2-component-panel-radius); }
 .ui-overview-msgs .ui-msglist__row { border-bottom: 1px solid var(--bs2-border-divider); }

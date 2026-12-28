@@ -163,17 +163,18 @@ if ($state !== null) {
                     : 'Your next lesson is on '.(new DateTimeImmutable($nextLesson['date']))->format('l, j F').' at '.$nextLesson['clock'].'.',
                 'action'=>['label'=>'View schedule', 'href'=>$page('schedule')]]); ?>
         <?php else: ?>
-            <ul class="student-overview__lessons">
+            <ol class="ui-lessons ui-lesson-blocks">
                 <?php foreach ($lessons as $lesson): ?>
-                    <li class="student-overview__lesson<?= $lesson['now'] ? ' student-overview__lesson--current' : '' ?>">
-                        <div><strong><?= bs2_e($lesson['period']) ?></strong><small><?= bs2_e($lesson['time']) ?></small></div>
-                        <div><strong><?= bs2_e($lesson['lesson']) ?></strong>
+                    <li class="ui-lesson<?= $lesson['now'] ? ' ui-lesson--now' : '' ?>"<?= $lesson['now'] ? ' aria-current="time"' : '' ?>><div class="ui-lesson__link">
+                        <span class="ui-lesson__when"><strong><?= bs2_e($lesson['period']) ?></strong><small><?= bs2_e($lesson['time']) ?></small></span>
+                        <span class="ui-lesson__what">
+                            <?php if ($lesson['now']): ?><span class="ui-lesson__now"><?= bs2_icon_svg('clock', null, 14) ?>Now</span><?php endif; ?>
+                            <strong><?= bs2_e($lesson['lesson']) ?></strong>
                             <?php if ($detail = family_lesson_detail($lesson)): ?><small><?= bs2_e($detail) ?></small><?php endif; ?>
-                        </div>
-                        <?php if ($lesson['now']): ?><span class="student-overview__now"><?= bs2_icon_svg('clock', null, 14) ?> Now</span><?php endif; ?>
-                    </li>
+                        </span>
+                    </div></li>
                 <?php endforeach; ?>
-            </ul>
+            </ol>
         <?php endif; ?>
         <?php ui_card_end(); ?>
         <div class="student-overview__aside">
@@ -183,10 +184,10 @@ if ($state !== null) {
             <?php else: ?>
                 <ul class="student-overview__work">
                     <?php foreach (array_slice($todo, 0, 3) as $item): ?>
-                        <?php $due = $item['due_day'] === $day ? 'Due today' : 'Due '.(new DateTimeImmutable($item['due_day']))->format('j F'); ?>
+                        <?php $due = $item['due_day'] === $day ? 'Due today' : $item['subject_name'].' · due '.(new DateTimeImmutable($item['due_day']))->format('j F'); ?>
                         <li><a href="<?= bs2_e($page('assignments').'?work='.(int) $item['work_id']) ?>">
-                            <span><strong><?= bs2_e($item['title']) ?></strong><small><?= bs2_e($item['subject_name'].' · '.$due) ?></small></span>
-                            <?= bs2_icon_svg('chevron-right', null, 16) ?>
+                            <span><strong><?= bs2_e($item['title']) ?></strong><small><?= bs2_e($due) ?></small></span>
+                            <?= bs2_icon_svg('chevron-right', null, 18) ?>
                         </a></li>
                     <?php endforeach; ?>
                 </ul>
@@ -216,7 +217,6 @@ if ($state !== null) {
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
-            <?php if ($work !== null) { ui_link_button(['label'=>'View all grades', 'href'=>$page('grades'), 'variant'=>'secondary']); } ?>
             <?php ui_card_end(); ?>
             </div>
 
