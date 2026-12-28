@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../../lib/account_flow.php';
 require_once __DIR__.'/../../lib/db.php';
 require_once __DIR__.'/../../lib/family_overview.php';
+require_once __DIR__.'/../../lib/communications.php';
 
 $viewer = require_role(ROLE_STUDENT);
 if (!isset($_SESSION['auth_epoch'])) {
@@ -76,6 +77,42 @@ $graded = array_values(array_filter($work ?? [], static fn(array $row): bool => 
 usort($graded, static fn(array $a, array $b): int => [$b['published_at'], $b['work_id']] <=> [$a['published_at'], $a['work_id']]);
 $yearGrades = array_filter($graded, static fn(array $row): bool => (string) $row['year_id'] === (string) $identity['year']);
 $average = family_mean(array_column($yearGrades, 'percent'));
+
+// "From the school" (S-01 update, DR-20): at most 3 announcements, newest first, read only. A short text is
+// read in the card; a longer one opens in a panel (?announcement=N). The card is left out when there are none.
+const S01_SHORT = 120;
+$news = [];
+$panel = null;
+if ($identity !== null) {
+    try {
+        $all = comm_announcements_for($database, $student);
+        $news = array_slice($all, 0, 3);
+        $asked = auth_positive_id($_GET['announcement'] ?? null);
+        foreach ($asked === null ? [] : $all as $row) {
+            if ($row['announcement_id'] === $asked) {
+                $panel = $row;
+            }
+        }
+        // Read once the whole text is on screen: in the card, or in the panel that was asked for.
+        foreach ([...array_filter($news, static fn(array $row): bool => mb_strlen($row['body'], 'UTF-8') <= S01_SHORT), ...($panel ? [$panel] : [])] as $row) {
+            if ($row['unread']) {
+                comm_announcement_read($database, $student, $row['announcement_id']);
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('[student overview] Announcements unavailable ('.get_class($e).').');
+        $news = [];
+        $panel = null;
+    }
+}
+$excerpt = static function (string $body): string {
+    if (mb_strlen($body, 'UTF-8') <= S01_SHORT) {
+        return $body;
+    }
+    $cut = mb_substr($body, 0, S01_SHORT - 20, 'UTF-8');
+    $space = mb_strrpos($cut, ' ', 0, 'UTF-8');
+    return rtrim($space > 40 ? mb_substr($cut, 0, $space, 'UTF-8') : $cut, " ,.;:").'…';
+};
 
 define('BS2_TEMPLATE', true);
 require dirname(__DIR__, 3).'/templates/shell/app.php';
@@ -182,8 +219,36 @@ if ($state !== null) {
             <?php if ($work !== null) { ui_link_button(['label'=>'View all grades', 'href'=>$page('grades'), 'variant'=>'secondary']); } ?>
             <?php ui_card_end(); ?>
             </div>
+
+            <?php if ($news !== []): ?>
+            <?php ui_card_start(['title'=>'From the school', 'id'=>'student-news', 'class'=>'s01-news',
+                'sub'=>($identity['classes'][0] ?? null) ? 'Announcements for '.$identity['classes'][0] : 'Announcements from your school']); ?>
+                <ul class="s01-news__list">
+                    <?php foreach ($news as $row): ?>
+                        <li class="s01-news__item">
+                        <?php if (mb_strlen($row['body'], 'UTF-8') > S01_SHORT): ?>
+                            <a class="s01-news__link" href="<?= bs2_e($page('index').'?announcement='.$row['announcement_id']) ?>"><strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($excerpt($row['body'])) ?></span></a>
+                        <?php else: ?>
+                            <strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($row['body']) ?></span>
+                        <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php ui_card_end(); ?>
+            <?php endif; ?>
         </div>
     </div>
 </div>
+<?php if ($panel !== null): ?>
+<dialog class="ui-dialog ui-sidepanel s01-panel" id="news-panel" aria-labelledby="news-panel-title" open data-bs2-modal data-bs2-return="<?= bs2_e($page('index')) ?>">
+    <div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="news-panel-title"><?= bs2_e($panel['title']) ?></h2>
+        <a class="bs2-icon-btn bs2-icon-btn--plain" href="<?= bs2_e($page('index')) ?>" aria-label="Close"><?= bs2_icon_svg('close') ?></a></div>
+    <div class="ui-sidepanel__body">
+        <?php ui_facts(['From'=>$panel['sender'], 'Date'=>(new DateTimeImmutable($panel['sent_at'], new DateTimeZone('UTC')))->setTimezone(timetable_zone())->format('j F Y')], 's01-panel__facts'); ?>
+        <p class="s01-panel__text"><?= nl2br(bs2_e($panel['body'])) ?></p>
+    </div>
+</dialog>
+<?php endif; ?>
+<script src="<?= bs2_e(bs2_asset('js/bs2-portal.js')) ?>" defer></script>
 <script src="<?= bs2_e(bs2_asset('js/bs2-student-overview.js')) ?>" defer></script>
 <?php shell_end(); ?>

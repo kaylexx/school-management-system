@@ -124,3 +124,22 @@
   }
   .student-overview__now { grid-column: 2; }
 }
+/* S-01 update: "From the school" (Card 116:812 with Record items 116:1788 without chevron) and its panel. */
+.s01-news .ui-card__head { margin-bottom: 0; }
+.s01-news .ui-card__sub { margin-top: var(--bs2-space-stack-xs); }
+.student-overview .s01-news__list { display: grid; gap: var(--bs2-space-stack-xs); margin-top: var(--bs2-space-stack-xs); }
+.s01-news__item > strong, .s01-news__link > strong { display: block; font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); }
+.s01-news__item > span, .s01-news__link > span { display: block; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.student-overview .s01-news__item { border-bottom: 1px solid var(--bs2-border-divider); }
+.student-overview .s01-news__item:not(:has(> a)), .s01-news__link {
+  padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) + var(--bs2-space-stack-s) + 1px);
+}
+.s01-news__link { display: block; color: inherit; text-decoration: none; border-radius: 4px; }
+.s01-news__link:hover > strong { text-decoration: underline; }
+.s01-news__link:focus-visible { outline: none; box-shadow: var(--bs2-focus-ring-style); }
+.s01-panel .ui-sidepanel__body { gap: var(--bs2-space-stack-m); padding: var(--bs2-space-inset-l) var(--bs2-space-inset-2xl); }
+.s01-panel__facts { gap: var(--bs2-space-stack-m); }
+.s01-panel__facts div { align-items: center; gap: var(--bs2-space-inline-s); }
+.s01-panel__facts dt { font: var(--bs2-type-body-small); }
+.s01-panel__facts dd { font: var(--bs2-type-body-default); }
+.s01-panel__text { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); overflow-wrap: anywhere; }

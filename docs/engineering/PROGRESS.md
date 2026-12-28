@@ -1308,3 +1308,13 @@ Built from the S-08 frames (159:5991, 159:6936, 159:7094, 159:7426, 159:7570, 15
 - **Not verified:** that a real browser's PDF viewer shows the inline file (headless Chromium cannot show PDFs). The empty and unavailable states were not reproduced with data.
 
 Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has only the expected "stored file missing" line. documents_test was not run, because it writes to the shared dev DB. Evidence: `docs/engineering/evidence/student-walkthrough/`. Not independently reviewed.
+
+## 2026-12-27 — S-01 "From the school" card for students [Claude]
+
+- `portal/v2/student/index.php`: new last side card "From the school" (DR-20, S-01 update): at most 3 announcements, newest first, read only, subtitle "Announcements for {class}". Left out when there are none. A text up to 120 characters is read whole in the card; a longer one shows a shortened text and opens the side panel (`?announcement=N`, 440 px) with From, Date and the whole text. With script it opens in place (scroll kept, focus back to the link on close); without script the link loads the page with the panel open.
+- Read receipts: an announcement is marked read (`comm_announcement_read`) once its whole text was shown — in the card, or in the panel that was opened — as the teacher page does.
+- `portal/lib/communications.php`: `comm_announcements_for` also returns `sender` (name of the staff member who sent it), for the panel's "From".
+- CSS in `bs2-student-overview.css`, panel script in `bs2-student-overview.js`; `bs2-portal.js` now loaded on the overview.
+- Measured against 160:18736 / 160:19059 / panel 160:19338: card title +17, subtitle +53, list +81, items 78 (98 when the text wraps), 8 apart, card 16 below Latest grades; panel header 77, facts at 16 and 54, text at 92.
+- Tested with three temporary fictional announcements in `baltimoreschool_dev`, removed afterwards (0 left). shell_test 142 PASS, route_guards_test 178 passed, communications_test 60 passed. Evidence: `evidence/student-walkthrough/overview-news-*.png`.
+- Assumption to confirm: the 120-character limit for "longer texts" is my choice; the spec does not give one. Not independently reviewed.

@@ -853,13 +853,15 @@ function comm_announcement_detail(PDO $db, int $principal, int $announcement): a
 
 /**
  * Contract (S-01 students, F-07 parents, T-08 teachers): announcements $user may read now, newest first;
- * students only until show_until. Each: announcement_id, title, body, sent_at, scope_label, school_name, unread.
+ * students only until show_until. Each: announcement_id, title, body, sent_at (UTC), scope_label, school_name, sender
+ * (the name of the staff member who sent it), unread.
  */
 function comm_announcements_for(PDO $db, int $user): array
 {
     $role = (int) school_query($db, 'SELECT categoryID FROM usertable WHERE userID=?', [$user])->fetchColumn();
-    $rows = school_query($db, 'SELECT a.announcement_id, a.school_id, a.title, a.body, a.sent_at, a.scope_label, a.audience, a.show_until, r.read_at, s.schoolName
+    $rows = school_query($db, 'SELECT a.announcement_id, a.school_id, a.title, a.body, a.sent_at, a.scope_label, a.audience, a.show_until, r.read_at, s.schoolName, u.firstName, u.surName
         FROM announcement_recipient r JOIN announcement a ON a.announcement_id=r.announcement_id JOIN schooltable s ON s.schoolID=a.school_id
+        JOIN usertable u ON u.userID=a.sent_by
         WHERE r.user_id=? AND a.withdrawn_at IS NULL AND (a.show_until IS NULL OR a.show_until>=?) ORDER BY a.announcement_id DESC', [$user, grade_today()])->fetchAll(PDO::FETCH_ASSOC);
     $out = [];
     foreach ($rows as $r) {
@@ -872,7 +874,7 @@ function comm_announcements_for(PDO $db, int $user): array
         };
         if ($still) {
             $out[] = ['announcement_id' => (int) $r['announcement_id'], 'title' => $r['title'], 'body' => $r['body'], 'sent_at' => $r['sent_at'],
-                'scope_label' => $r['scope_label'], 'show_until' => $r['show_until'], 'school_name' => $r['schoolName'], 'unread' => $r['read_at'] === null];
+                'scope_label' => $r['scope_label'], 'show_until' => $r['show_until'], 'school_name' => $r['schoolName'], 'sender' => comm_name($r['firstName'], $r['surName']), 'unread' => $r['read_at'] === null];
         }
     }
     return $out;

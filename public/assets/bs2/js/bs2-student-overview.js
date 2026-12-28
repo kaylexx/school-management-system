@@ -41,3 +41,34 @@ document.querySelector('[data-student-grades]')?.addEventListener('click', async
     link.focus();
   }
 });
+// "From the school": a longer announcement opens in the side panel without leaving the page (the link
+// still works without script, as ?announcement=N). Close, Escape or the backdrop return focus to the link.
+document.querySelector('.s01-news')?.addEventListener('click', async function (event) {
+  const link = event.target.closest('.s01-news__link');
+  if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (typeof HTMLDialogElement !== 'function') return;
+  event.preventDefault();
+  try {
+    const response = await fetch(link.href, { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (response.status === 401 || response.redirected) {
+      window.location.assign(response.url);
+      return;
+    }
+    if (!response.ok) throw new Error('Announcement unavailable');
+    const panel = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById('news-panel');
+    if (!panel) throw new Error('Announcement unavailable');
+    document.getElementById('news-panel')?.remove();
+    const dialog = document.importNode(panel, true);
+    dialog.removeAttribute('open');
+    dialog.setAttribute('data-bs2-modal-ready', '');
+    document.body.append(dialog);
+    const close = dialog.querySelector('.bs2-icon-btn');
+    close?.addEventListener('click', function (e) { e.preventDefault(); dialog.close(); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', function () { dialog.remove(); link.focus(); });
+    dialog.showModal();
+    close?.focus();
+  } catch {
+    window.location.assign(link.href);
+  }
+});
