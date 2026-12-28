@@ -1,22 +1,24 @@
+// S-04 Assignments: filters refresh the list in place; opening a piece of work shows the side panel.
 const assignmentPage = document.querySelector('[data-student-assignments]');
 if (assignmentPage) {
+  const form = assignmentPage.querySelector('.student-assignments__tools');
+  const filters = document.getElementById('assignment-filters');
+  const toggle = assignmentPage.querySelector('[data-assignments-toggle]');
+  const count = assignmentPage.querySelector('[data-assignments-count]');
   const content = assignmentPage.querySelector('[data-assignments-content]');
   const pending = assignmentPage.querySelector('[data-assignments-pending]');
   const loading = assignmentPage.querySelector('[data-assignments-loading]');
   const panel = assignmentPage.querySelector('[data-assignment-panel]');
   let request;
   let searchTimer;
-  let filtersOpen = false;
 
-  function enhanceFilters() {
-    const submit = content.querySelector('[data-assignments-submit]');
-    const toggle = content.querySelector('[data-assignments-toggle]');
-    if (submit) submit.hidden = true;
-    if (toggle) {
-      toggle.hidden = false;
-      toggle.setAttribute('aria-expanded', String(filtersOpen));
-    }
+  // Desktop: the selects sit beside the search and apply on change. Phones: they move to the Filters side panel.
+  if (form) {
+    form.setAttribute('data-work-ready', '');
+    form.setAttribute('data-bs2-autosubmit-ready', '');
+    if (toggle) toggle.hidden = false;
   }
+  const filtersModal = () => Boolean(filters?.open && filters.matches(':modal'));
 
   function showPanel(trigger, removeWorkFromUrl = false) {
     const dialog = panel.querySelector('dialog');
@@ -34,12 +36,30 @@ if (assignmentPage) {
         .find((row) => row.dataset.assignmentOpen === panel.dataset.workId && row.getClientRects().length > 0);
       if (removeWorkFromUrl && close) window.history.replaceState(null, '', close.href);
       panel.replaceChildren();
-      (trigger?.isConnected ? trigger : matchingRow || content.querySelector('#assignments-search'))?.focus();
+      (trigger?.isConnected ? trigger : matchingRow || document.getElementById('assignments-search'))?.focus();
     }
 
     close?.addEventListener('click', dismiss);
     dialog.addEventListener('cancel', dismiss);
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dismiss(event); });
     return true;
+  }
+
+  // Keep the toolbar in step with the list that came back (for example after Clear filters).
+  function syncForm(view, typing) {
+    const fresh = view.querySelector('.student-assignments__tools');
+    if (!form || !fresh) return;
+    for (const field of form.querySelectorAll('input[name], select[name]')) {
+      const match = fresh.querySelector(`[name="${field.name}"]`);
+      if (!match || (typing && field.id === "assignments-search")) continue;
+      if (field.tagName === 'SELECT') field.replaceChildren(...Array.from(match.options).map((o) => o.cloneNode(true)));
+      field.value = match.value;
+    }
+    const on = fresh.querySelector('[data-assignments-toggle] .bs2-visually-hidden');
+    toggle?.querySelector('.bs2-visually-hidden')?.remove();
+    if (on && toggle) toggle.append(on.cloneNode(true));
+    const clear = fresh.querySelector('[data-assignments-clear]');
+    form.querySelector('[data-assignments-clear]')?.setAttribute('href', clear?.getAttribute('href') ?? form.action);
   }
 
   async function refresh(url, { trigger = null, field = null } = {}) {
@@ -79,15 +99,16 @@ if (assignmentPage) {
       const active = document.activeElement;
       if (field === 'assignments-search' && active?.id === field && active.value !== (url.searchParams.get('q') || '')) return;
       content.replaceChildren(...updated.children);
+      if (count) {
+        count.textContent = updated.dataset.count || '';
+        count.hidden = !updated.dataset.count;
+      }
+      syncForm(view, field === "assignments-search");
       const summary = document.querySelector('.bs2-page-header__description');
       if (summary) summary.textContent = view.querySelector('.bs2-page-header__description')?.textContent ?? '';
       window.history.replaceState(null, '', url);
-      enhanceFilters();
-      const focus = document.getElementById(field || 'assignments-search') || content.querySelector('h2');
-      if (focus instanceof HTMLElement) {
-        if (focus.matches('h2')) focus.tabIndex = -1;
-        if (active?.id === field || !field) focus.focus({ preventScroll: true });
-      }
+      const focus = document.getElementById(field || 'assignments-search');
+      if (focus instanceof HTMLElement && (active?.id === field || !field || active === document.body)) focus.focus({ preventScroll: true });
     } catch {
       if (request === controller) window.location.assign(url);
     } finally {
@@ -99,7 +120,7 @@ if (assignmentPage) {
     }
   }
 
-  function filter(form, field) {
+  function filter(field) {
     const url = new URL(form.action);
     for (const [name, value] of new FormData(form)) {
       if (value !== '') url.searchParams.set(name, value);
@@ -110,30 +131,38 @@ if (assignmentPage) {
   assignmentPage.addEventListener('input', (event) => {
     if (event.target.id !== 'assignments-search') return;
     window.clearTimeout(searchTimer);
-    const field = event.target;
-    searchTimer = window.setTimeout(() => filter(field.form, field.id), 300);
+    searchTimer = window.setTimeout(() => filter('assignments-search'), 300);
   });
   assignmentPage.addEventListener('change', (event) => {
-    if (event.target.matches('#assignment-filter-fields select')) filter(event.target.form, event.target.id);
+    // In the phone side panel the choice waits for "Show work".
+    if (event.target.matches('#assignment-filter-fields select') && !filtersModal()) filter(event.target.id);
   });
-  assignmentPage.addEventListener('submit', (event) => {
-    if (!event.target.matches('.student-assignments__filters')) return;
+  form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    filter(event.target, document.activeElement?.id);
-  });
-  assignmentPage.addEventListener('click', (event) => {
-    const toggle = event.target.closest('[data-assignments-toggle]');
-    if (toggle) {
-      filtersOpen = !filtersOpen;
-      toggle.setAttribute('aria-expanded', String(filtersOpen));
+    if (filtersModal()) {
+      filters.close();
+      filter('assignments-filters-open');
       return;
     }
-    const link = event.target.closest('[data-assignment-open], [data-assignments-content] .ui-state__action a');
+    filter(document.activeElement?.id);
+  });
+  filters?.addEventListener('click', (event) => { if (event.target === filters) filters.close(); });
+  assignmentPage.addEventListener('click', (event) => {
+    if (event.target.closest('[data-assignments-toggle]')) {
+      filters?.showModal();
+      return;
+    }
+    if (event.target.closest('[data-assignments-close]')) {
+      filters?.close();
+      return;
+    }
+    const link = event.target.closest('[data-assignment-open], [data-assignments-clear], [data-assignments-content] .ui-state__action a');
     if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    refresh(new URL(link.href), { trigger: link.matches('[data-assignment-open]') ? link : null });
+    const clearing = link.matches('[data-assignments-clear]');
+    if (clearing && filtersModal()) filters.close();
+    refresh(new URL(link.href), { trigger: link.matches('[data-assignment-open]') ? link : null, field: clearing ? 'assignments-filters-open' : null });
   });
 
-  enhanceFilters();
   showPanel(null, true);
 }

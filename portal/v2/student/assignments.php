@@ -101,22 +101,42 @@ shell_start([
     'nav'=>family_portal_nav('student', $student, 'assignments'),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
-$badge = static function (array $row): void {
+// Status chip (112:1781): icon + words; the neutral "Waiting for a grade" chip keeps its info icon.
+$chip = static function (array $row): void {
     [$tone, $label, $icon] = $row['badge'];
-    if ($tone === 'neutral') {
-        echo '<span class="ui-status ui-status--neutral">'.bs2_icon_svg($icon, null, 16).'<span>'.bs2_e($label).'</span></span>';
-    } else {
-        ui_status(['kind'=>$tone,'label'=>$label]);
-    }
+    ui_status(['kind'=>$tone, 'label'=>$label] + ($tone === 'neutral' ? ['icon'=>$icon] : []));
 };
+$filtersOn = ($validSubject && $subject !== null) || $status !== '';
+$count = count($shown).(count($shown) === 1 ? ' piece' : ' pieces').' of work, newest due date first';
 ?>
-<div data-student-assignments>
+<div class="student-assignments" data-student-assignments>
     <template data-assignments-loading>
         <?php ui_state(['kind'=>'loading','title'=>'Loading your work','text'=>'Fetching assignments.']); ?>
         <div class="student-assignments__skeleton" aria-hidden="true"><span></span><span></span></div>
     </template>
+    <?php if ($error === null): ?>
+    <form class="ui-worktools student-assignments__tools" method="get" action="<?= bs2_e($address) ?>" role="search" aria-label="Filter assignments">
+        <div class="ui-field ui-worktools__search">
+            <label class="ui-field__label" for="assignments-search">Search assignments</label>
+            <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="assignments-search" name="q" type="search" placeholder="Title" maxlength="120" autocomplete="off" value="<?= bs2_e($search) ?>"></div>
+        </div>
+        <button type="button" class="ui-btn ui-btn--secondary ui-worktools__open" id="assignments-filters-open" data-assignments-toggle hidden aria-haspopup="dialog" aria-controls="assignment-filters"><?= bs2_icon_svg('filter', null, 18) ?>Filters<?php if ($filtersOn): ?><span class="bs2-visually-hidden"> (on)</span><?php endif; ?></button>
+        <dialog class="ui-worktools__filters" id="assignment-filters" aria-labelledby="assignment-filters-title">
+            <div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="assignment-filters-title">Filters</h2><button type="button" class="bs2-icon-btn bs2-icon-btn--plain" data-assignments-close aria-label="Close"><?= bs2_icon_svg('close') ?></button></div>
+            <div class="ui-worktools__fields" id="assignment-filter-fields">
+                <div class="ui-worktools__select"><?php ui_select(['id'=>'assignments-subject','name'=>'subject','label'=>'Subject','options'=>[''=>'All subjects'] + $subjects,
+                    'selected'=>$validSubject && $subject !== null ? (string) $subject : '']); ?></div>
+                <div class="ui-worktools__select"><?php ui_select(['id'=>'assignments-status','name'=>'status','label'=>'Show',
+                    'options'=>$status === 'unscored' ? $statusOptions + ['unscored'=>'No score published'] : $statusOptions,'selected'=>$status]); ?></div>
+            </div>
+            <div class="ui-sidepanel__actions"><a class="ui-btn ui-btn--secondary" data-assignments-clear href="<?= bs2_e($address.($search !== '' ? '?'.http_build_query(['q'=>$search]) : '')) ?>">Clear filters</a><button type="submit" class="ui-btn ui-btn--primary">Show work</button></div>
+        </dialog>
+        <button type="submit" class="ui-btn ui-btn--secondary ui-worktools__submit" data-assignments-submit>Apply filters</button>
+        <p class="ui-worktools__count" role="status" data-assignments-count<?= $shown === [] ? ' hidden' : '' ?>><?= bs2_e($count) ?></p>
+    </form>
+    <?php endif; ?>
     <div data-assignments-pending hidden></div>
-    <div data-assignments-content>
+    <div data-assignments-content data-count="<?= bs2_e($shown === [] ? '' : $count) ?>">
     <?php if ($error !== null): ?>
         <?php shell_state(match ($error) {
             'work' => ['kind'=>'not_found','title'=>'Assignment unavailable','text'=>'This work is not available to your account.',
@@ -126,85 +146,57 @@ $badge = static function (array $row): void {
             default => ['kind'=>'unavailable','title'=>'Assignments not available','text'=>'Try again in a few minutes.',
                 'action'=>['href'=>$requestedWork === null ? $return : $link(['work'=>$workId]),'label'=>'Try again']],
         }); ?>
+    <?php elseif ($shown === []): ?>
+        <?php ui_state($hasFilters
+            ? ['kind'=>'no_results','title'=>'No work for this choice','text'=>'Clear the filters to see all.',
+                'action'=>['href'=>$address,'label'=>'Clear filters']]
+            : ['kind'=>'empty','title'=>'Nothing to do','text'=>'New work appears here when a teacher creates it.']); ?>
     <?php else: ?>
-        <form class="student-assignments__filters" method="get" action="<?= bs2_e($address) ?>" aria-label="Filter assignments">
-            <div class="student-assignments__search">
-                <?php ui_field(['id'=>'assignments-search','name'=>'q','label'=>'Search assignments','type'=>'search',
-                    'placeholder'=>'Title','value'=>$search,'maxlength'=>120]); ?>
-                <span aria-hidden="true"><?= bs2_icon_svg('search', null, 18) ?></span>
-            </div>
-            <button type="button" class="ui-btn ui-btn--secondary student-assignments__toggle" aria-expanded="false"
-                aria-controls="assignment-filter-fields" data-assignments-toggle hidden><?= bs2_icon_svg('filter', null, 18) ?> Filters</button>
-            <div id="assignment-filter-fields" class="student-assignments__fields">
-                <?php
-                ui_select(['id'=>'assignments-subject','name'=>'subject','label'=>'Subject','options'=>[''=>'All subjects'] + $subjects,
-                    'selected'=>$validSubject && $subject !== null ? (string) $subject : '']);
-                $displayStatuses = $status === 'unscored' ? $statusOptions + ['unscored'=>'No score published'] : $statusOptions;
-                ui_select(['id'=>'assignments-status','name'=>'status','label'=>'Show','options'=>$displayStatuses,'selected'=>$status]);
-                ?>
-            </div>
-            <span data-assignments-submit><?php ui_button(['type'=>'submit','label'=>'Apply filters','variant'=>'secondary']); ?></span>
-        </form>
-
-        <?php if ($shown === []): ?>
-            <?php ui_state($hasFilters
-                ? ['kind'=>'no_results','title'=>'No work for this choice','text'=>'Clear the filters to see all.',
-                    'action'=>['href'=>$address,'label'=>'Clear filters']]
-                : ['kind'=>'empty','title'=>'Nothing to do','text'=>'New work appears here after your school releases it.']); ?>
-        <?php else: ?>
-            <p class="student-assignments__summary"><?= count($shown) ?> <?= count($shown) === 1 ? 'piece' : 'pieces' ?> of work, newest due date first</p>
-            <div class="ui-table-wrap student-assignments__desktop">
-                <table class="ui-table student-assignments__table">
-                    <caption class="bs2-visually-hidden">Released assignments, newest due date first</caption>
-                    <thead><tr><th scope="col">Work</th><th scope="col">Due</th><th scope="col" class="ui-num">Points</th><th scope="col">Status</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($shown as $row): ?>
-                        <tr>
-                            <th scope="row">
-                                <a data-assignment-open="<?= (int)$row['work_id'] ?>" href="<?= bs2_e($link(['work'=>(int)$row['work_id']])) ?>"><?= bs2_e($row['title']) ?></a>
-                                <small><?= bs2_e($row['subject_name'].' · '.(GRADE_WORK_TYPES[$row['work_type']] ?? 'Work')) ?></small>
-                            </th>
-                            <td><?= bs2_e(grade_day_label($row['due_day'])) ?></td>
-                            <td class="ui-num"><?= bs2_e(grade_points_label((string)$row['max_points'])) ?></td>
-                            <td><?php $badge($row); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <ul class="ui-list student-assignments__mobile">
+        <div class="ui-table-wrap student-assignments__desktop">
+            <table class="ui-table">
+                <caption class="bs2-visually-hidden">Released assignments, newest due date first</caption>
+                <thead><tr><th scope="col">Work</th><th scope="col">Due</th><th scope="col" class="ui-num">Points</th><th scope="col">Status</th></tr></thead>
+                <tbody>
                 <?php foreach ($shown as $row): ?>
-                    <li class="ui-list__row">
-                        <a class="ui-list__link" data-assignment-open="<?= (int)$row['work_id'] ?>" href="<?= bs2_e($link(['work'=>(int)$row['work_id']])) ?>">
-                            <span class="ui-list__text"><strong><?= bs2_e($row['title']) ?></strong>
-                                <small><?= bs2_e($row['subject_name'].' · due '.grade_day_label($row['due_day'])) ?></small></span>
-                            <?php $badge($row); ?>
-                            <?= bs2_icon_svg('chevron-right', null, 16) ?>
-                        </a>
-                    </li>
+                    <tr>
+                        <th scope="row">
+                            <a data-assignment-open="<?= (int)$row['work_id'] ?>" href="<?= bs2_e($link(['work'=>(int)$row['work_id']])) ?>"><?= bs2_e($row['title']) ?></a>
+                            <small><?= bs2_e($row['subject_name'].' · '.(GRADE_WORK_TYPES[$row['work_type']] ?? 'Work')) ?></small>
+                        </th>
+                        <td><?= bs2_e(grade_day_label($row['due_day'])) ?></td>
+                        <td class="ui-num"><?= bs2_e(grade_points_label((string)$row['max_points'])) ?></td>
+                        <td><?php $chip($row); ?></td>
+                    </tr>
                 <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <ul class="ui-workcards" aria-label="Released assignments, newest due date first">
+            <?php foreach ($shown as $row): ?>
+                <li><a class="ui-workcards__link" data-assignment-open="<?= (int)$row['work_id'] ?>" href="<?= bs2_e($link(['work'=>(int)$row['work_id']])) ?>">
+                    <span class="ui-workcards__text"><strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($row['subject_name'].' · due '.grade_day_label($row['due_day'])) ?></span></span>
+                    <?php $chip($row); ?>
+                    <?= bs2_icon_svg('chevron-right', null, 18) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
     <?php endif; ?>
     </div>
     <div data-assignment-panel data-work-id="<?= $detail === null ? '' : (int)$detail['work_id'] ?>">
         <?php if ($detail !== null): ?>
-            <?php ui_dialog_start(['id'=>'assignment-detail','title'=>$detail['title'],'return'=>$return]); ?>
-            <?php ui_facts([
-                'Subject'=>$detail['subject_name'].($teacher ? ' · '.$teacher : ''),
-                'Due'=>($detail['due_day'] === $today ? 'Today, ' : '').grade_day_label($detail['due_day'], true),
-                'Points'=>grade_points_label((string)$detail['max_points']),
-            ], 'student-assignments__facts'); ?>
-            <?php if (trim((string)$detail['instructions']) !== ''): ?>
-                <p class="student-assignments__instructions"><?= bs2_e((string)$detail['instructions']) ?></p>
-            <?php else: ?>
-                <p>No instructions were published for this work.</p>
-            <?php endif; ?>
-            <?php if ($detail['points'] !== null): ?>
-                <p>Score <?= bs2_e(grade_points_label($detail['points']).' / '.grade_points_label((string)$detail['max_points'])
-                    .' · '.grade_percent_label($detail['percent']).($detail['letter'] !== null ? ' '.$detail['letter'] : '')) ?></p>
-            <?php endif; ?>
-            <?php ui_dialog_end(); ?>
+        <dialog class="ui-dialog ui-sidepanel student-assignments__panel" id="assignment-detail" aria-labelledby="assignment-detail-title" open data-bs2-modal data-bs2-return="<?= bs2_e($return) ?>">
+            <div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="assignment-detail-title"><?= bs2_e($detail['title']) ?></h2>
+                <a class="bs2-icon-btn bs2-icon-btn--plain" href="<?= bs2_e($return) ?>" aria-label="Close"><?= bs2_icon_svg('close') ?></a></div>
+            <div class="ui-sidepanel__body">
+                <?php ui_facts([
+                    'Subject'=>$detail['subject_name'].($teacher ? ' · '.$teacher : ''),
+                    'Due'=>($detail['due_day'] === $today ? 'Today, ' : '').grade_day_label($detail['due_day'], true),
+                    'Points'=>grade_points_label((string)$detail['max_points']),
+                ] + ($detail['points'] !== null ? ['Score'=>grade_points_label($detail['points']).' / '.grade_points_label((string)$detail['max_points'])
+                    .' · '.grade_percent_label($detail['percent']).($detail['letter'] !== null ? ' '.$detail['letter'] : '')] : []), 'student-assignments__facts'); ?>
+                <p class="student-assignments__instructions"><?= trim((string)$detail['instructions']) !== ''
+                    ? nl2br(bs2_e((string)$detail['instructions'])) : 'No instructions were published for this work.' ?></p>
+            </div>
+        </dialog>
         <?php endif; ?>
     </div>
 </div>

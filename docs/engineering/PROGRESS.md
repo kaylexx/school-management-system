@@ -1353,3 +1353,16 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - shell_test 142 PASS. Not independently reviewed.
 
 - 2026-12-27 [Claude] S-03 follow-up (D-053): the week stops at Friday; weekend marks are left out of the week, counts and months. QA student week now reads "14–18 December 2026" (19 Present, 2 Late, 1 Absent).
+
+## 2026-12-27 [Claude] S-04 Assignments pixel pass
+
+Frames 122:26639 (1440) and 122:27379 (390), Notes 122:27552, spec S-04. Measured against the frames with the preview server and the QA student (fictional data). Evidence: docs/engineering/evidence/student-walkthrough/assignments-*.png.
+
+- Toolbar: the shared Table toolbar (ui-worktools), as on S-08. Search 320, Subject and Show 200 each, result count 84 below the toolbar's top, table 116 below. On phones Subject and Show move to the Filters side panel (Clear filters / Show work); the choice applies on Show work, and focus returns to Filters. The toolbar now sits outside the refreshed list, so the side panel survives a refresh; its fields are kept in step with the list that comes back.
+- Table: white Data table, header 38, rows 62; Work fills (674 at 1440), Due 110, Points 90 end-aligned, Status 220 with a 12 inset, cells 12 apart. Work title in Label/Strong (Text/Primary), subject and type in Caption.
+- Status chips 30 high with icon and words; "Waiting for a grade" is now the neutral chip with its fill (it had none).
+- Phones: Record items (ui-workcards) 78 high (98 when the text wraps), 8 apart, chip and 18 px chevron at the frame's offsets. Page header 24 below the top bar, 12 above the toolbar.
+- Side panel: the shared 440 side panel (was a centred dialog): header 77, Subject / Due / Points rows at 16, 54 and 92, instructions at 130. The score of graded work is a fourth row. Closing returns focus to the row (desktop and phone checked).
+- "Nothing to do" text now matches the spec ("New work appears here when a teacher creates it.").
+- Not done: the spec lists an "Overdue" status filter. Work is not handed in online, so the data cannot tell overdue work from work waiting for a grade. Left for the owner.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
