@@ -427,7 +427,7 @@ if ($scope && $account === null && notify_is_simulated() && ($_GET['invite'] ?? 
             <?php
             $requests = [''=>'No Principal request'];
             foreach (teacher_invitation_pending($db,$actor,(int)$school) as $pending) {
-                $requests[(int)$pending['request_id']] = $pending['first_name'] . ' ' . $pending['last_name'] . ' ? ' . $pending['email'];
+                $requests[(int)$pending['request_id']] = $pending['first_name'] . ' ' . $pending['last_name'] . ' · ' . $pending['email'];
             }
             ui_select(['id'=>'teacher-request','name'=>'teacher_request','label'=>'Principal request','options'=>$requests]);
             ?>

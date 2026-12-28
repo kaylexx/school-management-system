@@ -11,14 +11,12 @@ $total = count($filtered);
         <?php ui_field(['id'=>'q','label'=>'Search subjects','type'=>'search','placeholder'=>'Name or code','value'=>$query,'maxlength'=>100]); ?>
         <?= bs2_icon_svg('search') ?>
     </div>
-    <details class="subject-filters" open>
-        <summary class="ui-btn ui-btn--secondary"><?= bs2_icon_svg('filter') ?> Filters</summary>
-        <div>
+    <div class="subject-filters" id="subject-filters">
             <?php ui_select(['id'=>'school','label'=>'School','options'=>$schools,'selected'=>$school]); ?>
             <?php ui_select(['id'=>'filter-grade','name'=>'grade','label'=>'Grade','options'=>['all'=>'All grades']+$grades,'selected'=>$gradeFilter ?? 'all']); ?>
-            <?php ui_button(['label'=>'Apply filters','type'=>'submit','variant'=>'secondary']); ?>
-        </div>
-    </details>
+            <?php ui_button(['label'=>'Show subjects','type'=>'submit','variant'=>'secondary']); ?>
+    </div>
+    <button class="subject-extra ui-btn ui-btn--secondary" type="button" aria-expanded="false" aria-controls="subject-filters" hidden><?= bs2_icon_svg('filter') ?> Filters</button>
     <noscript><?php ui_button(['label'=>'Search','type'=>'submit']); ?></noscript>
 </form>
 <div class="subject-loading" hidden><?php ui_state(['kind'=>'loading','title'=>'Loading subjects','text'=>'Fetching the list.']); ?></div>

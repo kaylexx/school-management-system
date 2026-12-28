@@ -225,11 +225,12 @@ endif;
 if ($editing || $adding):
 $selected = $editing['targets'] ?? [];
 $canEdit = $editing === null || in_array('change',$available,true);
-ui_dialog_start(['id'=>'district-document-detail','title'=>$editing ? $editing['title'] : 'Add document','return'=>$base]);
+ui_dialog_start(['id'=>'district-document-detail','title'=>$editing ? $editing['title'] : 'Add document','return'=>$base,'panel'=>true]);
+echo '<div class="ui-sidepanel__body">';
 if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Document not saved','text'=>$error]); }
 ?>
 <?php if ($canEdit): ?>
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" id="district-document-form" class="ui-stack">
     <input type="hidden" name="csrf" value="<?= $token ?>">
     <input type="hidden" name="action" value="<?= $editing ? 'update' : 'create' ?>">
     <?php if ($editing): ?>
@@ -254,7 +255,6 @@ if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Document not saved','
             <?php endforeach; ?>
         </fieldset>
     <?php endforeach; ?>
-    <?php ui_button(['label'=>$editing ? 'Save changes' : 'Save draft','type'=>'submit']); ?>
 </form>
 <?php endif; ?>
 <?php if ($editing): ?>
@@ -262,9 +262,9 @@ if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Document not saved','
     <?php if (!$history): ?><p>No versions available.</p><?php endif; ?>
     <ul>
         <?php foreach ($history as $version): ?>
-            <li><?= $version['version_no'] === null ? '' : 'Version '.(int)$version['version_no'].' ? ' ?>
+            <li><?= $version['version_no'] === null ? '' : 'Version '.(int)$version['version_no'].' · ' ?>
                 <?= bs2_e(ucfirst(str_replace(['_','-'],' ',$version['action']))) ?>
-                ? <?= bs2_e(document_time_label($version['occurred_at'])) ?></li>
+                · <?= bs2_e(document_time_label($version['occurred_at'])) ?></li>
         <?php endforeach; ?>
     </ul>
     <?php if (array_intersect($available,['replace','new_version'])): ?>
@@ -302,7 +302,14 @@ if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Document not saved','
         </form>
     </details>
 <?php endif; ?>
-<?php ui_dialog_end(); endif; ?>
+</div>
+<div class="ui-sidepanel__actions">
+    <?php ui_link_button(['label'=>'Cancel','href'=>$base,'variant'=>'secondary']); ?>
+    <?php if ($canEdit): ?><button class="ui-btn ui-btn--primary" type="submit" form="district-document-form"><span class="ui-btn__label"><?= $editing ? 'Save changes' : 'Save draft' ?></span></button><?php endif; ?>
+</div>
+<?php ui_dialog_end(); ?>
+<script src="<?= bs2_e(bs2_asset('js/bs2-portal.js')) ?>" defer></script>
+<?php endif; ?>
 <?php else: ?>
 <section class="academic-panel" aria-labelledby="district-document-rules">
     <h2 id="district-document-rules">Document rules</h2>

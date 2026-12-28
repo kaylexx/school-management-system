@@ -1,6 +1,6 @@
 .bs2-main .bs2-page-header { margin-bottom: 16px; }
 .bs2-main .bs2-page-header__row { align-items: flex-end; }
-.class-search, .class-filters > div, .class-more, .class-actions {
+.class-search, .class-filters, .class-actions {
   display: flex;
   align-items: end;
   gap: 12px;
@@ -9,7 +9,6 @@
 .class-query { position: relative; width: min(100%, 320px); }
 .class-query > svg { position: absolute; left: 12px; bottom: 15px; color: var(--bs2-icon-default); pointer-events: none; }
 .class-query input.ui-field__control { padding-left: 38px; }
-.class-filters > div { flex-wrap: wrap; }
 .class-filters .ui-field { width: min(200px,100%); min-width: 0; }
 .class-summary { margin: 12px 0; font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
 .class-list, .class-grades {
@@ -64,9 +63,11 @@
 .class-editor { display: grid; gap: 16px; margin-top: 16px; }
 .class-actions { justify-content: flex-end; flex-wrap: wrap; }
 @media (min-width: 768px) {
-  .class-filters, .class-filters[open] > div { display: contents; }
-  .class-search .class-filters > summary { display: none; }
-  .enhanced:not(.expanded) .class-more, .enhanced .class-filters > div > button { display: none; }
+  /* A-06 toolbar: Search 320, then the filters 200 wide, 12 apart, on one row; selects apply at once. */
+  .class-filters { display: contents; }
+  .enhanced .class-filters > .ui-btn, .class-search .class-extra { display: none; }
+  /* School year and Status are not in the frame; Status is 160 so the row stays within 1160. */
+  .class-filters .ui-field:has(#status_filter) { width: 160px; }
   .class-list thead th:nth-child(3) { width: 25%; }
   .class-list thead th:nth-child(5) { width: 19%; }
   .class-list thead th:last-child { width: 12%; }
@@ -76,10 +77,10 @@
   .bs2-main .bs2-page-header__row { align-items: start; flex-direction: column; gap: 16px; }
   .bs2-main .bs2-page-header { margin-bottom: 12px; }
   .class-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
-  .class-filters { display: contents; }
-  .class-filters summary { display: inline-flex; min-height: 48px; gap: 8px; cursor: pointer; }
-  .class-filters summary::-webkit-details-marker { display: none; }
-  .class-filters[open] > div, .class-more { grid-column: 1/-1; display: grid; gap: 12px; }
+  .class-filters { grid-column: 1/-1; grid-row: 2; display: grid; gap: 12px; }
+  .class-search .class-extra { grid-column: 2; grid-row: 1; }
+  .enhanced:not(.expanded) .class-filters { display: none; }
+  .class-filters > .ui-btn { justify-self: start; }
   .class-filters .ui-field { width: 100%; }
   .class-list { background: transparent; border: 0; border-radius: 0; overflow: visible; }
   .class-list :is(table,tbody) { display: block; }
@@ -125,6 +126,5 @@
 :is(#add-grade,#edit-class) .class-editor { min-height: calc(100% - 60px); grid-template-rows: none; display: flex; flex-direction: column; }
 .class-editor .class-actions { margin-top: auto; }
 @media(max-width:767px) {
-  .class-search .class-extra { display: none; }
   :is(#add-grade,#edit-class):modal { border-radius: 0; padding: 16px; }
 }

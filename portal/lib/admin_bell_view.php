@@ -15,7 +15,7 @@ function admin_bell_view(PDO $db, int $school, string $url, bool $district, arra
             <h2 id="district-planned">Planned district changes</h2>
             <?php foreach ($planned as $schedule): ?>
                 <details>
-                    <summary><?= bs2_e($schedule['schedule_name'].' ? '.$schedule['effective_from']) ?></summary>
+                    <summary><?= bs2_e($schedule['schedule_name'].' · '.$schedule['effective_from']) ?></summary>
                     <form method="post" action="<?= bs2_e($url) ?>">
                         <input type="hidden" name="school" value="<?= $school ?>">
                         <input type="hidden" name="action" value="district-bell-cancel">
@@ -87,7 +87,7 @@ function admin_bell_authorizations(PDO $db, int $school, string $url): void
         <?php if (!$authorizations): ?><p>No open authorizations for this school.</p><?php endif; ?>
         <?php foreach ($authorizations as $entry): ?>
             <details>
-                <summary><?= bs2_e($entry['reference'].' ? '.$entry['valid_from'].' to '.$entry['valid_until']) ?></summary>
+                <summary><?= bs2_e($entry['reference'].' · '.$entry['valid_from'].' to '.$entry['valid_until']) ?></summary>
                 <p><?= bs2_e($entry['reason']) ?></p>
                 <form method="post" action="<?= bs2_e($url) ?>">
                     <input type="hidden" name="school" value="<?= $school ?>">

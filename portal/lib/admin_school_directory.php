@@ -87,9 +87,9 @@ function admin_scale_letter(array $bands, int $score): string
     return '';
 }
 
-function admin_school_post(string $url, int $school, string $action, array $hidden=[]): void
+function admin_school_post(string $url, int $school, string $action, array $hidden=[], string $class=''): void
 {
-    echo '<form method="post" action="'.bs2_e($url).'">';
+    echo '<form method="post" action="'.bs2_e($url).'"'.($class !== '' ? ' class="'.bs2_e($class).'"' : '').'>';
     ui_csrf_input('csrf',account_csrf_token('academic-setup'));
     foreach (['school'=>$school,'action'=>$action]+$hidden as $key=>$value) {
         echo '<input type="hidden" name="'.bs2_e($key).'" value="'.bs2_e((string)$value).'">';

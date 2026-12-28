@@ -2,13 +2,16 @@
   const form = document.querySelector('.subject-search');
   if (!form) return;
 
-  const filters = form.querySelector('details');
   const desktop = window.matchMedia('(min-width: 768px)');
-  const updateFilters = () => {
-    filters.open = desktop.matches;
-  };
-  updateFilters();
-  desktop.addEventListener('change', updateFilters);
+  // Phones: Filters shows School and Grade below the search.
+  const extra = form.querySelector('.subject-extra');
+  extra.hidden = false;
+  extra.addEventListener('click', () => {
+    const expanded = extra.getAttribute('aria-expanded') !== 'true';
+    extra.setAttribute('aria-expanded', String(expanded));
+    form.classList.toggle('expanded', expanded);
+    if (expanded) form.elements.school.focus();
+  });
 
   form.addEventListener('change', event => {
     if (event.target.id === 'school') form.elements.grade.value = 'all';

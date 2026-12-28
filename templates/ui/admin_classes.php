@@ -50,19 +50,14 @@ $classesLabel = static fn(int $n):string=>$n.($n===1?' class':' classes');
     <?php ui_field(['id'=>'q','label'=>'Search classes','placeholder'=>'Class name','type'=>'search','value'=>$search,'maxlength'=>60]); ?>
     <?= bs2_icon_svg('search') ?>
   </div>
-  <details class="class-filters" open>
-    <summary class="ui-btn ui-btn--secondary"><?= bs2_icon_svg('filter') ?> Filters</summary>
-    <div>
+  <div class="class-filters" id="class-filters">
       <?php ui_select(['id'=>'school','label'=>'School','options'=>$schools,'selected'=>$school]); ?>
       <?php ui_select(['id'=>'grade_filter','label'=>'Grade','options'=>[''=>'All grades']+$gradeOptions,'selected'=>$grade]); ?>
-      <div id="class-more" class="class-more">
-        <?php ui_select(['id'=>'year_filter','label'=>'School year','options'=>$yearOptions ?: [''=>'No school years'],'selected'=>$yearFilter]); ?>
-        <?php ui_select(['id'=>'status_filter','label'=>'Status','options'=>[''=>'All','active'=>'Active','archived'=>'Archived','closed'=>'Closed year'],'selected'=>$status]); ?>
-      </div>
-      <?php ui_button(['type'=>'submit','label'=>'Apply filters','variant'=>'secondary']); ?>
-    </div>
-  </details>
-  <button class="class-extra ui-btn ui-btn--secondary" type="button" aria-expanded="false" aria-controls="class-more" hidden><?= bs2_icon_svg('filter') ?> Filters</button>
+      <?php ui_select(['id'=>'year_filter','label'=>'School year','options'=>$yearOptions ?: [''=>'No school years'],'selected'=>$yearFilter]); ?>
+      <?php ui_select(['id'=>'status_filter','label'=>'Status','options'=>[''=>'All','active'=>'Active','archived'=>'Archived','closed'=>'Closed year'],'selected'=>$status]); ?>
+      <?php ui_button(['type'=>'submit','label'=>'Show classes','variant'=>'secondary']); ?>
+  </div>
+  <button class="class-extra ui-btn ui-btn--secondary" type="button" aria-expanded="false" aria-controls="class-filters" hidden><?= bs2_icon_svg('filter') ?> Filters</button>
   <noscript><?php ui_button(['type'=>'submit','label'=>'Search']); ?></noscript>
 </form>
 <p class="class-summary"><?= $classesLabel(count($visible)) ?> in <?= $gradeCount ?> <?= $gradeCount===1?'grade':'grades' ?></p>

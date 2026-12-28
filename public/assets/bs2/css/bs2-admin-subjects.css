@@ -1,6 +1,6 @@
 .bs2-main .bs2-page-header { margin-bottom: 16px; }
 .bs2-main .bs2-page-header__row { align-items: flex-end; }
-.subject-search, .subject-filters > div, .subject-actions {
+.subject-search, .subject-filters, .subject-actions {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
@@ -63,8 +63,9 @@
   min-height: calc(100% - 52px);
 }
 @media (min-width: 768px) {
-  .subject-filters, .subject-filters[open] > div { display: contents; }
-  .subject-search .subject-filters summary, .subject-search.enhanced .subject-filters button,
+  /* A-07 toolbar: Search 320, School and Grade 200, one row; selects apply at once. */
+  .subject-filters { display: contents; }
+  .subject-search .subject-extra, .subject-search.enhanced .subject-filters > .ui-btn,
   .subject-list td a svg, .subject-list small span { display: none; }
   .subject-list thead th:nth-child(2) { width: 10.54%; }
   .subject-list thead th:nth-child(3) { width: 16.58%; }
@@ -76,10 +77,12 @@
   .bs2-main .bs2-page-header__row { flex-direction: column; align-items: start; gap: 16px; }
   .bs2-main .bs2-page-header { margin-bottom: 12px; }
   .subject-search { display: grid; grid-template-columns: minmax(0,1fr) auto; }
-  .subject-filters { display: contents; }
-  .subject-filters summary { display: inline-flex; min-height: 48px; gap: 8px; cursor: pointer; }
-  .subject-filters summary::-webkit-details-marker { display: none; }
-  .subject-filters[open] > div { display: grid; grid-column: 1/-1; }
+  .subject-filters { display: grid; grid-column: 1/-1; grid-row: 2; }
+  .subject-search .subject-extra { grid-column: 2; grid-row: 1; }
+  .subject-query { width: auto; min-width: 0; }
+  .subject-search.enhanced:not(.expanded) .subject-filters { display: none; }
+  .subject-filters > .ui-btn { justify-self: start; }
+  .subject-extra[hidden] { display: none; }
   .subject-filters .ui-field { width: 100%; }
   .subject-list { border: 0; background: transparent; overflow: visible; border-radius: 0; }
   .subject-list :is(table,tbody) { display: block; }

@@ -1425,3 +1425,17 @@ The owner asked for designs of the three Administrator pages that have no frames
 - A-11 District reports: 1440 (284:2190), 390 (281:5548).
 - Notes (284:2751): sidebar entries, and the draft's reference fields left out (Rooms, school exceptions), which need rule changes when built.
 - Built from copies of approved frames with library components only. Status: proposed, waiting for the owner's approval. Not independently reviewed.
+
+## 2026-12-28 [Claude] Administrator forms as side panels, toolbars and phone header
+
+Steps 2 and 3 of the Administrator fixes. Measured with the QA administrator (fictional data) at 1440 and 390.
+- One form pattern, from the Notes (123:10739, 123:13015, 140:4613, 159:18370, 160:53399): Create and Edit forms are the 440 side panel; confirmations are dialogs. `ui_dialog_start()` takes `panel` for the shared side panel (head, scrolling body, actions at the foot).
+- Add and Edit school: side panel (was a centred 560 dialog); fields one column, 16 apart.
+- School years: Add school year, Add term, Add days without lessons and Add an exception are side panels (were a non-modal 640 block); First and Last day side by side; "Starts as Planned" note. Make current and Delete are dialogs with the frame's words (Keep 2026–27 / Make current); the dialog is the confirmation, so the checkbox is gone. Not seen in the browser: the QA year is not Planned, and making one would write data.
+- Documents: Add and Edit are a modal side panel (the page did not load bs2-portal.js, so it showed below the table); Save in the footer. The fields themselves follow in the Documents pass.
+- Invite staff stays as it is until the D-056 rebuild.
+- Grades and classes, Subjects: the toolbar is one row (Search 320, School and Grade 200, 12 apart), as in 140:5048 and 140:6953; School sat on a row of its own because the filters were inside a details element. Classes also keeps School year and Status (not in the frame; Status 160 so the row fits). Phones: Filters beside the search opens the filters below it.
+- Phone page header 24 under the top bar on every Administrator page (h1 at 88, was 80).
+- "?" separators in Documents history, Bell periods and pending requests now read "·".
+- The audit's "sidebar stops at 900 px" was a full-page screenshot effect: the sidebar is sticky and as tall as the window (owner, 2026-12-19). No change.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

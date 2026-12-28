@@ -328,4 +328,6 @@
 }
 @media (max-width: 767.98px) {
   .bs2-app--admin .bs2-main:has(.bs2-back) .bs2-breadcrumbs { display: none; }
+  /* Administrator phones: page header 24 under the top bar, as in every A-01 to A-08 phone frame (as Teacher). */
+  .bs2-app--admin .bs2-main { padding-top: var(--bs2-space-section-m); }
 }

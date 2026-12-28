@@ -204,7 +204,7 @@ if ($yearRecord !== null) {
 }
 shell_start([
     'title'=>$view==='schools' && $grading ? 'Grading scale' : ($yearRecord ?? $pages[$view]), 'portal'=>'admin',
-    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($yearRecord !== null ? ['css/bs2-portal.css'] : [])),
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css'] : [])),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),

@@ -73,7 +73,9 @@ if (!defined('BS2_TEMPLATE')) {
         $options = $panelData['principals'];
         $label = $create ? 'Add school' : 'Save school';
         $formUrl = $url.'&panel='.$panel.$searchQuery;
-        ui_dialog_start(['id'=>'school-editor','title'=>$create ? 'Add school' : 'Edit school','return'=>$directory]);
+        ui_dialog_start(['id'=>'school-editor','title'=>$create ? 'Add school' : 'Edit school','return'=>$directory,'panel'=>true]);
+        admin_school_post($formUrl,$school,$create?'school-register':'school-save',['previous'=>$previous],'ui-sidepanel__form');
+        echo '<div class="ui-sidepanel__body">';
         if ($error) {
             ui_alert(['kind'=>'error','title'=>'School not saved','text'=>$error]);
         }
@@ -86,7 +88,6 @@ if (!defined('BS2_TEMPLATE')) {
         if (!$identity) {
             ui_alert(['kind'=>'info','title'=>'School identity is read-only','text'=>'A verified district administrator handles name, address and principal changes.']);
         }
-        admin_school_post($formUrl,$school,$create?'school-register':'school-save',['previous'=>$previous]);
         $field = static function (string $key,string $label,array $extra=[]) use ($values): void {
             $posted = $_POST[$key] ?? null;
             if (!empty($extra['readonly'])) {
@@ -139,7 +140,8 @@ if (!defined('BS2_TEMPLATE')) {
         <?php elseif (!$values['confirmed_on']): ?>
             <p>Only previously confirmed contact details can appear on the public website.</p>
         <?php endif; ?>
-        <div class="ui-dialog__actions">
+        </div>
+        <div class="ui-sidepanel__actions">
             <?php ui_link_button(['label'=>'Cancel','href'=>$directory,'variant'=>'secondary']);
             ui_button(['type'=>'submit','label'=>$label]); ?>
         </div>

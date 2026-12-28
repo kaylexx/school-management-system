@@ -332,28 +332,61 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
     if (!isset($actions[$panel])) {
         return;
     }
-    $title = $panel === 'year-current' ? 'Make ' . $year['year_name'] . ' the current year?' : $actions[$panel];
-    echo '<dialog open class="academic-panel academic-editor academic-dialog" aria-labelledby="academic-calendar-dialog-title" data-academic-dialog-dismiss="'
-        . bs2_e($details) . '"><h2 id="academic-calendar-dialog-title">' . bs2_e($title) . '</h2><form method="post" action="'
-        . bs2_e($details.'&panel='.$panel) . '">';
-    ui_csrf_input('csrf',account_csrf_token('academic-setup'));
-    foreach (['school'=>$school,'action'=>$panel] + ($year ? ['year'=>$year['year_id']] : []) as $key=>$value) {
-        echo '<input type="hidden" name="' . bs2_e($key) . '" value="' . bs2_e((string)$value) . '">';
-    }
+    $hidden = static function () use ($school,$panel,$year): void {
+        ui_csrf_input('csrf',account_csrf_token('academic-setup'));
+        foreach (['school'=>$school,'action'=>$panel] + ($year ? ['year'=>$year['year_id']] : []) as $key=>$value) {
+            echo '<input type="hidden" name="' . bs2_e($key) . '" value="' . bs2_e((string)$value) . '">';
+        }
+    };
+    $postUrl = bs2_e($details.'&panel='.$panel);
     if ($panel === 'year-current' || $panel === 'year-delete') {
-        academic_confirm($panel,$panel === 'year-current' ? 'Confirm closing the previous year.' : 'Confirm deleting this unused year.');
+        // A-05 confirmations are dialogs (Notes 140:4613): the dialog itself is the confirmation.
+        $current = null;
+        foreach ($years as $entry) {
+            if ($entry['status'] === 'current') {
+                $current = $entry['year_name'];
+            }
+        }
+        $make = $panel === 'year-current';
+        ui_dialog_start(['id'=>'academic-confirm','title'=>$make ? 'Make '.$year['year_name'].' the current year?' : 'Delete '.$year['year_name'].'?',
+            'return'=>$details,'text'=>$make
+                ? ($current !== null ? $current.' will be closed. Teachers can read it, but they cannot change its attendance or grades.' : 'Teachers use its dates for attendance and grades.')
+                : 'The year has no records. This cannot be undone.']);
+        echo '<form method="post" action="' . $postUrl . '">';
+        $hidden();
+        echo '<input type="hidden" name="confirm" value="1"><div class="ui-dialog__actions">';
+        ui_link_button(['href'=>$details,'label'=>$make ? ($current !== null ? 'Keep '.$current : 'Cancel') : 'Keep year','variant'=>'secondary']);
+        ui_button(['label'=>$make ? 'Make current' : 'Delete year','type'=>'submit','variant'=>$make ? 'primary' : 'danger']);
+        echo '</div></form>';
+        ui_dialog_end();
     } else {
-        academic_field($panel,'name','Name');
-        academic_dates($panel);
+        // Create forms are 440 side panels (Notes 140:4613 and 160:53399).
+        ui_dialog_start(['id'=>'academic-panel','title'=>$panel === 'calendar-exception-add' ? 'Add an exception' : $actions[$panel],'return'=>$details,'panel'=>true]);
+        echo '<form method="post" action="' . $postUrl . '" class="ui-sidepanel__form"><div class="ui-sidepanel__body">';
+        $hidden();
+        academic_field($panel,'name','Name',$panel === 'year-add' ? ['hint'=>'For example 2027–28.'] : []);
+        echo '<div class="ui-sidepanel__pair">';
+        foreach (['begins'=>'First day','ends'=>'Last day'] as $key=>$label) {
+            $id = bs2_e($panel.'-'.$key);
+            echo '<div class="ui-field"><label class="ui-field__label" for="'.$id.'">'.bs2_e($label).'</label>'
+                .'<input class="ui-field__control" id="'.$id.'" name="'.$key.'" type="date" required></div>';
+        }
+        echo '</div>';
+        if ($panel === 'year-add') {
+            ui_alert(['kind'=>'info','title'=>'Starts as Planned','text'=>'Nothing changes for teachers until you make it current.']);
+        }
         if ($panel === 'calendar-exception-add') {
-            academic_options($panel,'kind','Exception type',['closed'=>'Day without lessons','open'=>'School day']);
-            academic_field($panel,'approval','Approval reference');
+            academic_options($panel,'kind','What is different?',['closed'=>'No lessons','open'=>'A school day']);
+            academic_field($panel,'approval','Approval document',['hint'=>'Name or number']);
             academic_field($panel,'reason','Reason');
         }
+        echo '</div><div class="ui-sidepanel__actions">';
+        ui_link_button(['href'=>$details,'label'=>'Cancel','variant'=>'secondary']);
+        ui_button(['label'=>$panel === 'closed-day-add' ? 'Add days' : ($panel === 'calendar-exception-add' ? 'Add exception' : $actions[$panel]),'type'=>'submit']);
+        echo '</div></form>';
+        ui_dialog_end();
     }
-    ui_link_button(['href'=>$details,'label'=>'Cancel','variant'=>'secondary']);
-    ui_button(['label'=>$actions[$panel],'type'=>'submit','variant'=>$panel === 'year-delete' ? 'danger' : 'primary']);
-    echo '</form></dialog><script defer src="' . bs2_e(bs2_url('portal/v2/admin/academic-setup.js')) . '"></script>';
+    echo '<script defer src="' . bs2_e(bs2_asset('js/bs2-portal.js')) . '"></script>';
 }
 
 function class_editor_value(string $field, string $fallback=''): string

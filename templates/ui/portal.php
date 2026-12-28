@@ -225,9 +225,12 @@ function ui_facts(array $facts, string $class = ''): void
 function ui_dialog_start(array $o): void
 {
     $id = preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', (string) ($o['id'] ?? '')) === 1 ? (string) $o['id'] : 'ui-dialog';
-    echo '<dialog class="ui-dialog" id="' . $id . '" aria-labelledby="' . $id . '-title" open data-bs2-modal'
+    // panel: the 440 px side panel for Create and Edit (library side panel); the caller adds the
+    // .ui-sidepanel__form with .ui-sidepanel__body and .ui-sidepanel__actions.
+    $panel = !empty($o['panel']);
+    echo '<dialog class="ui-dialog' . ($panel ? ' ui-sidepanel' : '') . '" id="' . $id . '" aria-labelledby="' . $id . '-title" open data-bs2-modal'
         . (isset($o['return']) ? ' data-bs2-return="' . bs2_e(bs2_href((string) $o['return'])) . '"' : '') . '>';
-    echo '<div class="ui-dialog__head"><h2 class="ui-dialog__title" id="' . $id . '-title">' . bs2_e((string) ($o['title'] ?? '')) . '</h2>';
+    echo '<div class="' . ($panel ? 'ui-sidepanel__head' : 'ui-dialog__head') . '"><h2 class="' . ($panel ? 'ui-sidepanel__title' : 'ui-dialog__title') . '" id="' . $id . '-title">' . bs2_e((string) ($o['title'] ?? '')) . '</h2>';
     if (isset($o['return'])) {
         echo '<a class="bs2-icon-btn bs2-icon-btn--plain" href="' . bs2_e(bs2_href((string) $o['return'])) . '" aria-label="Close">' . bs2_icon_svg('close') . '</a>';
     }
