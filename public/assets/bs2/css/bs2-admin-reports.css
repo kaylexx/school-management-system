@@ -1,0 +1,13 @@
+/* A-11 District reports: term picker above the Dashboard tiles (bs2-admin-dashboard.css). */
+.admin-reports__term { display: flex; align-items: flex-end; gap: var(--bs2-space-inline-s, 12px); }
+.admin-reports__term > div { width: 320px; max-width: 100%; }
+.admin-reports__term button[hidden] { display: none; }
+.admin-reports .ui-card > .ui-card__sub { margin: 0; }
+@media (max-width: 767.98px) {
+    .admin-reports__term > div { flex: 1 1 auto; width: auto; }
+}
+@media (max-width: 640px) {
+    /* Phones keep the chip beside the school, as the Record item of 281:5548. */
+    .admin-overview.admin-reports .ui-list__link { flex-wrap: nowrap; }
+    .admin-overview.admin-reports .ui-list__link:has(.ui-status) .ui-list__text { flex-basis: auto; flex: 1 1 auto; min-width: 0; }
+}

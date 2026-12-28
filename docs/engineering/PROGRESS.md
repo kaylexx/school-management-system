@@ -1474,3 +1474,21 @@ Step 5. Reviewed before the change: staff_invite_principal (staff_activation.php
 - Teachers: "Request from the principal (optional)" and "Decline a request" appear only when a principal has a pending request.
 - Checked at 1440 and 390: modal, 440 at x 1000, full width on phones. A principal invitation with a non-test address returns 422 and the panel reopens with the error and the typed values; no invitation was sent or created. A successful invitation was not run (it creates an account).
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] District reports (A-11) and Bell periods (A-10)
+
+Step 7, first two pages (D-057). No save rule, service or test changed.
+
+District reports (284:2190 / 281:5548, Notes 284:2751):
+- Page header "All N schools · Report cards and accounts" (or "1 school"). Term select (320 wide) applies on change; its button stays for browsers without scripts. The "School district" select shows only for an administrator whose schools are in more than one district.
+- The four Dashboard tiles (same markup and CSS as the Dashboard; "In N schools" now comes from the same summary). Report cards by school: the last publication in words ("19 December 2026, 4:15 pm", converted from UTC to the app time zone) with Published, or "No report cards published for this term" with Not published. What this shows, on the right.
+- Checked at 1440 and 390 with the QA administrator (fictional data).
+
+Bell periods (281:5704 / 281:6181, panels 284:1772 and 284:1892):
+- Header "District default · Used by N schools" with Plan a change (only while no change is planned; the server allows one). The school picker is gone from this page.
+- The district default in force as a table (Period, Type, Time with the days below, Minutes); on phones record items without chevrons, with the days named once in the summary when every period has the same days. Planned change card; a planned change opens in the same table with Back and Cancel planned change (confirm dialog).
+- School exceptions list the district authorizations of every school in the district (Current or Planned, dates in words) with Add exception; each opens a side panel with the facts and End exception while the principal has not used it.
+- Errors of a panel now show inside the reopened panel. A refused bell change now returns 409 with its message (it fell through to "could not be saved" before). Date fields send YYYY-MM-DD and are converted to the MM/DD/YYYY the save rules read.
+- Deviations, waiting for the owner, because they need save-rule changes: (1) Plan a change sets the periods in the panel (filled in from the current ones) instead of Start from, and periods of a planned change cannot be edited one by one (no Edit period: the server only writes or cancels a whole change); (2) Add exception still asks for District reference and Reason, which the principal's save uses (D-057 leaves them out). Days are checkboxes, not a select.
+- Checked: the empty dev state at 1440, Plan a change and Add exception panels (modal, 440 at x 1000); refused saves return 422 and reopen the panel with the message and values (nothing written). The table, planned change, cancel dialog and exception panel were checked with fictional rows rendered offline, because the dev database has no district bell periods and none was created.
+- shell_test 142 PASS, route_guards_test 178 passed. timetable_test skipped (shared preview data) and principal_portal_test stopped before its first check (no free synthetic school day): both are environment preconditions, not results. Not independently reviewed.

@@ -1,0 +1,36 @@
+/* A-10 Bell periods (281:5704 / 281:6181). Cards and record items come from bs2-admin-record.css. */
+.admin-bell { display: grid; gap: var(--bs2-space-stack-m, 16px); min-width: 0; }
+.admin-bell > * { margin: 0; min-width: 0; }
+.admin-bell__summary { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); margin: 0 0 calc(-1 * var(--bs2-space-stack-xs)); }
+.admin-bell__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: var(--bs2-type-body-strong); color: var(--bs2-text-link); justify-self: start; }
+.admin-bell__table { background: var(--bs2-surface-raised); border-radius: var(--bs2-radius-card-large); }
+.admin-bell__table .ui-table td small { display: block; font: var(--bs2-type-label-small, 12px/16px var(--bs2-font-family-text)); color: var(--bs2-text-secondary); }
+.admin-bell__table .ui-table td, .admin-bell__table .ui-table th { height: 62px; }
+.admin-bell__table .ui-table thead th { height: 38px; }
+.admin-bell__table .ui-table :is(th, td):first-child { width: 27%; }
+.admin-bell__table .ui-table :is(th, td):nth-child(2) { width: 15%; }
+.admin-bell__num { text-align: right !important; }
+.admin-bell__items, .admin-bell__narrow { display: none; }
+.admin-bell > .ui-state { width: 100%; max-width: none; box-sizing: border-box; }
+.admin-bell .ui-card { display: grid; gap: var(--bs2-space-stack-xs); margin: 0; }
+.admin-bell .ui-card > * { margin: 0; }
+.admin-bell .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.admin-bell .ui-list__row + .ui-list__row { border-top: 0; }
+.admin-bell .ui-list__link { padding: 12px; min-height: 86px; }
+.admin-bell__empty { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.admin-bell__card-action { padding-top: var(--bs2-space-stack-xs); }
+.admin-bell__actions { display: flex; justify-content: flex-start; }
+.admin-bell__form { display: grid; gap: var(--bs2-space-stack-m, 16px); align-content: start; }
+.admin-bell__note { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); margin: 0; }
+.admin-bell__period { display: grid; gap: 12px; margin: 0; padding: var(--bs2-space-inset-m, 12px); border: 1px solid var(--bs2-border-divider); border-radius: var(--bs2-radius-card); min-width: 0; }
+.admin-bell__period > legend { font: var(--bs2-type-body-strong); padding: 0 4px; }
+.admin-bell__days { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.admin-bell__days > legend { font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); padding: 0; margin-bottom: 4px; }
+@media (max-width: 767.98px) {
+    .admin-bell__table { display: none; }
+    .admin-bell__wide { display: none; }
+    .admin-bell__narrow { display: inline; }
+    .admin-bell__items { display: grid; gap: var(--bs2-space-stack-xs, 8px); }
+    .admin-bell__items li { gap: 2px; background: var(--bs2-surface-raised); }
+    .admin-bell .ui-list__link { flex-wrap: nowrap; }
+}

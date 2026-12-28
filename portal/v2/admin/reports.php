@@ -26,7 +26,7 @@ try {
         if (!$scope || !academic_district_granted($db,$actor,(int)$scope['organization_id'],true)) {
             throw new SchoolScopeDenied();
         }
-        $summary = admin_dashboard_summary($db,$actor,(int)$scope['organization_id']);
+        $summary = admin_dashboard_summary($db,$actor,(int)$scope['organization_id'],true);
         $terms = report_terms($db,$school);
         $term = report_pick_term($terms,$_GET['term'] ?? null);
         if ($term === null) {
@@ -55,41 +55,83 @@ define('BS2_TEMPLATE',true);
 require dirname(__DIR__,3).'/templates/shell/app.php';
 require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 require_once __DIR__.'/../../lib/admin_navigation.php';
+$schoolCount = $summary['schools'] ?? null;
 shell_start([
-    'title'=>'District reports','portal'=>'admin','css'=>['css/bs2-portal.css'],
+    'title'=>'District reports','portal'=>'admin',
+    'css'=>['css/bs2-portal.css','css/bs2-admin-dashboard.css','css/bs2-admin-reports.css'],
+    'header'=>['description'=>$schoolCount === null ? 'Report cards and accounts'
+        : ($schoolCount === 1 ? '1 school' : 'All '.$schoolCount.' schools').' · Report cards and accounts'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']),'role_label'=>'Administrator'],
     'account_links'=>admin_account_links($error ? null : $school),
     'nav'=>admin_portal_navigation('reports',$error ? null : $school),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
 ]);
+/** A UTC publication time in words, in the school's time zone: "18 December 2026, 3:15 pm". */
+$publishedLabel = static function (string $utc): string {
+    $time = (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone(date_default_timezone_get()));
+    return $time->format('j F Y, g:i a');
+};
 ?>
-<form method="get">
-    <?php ui_select(['id'=>'school','label'=>'School district','options'=>$schools,'selected'=>$school]); ?>
-    <?php if ($terms) {
-        ui_select(['id'=>'term','label'=>'Term','options'=>array_column($terms,'term_name','term_id'),'selected'=>$term['term_id'] ?? null]);
-    } ?>
-    <?php ui_button(['label'=>'Show publication activity','type'=>'submit','variant'=>'secondary']); ?>
-</form>
+<div class="ui-stack admin-overview admin-reports">
 <?php
+// Only an administrator with schools in more than one district chooses the district.
+$chooseDistrict = count($schools) > (int)($summary["schools"] ?? 0);
+if ($terms || $chooseDistrict) { ?>
+    <form method="get" class="admin-reports__term">
+        <?php
+        if ($chooseDistrict) {
+            ui_select(["id"=>"school","label"=>"School district","options"=>$schools,"selected"=>$school]);
+        } else {
+            echo "<input type=\"hidden\" name=\"school\" value=\"".(int)$school."\">";
+        }
+        $termOptions = [];
+        foreach ($terms as $t) {
+            $termOptions[$t['term_id']] = $t['term_name'].', '.$t['year_name'];
+        }
+        if ($terms) ui_select(['id'=>'term','label'=>'Term','options'=>$termOptions,'selected'=>$term['term_id'] ?? null]);
+        ui_button(['label'=>'Show term','type'=>'submit','variant'=>'secondary']);
+        ?>
+    </form>
+<?php }
 if ($summary !== null) {
     $counts = $summary['counts'];
-    ui_card_start(['title'=>'District schools and accounts','sub'=>'Accounts are counted once across the verified schools in this district.']);
-    ui_facts(['Schools'=>(string)$summary['schools'],'Schools without an active Principal'=>(string)count($summary['missing']),
-        'Staff accounts'=>(string)array_sum(array_intersect_key($counts,array_flip([ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER]))),
-        'Family accounts'=>(string)($counts[ROLE_PARENT] ?? 0),'Student accounts'=>(string)($counts[ROLE_STUDENT] ?? 0)]);
-    ui_card_end();
+    $missing = count($summary['missing']);
+    $studentSchools = (int)($summary['studentSchools'] ?? 0);
+    $metrics = [
+        ['Schools',$summary['schools'],$missing.' '.($missing === 1 ? 'needs' : 'need').' a principal','school'],
+        ['Staff accounts',array_sum(array_intersect_key($counts,array_flip([ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER]))),'Principals, teachers, staff','people'],
+        ['Family accounts',$counts[ROLE_PARENT] ?? 0,'Parents','people'],
+        ['Student accounts',$counts[ROLE_STUDENT] ?? 0,'In '.$studentSchools.($studentSchools === 1 ? ' school' : ' schools'),'people'],
+    ];
+    echo '<section class="ui-grid admin-totals" aria-label="District schools and accounts">';
+    foreach ($metrics as [$label,$value,$detail,$icon]) {
+        ui_metric(['label'=>$label,'value'=>(string)$value,'detail'=>$detail,'icon'=>$icon]);
+    }
+    echo '</section>';
 }
 if ($error) {
     shell_state(['kind'=>'unavailable','title'=>'District reports unavailable','text'=>'Check that you have verified access to the full district.']);
 } elseif (!$rows) {
-    shell_state(['kind'=>'empty','title'=>'No confirmed term available','text'=>'Publication activity appears for confirmed terms.']);
-} else {
-    ui_card_start(['title'=>'Latest publication by school','sub'=>'Publication history does not indicate whether individual reports are still available to families.']);
-    echo '<ul class="ui-list">';
-    foreach ($rows as $row) {
-        ui_list_row(['title'=>$row['name'],'detail'=>$row['published'] === null ? 'No recorded publication' : $row['published'].' UTC']);
-    }
-    echo '</ul>';
-    ui_card_end();
-}
+    shell_state(['kind'=>'empty','title'=>'No term to show yet','text'=>'Report cards appear here once a term of the current school year has started.']);
+} else { ?>
+    <div class="ui-grid admin-columns">
+        <?php
+        ui_card_start(['title'=>'Report cards by school','sub'=>'When each school last published report cards for this term.']);
+        echo '<ul class="ui-list">';
+        foreach ($rows as $row) {
+            $published = $row['published'] !== null;
+            ui_list_row(['title'=>$row['name'],
+                'detail'=>$published ? $publishedLabel((string)$row['published']) : 'No report cards published for this term',
+                'status'=>$published ? ['kind'=>'success','label'=>'Published'] : ['kind'=>'warning','label'=>'Not published']]);
+        }
+        echo '</ul>';
+        ui_card_end();
+        ui_card_start(['title'=>'What this shows']); ?>
+        <p class="ui-card__sub">Only when report cards were published. Grades stay with the school, and a published date does not show whether every family has read them.</p>
+        <?php ui_card_end(); ?>
+    </div>
+<?php } ?>
+</div>
+<script src="<?= bs2_e(bs2_asset('js/bs2-admin-reports.js')) ?>" defer></script>
+<?php
 shell_end();
