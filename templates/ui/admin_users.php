@@ -64,7 +64,7 @@ $renderUserAvatar = static function (array $row): void
     <div class="users-table">
         <table aria-label="Users">
             <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">School</th>
-                <th scope="col"><span class="users-visually-hidden">Status</span></th><th scope="col">Actions</th></tr></thead>
+                <th scope="col">Account</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php foreach ($rows as $row):
                 $name = trim($row['firstName'].' '.$row['surName']) ?: $row['email'];
@@ -81,7 +81,7 @@ $renderUserAvatar = static function (array $row): void
                     </div></th>
                     <td><?= bs2_e($roleName) ?></td><td><?= bs2_e($schoolName) ?></td>
                     <td><?php $renderUserStatus($row); ?></td>
-                    <td><a href="<?= bs2_e($open) ?>" aria-label="<?= bs2_e('Open '.$name) ?>"><span>Open</span><span class="users-mobile"><?= bs2_icon_svg('chevron-right',null,16) ?></span></a></td>
+                    <td><a href="<?= bs2_e($open) ?>" aria-label="<?= bs2_e('Open '.$name) ?>"><span>Open</span><span class="users-mobile"><?= bs2_icon_svg('chevron-right',null,18) ?></span></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

@@ -57,7 +57,7 @@ if (!defined('BS2_TEMPLATE')) {
                         <td><?= (int)$item['count'] ?></td>
                         <td><?php ui_status(['kind'=>$status==='Complete'?'success':'warning','label'=>$status]); ?></td>
                         <td><a href="<?= bs2_e($open) ?>" aria-label="<?= bs2_e('Open '.$item['name']) ?>">
-                            <span>Open</span><?= bs2_icon_svg('chevron-right',null,16) ?>
+                            <span>Open</span><?= bs2_icon_svg('chevron-right',null,18) ?>
                         </a></td>
                     </tr>
                 <?php endforeach; ?>
