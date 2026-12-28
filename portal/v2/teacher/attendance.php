@@ -256,8 +256,17 @@ $closed = $lesson['day_status'] === 'closed';
 // A previous day is editable only under the Principal's open late-finalization permission on a confirmed open day.
 $late = !$lesson['today'] && $lesson['school_day'] < $context['today'] && $lesson['late'] !== null && $lesson['day_status'] === 'open';
 $editable = !$final && ($lesson['today'] || $late) && $lesson['started'] && !$closed;
-// Every lesson that is not final keeps the frame layout; before it can be marked the controls show, disabled.
-$showMarks = !$final;
+// Every lesson keeps the frame layout: before it can be marked, and once saved (T-02 saved lesson), the controls show locked.
+$showMarks = true;
+// Saved marks a correction can still be asked for: one open request for a mark at a time.
+$askable = [];
+if ($final) {
+    foreach ($lesson['roster'] as $r) {
+        if ($r['mark'] !== null && !isset($lesson['waiting'][$r['student_id']])) {
+            $askable[$r['student_id']] = principal_person_name($r['first_name'], $r['last_name']) . ' · saved as ' . principal_mark_label($r['mark']);
+        }
+    }
+}
 // A complete saved draft can be made final; the confirmation opens with ?final=1 (or again after a refused attempt).
 $finalizable = $editable && $lesson['state'] === 'draft' && $lesson['complete'] && $lesson['day_status'] === 'open';
 // Approved calendar policy: on a day without a confirmed calendar, drafts only, with the reason shown.
@@ -297,7 +306,7 @@ $alerts = array_values(array_filter([teacher_flash()]));
 if ($conflict !== null) {
     $alerts[] = $conflict;
 } elseif ($final) {
-    $alerts[] = ['kind' => 'info', 'title' => 'Attendance was already taken', 'text' => trim(teacher_saved_by($lesson) . ' Ask the principal to correct a mark.')];
+    // Said by the "Attendance is saved" card under the class picker (T-02 saved lesson).
 } elseif ($closed) {
     $alerts[] = $conflictText('closed', null);
     $alerts[count($alerts) - 1]['text'] = 'Attendance is not taken on a closed day. The calendar is kept by the district office.';
@@ -326,6 +335,7 @@ if (isset($errors['form']) && !isset($form['ask'])) {
 teacher_page_start($context, 'Take attendance', 'attendance', [
     'description' => principal_day_label($lesson['school_day'], 'full'),
     'alerts' => $alerts,
+    'css' => ['css/bs2-teacher-attendance.css'],
 ]);
 ?>
 <?php ui_card_start(['class' => 'ui-lesson-pick']); ?>
@@ -338,6 +348,24 @@ ui_button(['label' => 'Open', 'variant' => 'secondary']);
   </form>
   <p class="ui-lesson-pick__note"><?= bs2_icon_svg('clock', null, 16) ?><span>Only your own classes and lessons are listed.</span></p>
 <?php ui_card_end(); ?>
+<?php
+// T-02 saved lesson (DR-18): who saved it, when, the waiting requests, and one way to ask for a correction.
+if ($final) {
+    $by = $lesson['finalized_by'] ?? null;
+    ui_card_start(['title' => 'Attendance is saved', 'sub' => 'Only the principal can change a saved mark', 'id' => 'saved', 'class' => 't02-saved']);
+    ui_facts([
+        'Saved by' => $by !== null ? principal_person_name($by['firstName'], $by['surName']) : null,
+        'Saved at' => $by !== null ? teacher_clock($by['changed_at'], $lesson['timezone']) : null,
+        'Corrections waiting' => (string) count($lesson['waiting']),
+    ]);
+    if ($askable !== []) {
+        ui_link_button(['href' => teacher_url('attendance', ['session' => $sessionId, 'ask' => 'any']) . '#ask-dialog', 'label' => 'Ask for a correction', 'variant' => 'secondary']);
+    } else {
+        echo '<p class="ui-text-muted">Every saved mark already has a request waiting.</p>';
+    }
+    ui_card_end();
+}
+?>
 
 <div class="ui-counts" aria-label="Attendance counts">
 <?php foreach (['present' => 'Present', 'late' => 'Late', 'absent' => 'Absent', 'unmarked' => 'Unmarked'] as $key => $label): ?>
@@ -358,6 +386,7 @@ if ($lesson['roster'] === []) {
     ui_state(['kind' => 'empty', 'title' => 'No students in this class', 'text' => 'Ask the school office to add students to ' . bs2_class_label($lesson['class_ref']) . '.', 'heading_level' => 3]);
 } else {
 ?>
+<?php if (!$final): ?>
     <div class="ui-roster-tools">
       <div class="ui-field ui-roster-tools__search" data-bs2-js hidden>
         <label class="ui-field__label" for="roster-search">Search students</label>
@@ -370,11 +399,12 @@ if ($lesson['roster'] === []) {
       </div>
 <?php endif; ?>
     </div>
-<?php if ($showMarks): ?>
+<?php endif; ?>
+<?php if ($showMarks && !$final): ?>
     <p class="ui-roster-note" data-fill-note><?= $counts['unmarked'] === 0 ? 'Every student has a mark. Mark all present changes nothing.' : 'Mark all present fills the ' . $counts['unmarked'] . ($counts['unmarked'] === 1 ? ' unmarked student' : ' unmarked students') . '. Marks already chosen stay.' ?></p>
 <?php endif; ?>
     <div class="ui-roster" id="roster-rows">
-      <div class="ui-roster__head" aria-hidden="true"><span>Student</span><span><?= $showMarks ? 'Attendance mark' : 'Saved mark' ?></span><span><?= $final ? 'Correction' : 'Record source' ?></span></div>
+      <div class="ui-roster__head" aria-hidden="true"><span>Student</span><span>Attendance mark</span><span>Record source</span></div>
 <?php
     foreach ($lesson['roster'] as $r):
         $sid = $r['student_id'];
@@ -383,17 +413,17 @@ if ($lesson['roster'] === []) {
         $changed = $mark !== $r['mark'];
         $waiting = $lesson['waiting'][$sid] ?? null;
         $auto = $editable && isset($lesson['auto'][$sid]);
-        $off = $auto || !$editable; // locked row: an Auto-marked absence, or a lesson that cannot be marked yet
+        $off = $auto || !$editable; // locked row: an Auto-marked absence, a saved lesson, or a lesson that cannot be marked yet
 ?>
       <div class="ui-roster__row<?= $changed ? ' ui-roster__row--dirty' : '' ?>" data-roster-row data-name="<?= bs2_e(mb_strtolower($name, 'UTF-8') . ' ' . $sid) ?>" data-saved="<?= bs2_e($r['mark'] ?? '') ?>">
         <div class="ui-roster__student">
-          <strong id="student-<?= $sid ?>"><?= bs2_e($name) ?></strong>
+          <strong id="student-<?= $sid ?>"><?= bs2_e($name) ?><?= $final ? '<span class="bs2-visually-hidden">, saved as ' . bs2_e(principal_mark_label($mark)) . ($waiting !== null ? ', correction waiting' : '') . '</span>' : '' ?></strong>
 <?php if (isset($lesson['no_sms'][$sid])): ?>
           <span class="ui-nosms"><?= bs2_icon_svg('message-off', null, 14) ?>No SMS</span>
 <?php endif; ?>
         </div>
 <?php if ($showMarks): ?>
-        <fieldset class="ui-markset<?= $off ? ' ui-markset--locked' : '' ?>" aria-labelledby="student-<?= $sid ?>"<?= $off ? ' aria-describedby="source-' . $sid . '"' : '' ?><?= $editable ? '' : ' disabled' ?>>
+        <fieldset class="ui-markset<?= $off ? ' ui-markset--locked' : '' ?>"<?= $final ? ' aria-hidden="true"' : ' aria-labelledby="student-' . $sid . '"' . ($off ? ' aria-describedby="source-' . $sid . '"' : '') ?><?= $editable ? '' : ' disabled' ?>>
 <?php if ($auto): ?>
           <input type="hidden" name="mark[<?= $sid ?>]" value="absent">
 <?php endif; ?>
@@ -401,19 +431,11 @@ if ($lesson['roster'] === []) {
           <label class="ui-markset__option ui-markset__option--<?= $value === '' ? 'unmarked' : $value ?>"><input type="radio" name="<?= $auto ? 'locked' : 'mark' ?>[<?= $sid ?>]" value="<?= $value ?>"<?= ($mark ?? '') === $value ? ' checked' : '' ?><?= $off ? ' disabled' : '' ?>><span><?= bs2_icon_svg($icon, null, 15) . $label ?></span></label>
 <?php endforeach; ?>
         </fieldset>
+<?php if ($final): ?>
+        <span class="ui-roster__source" aria-hidden="true"><?= $waiting !== null ? 'Waiting' : 'Saved' ?></span>
+<?php else: ?>
         <span class="ui-roster__source" id="source-<?= $sid ?>"<?= $auto ? '' : ' data-source' ?>><?= $auto ? 'Auto-marked<span class="bs2-visually-hidden">: read only until changing it works</span>' : ($changed ? 'Unsaved change' : ($mark === null ? 'Not marked yet' : 'Manual')) ?></span>
-<?php else: ?>
-        <div class="ui-roster__mark"><?php ui_mark($lesson['state'] === 'unmarked' ? null : $mark); ?></div>
-        <div class="ui-roster__source">
-<?php if ($final && $waiting !== null): ?>
-          <span>Asked: <?= bs2_e(principal_mark_label($waiting['requested_mark'])) ?></span>
-          <button class="ui-btn ui-btn--quiet" type="submit" form="withdraw-<?= (int) $waiting['correction_id'] ?>"><span class="ui-btn__label">Take back</span><span class="bs2-visually-hidden"> the request for <?= bs2_e($name) ?></span></button>
-<?php elseif ($final): ?>
-          <a class="ui-btn ui-btn--quiet" href="<?= bs2_e(teacher_url('attendance', ['session' => $sessionId, 'ask' => $sid])) ?>#ask-dialog">Ask for a correction<span class="bs2-visually-hidden"> of <?= bs2_e($name) ?></span></a>
-<?php else: ?>
-          <span class="ui-text-muted"><?= $mark === null ? 'Not marked yet' : 'Manual' ?></span>
 <?php endif; ?>
-        </div>
 <?php endif; ?>
       </div>
 <?php endforeach; ?>
@@ -435,9 +457,9 @@ ui_card_end();
       <button class="ui-btn ui-btn--primary" type="submit" data-save><span class="ui-btn__spinner" aria-hidden="true" hidden></span><span class="ui-btn__label">Save attendance</span></button>
     </div>
   </div>
-<?php elseif ($final || !$editable): ?>
+<?php elseif (!$final && !$editable): ?>
   <div class="ui-savebar">
-    <p><strong><?= $final ? 'All changes saved' : 'Nothing to save' ?></strong><small><?= bs2_e($context_line) ?></small></p>
+    <p><strong>Nothing to save</strong><small><?= bs2_e($context_line) ?></small></p>
     <button class="ui-btn ui-btn--primary" type="button" disabled><span class="ui-btn__label">Save attendance</span></button>
   </div>
 <?php endif; ?>
@@ -500,43 +522,52 @@ if ($final || $lesson['corrections'] !== []) {
         foreach ($lesson['corrections'] as $c) {
             $status = match ($c['status']) {
                 'waiting' => ['kind' => 'warning', 'label' => 'Waiting'],
-                'applied' => ['kind' => 'success', 'label' => (int) $c['requested_role'] === ROLE_PRINCIPAL ? 'Corrected by the principal' : 'Applied'],
-                'declined' => ['kind' => 'neutral', 'label' => 'Declined'],
+                'applied' => ['kind' => 'success', 'label' => 'Corrected'],
+                'declined' => ['kind' => 'neutral', 'label' => 'Not changed'],
                 default => ['kind' => 'neutral', 'label' => 'Taken back'],
             };
-            ui_list_row(['title' => principal_person_name($c['student_first'], $c['student_last']) . ': '
-                    . principal_mark_label($c['previous_mark']) . ' to ' . principal_mark_label($c['requested_mark']),
-                'detail' => $c['reason'] . ($c['decision_note'] !== null && $c['decision_note'] !== '' ? ' · Principal: ' . $c['decision_note'] : ''),
-                'status' => $status]);
+            $who = principal_person_name($c['student_first'], $c['student_last']);
+            $mine = $c['status'] === 'waiting' && (int) ($c['requested_by'] ?? 0) === (int) $context['viewer']['userID'];
+            echo '<li class="ui-list__row"><div class="ui-list__link"><span class="ui-list__text"><strong>'
+                . bs2_e($who . ': ' . principal_mark_label($c['previous_mark']) . ' to ' . principal_mark_label($c['requested_mark'])) . '</strong><small>'
+                . bs2_e($c['reason'] . ($c['decision_note'] !== null && $c['decision_note'] !== '' ? ' · Principal: ' . $c['decision_note'] : '')) . '</small></span>';
+            ui_status($status);
+            if ($mine) {
+                echo '<button class="ui-btn ui-btn--quiet" type="submit" form="withdraw-' . (int) $c['correction_id'] . '"><span class="ui-btn__label">Take back</span>'
+                    . '<span class="bs2-visually-hidden"> the request for ' . bs2_e($who) . '</span></button>';
+            }
+            echo '</div></li>';
         }
         echo '</ul>';
     }
     ui_card_end();
 }
 
-// Ask for a correction of one saved mark (IB-36).
-$ask = auth_positive_id($form['ask'] ?? $_GET['ask'] ?? null);
-if ($final && $ask !== null && isset($byStudent[$ask]) && !isset($lesson['waiting'][$ask])) {
-    $r = $byStudent[$ask];
-    $name = principal_person_name($r['first_name'], $r['last_name']);
-    ui_dialog_start(['id' => 'ask-dialog', 'title' => 'Ask to correct the mark of ' . $name, 'return' => $here,
-        'text' => 'Saved mark: ' . principal_mark_label($r['mark']) . '. The principal decides; the saved mark stays until then.']);
+// Ask for a correction (IB-36; T-02 saved lesson dialog): one student for each request, the saved mark said in words.
+$askParam = $form['ask'] ?? $_GET['ask'] ?? null;
+if ($final && $askParam !== null && $askable !== []) {
+    $pick = auth_positive_id($askParam);
+    $pick = $pick !== null && isset($askable[$pick]) ? $pick : null;
+    ui_dialog_start(['id' => 'ask-dialog', 'title' => 'Ask for a correction', 'return' => $here,
+        'text' => $context_line . ', ' . principal_day_label($lesson['school_day'], 'long')]);
+    echo '<form method="post" action="' . bs2_e($here) . '" class="t02-ask" novalidate data-bs2-guard>';
     if (isset($errors['form'])) {
         ui_alert(['kind' => 'error', 'title' => $errors['form']]);
     }
-    echo '<form method="post" action="' . bs2_e($here) . '" class="ui-stack">';
     ui_csrf_input('csrf', teacher_csrf_token('ask-correction'));
-    echo '<input type="hidden" name="action" value="ask-correction"><input type="hidden" name="session" value="' . (int) $sessionId . '">'
-        . '<input type="hidden" name="student" value="' . (int) $ask . '">';
+    echo '<input type="hidden" name="action" value="ask-correction"><input type="hidden" name="session" value="' . (int) $sessionId . '">';
+    ui_select(['id' => 'ask-student', 'name' => 'student', 'label' => 'Student', 'options' => $askable, 'selected' => $pick, 'required' => true]
+        + ($pick === null ? ['placeholder' => 'Choose a student'] : []));
     $chosen = is_string($form['mark'] ?? null) ? $form['mark'] : null;
-    echo '<fieldset class="ui-choice"' . (isset($errors['mark']) ? ' aria-describedby="mark-error"' : '') . '><legend>Right mark</legend><div class="ui-choice__options">';
-    foreach (BS2_MARKS as $value => [$label]) {
-        $off = $value === $r['mark'];
-        echo '<label class="ui-choice__option"><input type="radio" name="mark" value="' . $value . '" required'
-            . ($chosen === $value ? ' checked' : '') . ($off ? ' disabled' : '') . '><span>' . $label . ($off ? ' (saved)' : '') . '</span></label>';
+    // Right mark: a radio group with a label (Radio 157:7277), in the frame's order; nothing chosen in advance.
+    echo '<fieldset class="ui-check-group t02-marks' . (isset($errors['mark']) ? ' ui-check--error" aria-describedby="mark-error' : '') . '"><legend class="ui-field__label">Right mark</legend><div class="ui-stack">';
+    foreach (['present' => 'Present', 'absent' => 'Absent', 'late' => 'Late'] as $value => $label) {
+        echo '<div class="ui-check"><label class="ui-check__label" for="ask-mark-' . $value . '"><span class="ui-check__box"><input class="ui-check__input" type="radio" id="ask-mark-'
+            . $value . '" name="mark" value="' . $value . '" required' . ($chosen === $value ? ' checked' : '') . (isset($errors['mark']) ? ' aria-invalid="true"' : '')
+            . '></span><span class="ui-check__text">' . $label . '</span></label></div>';
     }
-    echo '</div>' . (isset($errors['mark']) ? '<p class="ui-field__error" id="mark-error">' . bs2_e($errors['mark']) . '</p>' : '') . '</fieldset>';
-    ui_textarea(['id' => 'reason', 'name' => 'reason', 'label' => 'Reason', 'hint' => 'The principal reads it. Up to 500 characters.',
+    echo '</div>' . (isset($errors['mark']) ? '<p class="ui-field__error" id="mark-error">' . bs2_icon_svg('alert-triangle', null, 16) . '<span>' . bs2_e($errors['mark']) . '</span></p>' : '') . '</fieldset>';
+    ui_textarea(['id' => 'reason', 'name' => 'reason', 'label' => 'Reason', 'placeholder' => 'What happened?', 'hint' => 'Your principal reads this. Do not write health details.',
         'maxlength' => ATTENDANCE_REASON_MAX, 'required' => true, 'value' => is_string($form['reason'] ?? null) ? $form['reason'] : '', 'error' => $errors['reason'] ?? '']);
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => $here, 'label' => 'Cancel', 'variant' => 'secondary']);

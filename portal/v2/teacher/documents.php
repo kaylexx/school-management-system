@@ -91,6 +91,7 @@ $countText = ($shown === $rows ? $total . ($total === 1 ? ' document' : ' docume
     . ($returned > 0 ? '. ' . $returned . ($returned === 1 ? ' was' : ' were') . ' returned to you' : '');
 
 teacher_page_start($context, 'Documents', 'documents', [
+    'css' => ['css/bs2-teacher-documents.css'],
     'description' => 'Documents you have prepared for your classes',
     'actions' => $classes !== [] ? [['label' => 'Add document', 'href' => teacher_url('documents', ['new' => 1]), 'variant' => 'primary']] : [],
     'alerts' => array_values(array_filter([teacher_flash()])),
@@ -100,20 +101,32 @@ if ($classes === []) {
     ui_state(['kind' => 'unavailable', 'title' => 'No classes yet', 'text' => 'Documents start when the principal assigns you a subject in a class for this school year.']);
 } else {
 ?>
-<form class="ui-filters" data-bs2-autosubmit method="get" action="<?= bs2_e($self) ?>" role="search">
+<form class="ui-worktools" id="work-tools" data-bs2-autosubmit method="get" action="<?= bs2_e($self) ?>" role="search">
+  <div class="ui-field ui-worktools__search">
+    <label class="ui-field__label" for="q">Search documents</label>
+    <div class="ui-search"><?= bs2_icon_svg('search', null, 18) ?><input class="ui-field__control" id="q" name="q" type="search" placeholder="Title" maxlength="80" autocomplete="off" value="<?= bs2_e($search) ?>"></div>
+  </div>
+  <button type="button" class="ui-btn ui-btn--secondary ui-worktools__open" data-work-filters-open data-bs2-js hidden aria-haspopup="dialog" aria-controls="work-filters"><?= bs2_icon_svg('filter', null, 18) ?>Filters<?php if ($classFilter !== null || $statusFilter !== null): ?><span class="bs2-visually-hidden"> (on)</span><?php endif; ?></button>
+  <dialog class="ui-worktools__filters" id="work-filters" aria-labelledby="work-filters-title">
+    <div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="work-filters-title">Filters</h2><button type="button" class="bs2-icon-btn bs2-icon-btn--plain" data-work-close aria-label="Close"><?= bs2_icon_svg('close') ?></button></div>
+    <div class="ui-worktools__fields">
 <?php
-    echo '<div class="ui-filters__search">';
-    ui_field(['id' => 'q', 'name' => 'q', 'type' => 'search', 'label' => 'Search documents', 'placeholder' => 'Title', 'value' => $search, 'maxlength' => 80]);
-    echo '</div><div class="ui-filters__select">';
+    echo '<div class="ui-worktools__select">';
     ui_select(['id' => 'class', 'label' => 'Class', 'placeholder' => 'All my classes', 'options' => $classes, 'selected' => $classFilter]);
-    echo '</div><div class="ui-filters__select">';
+    echo '</div><div class="ui-worktools__select">';
     ui_select(['id' => 'status', 'label' => 'Status', 'placeholder' => 'All', 'selected' => $statusFilter,
         'options' => ['draft' => 'Draft', 'returned' => 'Returned', 'review' => 'Waiting for review', 'released' => 'Released', 'withdrawn' => 'Withdrawn']]);
     echo '</div>';
-    ui_button(['label' => 'Search', 'variant' => 'secondary', 'icon' => 'search']);
 ?>
+    </div>
+    <div class="ui-sidepanel__actions"><a class="ui-btn ui-btn--secondary" href="<?= bs2_e(teacher_url('documents', $search !== '' ? ['q' => $search] : [])) ?>">Clear filters</a><button type="submit" class="ui-btn ui-btn--primary">Show documents</button></div>
+  </dialog>
+  <button type="submit" class="ui-btn ui-btn--secondary ui-worktools__submit"><?= bs2_icon_svg('search', null, 18) ?>Search</button>
+  <p class="ui-worktools__count" role="status" data-work-count data-total="<?= $total ?>"><?= bs2_e($countText) ?></p>
 </form>
-<p class="ui-filters__count" role="status"><?= bs2_e($countText) ?></p>
+<div class="ui-worklist__loading" data-work-loading hidden>
+<?php ui_state(['kind' => 'loading', 'title' => 'Loading your documents', 'text' => 'Fetching drafts and sent documents.']); ?>
+</div>
 <?php
     if ($shown === []) {
         ui_state($total > 0
@@ -121,24 +134,35 @@ if ($classes === []) {
             : ['kind' => 'empty', 'title' => 'No documents yet', 'text' => 'Add the first document for one of your classes.',
                 'action' => ['href' => teacher_url('documents', ['new' => 1]), 'label' => 'Add document']]);
     } else {
+        $for = static fn(array $r): string => $r['audience'] === 'students' ? 'Class ' . $r['class_name'] . ' · ' . $r['for_label'] : 'Class ' . $r['class_name'];
 ?>
-<div class="ui-table-wrap">
-  <table class="ui-table ui-table--stack">
-    <caption class="bs2-visually-hidden">Documents you prepared, newest change first</caption>
-    <thead><tr><th scope="col">Document</th><th scope="col">For</th><th scope="col">Who can see it</th><th scope="col">Changed</th><th scope="col">Status</th><th scope="col" class="ui-end">Actions</th></tr></thead>
-    <tbody>
+<div class="ui-worklist t11-docs" data-work-list>
+  <div class="ui-worktable" role="table" aria-label="Documents you prepared, newest change first">
+    <div role="rowgroup">
+      <div class="ui-worktable__row ui-worktable__head" role="row"><span role="columnheader">Document</span><span role="columnheader">For</span><span role="columnheader">Who can see it</span><span role="columnheader">Changed</span><span role="columnheader">Status</span><span role="columnheader" class="ui-end">Actions</span></div>
+    </div>
+    <div role="rowgroup">
 <?php foreach ($shown as $r): ?>
-      <tr id="doc-<?= (int) $r['document_id'] ?>">
-        <th scope="row"><span class="ui-identity__text"><strong><?= bs2_e($r['title']) ?></strong><small><?= bs2_e($types[$r['doc_type']] ?? $r['doc_type']) ?></small></span></th>
-        <td data-label="For"><?= bs2_e($r['audience'] === 'students' ? 'Class ' . $r['class_name'] . ' · ' . $r['for_label'] : 'Class ' . $r['class_name']) ?></td>
-        <td data-label="Who can see it"><?= $r['visibility'] === null ? '<span class="ui-text-muted">Not chosen yet</span>' : bs2_e(DOCUMENT_VISIBILITY[$r['visibility']]) ?></td>
-        <td data-label="Changed"><?= bs2_e(document_day_label($r['changed_at'])) ?></td>
-        <td data-label="Status"><?php ui_status(document_status($r)); ?></td>
-        <td class="ui-end" data-label="Actions"><a class="ui-btn ui-btn--quiet" href="<?= bs2_e(teacher_url('document', ['id' => $r['document_id']])) ?>">Open<span class="bs2-visually-hidden"> <?= bs2_e($r['title']) ?></span></a></td>
-      </tr>
+      <div class="ui-worktable__row" role="row" id="doc-<?= (int) $r['document_id'] ?>">
+        <span role="rowheader" class="ui-worktable__name"><strong><?= bs2_e($r['title']) ?></strong><small><?= bs2_e($types[$r['doc_type']] ?? $r['doc_type']) ?></small></span>
+        <span role="cell"><?= bs2_e($for($r)) ?></span>
+        <span role="cell"><?= $r['visibility'] === null ? 'Not chosen yet' : bs2_e(DOCUMENT_VISIBILITY[$r['visibility']]) ?></span>
+        <span role="cell"><?= bs2_e(document_day_label($r['changed_at'])) ?></span>
+        <span role="cell"><?php ui_status(document_status($r)); ?></span>
+        <span role="cell" class="ui-end"><a class="ui-btn ui-btn--quiet ui-worktable__action" href="<?= bs2_e(teacher_url('document', ['id' => $r['document_id']])) ?>">Open<span class="bs2-visually-hidden"> <?= bs2_e($r['title']) ?></span></a></span>
+      </div>
 <?php endforeach; ?>
-    </tbody>
-  </table>
+    </div>
+  </div>
+  <ul class="ui-workcards" aria-label="Documents you prepared, newest change first">
+<?php foreach ($shown as $r): ?>
+    <li><a class="ui-workcards__link" href="<?= bs2_e(teacher_url('document', ['id' => $r['document_id']])) ?>">
+      <span class="ui-workcards__text"><strong><?= bs2_e($r['title']) ?></strong><span><?= bs2_e($for($r) . ' · ' . ($r['visibility'] === null ? 'Not chosen yet' : DOCUMENT_VISIBILITY[$r['visibility']])) ?></span></span>
+      <?php ui_status(document_status($r)); ?>
+      <?= bs2_icon_svg('chevron-right', null, 18) ?>
+    </a></li>
+<?php endforeach; ?>
+  </ul>
 </div>
 <?php
     }
@@ -157,4 +181,4 @@ if ($panel && $classes !== []) {
         'classes' => $classes, 'grades' => [], 'groups' => $groups, 'current' => null,
         'buttons' => [['save', 'Save draft', 'secondary'], ['send', 'Send for review', 'primary']]]);
 }
-teacher_page_end($panel ? ['bs2-documents.js'] : []);
+teacher_page_end($classes !== [] ? array_merge(['bs2-assignments.js'], $panel ? ['bs2-documents.js'] : []) : []);

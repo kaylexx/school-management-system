@@ -147,11 +147,13 @@ $alerts = array_values(array_filter([
 ]));
 
 teacher_page_start($context, $doc['title'], 'document', [
-    'hidden' => true,
+    'hidden' => true, 'css' => ['css/bs2-teacher-documents.css'],
     'alerts' => $alerts,
     'breadcrumbs' => [['label' => 'Overview', 'href' => teacher_url('overview')], ['label' => 'Documents', 'href' => teacher_url('documents')], ['label' => $doc['title'], 'href' => null]],
 ]);
-ui_card_start(['class' => 'ui-record']);
+// On a phone the breadcrumbs give way to a Back link to the previous screen (159:11882, D-049).
+echo '<a class="ui-studentrec__back" href="' . bs2_e(teacher_back_href('document', teacher_url('documents'), 'id')) . '">' . bs2_icon_svg('chevron-left', null, 16) . 'Back</a>';
+ui_card_start(['class' => 'ui-record t11-summary']);
 ?>
 <div class="ui-record__top">
   <span class="ui-identity__text">
@@ -195,7 +197,7 @@ if ($doc['state'] === 'draft' && $doc['returned_at'] !== null) {
     ui_alert(['kind' => 'info', 'title' => 'Withdrawn by the principal', 'text' => 'Nobody can open it any more. The record stays with the school.']);
 }
 
-echo '<div class="ui-grid ui-grid--main-aside-wide">';
+echo '<div class="ui-grid ui-grid--main-aside-wide t11-doc">';
 ui_card_start(['title' => 'The file', 'id' => 'file-card']);
 ui_facts(['Name' => $doc['file_name'], 'Size' => document_size_label((int) $doc['file_bytes']), 'Version' => (string) $doc['version_no']]);
 echo '<div class="ui-card__foot">';

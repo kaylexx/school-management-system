@@ -138,7 +138,7 @@ $range = static function (string $from, string $to): string {
 };
 
 teacher_page_start($context, 'Reports', 'reports', [
-    'description' => 'Your classes' . ($subjects !== [] ? ', ' . implode(', ', $subjects) : ''),
+    'description' => 'Your classes' . ($subjects !== [] ? ', ' . implode(', ', $subjects) : ''), 'css' => ['css/bs2-teacher-reports.css'],
     'alerts' => array_values(array_filter([teacher_flash()])),
 ]);
 echo '<div class="ui-grid ui-grid--main-aside-wide ui-t09">';

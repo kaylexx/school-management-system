@@ -1,0 +1,38 @@
+/*
+ * T-02 Take attendance, saved lesson (frames 159:37847 at 1440, 159:40935 at 390; Notes 159:41738).
+ * "Attendance is saved" card (116:812): heading, subtitle and content 8 apart; Key value rows 8 apart
+ * (Body/Small key, Body/Default value, centred); the secondary button 8 below at its own width.
+ */
+.t02-saved .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.t02-saved .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.t02-saved .ui-facts { gap: var(--bs2-space-stack-xs); }
+.t02-saved .ui-facts div { align-items: center; gap: var(--bs2-space-inline-s); }
+.t02-saved .ui-facts dt { font: var(--bs2-type-body-small); }
+.t02-saved .ui-facts dd { font: var(--bs2-type-body-default); }
+.t02-saved .ui-facts + .ui-btn, .t02-saved .ui-facts + p { margin-top: var(--bs2-space-stack-xs); }
+.t02-saved .ui-facts + .ui-btn { width: max-content; }
+.t02-saved .ui-facts + p { margin-bottom: 0; }
+.t02-saved + .ui-counts { margin-top: var(--bs2-layout-grid-gutter); }
+
+/* Locked marks of a saved lesson (Mark option 112:3044, Selected): the chosen mark keeps its own fill,
+   outline and Body/Strong label; the others read as Locked. They are disabled, so Tab skips them. */
+.bs2-app--teacher .ui-markset--locked .ui-markset__option--present input:checked + span { background: var(--bs2-attendance-present-surface); color: var(--bs2-attendance-present-ink); border-color: currentColor; }
+.bs2-app--teacher .ui-markset--locked .ui-markset__option--late input:checked + span { background: var(--bs2-attendance-late-surface); color: var(--bs2-attendance-late-ink); border-color: currentColor; }
+
+/* Ask for a correction (Dialog 159:41942, Medium 560; Sheet 159:41970 below 768): title and description
+   4 apart, the fields 16 apart, Right mark (Label/Strong) 12 above the radios, radios 12 apart. */
+#ask-dialog .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); color: var(--bs2-text-secondary); }
+#ask-dialog .ui-dialog__head .bs2-icon-btn { margin-bottom: calc(var(--bs2-space-stack-m) * -1); }
+#ask-dialog .t02-ask { gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+#ask-dialog .t02-ask .ui-field, #ask-dialog .t02-ask .ui-alert { margin: 0; }
+#ask-dialog .t02-marks { border: 0; margin: 0; padding: 0; min-width: 0; }
+#ask-dialog .t02-marks > legend { padding: 0 0 var(--bs2-space-stack-s); font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); }
+#ask-dialog .t02-marks .ui-stack { gap: var(--bs2-space-stack-s); }
+#ask-dialog .ui-field__control--area { height: auto; min-height: var(--bs2-size-textarea-min); padding: 7px 11px; }
+#ask-dialog .ui-dialog__actions { margin: 0; gap: var(--bs2-space-inline-s); }
+@media (max-width: 767.98px) {
+  /* Sheet (159:41970): the full width of the screen at the bottom, top corners rounded, 16 px inset. */
+  #ask-dialog { padding: var(--bs2-space-inset-l); }
+  #ask-dialog[data-bs2-modal-ready] { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--bs2-radius-card-large) var(--bs2-radius-card-large) 0 0; border-bottom: 0; }
+  #ask-dialog .ui-dialog__actions { flex-direction: column-reverse; align-items: stretch; }
+}

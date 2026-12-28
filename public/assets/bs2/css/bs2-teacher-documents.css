@@ -1,0 +1,67 @@
+/*
+ * T-11 Documents (frames 159:10292 at 1440, 159:11241 at 390). Toolbar, phone list and phone filter panel are
+ * T-05's (search 320, selects 200, result count and table 12 apart). Table columns: Document (fills, 350 at
+ * 1440), For 110, Who can see it 190, Changed 130, Status 190, Actions 100; 12 apart, 14 from the row edges.
+ */
+.t11-docs .ui-worktable__row { grid-template-columns: minmax(0, 1fr) 110px 190px 130px 190px 100px; }
+/* The neutral chip (Draft) keeps the chip's own 8 px start inset here: 74 wide in both frames. */
+.t11-docs .ui-status--neutral { padding-left: var(--bs2-space-inset-s); }
+
+/* One document (frames 159:11395 at 1440, 159:11882 at 390). Person summary (113:1372): padding 24, title
+   block and facts 16 apart; the status and buttons centred on the title block; facts in three columns 24
+   apart, 4 px label to value. Then the alert, then the file (752) and History (392), all 16 apart. */
+.ui-record.t11-summary { padding: var(--bs2-space-inset-2xl); gap: var(--bs2-space-stack-m); margin-bottom: var(--bs2-layout-grid-gutter); }
+.t11-summary .ui-record__top { align-items: center; }
+.t11-summary .ui-record__title { margin: 0; }
+.t11-summary .ui-record__actions { gap: var(--bs2-space-inline-s); }
+.t11-summary .ui-record__actions .ui-status { min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); margin-right: calc(var(--bs2-space-inline-m) - var(--bs2-space-inline-s)); }
+.t11-summary .ui-facts--row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bs2-space-inline-l); }
+.t11-summary .ui-facts--row div { gap: var(--bs2-space-stack-2xs); }
+.t11-summary .ui-facts--row dt { font: var(--bs2-type-body-small); }
+.t11-summary .ui-facts--row dd { font: var(--bs2-type-body-default); }
+.t11-summary + .ui-alert { margin-bottom: var(--bs2-layout-grid-gutter); }
+.t11-doc.ui-grid { grid-template-columns: minmax(0, 1fr) 392px; align-items: start; }
+@media (max-width: 1050px) { .t11-doc.ui-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Cards (116:812): heading and content 8 apart; Key value rows 8 apart (Body/Small key, Body/Default value);
+   the button 8 below. History: Record items (82:414), 12 px inset, a divider under each, 8 apart. */
+.t11-doc .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.t11-doc .ui-facts { gap: var(--bs2-space-stack-xs); }
+.t11-doc .ui-facts div { align-items: center; }
+.t11-doc .ui-facts dt { font: var(--bs2-type-body-small); }
+.t11-doc .ui-facts dd { font: var(--bs2-type-body-default); }
+.t11-doc .ui-card__foot { margin-top: var(--bs2-space-stack-xs); }
+.t11-doc .ui-list { display: grid; gap: var(--bs2-space-stack-xs); }
+.t11-doc .ui-list__row { border-bottom: 1px solid var(--bs2-border-divider); }
+.t11-doc .ui-list__row + .ui-list__row { border-top: 0; }
+.t11-doc .ui-list__link { padding: 12px 12px 25px; }
+.t11-doc .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.t11-doc .ui-list__text small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+@media (max-width: 767.98px) {
+  /* Phone: Back (44) 12 above the summary; summary padding 16; status on its own row, buttons below it,
+     12 apart; facts as Key value rows 12 apart. */
+  .bs2-app--teacher:has(.t11-summary) .bs2-breadcrumbs { display: none; }
+  .bs2-main:has(.t11-summary) .ui-studentrec__back { margin-bottom: var(--bs2-space-stack-s); }
+  .ui-record.t11-summary { padding: var(--bs2-space-inset-l); }
+  .t11-summary .ui-record__top { flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-s); }
+  .t11-summary .ui-record__actions { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: var(--bs2-space-stack-s) var(--bs2-space-inline-s); }
+  .t11-summary .ui-record__actions .ui-status { grid-column: 1 / -1; justify-self: start; margin-right: 0; }
+  .t11-summary .ui-facts--row { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); }
+  .t11-summary .ui-facts--row div { display: flex; justify-content: space-between; align-items: center; gap: var(--bs2-space-inline-s); }
+  .t11-summary .ui-facts--row dd { text-align: right; }
+}
+
+/* Add / Change document side panel (159:12582, 159:12616): fields from 16 below the header, 16 apart. */
+.t11-panel .ui-sidepanel__body { padding-top: var(--bs2-space-inset-l); gap: var(--bs2-space-stack-m); }
+.t11-panel .ui-sidepanel__body .ui-field__control--area { height: auto; min-height: var(--bs2-size-textarea-min); padding: 7px 11px; }
+/* File and Who can see it: group label in Label/Strong (primary), its parts 12 apart; the file name in Body/Default. */
+.t11-panel .ui-field:has(.ui-file) { gap: var(--bs2-space-stack-s); }
+.t11-panel .ui-field:has(.ui-file) > .ui-field__label, .t11-panel .ui-doc-radios > legend { font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); }
+.t11-panel .ui-doc-radios > legend { padding: 0 0 var(--bs2-space-stack-s); }
+.t11-panel .ui-file__name { font: var(--bs2-type-body-default); }
+@media (max-width: 767.98px) {
+  /* Phone panel (159:12616): 16 px side insets; Save draft and Send for review share the width, 12 apart. */
+  .t11-panel .ui-sidepanel__head { padding-inline: var(--bs2-space-inset-l); }
+  .t11-panel .ui-sidepanel__body { padding-inline: var(--bs2-space-inset-l); }
+  .t11-panel .ui-sidepanel__actions { padding-inline: var(--bs2-space-inset-l); }
+  .t11-panel .ui-sidepanel__actions > .ui-btn { flex: 1 1 0; }
+}

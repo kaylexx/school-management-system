@@ -1,0 +1,82 @@
+/*
+ * T-09 Reports (update frames 159:45311 at 1440, 159:45760 at 390) and Prepare reports (159:46072, 159:47004).
+ * Card (116:812): heading, subtitle and content 8 apart; subtitle in Body/Small.
+ */
+.ui-t09 .ui-card__head, .t09-part .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.ui-t09 .ui-card__sub, .t09-part .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.ui-t09 .ui-card__head + .ui-card__foot { margin-top: 0; font: var(--bs2-type-body-small); }
+/* Make a report: fields 72 high, 16 apart across and 8 down; Show report 8 below. */
+.ui-report-form form.ui-stack { gap: var(--bs2-space-stack-xs); }
+.ui-report-form .ui-form-pair { column-gap: var(--bs2-space-inline-m); row-gap: var(--bs2-space-stack-xs); }
+/* The report: the note 8 under the table. */
+.ui-t09 .ui-report .ui-card__foot { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+/* Attendance of my lessons (table 86:88): columns 262, 150, 150 and 90, 12 apart, inside 14 px insets; numbers
+   end-aligned. Widths include the 12 px before each cell. (The fourth cell is the phone column, hidden here.) */
+@media (min-width: 768px) {
+  .ui-t09-att { table-layout: fixed; width: 100%; }
+  .ui-t09-att :is(th, td) { box-sizing: border-box; padding-left: var(--bs2-space-inline-s); padding-right: 0; }
+  .ui-t09-att :is(th, td):first-child { padding-left: 14px; }
+  .ui-t09 .ui-report .ui-t09-att thead th:nth-child(2), .ui-t09 .ui-report .ui-t09-att thead th:nth-child(3) { width: 162px; }
+  .ui-t09 .ui-report .ui-t09-att thead th:nth-child(5) { width: 116px; padding-right: 14px; }
+  .ui-t09-att td:last-child { padding-right: 14px; }
+}
+@media (max-width: 767.98px) {
+  /* Phone (159:45760): cards 12 apart; Make a report fields 16 apart within a pair, 8 between the pairs. */
+  .ui-t09, .ui-t09 > .ui-stack { gap: var(--bs2-space-stack-s); }
+  .ui-report-form .ui-form-pair { row-gap: var(--bs2-space-stack-m); }
+  .ui-report-form .ui-form-pair > :nth-child(3) { margin-top: calc(var(--bs2-space-stack-xs) - var(--bs2-space-stack-m)); }
+  /* Attendance: Class 110, Present / recorded 110, Rate 50; 12 apart inside 14 px insets; header 56, rows 42. */
+  .ui-t09-att { table-layout: fixed; width: 100%; }
+  .ui-t09-att th, .ui-t09-att td { box-sizing: border-box; padding: 0 0 0 var(--bs2-space-inline-s); }
+  .ui-t09-att :is(th, td):first-child { width: 124px; padding-left: 14px; }
+  .ui-t09 .ui-report .ui-t09-att thead th { height: 56px; padding-top: 0; padding-bottom: 0; }
+  .ui-t09-att thead th:nth-child(4) { width: 122px; }
+  .ui-t09-att thead th:nth-child(5) { width: 76px; }
+  .ui-t09-att :is(th, td):last-child { padding-right: 14px; }
+  .ui-t09 .ui-report .ui-t09-att tbody th, .ui-t09 .ui-report .ui-t09-att tbody td { height: 42px; }
+}
+
+/* Prepare reports (159:46072, 159:47004): the table 16 under the alert; columns Student 482, Result 130 (end-
+   aligned), Comment 140, Status 220, Actions 110, 12 apart inside 14 px insets; rows 62; 30 px status chips;
+   the count in the 44 px footer, 12 below the table. Phones: Record items in place of the table. */
+.ui-alert + .t09-part { margin-top: var(--bs2-layout-grid-gutter); }
+.t09-part #report-rows { table-layout: fixed; width: 100%; }
+.t09-part #report-rows :is(th, td) { box-sizing: border-box; padding-left: var(--bs2-space-inline-s); padding-right: 0; }
+.t09-part #report-rows :is(th, td):first-child { padding-left: 14px; }
+.t09-part #report-rows :is(th, td):last-child { padding-right: 14px; }
+.t09-part #report-rows thead th:nth-child(2) { width: 142px; }
+.t09-part #report-rows thead th:nth-child(3) { width: 152px; }
+.t09-part #report-rows :is(th, td):nth-child(3) { padding-left: var(--bs2-space-inline-l); } /* Comment starts 24 after Result, as in the frame */
+.t09-part #report-rows thead th:nth-child(4) { width: 232px; }
+.t09-part #report-rows thead th:nth-child(5) { width: 136px; }
+.t09-part #report-rows tbody :is(th, td) { height: 62px; }
+.t09-part .ui-status { min-height: var(--bs2-component-chip-height); gap: var(--bs2-space-inline-icon); padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s); }
+.t09-part .ui-filters__count { display: flex; align-items: center; min-height: var(--bs2-control-touch-target); margin: var(--bs2-space-stack-s) 0 0; font: var(--bs2-type-body-small); }
+@media (max-width: 767.98px) {
+  .t09-part .ui-table-wrap { display: none; }
+  .ui-alert + .t09-part { margin-top: var(--bs2-space-stack-s); }
+}
+
+/* Student side panel (159:47358): body from 16 below the header; Key value rows (Body/Small key, Body/Default
+   value) and the comment 16 apart. */
+.t09-panel .ui-sidepanel__body { padding-top: var(--bs2-space-inset-l); gap: var(--bs2-space-stack-m); }
+.t09-panel .ui-facts { display: contents; }
+.t09-panel .ui-facts div { align-items: center; }
+.t09-panel .ui-facts dt { font: var(--bs2-type-body-small); }
+.t09-panel .ui-facts dd { font: var(--bs2-type-body-default); }
+.t09-panel .ui-sidepanel__body .ui-field__control--area { height: auto; min-height: var(--bs2-size-textarea-min); padding: 7px 11px; }
+@media (max-width: 767.98px) {
+  .t09-panel .ui-sidepanel__head, .t09-panel .ui-sidepanel__body, .t09-panel .ui-sidepanel__actions { padding-inline: var(--bs2-space-inset-l); }
+  .t09-panel .ui-sidepanel__actions > .ui-btn { flex: 1 1 0; }
+}
+
+/* Send dialog (159:47384): description 4 under the title; then Key value rows, the alert and the buttons, 16 apart. */
+#send-dialog .ui-dialog__text { margin-top: var(--bs2-space-stack-2xs); font: var(--bs2-type-body-default); color: var(--bs2-text-secondary); }
+#send-dialog .t09-send { display: grid; gap: var(--bs2-space-stack-m); margin-top: var(--bs2-space-stack-m); }
+#send-dialog .t09-send .ui-facts { gap: var(--bs2-space-stack-m); }
+#send-dialog .t09-send .ui-facts div { align-items: center; }
+#send-dialog .t09-send .ui-facts dt { font: var(--bs2-type-body-small); }
+#send-dialog .t09-send .ui-facts dd { font: var(--bs2-type-body-default); }
+#send-dialog .t09-send .ui-alert, #send-dialog .t09-send form { margin: 0; }
+#send-dialog .ui-dialog__actions { margin-top: 0; gap: var(--bs2-space-inline-s); }
+#send-dialog .ui-dialog__head .bs2-icon-btn { margin-bottom: calc(var(--bs2-space-stack-m) * -1); } /* Close beside the title and description, as in the frame */

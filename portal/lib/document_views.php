@@ -138,13 +138,19 @@ function document_panel(array $o): void
     $form = $o['form'];
     $errors = $o['errors'] ?? [];
     $teacher = $o['role'] === ROLE_TEACHER;
-    ui_dialog_start(['id' => $o['id'], 'title' => $o['title'], 'return' => $o['return'], 'text' => $o['text'] ?? '']);
+    // T-11 side panel (159:12582 at 1440, 159:12616 at 390): 440 px from the right, header with Close, the fields
+    // 16 apart, and Save draft / Send for review at the foot. Rendered open, so it works without script.
+    $return = bs2_href($o['return']);
+    echo '<dialog class="ui-dialog ui-sidepanel t11-panel" id="' . bs2_e($o['id']) . '" aria-labelledby="' . bs2_e($o['id']) . '-title" open data-bs2-modal data-bs2-return="' . bs2_e($return) . '">';
+    echo '<form method="post" action="' . bs2_e($o['action']) . '" class="ui-sidepanel__form" enctype="multipart/form-data" novalidate data-doc-form data-bs2-guard>';
+    echo '<div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="' . bs2_e($o['id']) . '-title">' . bs2_e($o['title']) . '</h2>'
+        . '<a class="bs2-icon-btn bs2-icon-btn--plain" href="' . bs2_e($return) . '" aria-label="Close">' . bs2_icon_svg('close') . '</a></div>';
+    echo '<div class="ui-sidepanel__body">';
     if ($errors !== []) {
         ui_alert(document_error_summary($errors));
     } elseif (($o['error'] ?? null) !== null) {
         ui_alert(['kind' => 'error', 'title' => 'Nothing was saved', 'text' => $o['error']]);
     }
-    echo '<form method="post" action="' . bs2_e($o['action']) . '" class="ui-stack" enctype="multipart/form-data" novalidate data-doc-form>';
     ui_csrf_input('csrf', $o['csrf'][1]);
     foreach ($o['hidden'] as $k => $v) {
         echo '<input type="hidden" name="' . bs2_e($k) . '" value="' . bs2_e((string) $v) . '">';
@@ -204,13 +210,11 @@ function document_panel(array $o): void
         $teacher ? '' : 'Families of chosen students always means only parents.');
     ui_textarea(['id' => 'summary', 'label' => 'Short text (optional)', 'maxlength' => 500, 'value' => $form['summary'], 'placeholder' => 'What is this document about?',
         'error' => $errors['summary'] ?? '']);
-    echo '<div class="ui-dialog__actions">';
-    ui_link_button(['href' => $o['return'], 'label' => 'Cancel', 'variant' => 'secondary']);
+    echo '</div><div class="ui-sidepanel__actions">';
     foreach ($o['buttons'] as [$op, $label, $variant]) {
         echo '<button class="' . bs2_e(bs2_button_class(['variant' => $variant])) . '" type="submit" name="op" value="' . bs2_e($op) . '">' . bs2_button_inner(['label' => $label]) . '</button>';
     }
-    echo '</div></form>';
-    ui_dialog_end();
+    echo '</div></form></dialog>';
 }
 
 /** "10 December 2026, 1:40 PM" in the school's time zone. */

@@ -133,7 +133,7 @@ $alerts = array_values(array_filter([
 teacher_page_start($context, 'Academic reports', 'reports', [
     'description' => 'Class ' . $view['class_name'] . ' · ' . $view['subject_name'] . ' · ' . $title,
     'actions' => $editable && $rows !== [] ? [['label' => 'Send to principal', 'href' => $here(['ask' => 'send']), 'variant' => 'primary']] : [],
-    'breadcrumbs' => [['label' => 'Overview', 'href' => teacher_url('overview')], ['label' => 'Reports', 'href' => teacher_url('reports')], ['label' => 'Class ' . $view['class_name'] . ' · ' . $view['subject_name'], 'href' => null]],
+    'css' => ['css/bs2-teacher-reports.css'],
     'alerts' => $alerts,
 ]);
 
@@ -152,8 +152,9 @@ if ($rows === []) {
     ui_state(['kind' => 'empty', 'title' => 'No students in this class', 'text' => 'The class has no confirmed students on the last day of the term.']);
 } else {
 ?>
+<div class="t09-part">
 <div class="ui-table-wrap">
-  <table class="ui-table ui-table--stack" id="report-rows">
+  <table class="ui-table" id="report-rows">
     <caption class="bs2-visually-hidden"><?= bs2_e('Report of Class ' . $view['class_name'] . ', ' . $view['subject_name'] . ', ' . $title) ?></caption>
     <thead><tr><th scope="col">Student</th><th scope="col" class="ui-num">Result</th><th scope="col">Comment</th><th scope="col">Status</th><th scope="col" class="ui-end">Actions</th></tr></thead>
     <tbody>
@@ -172,7 +173,21 @@ if ($rows === []) {
     </tbody>
   </table>
 </div>
+<ul class="ui-workcards" aria-label="<?= bs2_e('Report of Class ' . $view['class_name'] . ', ' . $view['subject_name']) ?>">
+<?php foreach ($rows as $sid => $r):
+    $name = report_person_name($r['first_name'], $r['last_name']);
+    $letter = grade_letter($r['result'], $view['bands']);
+    $result = $r['result'] === null ? 'No result yet' : report_result_label($r['result']) . ($letter !== null ? ' ' . $letter : '');
+?>
+  <li><a class="ui-workcards__link" href="<?= bs2_e($here(['student' => $sid])) ?>"<?= $focus === $sid ? ' data-report-focus' : '' ?>>
+    <span class="ui-workcards__text"><strong><?= bs2_e($name) ?></strong><span><?= bs2_e($result . ' · ' . ($r['comment'] !== null && trim($r['comment']) !== '' ? 'comment written' : 'comment missing')) ?></span></span>
+    <?php ui_status($r['status']); ?>
+    <?= bs2_icon_svg('chevron-right', null, 18) ?>
+  </a></li>
+<?php endforeach; ?>
+</ul>
 <p class="ui-filters__count"><?= bs2_e('Shown: ' . count($rows) . ' of ' . $counts['students'] . ' students' . ($view['bands'] === null ? ' · percentages only: no approved grading scale' : '')) ?></p>
+</div>
 <?php
 }
 
@@ -192,46 +207,55 @@ if ($view['history'] !== []) {
 if ($open !== null) {
     $r = $rows[$open];
     $name = report_person_name($r['first_name'], $r['last_name']);
-    ui_dialog_start(['id' => 'student-dialog', 'title' => $name, 'return' => $here(['focus' => $open])]);
+    // Side panel (159:47358): header with Close, Key value rows 16 apart, the comment, Cancel and Save comment.
+    $back = bs2_href($here(['focus' => $open]));
+    echo '<dialog class="ui-dialog ui-sidepanel t09-panel" id="student-dialog" aria-labelledby="student-dialog-title" open data-bs2-modal data-bs2-return="' . bs2_e($back) . '">';
+    $head = '<div class="ui-sidepanel__head"><h2 class="ui-sidepanel__title" id="student-dialog-title">' . bs2_e($name) . '</h2>'
+        . '<a class="bs2-icon-btn bs2-icon-btn--plain" href="' . bs2_e($back) . '" aria-label="Close">' . bs2_icon_svg('close') . '</a></div>';
     $letter = grade_letter($r['result'], $view['bands']);
-    ui_facts(['Result' => report_result_label($r['result']) . ($letter !== null ? ' ' . $letter : ''),
-        'Graded work' => $r['works'] === 1 ? '1 piece' : $r['works'] . ' pieces'], 'ui-facts--row');
+    $facts = static function () use ($r, $letter): void {
+        ui_facts(['Result' => report_result_label($r['result']) . ($letter !== null ? ' ' . $letter : ''),
+            'Graded work' => $r['works'] === 1 ? '1 piece' : $r['works'] . ' pieces']);
+    };
     if ($editable) {
-        echo '<form method="post" action="' . bs2_e($here()) . '" class="ui-stack">';
+        echo '<form method="post" action="' . bs2_e($here()) . '" class="ui-sidepanel__form" data-bs2-guard>' . $head . '<div class="ui-sidepanel__body">';
         ui_csrf_input('csrf', teacher_csrf_token('report'));
         echo '<input type="hidden" name="action" value="report"><input type="hidden" name="op" value="comment"><input type="hidden" name="student" value="' . (int) $open . '">';
+        $facts();
         ui_textarea(['id' => 'comment', 'label' => 'Comment', 'value' => $posted ?? (string) ($r['comment'] ?? ''), 'maxlength' => REPORT_COMMENT_MAX,
-            'hint' => 'What went well, and what is the next step? Parents and the student read this text. ' . REPORT_COMMENT_MAX . ' characters at most.', 'error' => $fieldError]);
-        echo '<div class="ui-dialog__actions">';
-        ui_link_button(['href' => $here(['focus' => $open]), 'label' => 'Cancel', 'variant' => 'secondary']);
+            'placeholder' => 'What went well, and what is the next step?',
+            'hint' => 'Parents and the student read this text. ' . REPORT_COMMENT_MAX . ' characters at most.', 'error' => $fieldError]);
+        echo '</div><div class="ui-sidepanel__actions">';
+        echo '<a class="ui-btn ui-btn--secondary" href="' . bs2_e($back) . '">Cancel</a>';
         ui_button(['label' => 'Save comment']);
         echo '</div></form>';
     } else {
-        echo '<div class="ui-stack"><p class="ui-field__label">Comment</p><p>' . ($r['comment'] !== null ? nl2br(bs2_e($r['comment'])) : '<span class="ui-text-muted">No comment</span>') . '</p>';
-        echo '<div class="ui-dialog__actions">';
-        ui_link_button(['href' => $here(['focus' => $open]), 'label' => 'Close', 'variant' => 'secondary']);
-        echo '</div></div>';
+        echo $head . '<div class="ui-sidepanel__body">';
+        $facts();
+        echo '<div class="ui-field"><p class="ui-field__label">Comment</p><p>' . ($r['comment'] !== null ? nl2br(bs2_e($r['comment'])) : '<span class="ui-text-muted">No comment</span>') . '</p></div>';
+        echo '</div><div class="ui-sidepanel__actions"><a class="ui-btn ui-btn--secondary" href="' . bs2_e($back) . '">Close</a></div>';
     }
-    ui_dialog_end();
+    echo '</dialog>';
 }
 
 // Send dialog.
 if ($ask === 'send' && $editable && $rows !== []) {
-    ui_dialog_start(['id' => 'send-dialog', 'title' => 'Send to ' . $principal . '?', 'return' => $here()]);
-    ui_facts(['Class' => 'Class ' . $view['class_name'], 'Subject' => $view['subject_name'], 'Report' => $title,
-        'Students' => (string) $counts['students'], 'Not ready' => (string) count($notReady)], 'ui-facts--row');
+    // Dialog (159:47384): the part in the description; Students and Not ready as Key value rows; the alert; the buttons.
+    ui_dialog_start(['id' => 'send-dialog', 'title' => 'Send to ' . $principal . '?', 'return' => $here(),
+        'text' => 'Class ' . $view['class_name'] . ' · ' . $view['subject_name'] . ' · ' . $title]);
+    echo '<div class="t09-send">';
+    ui_facts(['Students' => (string) $counts['students'], 'Not ready' => (string) count($notReady)]);
     if ($notReady !== []) {
         ui_alert(['kind' => 'warning', 'title' => count($notReady) === 1 ? 'One student is not ready' : count($notReady) . ' students are not ready',
             'text' => trim($notReadyText . ' ' . ($names($rows, 'no_result') !== [] ? 'Students without a result are sent as “No result”.' : ''))]);
     }
-    echo '<p class="ui-dialog__text">After sending you can read the report, but not change it. ' . bs2_e($principal) . ' can return it with a reason.</p>';
     echo '<form method="post" action="' . bs2_e($here()) . '">';
     ui_csrf_input('csrf', teacher_csrf_token('report'));
     echo '<input type="hidden" name="action" value="report"><input type="hidden" name="op" value="send"><input type="hidden" name="revision" value="' . (int) $view['revision'] . '">';
     echo '<div class="ui-dialog__actions">';
     ui_link_button(['href' => $here(), 'label' => 'Keep working', 'variant' => 'secondary']);
     ui_button(['label' => 'Send report']);
-    echo '</div></form>';
+    echo '</div></form></div>';
     ui_dialog_end();
 }
 teacher_page_end(['bs2-reports.js']);
