@@ -369,7 +369,8 @@ unset($_SESSION['admin_account_notice']);
 require_once __DIR__.'/../../lib/admin_navigation.php';
 require_once dirname(__DIR__,3).'/templates/ui/portal.php';
 shell_start([
-    'title'=>$account !== null ? 'Account details' : ($view==='users' ? 'Users' : 'Dashboard'),
+    'title'=>$account !== null ? ($rows ? (trim($rows[0]['firstName'].' '.$rows[0]['surName']) ?: (string)$rows[0]['email']) : 'Account details')
+        : ($view==='users' ? 'Users' : 'Dashboard'),
     'portal'=>'admin',
     'css'=>$view === 'dashboard' ? ['css/bs2-portal.css','css/bs2-admin-dashboard.css'] : ['css/bs2-portal.css','css/bs2-admin-users.css'],
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account','role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
@@ -377,6 +378,8 @@ shell_start([
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'header'=>[
+        // A-02 (123:10088): the name in the person summary is the page heading, so the record hides the page header.
+        'hidden'=>$account !== null && $rows && !$loadFailed && $scope,
         'back'=>$account !== null ? ['label'=>'Back','href'=>admin_back_href('accounts',$backUrl,'account')] : null,
         'breadcrumbs'=>$account !== null && $rows ? [['label'=>'Dashboard','href'=>$base.'?view=dashboard'.$schoolQuery],
             ['label'=>'Users','href'=>$backUrl],
@@ -474,66 +477,114 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
         $canEditContact = $canEditContact && !$invitation;
         $canManageStatus = $canManageStatus && !$invitation;
         $fullName = $name ?: $row['email'];
+        $staff = in_array($role,[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER],true);
+        $made = !empty($row['created_at']) ? (new DateTimeImmutable($row['created_at']))->format('j F Y') : null;
+        // Facts of the person summary (123:10088 staff, 159:22475 parent). There is no employee ID in the
+        // account record, so staff show the email first; the phone is read only for principals.
+        $facts = ['Email'=>$row['email']];
+        if ($role === ROLE_PRINCIPAL) {
+            $facts['Phone'] = $row['contact_phone'] ?: 'Not recorded';
+        }
+        $facts['Account made'] = $made;
+        if ($staff) {
+            $facts['Last signed in'] = 'Not recorded';
+        }
         ?>
       <article class="users-profile">
-        <section class="ui-card users-profile-head">
-            <?php $renderUserAvatar($row); ?>
-            <div><h2><?= bs2_e($fullName) ?></h2>
-                <p><?= bs2_e($roleLabels[$role].' · '.$schools[$school]) ?></p>
+        <a class="bs2-back" href="<?= bs2_e(admin_back_href('accounts',$backUrl,'account')) ?>"><?= bs2_icon_svg('chevron-left') ?><span>Back</span></a>
+        <section class="ui-card ui-record users-record">
+            <div class="ui-record__top">
+                <div class="ui-identity">
+                    <?php $renderUserAvatar($row); ?>
+                    <span class="ui-identity__text">
+                        <h1 class="ui-record__title"><?= bs2_e($fullName) ?></h1>
+                        <span class="ui-record__sub"><?= bs2_e($roleLabels[$role].' · '.$schools[$school]) ?></span>
+                    </span>
+                </div>
+                <div class="users-record__side">
+                    <?php $renderUserStatus($row);
+                    if ($canEditContact) {
+                        ui_link_button(['href'=>$recordUrl.'&edit=1','label'=>'Edit details','variant'=>'secondary']);
+                    } ?>
+                </div>
             </div>
-            <?php $renderUserStatus($row);
-            if ($canEditContact) {
-                ui_link_button(['href'=>$recordUrl.'&edit=1','label'=>'Edit details','variant'=>'secondary']);
-            } ?>
+            <?php ui_facts($facts,'ui-facts--row users-record__facts'); ?>
         </section>
         <div class="ui-grid users-columns">
         <div class="ui-stack">
-        <section class="ui-card" aria-label="Account details">
-            <dl>
-                <div><dt>Email address</dt><dd><?= bs2_e($row['email']) ?></dd></div>
-                <?php if ($role===ROLE_PRINCIPAL): ?>
-                <div><dt>Phone</dt><dd><?= bs2_e($row['contact_phone'] ?: 'Not provided') ?></dd></div>
-                <?php endif; ?>
-                <div><dt>Account created</dt><dd><?= !empty($row['created_at']) ? bs2_e((new DateTimeImmutable($row['created_at']))->format('j F Y')) : 'Not available' ?></dd></div>
-                <div><dt>Last signed in</dt><dd>Not available</dd></div>
-            </dl>
-        </section>
         <?php if ($invitation): ?>
-            <section class="ui-card">
+            <section class="ui-card users-card">
                 <h2 class="ui-card__title">Invitation</h2>
-                <dl>
-                    <div><dt>Sent to</dt><dd><?= bs2_e($row['email']) ?></dd></div>
-                    <div><dt>Expires</dt><dd><?= bs2_e((new DateTimeImmutable($row['expires_at']))->format('j F Y')) ?></dd></div>
-                </dl>
+                <?php ui_facts(['Sent to'=>$row['email'],'Ends'=>(new DateTimeImmutable($row['expires_at']))->format('j F Y')],'users-card__facts'); ?>
                 <?php if (notify_is_simulated()):
                     ui_alert(['kind'=>'info','title'=>'Test environment','text'=>'The email is simulated. No email was sent.']); ?>
-                    <div class="users-actions">
-                        <?php foreach (['resend'=>'Send again','cancel'=>'Cancel invitation'] as $op=>$label): ?>
+                    <?php foreach (['resend'=>'Send again','cancel'=>'Cancel invitation'] as $op=>$label): ?>
+                        <form method="post" action="<?= bs2_e($recordUrl) ?>">
+                            <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
+                            <input type="hidden" name="action" value="<?= $op ?>-invitation">
+                            <input type="hidden" name="invitation" value="<?= (int)$invitation['invitation_id'] ?>">
+                            <?php ui_button(['type'=>'submit','label'=>$label,'variant'=>'secondary']); ?>
+                        </form>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </section>
+        <?php else: ?>
+            <section class="ui-card users-card" aria-labelledby="account-access-help">
+                <h2 class="ui-card__title" id="account-access-help">Sign-in</h2>
+                <?php ui_facts(['Email address'=>$row['email_verified'] ? 'Confirmed' : 'Not confirmed','Last signed in'=>'Not recorded'],'users-card__facts'); ?>
+                <?php if ($staff): ?>
+                    <p>Staff reset their password through account recovery.</p>
+                    <?php ui_link_button(['href'=>bs2_url('portal/staff_recover.php'),'label'=>'Help with sign-in','variant'=>'secondary']); ?>
+                    <?php if (!$disabled && in_array($role,[ROLE_PRINCIPAL,ROLE_TEACHER],true)
+                        && app_env()==='local' && notify_is_simulated() && config('staff.assisted_recovery_mode','synthetic')==='synthetic'): ?>
+                        <?php if ($assistedCode !== null): ?>
+                            <p>One-time recovery code for private synthetic handoff. It expires within 15 minutes.</p>
+                            <p><code><?= bs2_e($assistedCode) ?></code></p>
+                        <?php else: ?>
+                            <details><summary>Initiate assisted recovery</summary>
                             <form method="post" action="<?= bs2_e($recordUrl) ?>">
-                                <?php ui_csrf_input('csrf',account_csrf_token('admin-staff-invite')); ?>
-                                <input type="hidden" name="action" value="<?= $op ?>-invitation">
-                                <input type="hidden" name="invitation" value="<?= (int)$invitation['invitation_id'] ?>">
-                                <?php ui_button(['type'=>'submit','label'=>$label,'variant'=>'secondary']); ?>
-                            </form>
-                        <?php endforeach; ?>
-                    </div>
+                                <?php ui_csrf_input('csrf',account_csrf_token('admin-assisted-recovery')); ?>
+                                <input type="hidden" name="action" value="assisted-recovery">
+                                <?php ui_field(['id'=>'recovery-authority','name'=>'authority','label'=>'Approved recovery reference','required'=>true]); ?>
+                                <label><input type="checkbox" name="confirm" value="1" required> Identity check and private handoff are confirmed.</label>
+                                <?php ui_button(['label'=>'Issue one-time code','type'=>'submit','variant'=>'secondary']); ?>
+                            </form></details>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p>The school office can check who it is and help the person sign in.</p>
+                    <?php ui_link_button(['label'=>'Help with sign-in','href'=>$recordUrl.'&help=1','variant'=>'secondary']);
+                    if (($_GET['help'] ?? '') === '1') {
+                        ui_dialog_start(['id'=>'family-help','title'=>'Help with sign-in','return'=>$recordUrl]);
+                        if ($disabled) {
+                            ui_state(['kind'=>'denied','title'=>'This account is turned off',
+                                'text'=>'A code does not turn it on again. Ask the person who manages accounts.']);
+                        } else {
+                            ui_state(['kind'=>'unavailable','title'=>'Contact the school office',
+                                'text'=>'The school office can verify the account holder and help them sign in.']);
+                        }
+                        echo '<div class="ui-dialog__actions">';
+                        ui_link_button(['label'=>'Close','href'=>$recordUrl,'variant'=>'secondary']);
+                        echo '</div>';
+                        ui_dialog_end();
+                    } ?>
                 <?php endif; ?>
             </section>
         <?php endif; ?>
-        <?php if ((int)$row['categoryID'] === ROLE_TEACHER) {
+        <?php if ($role === ROLE_TEACHER) {
             $membership = school_query($db,'SELECT m.membership_id,m.starts_on,m.ends_before,m.revoked_at
                 FROM verified_staff_school m JOIN organization_school_scope s ON s.scope_id=m.scope_id
                 JOIN active_verified_school_grant g ON g.school_id=s.current_school_id
                 WHERE m.teacher_id=? AND s.current_school_id=? AND g.administrator_id=?
                 ORDER BY m.starts_on DESC',[$target,$school,$actor])->fetchAll(PDO::FETCH_ASSOC);
             ?>
-            <section class="ui-card" aria-labelledby="staff-memberships">
-                <h3 class="ui-card__title" id="staff-memberships">Verified school memberships</h3>
-                <?php if (!$membership): ?><p>No verified memberships at this school.</p><?php endif; ?>
-                <ul><?php foreach ($membership as $period): ?>
-                    <li><?= bs2_e($period['starts_on']) ?>
-                        <?= $period['ends_before'] !== null ? ' to before '.bs2_e($period['ends_before']) : '' ?>
-                        <?= $period['revoked_at'] !== null ? ' ? Revoked' : '' ?>
+            <section class="ui-card users-card" aria-labelledby="staff-memberships">
+                <h2 class="ui-card__title" id="staff-memberships">School membership</h2>
+                <?php if (!$membership): ?><p>No verified membership at this school.</p><?php endif; ?>
+                <?php if ($membership): ?><ul class="users-periods"><?php foreach ($membership as $period): ?>
+                    <li><?= bs2_e((new DateTimeImmutable($period['starts_on']))->format('j F Y')) ?>
+                        <?= $period['ends_before'] !== null ? ' to before '.bs2_e((new DateTimeImmutable($period['ends_before']))->format('j F Y')) : '' ?>
+                        <?= $period['revoked_at'] !== null ? ' · Revoked' : '' ?>
                         <?php if ($period['revoked_at'] === null && ($period['ends_before'] === null || $period['ends_before'] > date('Y-m-d',strtotime('tomorrow')))): ?>
                             <details>
                                 <summary>End membership</summary>
@@ -548,10 +599,11 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
                             </details>
                         <?php endif; ?>
                     </li>
-                <?php endforeach; ?></ul>
+                <?php endforeach; ?></ul><?php endif; ?>
             </section>
         <?php } ?>
         <?php if ($role === ROLE_STUDENT): ?>
+          <section class="ui-card users-card">
           <details>
             <summary>Match a school-issued Student ID</summary>
             <p>Use the authorized enrollment and intake records. Matching sends the request for Principal review.</p>
@@ -564,107 +616,64 @@ if ($account !== null && $rows && !$loadFailed && $scope) {
               <?php ui_button(['label'=>'Send for Principal review','type'=>'submit']); ?>
             </form>
           </details>
-<?php endif; ?></div><div class="ui-stack">
-        <?php if ($canEditContact) { ?>
-          <?php if (isset($_GET['edit']) || ($_POST['action'] ?? '') === 'edit-contact') {
-              ui_dialog_start(['id'=>'edit-contact','title'=>'Edit details','return'=>$recordUrl]);
-              if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Edit details','text'=>$error]); }
-          ?>
-
-            <form method="post" action="<?= bs2_e($recordUrl) ?>">
-              <?php ui_csrf_input('csrf',account_csrf_token('admin-contact-edit')); ?>
-              <input type="hidden" name="action" value="edit-contact">
-              <?php ui_field(['id'=>'edit-first-name','name'=>'first_name','label'=>'First name','value'=>$row['firstName'],'required'=>true,'maxlength'=>50]); ?>
-              <?php ui_field(['id'=>'edit-last-name','name'=>'last_name','label'=>'Last name','value'=>$row['surName'],'required'=>true,'maxlength'=>50]); ?>
-              <?php if ((int)$row['categoryID'] === ROLE_PRINCIPAL) {
-                  ui_field(['id'=>'edit-phone','name'=>'phone','label'=>'Phone number','type'=>'tel','value'=>$row['contact_phone'] ?? '','hint'=>'Fictional local number, for example 410-555-0142.']);
-              } ?>
-              <?php ui_button(['label'=>'Save contact details','type'=>'submit']); ?>
-            <?php ui_link_button(['label'=>'Cancel','href'=>$recordUrl,'variant'=>'secondary']); ?>
-            </form>
-          <?php ui_dialog_end(); } ?>
-        <?php } ?>
-        <?php if (!$invitation): ?>
-        <section class="ui-card" aria-labelledby="account-access-help">
-            <h2 class="ui-card__title" id="account-access-help">Help with sign-in</h2>
-            <?php if (in_array((int)$row['categoryID'],[ROLE_ADMIN,ROLE_PRINCIPAL,ROLE_TEACHER],true)): ?>
-                <p>Staff can request recovery through their verified sign-in channel.</p>
-                <?php ui_link_button(['href'=>bs2_url('portal/staff_recover.php'),'label'=>'Open staff recovery','variant'=>'secondary']); ?>
-                <?php if (!$disabled && in_array((int)$row['categoryID'],[ROLE_PRINCIPAL,ROLE_TEACHER],true)
-                    && app_env()==='local' && notify_is_simulated() && config('staff.assisted_recovery_mode','synthetic')==='synthetic'): ?>
-                    <?php if ($assistedCode !== null): ?>
-                        <p>One-time recovery code for private synthetic handoff. It expires within 15 minutes.</p>
-                        <p><code><?= bs2_e($assistedCode) ?></code></p>
-                    <?php else: ?>
-                        <details><summary>Initiate assisted recovery</summary>
-                        <form method="post" action="<?= bs2_e($recordUrl) ?>">
-                            <?php ui_csrf_input('csrf',account_csrf_token('admin-assisted-recovery')); ?>
-                            <input type="hidden" name="action" value="assisted-recovery">
-                            <?php ui_field(['id'=>'recovery-authority','name'=>'authority','label'=>'Approved recovery reference','required'=>true]); ?>
-                            <label><input type="checkbox" name="confirm" value="1" required> Identity check and private handoff are confirmed.</label>
-                            <?php ui_button(['label'=>'Issue one-time code','type'=>'submit','variant'=>'secondary']); ?>
-                        </form></details>
-                    <?php endif; ?>
-                <?php endif; ?>
-            <?php else: ?>
-                <dl>
-                    <div><dt>Email address</dt><dd><?= $row['email_verified'] ? 'Verified' : 'Unverified' ?></dd></div>
-                </dl>
-                <?php ui_link_button(['label'=>'Help with sign-in','href'=>$recordUrl.'&help=1','variant'=>'secondary']);
-                if (($_GET['help'] ?? '') === '1') {
-                    ui_dialog_start(['id'=>'family-help','title'=>'Help with sign-in','return'=>$recordUrl]);
-                    if ($disabled) {
-                        ui_state(['kind'=>'denied','title'=>'This account is turned off',
-                            'text'=>'A code does not turn it on again. Contact the person who manages accounts.']);
-                    } else {
-                        ui_state(['kind'=>'unavailable','title'=>'Contact the school office',
-                            'text'=>'The school office can verify the account holder and help them sign in.']);
-                    }
-                    ui_link_button(['label'=>'Back to account','href'=>$recordUrl,'variant'=>'secondary']);
-                    ui_dialog_end();
-                } ?>
-            <?php endif; ?>
-        </section>
+          </section>
         <?php endif; ?>
+        </div><div class="ui-stack">
         <?php if ($canManageStatus): ?>
-        <section class="ui-card">
+        <section class="ui-card users-card">
             <h2 class="ui-card__title">Account</h2>
-            <p><?= $disabled ? 'Restore access to allow sign-in again.' : 'Turning off stops sign-in. Records stay.' ?></p>
-        <?php
-
-            ui_link_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','href'=>$recordUrl . '&status=1',
-                'variant'=>'secondary']);
-            if (($_GET['status'] ?? null) === '1' || ($error && in_array($_POST['action'] ?? null,['disable','enable'],true))) { ?>
-          <?php ui_dialog_start(['id'=>'account-status','title'=>$disabled ? 'Restore access to this account?' : 'Turn off this account?', 'return'=>$recordUrl]); ?>
-            <?php if ($error !== null) {
-                ui_alert(['kind'=>'error','title'=>'Account status','text'=>$error]);
-            } ?>
-            <form method="post" action="<?= bs2_e($recordUrl . '&status=1') ?>">
-              <?php ui_csrf_input('csrf',account_csrf_token('admin-account-status')); ?>
-              <input type="hidden" name="target" value="<?= $target ?>">
-              <input type="hidden" name="action" value="<?= $disabled ? 'enable' : 'disable' ?>">
-              <p><?= bs2_e($name) ?> <?= $disabled ? 'can sign in again after access is restored.' : 'will be signed out on all devices. Records stay.' ?></p>
-              <label for="reason-<?= $target ?>">Reason</label>
-              <select id="reason-<?= $target ?>" name="reason" required>
-                <option value="">Choose a reason</option>
-                <?php $reasons = $disabled ? ['approved_restore'=>'Approved restoration']
-                    : ['left_school'=>'Left the school','approved_hold'=>'Approved hold'];
-                if (!$disabled && (int)$row['categoryID'] === ROLE_PRINCIPAL) {
-                    $reasons['duty_ended'] = 'Assignment ended';
-                }
-                foreach ($reasons as $value=>$label) { ?>
-                  <option value="<?= bs2_e($value) ?>"><?= bs2_e($label) ?></option>
-                <?php } ?>
-              </select>
-              <?php ui_link_button(['label'=>$disabled ? 'Cancel' : 'Keep account','href'=>$recordUrl,'variant'=>'secondary']); ?>
-              <?php ui_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','type'=>'submit',
-                  'variant'=>$disabled ? 'primary' : 'danger']); ?>
-            </form>
-          <?php ui_dialog_end(); ?>
-        <?php } ?>
+            <p><?= $disabled ? 'Restore access to allow signing in again.' : 'Turning off stops signing in. Records stay.' ?></p>
+            <?php ui_link_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','href'=>$recordUrl . '&status=1',
+                'variant'=>'secondary']); ?>
         </section>
         <?php endif; ?>
         </div></div>
+        <?php
+        if ($canEditContact && (isset($_GET['edit']) || ($_POST['action'] ?? '') === 'edit-contact')) {
+            // Edit details as the 440 side panel (forms are panels, step 2).
+            ui_dialog_start(['id'=>'edit-contact','title'=>'Edit details','return'=>$recordUrl,'panel'=>true]); ?>
+            <form class="ui-sidepanel__form" method="post" action="<?= bs2_e($recordUrl) ?>">
+              <?php ui_csrf_input('csrf',account_csrf_token('admin-contact-edit')); ?>
+              <input type="hidden" name="action" value="edit-contact">
+              <div class="ui-sidepanel__body">
+              <?php if ($error !== null) { ui_alert(['kind'=>'error','title'=>'Edit details','text'=>$error]); }
+              ui_field(['id'=>'edit-first-name','name'=>'first_name','label'=>'First name','value'=>$row['firstName'],'required'=>true,'maxlength'=>50]);
+              ui_field(['id'=>'edit-last-name','name'=>'last_name','label'=>'Last name','value'=>$row['surName'],'required'=>true,'maxlength'=>50]);
+              if ($role === ROLE_PRINCIPAL) {
+                  ui_field(['id'=>'edit-phone','name'=>'phone','label'=>'Phone number','type'=>'tel','value'=>$row['contact_phone'] ?? '','hint'=>'For example 555-0142.']);
+              } ?>
+              <p class="users-panel__note">The role cannot change here.</p>
+              </div>
+              <div class="ui-sidepanel__actions">
+                <?php ui_link_button(['label'=>'Cancel','href'=>$recordUrl,'variant'=>'secondary']);
+                ui_button(['label'=>'Save','type'=>'submit']); ?>
+              </div>
+            </form>
+            <?php ui_dialog_end();
+        }
+        if ($canManageStatus && (($_GET['status'] ?? null) === '1' || ($error && in_array($_POST['action'] ?? null,['disable','enable'],true)))) {
+            ui_dialog_start(['id'=>'account-status','title'=>$disabled ? 'Restore access to this account?' : 'Turn off this account?','return'=>$recordUrl]);
+            if ($error !== null) {
+                ui_alert(['kind'=>'error','title'=>'Account status','text'=>$error]);
+            } ?>
+            <form class="users-confirm" method="post" action="<?= bs2_e($recordUrl . '&status=1') ?>">
+              <?php ui_csrf_input('csrf',account_csrf_token('admin-account-status')); ?>
+              <input type="hidden" name="target" value="<?= $target ?>">
+              <input type="hidden" name="action" value="<?= $disabled ? 'enable' : 'disable' ?>">
+              <p class="ui-dialog__text"><?= bs2_e($fullName) ?> <?= $disabled ? 'can sign in again after access is restored.' : 'can no longer sign in. Open sessions end. Records stay.' ?></p>
+              <?php $reasons = $disabled ? ['approved_restore'=>'Approved restoration']
+                  : ['left_school'=>'Left the school','approved_hold'=>'Approved hold'];
+              if (!$disabled && $role === ROLE_PRINCIPAL) {
+                  $reasons['duty_ended'] = 'Assignment ended';
+              }
+              ui_select(['id'=>'reason-'.$target,'name'=>'reason','label'=>'Reason','placeholder'=>'Choose a reason','options'=>$reasons,'required'=>true]); ?>
+              <div class="ui-dialog__actions">
+                <?php ui_link_button(['label'=>$disabled ? 'Cancel' : 'Keep account','href'=>$recordUrl,'variant'=>'secondary']);
+                ui_button(['label'=>$disabled ? 'Restore access' : 'Turn off account','type'=>'submit','variant'=>$disabled ? 'primary' : 'danger']); ?>
+              </div>
+            </form>
+            <?php ui_dialog_end();
+        } ?>
       </article>
     <?php
 }

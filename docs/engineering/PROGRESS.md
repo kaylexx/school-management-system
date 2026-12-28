@@ -1444,3 +1444,14 @@ Steps 2 and 3 of the Administrator fixes. Measured with the QA administrator (fi
 
 - Sidebar as the approved A-09 to A-11 frames: Workspace adds District reports (chart icon); Academic setup adds Rooms (key) and Bell periods (clock). The account menu keeps only Change password and Sign out. Checked at 1440: each page marks its own item as current.
 - The page contents of Rooms, Bell periods and District reports are built in later steps. shell_test 142 PASS. Not independently reviewed.
+
+## 2026-12-28 [Claude] Administrator user record (A-02)
+
+Step 4, first part. Built from 123:10088 / 123:10507 (staff) and 159:22475 / 159:22836 (parent or student), with the Notes 123:10739 and 159:23000. Measured with the QA administrator (fictional data) at 1440 and 390.
+- The page header is hidden on the record; the person's name in the summary card is the page heading (h1) and the window title. Breadcrumb Dashboard › Users › name on wider screens, "Back" on phones (D-055).
+- Person summary: 44 avatar, role · school, status, Edit details, then the facts in equal columns (rows on phones). Summary to cards 16 at 1440, 12 on phones; side column 392.
+- Cards: Invitation (Sent to, Ends, test-environment note, Send again, Cancel invitation) for an invited person; otherwise Sign-in (Email address Confirmed or Not confirmed, Last signed in) with Help with sign-in. Account card on the right.
+- Edit details is the 440 side panel (Save in the footer); Turn off and Help with sign-in are centred modal dialogs.
+- Kept, not in the frames (documented deviations, all existing behaviour): there is no employee ID, so staff show Email first; Phone shows only for principals, as before; "Last signed in" reads "Not recorded" because it is not stored; the Turn off dialog keeps its Reason list, which the save needs; staff Help with sign-in goes to staff recovery, and the local-only assisted recovery disclosure stays; teachers keep the School membership card (End membership); students keep "Match a school-issued Student ID". Help with sign-in for families still says to contact the school office (V2-11 not built).
+- Not seen in the browser: the invited state (needs an invitation, which would write data) and saving Edit details (form fields and handler unchanged).
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
