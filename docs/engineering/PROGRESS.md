@@ -1248,3 +1248,19 @@ T-02 saved lesson (frames 159:37847 / 159:40935, dialogs 159:41942 / 159:41970):
 - A lesson that is not saved is unchanged (checked on a past draft lesson).
 
 Tests: shell 142 passed, route guards 178 passed. No new entries in the PHP log. documents_test and teacher_portal_test were not run: the first writes to the shared dev DB, and the second refuses to run while the preview data is loaded. Evidence: `docs/engineering/evidence/teacher-walkthrough/documents-*`, `document-*`, `report*-*`, `saved-lesson-*`. Not independently reviewed.
+
+## 2026-12-27 — Student portal audit and data fixes [Claude]
+
+Owner decision (2026-12-27): Claude takes over Codex's Student and Administrator drafts. They were committed as found (ce17b86, 2445abf). The Student audit was reported to the owner; the data fixes come first.
+
+- **Courses (S-06):** the list was built from verified teacher assignments plus this week's published lessons, so a holiday week showed only Science. Now:
+  - membership looks at published lessons of the last eight weeks (capped at the start of the school year);
+  - subjects of the student's published work count too;
+  - the room is the latest published room of each course.
+  - The QA student now sees 6 courses with rooms, and every course page opens.
+- **Attendance (S-03):** without a chosen week the page opened on the calendar week, even when it had no released marks. It showed "—" counts and "No lessons for this choice · Clear filters" without any filter. It now opens on the latest week with released marks (this week when it has any). Counts show 0 when a chosen week has none.
+- **Schedule (S-05):**
+  - Owner decision: Monday to Friday only, on desktop and on the phone tabs. A weekend day in the link falls back to Monday.
+  - An empty week no longer says "No lessons in your timetable". It reads "No lessons this week" with the next published weekday lesson (searched 3 weeks ahead).
+  - The duplicate seen in the audit was the hidden phone copy, not a visible duplicate.
+- Checked as the QA student at 1440 and 390. Tests: shell 142 passed, route guards 178 passed; no Student page has its own test. Not independently reviewed.

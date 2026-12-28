@@ -26,7 +26,7 @@ $today = grade_today();
 [$monday] = family_week($today);
 $sunday = (new DateTimeImmutable($monday))->modify('+6 days')->format('Y-m-d');
 $state = $schoolName = $year = null;
-$courses = $work = $weeklyLessons = $weeklyMarks = [];
+$courses = $work = $weeklyLessons = $recentLessons = $weeklyMarks = [];
 try {
     $database = db();
     [$scope, $schoolName, $year, $courses, $work, $subjectNames] = school_transaction($database, [$student],
@@ -56,9 +56,13 @@ try {
         }
     );
     if ($year !== null) {
-        $weeklyLessons = family_lesson_releases($database, $student, ROLE_STUDENT, $student, $epoch, 'timetable', $monday, $sunday, 500);
+        // Courses are all subjects of this year (S-06), so membership looks back eight weeks, not only at this week:
+        // a holiday week has no lessons, and the list must not shrink to the verified assignments then.
+        $from = max($year['begins'], (new DateTimeImmutable($monday))->modify('-8 weeks')->format('Y-m-d'));
+        $recentLessons = family_lesson_releases($database, $student, ROLE_STUDENT, $student, $epoch, 'timetable', $from, $sunday, 500);
+        $weeklyLessons = array_values(array_filter($recentLessons, static fn(array $l): bool => $l['date'] >= $monday));
         // A published lesson on the student's verified roster is independent evidence of course membership.
-        foreach ($weeklyLessons as $lesson) {
+        foreach ($recentLessons as $lesson) {
             if ($lesson['date'] < $year['begins'] || $lesson['date'] > $year['ends']
                 || !preg_match('/^academic-subject:([1-9][0-9]*)$/D', $lesson['subject_ref'], $match)) {
                 continue;
@@ -70,6 +74,13 @@ try {
             $courses[$id] ??= ['name'=>$subjectNames[$id], 'teachers'=>[], 'rooms'=>[], 'work'=>[]];
             if ($lesson['teacher'] !== '') {
                 $courses[$id]['teachers'][$lesson['teacher']] = true;
+            }
+        }
+        // Published work is released to the student's own class, so its subject is a course of this year too.
+        foreach ($work as $item) {
+            $id = (int) ($item['subject_id'] ?? 0);
+            if ($id > 0 && isset($subjectNames[$id])) {
+                $courses[$id] ??= ['name'=>$subjectNames[$id], 'teachers'=>[], 'rooms'=>[], 'work'=>[]];
             }
         }
         if ($subject !== null && isset($courses[$subject])) {
@@ -108,13 +119,17 @@ if ($state === null) {
     foreach (array_keys($courses) as $id) {
         $subjectRefs['academic-subject:'.$id] = $id;
     }
+    // Room: the latest published lesson of the course in the last eight weeks (newest first).
+    foreach ($recentLessons as $lesson) {
+        $id = $subjectRefs[$lesson['subject_ref']] ?? null;
+        if ($id !== null && $courses[$id]['rooms'] === [] && !empty($lesson['room'])) {
+            $courses[$id]['rooms'][$lesson['room']] = true;
+        }
+    }
     foreach (array_reverse($weeklyLessons) as $lesson) {
         $id = $subjectRefs[$lesson['subject_ref']] ?? null;
         if ($id === null) {
             continue;
-        }
-        if (!empty($lesson['room'])) {
-            $courses[$id]['rooms'][$lesson['room']] = true;
         }
         if ($id === $subject) {
             $lessons[] = $lesson;

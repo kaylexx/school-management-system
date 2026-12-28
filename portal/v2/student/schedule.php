@@ -32,10 +32,10 @@ $requestedWeek = $parseDate($_GET['week'] ?? null);
 $weekStart = ($requestedWeek ?? new DateTimeImmutable($currentWeek, timetable_zone()))->modify('monday this week');
 $monday = $weekStart->format('Y-m-d');
 $friday = $weekStart->modify('+4 days')->format('Y-m-d');
-$sunday = $weekStart->modify('+6 days')->format('Y-m-d');
 $requestedDay = $parseDate($_GET['day'] ?? null)?->format('Y-m-d');
-$selected = $requestedDay !== null && $requestedDay >= $monday && $requestedDay <= $sunday
-    ? $requestedDay : ($monday === $currentWeek ? $today : $monday);
+// The school week is Monday to Friday (owner decision, 2026-12-27): a weekend day falls back to Monday.
+$selected = $requestedDay !== null && $requestedDay >= $monday && $requestedDay <= $friday
+    ? $requestedDay : ($monday === $currentWeek && $today <= $friday ? $today : $monday);
 $invalidWeek = isset($_GET['week']) && $requestedWeek === null;
 
 $state = $schoolName = $year = null;
@@ -50,7 +50,7 @@ try {
                 timetable_year($database, $scope['school'], $monday)];
         }
     );
-    $lessons = family_lessons_between($database, $student, ROLE_STUDENT, $student, $epoch, $monday, $sunday);
+    $lessons = family_lessons_between($database, $student, ROLE_STUDENT, $student, $epoch, $monday, $friday);
 } catch (SchoolScopeDenied) {
     http_response_code(404);
     $state = 'placement';
@@ -77,21 +77,16 @@ foreach ($lessons as $lesson) {
 }
 uasort($periods, static fn(array $a, array $b): int => $a['start'] <=> $b['start']);
 $days = $mobileDays = [];
-for ($offset = 0; $offset < 7; $offset++) {
-    $date = $weekStart->modify('+'.$offset.' days')->format('Y-m-d');
-    if ($offset < 5 || isset($byDay[$date])) {
-        $days[] = $date;
-    }
-    if ($offset < 5 || isset($byDay[$date]) || $date === $selected) {
-        $mobileDays[] = $date;
-    }
+for ($offset = 0; $offset < 5; $offset++) {
+    $days[] = $mobileDays[] = $weekStart->modify('+'.$offset.' days')->format('Y-m-d');
 }
 $selectedLessons = $byDay[$selected] ?? [];
-if ($state === null && $selectedLessons === [] && $next === null) {
+if ($state === null && ($selectedLessons === [] || $lessons === []) && $next === null) {
     try {
         $day = new DateTimeImmutable($selected, timetable_zone());
-        $upcoming = family_lessons_between($database, $student, ROLE_STUDENT, $student, $epoch,
-            $day->modify('+1 day')->format('Y-m-d'), $day->modify('+14 days')->format('Y-m-d'));
+        $upcoming = array_values(array_filter(family_lessons_between($database, $student, ROLE_STUDENT, $student, $epoch,
+            $day->modify('+1 day')->format('Y-m-d'), $day->modify('+21 days')->format('Y-m-d')),
+            static fn(array $l): bool => (int) (new DateTimeImmutable($l['date']))->format('N') <= 5));
         $next = $upcoming[0] ?? null;
     } catch (Throwable) {
         error_log('[student schedule] Next published lesson unavailable.');
@@ -113,7 +108,9 @@ if ($year !== null) {
     $endYear = (new DateTimeImmutable($year['ends']))->format('Y');
     $description[] = 'School year '.$startYear.($startYear === $endYear ? '' : '–'.substr($endYear, -2));
 }
-$range = family_week_label($monday, max($friday, end($days)));
+$range = family_week_label($monday, $friday);
+$nextText = $next === null ? 'There are no published lessons in the next three weeks. Ask the school office if this is not right.'
+    : 'Your next published lesson is on '.(new DateTimeImmutable($next['date']))->format('l, j F').' at '.$next['clock'].'.';
 $weekTitle = $monday === $currentWeek ? 'This week' : 'Week of '.$weekStart->format('j F');
 shell_start([
     'title'=>'Schedule', 'portal'=>'student', 'home'=>$studentBase.'index.php',
@@ -174,8 +171,7 @@ $lessonText = static function (array $lesson, bool $showTime = false): void {
             <?php ui_card_start(['title'=>$weekTitle,'id'=>'student-schedule-week',
                 'sub'=>$range.' · '.count($lessons).(count($lessons) === 1 ? ' lesson' : ' lessons')]); ?>
             <?php if ($lessons === []): ?>
-                <?php ui_state(['kind'=>'empty','title'=>'No lessons in your timetable','heading_level'=>3,
-                    'text'=>'No lessons have been published for this week. Ask the school office if this is not right.']); ?>
+                <?php ui_state(['kind'=>'empty','title'=>'No lessons this week','heading_level'=>3,'text'=>$nextText]); ?>
             <?php else: ?>
                 <div class="ui-timetable">
                     <table class="ui-table ui-timetable__table student-schedule__table">
@@ -223,14 +219,8 @@ $lessonText = static function (array $lesson, bool $showTime = false): void {
             <?php ui_card_start(['title'=>(new DateTimeImmutable($selected))->format('l, j F'),'id'=>'student-schedule-day',
                 'sub'=>($selected === $today ? 'Today · ' : '').count($selectedLessons).(count($selectedLessons) === 1 ? ' lesson' : ' lessons')]); ?>
             <?php if ($selectedLessons === []): ?>
-                <?php
-                $nextText = $next === null ? 'There are no upcoming published lessons in the next two weeks.'
-                    : 'Your next published lesson is on '.(new DateTimeImmutable($next['date']))->format('l, j F').' at '.$next['clock'].'.';
-                ui_state($lessons === [] && $next === null
-                    ? ['kind'=>'empty','title'=>'No lessons in your timetable','text'=>'Ask the school office if this is not right.','heading_level'=>3]
-                    : ['kind'=>'empty','title'=>$selected === $today ? 'No lessons today' : 'No lessons on this day',
-                        'text'=>$nextText,'heading_level'=>3]);
-                ?>
+                <?php ui_state(['kind'=>'empty','title'=>$lessons === [] ? 'No lessons this week' : ($selected === $today ? 'No lessons today' : 'No lessons on this day'),
+                    'text'=>$nextText,'heading_level'=>3]); ?>
             <?php else: ?>
                 <ol class="ui-lessons">
                     <?php foreach ($selectedLessons as $lesson): ?>

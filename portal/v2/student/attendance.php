@@ -71,7 +71,10 @@ $askedSubject = $_GET['subject'] ?? '';
 $subject = auth_positive_id($askedSubject);
 $weekValid = $askedWeek === '' || (is_string($askedWeek) && isset($weeks[$askedWeek]));
 $subjectValid = $askedSubject === '' || ($subject !== null && isset($subjects[$subject]));
-$week = $askedWeek !== '' && $weekValid ? $askedWeek : $monday;
+// Without a choice the page opens on the latest week with released marks (this week when it has any), so a
+// holiday or a week without released marks does not open on an empty page that blames a filter.
+$latest = $records === [] ? $monday : family_week(max(array_column($records, 'date')))[0];
+$week = $askedWeek !== '' && $weekValid ? $askedWeek : $latest;
 $filtered = $subjectValid
     ? array_values(array_filter($records, static fn(array $row): bool => $subject === null || $subjectOf($row) === $subject))
     : [];
@@ -137,7 +140,7 @@ $retry = $address.'?'.http_build_query(array_filter([
     <section class="ui-counts ui-counts--three student-attendance__counts" aria-label="Released marks this week">
         <?php foreach (['present'=>'Present','late'=>'Late','absent'=>'Absent'] as $key => $label): ?>
             <div class="ui-count ui-count--<?= bs2_e($key) ?>">
-                <p class="ui-count__value"><?= $total === 0 ? '—' : $counts[$key] ?></p>
+                <p class="ui-count__value"><?= $counts[$key] ?></p>
                 <p class="ui-count__label"><?= bs2_e($label) ?></p>
             </div>
         <?php endforeach; ?>
