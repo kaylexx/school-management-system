@@ -1439,3 +1439,8 @@ Steps 2 and 3 of the Administrator fixes. Measured with the QA administrator (fi
 - "?" separators in Documents history, Bell periods and pending requests now read "·".
 - The audit's "sidebar stops at 900 px" was a full-page screenshot effect: the sidebar is sticky and as tall as the window (owner, 2026-12-19). No change.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] Administrator sidebar (D-057)
+
+- Sidebar as the approved A-09 to A-11 frames: Workspace adds District reports (chart icon); Academic setup adds Rooms (key) and Bell periods (clock). The account menu keeps only Change password and Sign out. Checked at 1440: each page marks its own item as current.
+- The page contents of Rooms, Bell periods and District reports are built in later steps. shell_test 142 PASS. Not independently reviewed.

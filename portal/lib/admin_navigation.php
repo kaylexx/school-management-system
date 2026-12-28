@@ -11,11 +11,14 @@ function admin_portal_navigation(string $current, ?int $school = null): array
             'users'=>['Users','accounts.php?view=users','user'],
             'schools'=>['Schools','academic-setup.php?view=schools','school'],
             'documents'=>['Documents','documents.php','book'],
+            'reports'=>['District reports','reports.php','chart'],
         ],
         'Academic setup'=>[
             'years'=>['School years','academic-setup.php?view=years','calendar'],
             'classes'=>['Grades and classes','academic-setup.php?view=classes','building'],
             'subjects'=>['Subjects','subjects.php','layers'],
+            'rooms'=>['Rooms','academic-setup.php?view=rooms','key'],
+            'bell'=>['Bell periods','academic-setup.php?view=bell','clock'],
         ],
     ];
     $nav = [];
@@ -31,19 +34,13 @@ function admin_portal_navigation(string $current, ?int $school = null): array
 }
 
 
-/** Keep secondary tools accessible from the account dropdown on desktop and mobile. */
+/** Account menu: Change password. District reports, Rooms and Bell periods are in the sidebar (D-057). */
 function admin_account_links(?int $school): array
 {
-    $base = bs2_url('portal/v2/admin/');
-    $query = $school ? '&school='.$school : '';
     return [
-        ['label'=>'Change password','href'=>$base.'change-password.php','icon'=>'lock'],
-        ['label'=>'District reports','href'=>$base.'reports.php'.($school ? '?school='.$school : ''),'icon'=>'chart'],
-        ['label'=>'Rooms','href'=>$base.'academic-setup.php?view=rooms'.$query,'icon'=>'building'],
-        ['label'=>'Bell periods','href'=>$base.'academic-setup.php?view=bell'.$query,'icon'=>'clock'],
+        ['label'=>'Change password','href'=>bs2_url('portal/v2/admin/change-password.php'),'icon'=>'lock'],
     ];
 }
-
 
 /** Administrator pages that a record's Back link may return to (D-049 rule, applied to Administrator). */
 const ADMIN_PAGES = [
