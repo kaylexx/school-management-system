@@ -1377,3 +1377,4 @@ Frames 122:27686 (1440) and 122:28338 (390), Notes 122:28515, spec S-05. Measure
 - Now was checked by adding the state in the browser (no lesson runs on the test day); it renders as in the frame.
 - Deviation kept: the Previous week / This week / Next week links are not in the frames (they show a single week). They keep other weeks reachable; left in place for the owner to confirm.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+- 2026-12-27 [Claude] Owner confirmed the S-05 week links stay (D-054).
