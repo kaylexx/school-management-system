@@ -1,47 +1,56 @@
+/* S-07 Your account (frames 122:30588 / 122:31137; the P-11 layout). */
 .bs2-main:has([data-student-profile]) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.student-profile__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 392px); align-items: start; }
 .student-profile__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
 
-.student-profile__fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--bs2-space-stack-s) var(--bs2-space-inline-m);
-  align-items: start;
-}
+/* Card (116:812): heading, subtitle and content 8 apart. */
+.student-profile__layout .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.student-profile__layout .ui-card__sub { margin-top: var(--bs2-space-stack-xs); font: var(--bs2-type-body-small); }
+.student-profile__layout .ui-card__head + p,
+.student-profile__layout .ui-card > p { margin: 0; font: var(--bs2-type-body-default); }
 
-.student-profile__fields .ui-field { min-width: 0; }
-.student-profile__full { grid-column: 1 / -1; }
-
+/* Fields: rows 8 apart, the two columns 16 apart, 4 from label to control. */
+.student-profile__fields { display: grid; gap: var(--bs2-space-stack-xs); }
+.student-profile__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bs2-space-stack-xs) var(--bs2-space-inline-m); align-items: start; }
+.student-profile__fields .ui-field { gap: var(--bs2-space-stack-2xs); margin: 0; min-width: 0; }
 .student-profile__fields .ui-field__control[readonly] {
-  background: var(--bs2-surface-nested);
+  background: var(--bs2-component-field-read-only-fill);
   border-color: var(--bs2-border-divider);
   color: var(--bs2-text-primary);
 }
 
-.student-profile__family {
-  display: grid;
-  gap: var(--bs2-space-stack-xs);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+/* School information: Key value rows, 22 high and 8 apart. */
+.student-profile__facts { gap: var(--bs2-space-stack-xs); }
+.student-profile__facts div { align-items: center; min-height: 22px; }
+.student-profile__facts dt { font: var(--bs2-type-body-small); }
+.student-profile__facts dd { font: var(--bs2-type-body-default); }
 
+/* Family link (113:1468): 16 inset; identity (avatar 34), the date 12 below, the status 12 below that. */
+.student-profile__family { display: grid; gap: var(--bs2-space-stack-xs); list-style: none; margin: 0; padding: 0; }
 .student-profile__family li {
   display: grid;
   justify-items: start;
-  gap: var(--bs2-space-stack-xs);
-  padding: var(--bs2-space-inset-l);
+  gap: var(--bs2-space-stack-s);
+  padding: var(--bs2-space-inset-m) var(--bs2-space-inset-l);
   border: 1px solid var(--bs2-border-divider);
   border-radius: var(--bs2-radius-card);
 }
-
-.student-profile__family p {
-  margin: 0;
-  color: var(--bs2-text-secondary);
-  font: var(--bs2-type-body-supporting);
+.student-profile__family .ui-identity { gap: var(--bs2-space-inline-s); min-height: 40px; }
+.student-profile__family .bs2-avatar { width: 34px; height: 34px; }
+.student-profile__family .ui-identity__text strong { font: var(--bs2-type-label-strong); }
+.student-profile__family .ui-identity__text small { font: var(--bs2-type-body-small); }
+.student-profile__family p { margin: 0; color: var(--bs2-text-secondary); font: var(--bs2-type-body-small); }
+.student-profile__family .ui-status {
+  min-height: var(--bs2-component-chip-height);
+  gap: var(--bs2-space-inline-icon);
+  padding: 0 var(--bs2-space-inset-m) 0 var(--bs2-space-inset-s);
 }
 
+/* Sign out: text and button 8 apart. */
 .student-profile__signout { margin-top: var(--bs2-space-stack-xs); }
 .student-profile__savebar [hidden] { display: none; }
+.student-profile__savebar strong { font: var(--bs2-type-body-strong); }
+.student-profile__savebar small { font: var(--bs2-type-body-small); }
 
 #student-profile-leave .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
 #student-profile-leave .ui-dialog__actions form { display: block; margin: 0; }
@@ -52,17 +61,22 @@
   max-width: 176px;
   margin-top: var(--bs2-space-stack-xs);
 }
-
 .student-profile__skeleton span {
   height: var(--bs2-component-skeleton-line-height);
   border-radius: var(--bs2-radius-pill);
   background: var(--bs2-border-divider);
 }
-
 .student-profile__skeleton span:last-child { width: 70%; }
 
-@media (max-width: 767px) {
-  .student-profile__fields { grid-template-columns: minmax(0, 1fr); }
-  .student-profile__savebar { align-items: stretch; flex-direction: column; }
+@media (max-width: 1050px) { .student-profile__layout { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has([data-student-profile]) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has([data-student-profile]) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
+  /* Phone: the two fields of a pair stack 16 apart; the groups stay 8 apart; cards 12 apart. */
+  .student-profile__pair { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-m); }
+  .student-profile__layout,
+  .student-profile__layout .ui-stack { gap: var(--bs2-space-stack-s); }
+  .student-profile__savebar { margin-top: var(--bs2-space-stack-s); border-radius: var(--bs2-radius-card); flex-direction: column; align-items: stretch; gap: var(--bs2-space-stack-xs); }
   .student-profile__savebar .ui-btn { width: 100%; }
 }

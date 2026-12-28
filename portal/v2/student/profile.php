@@ -149,13 +149,14 @@ shell_start([
     'sign_out'=>['action'=>$signOut,'csrf_field'=>'csrf','csrf_token'=>$signOutToken],
 ]);
 
-$readonly = static function (string $id, string $label, string $value, ?string $hint = null): void {
+// Read-only fields say who can change them (S-07 accessibility). The frame shows the words under Last name only;
+// First name and Email carry the same words for screen readers.
+$readonly = static function (string $id, string $label, string $value, bool $visibleHint = false): void {
     ?>
     <div class="ui-field">
         <label class="ui-field__label" for="<?= bs2_e($id) ?>"><?= bs2_e($label) ?></label>
-        <input class="ui-field__control" id="<?= bs2_e($id) ?>" readonly value="<?= bs2_e($value) ?>"
-            <?= $hint !== null ? 'aria-describedby="'.bs2_e($id.'-hint').'"' : '' ?>>
-        <?php if ($hint !== null): ?><p class="ui-field__hint" id="<?= bs2_e($id.'-hint') ?>"><?= bs2_e($hint) ?></p><?php endif; ?>
+        <input class="ui-field__control" id="<?= bs2_e($id) ?>" readonly value="<?= bs2_e($value) ?>" aria-describedby="<?= bs2_e($id.'-hint') ?>">
+        <p class="ui-field__hint<?= $visibleHint ? '' : ' bs2-visually-hidden' ?>" id="<?= bs2_e($id.'-hint') ?>">Ask the school office to change it</p>
     </div>
     <?php
 };
@@ -185,15 +186,19 @@ if ($year !== null) {
                 <form id="student-profile-details" class="student-profile__fields" method="post" action="<?= bs2_e($address) ?>">
                     <?php ui_csrf_input('csrf',$accountToken); ?>
                     <input type="hidden" name="action" value="profile">
-                    <?php
-                    $readonly('student-first','First name',$account['firstName']);
-                    $readonly('student-last','Last name',$account['surName'],'Ask the school office to change your name.');
-                    $phone = isset($errors['phone']) && is_string($_POST['phone'] ?? null)
-                        ? mb_substr($_POST['phone'], 0, 30) : (string)$account['phone'];
-                    ui_field(['id'=>'student-phone','name'=>'phone','label'=>'Phone number','type'=>'tel','autocomplete'=>'tel',
-                        'maxlength'=>30,'value'=>$phone,'error'=>$errors['phone'] ?? '']);
-                    $readonly('student-email','Email address',$account['email'],'Ask the school office to change it.');
-                    ?>
+                    <div class="student-profile__pair">
+                        <?php $readonly('student-first','First name',$account['firstName']); ?>
+                        <?php $readonly('student-last','Last name',$account['surName'],true); ?>
+                    </div>
+                    <div class="student-profile__pair">
+                        <?php
+                        $phone = isset($errors['phone']) && is_string($_POST['phone'] ?? null)
+                            ? mb_substr($_POST['phone'], 0, 30) : (string)$account['phone'];
+                        ui_field(['id'=>'student-phone','name'=>'phone','label'=>'Phone number','type'=>'tel','autocomplete'=>'tel',
+                            'maxlength'=>30,'value'=>$phone,'error'=>$errors['phone'] ?? '']);
+                        $readonly('student-email','Email address',$account['email']);
+                        ?>
+                    </div>
                 </form>
                 <?php ui_card_end(); ?>
 
@@ -201,20 +206,18 @@ if ($year !== null) {
                 <form class="student-profile__fields" method="post" action="<?= bs2_e($address) ?>">
                     <?php ui_csrf_input('csrf',$accountToken); ?>
                     <input type="hidden" name="action" value="password">
-                    <div class="student-profile__full">
-                        <?php ui_field(['id'=>'student-current','name'=>'current','type'=>'password','label'=>'Current password','required'=>true,
+                    <?php ui_field(['id'=>'student-current','name'=>'current','type'=>'password','label'=>'Current password','required'=>true,
                             'placeholder'=>'Enter your current password','autocomplete'=>'current-password','error'=>$errors['current'] ?? '']); ?>
-                    </div>
+                    <div class="student-profile__pair">
                     <?php
                     ui_field(['id'=>'student-replacement','name'=>'replacement','type'=>'password','label'=>'New password','required'=>true,
-                        'placeholder'=>'Enter a new password','autocomplete'=>'new-password','hint'=>'At least 8 characters, up to 72 bytes',
+                        'placeholder'=>'Enter a new password','autocomplete'=>'new-password','hint'=>'8 to 72 characters',
                         'error'=>$errors['replacement'] ?? '']);
                     ui_field(['id'=>'student-confirmation','name'=>'confirmation','type'=>'password','label'=>'New password again','required'=>true,
                         'placeholder'=>'Enter it once more','autocomplete'=>'new-password','error'=>$errors['confirmation'] ?? '']);
                     ?>
-                    <div class="student-profile__full">
-                        <?php ui_button(['label'=>'Change password','type'=>'submit','variant'=>'secondary']); ?>
                     </div>
+                    <div><?php ui_button(['label'=>'Change password','type'=>'submit','variant'=>'secondary']); ?></div>
                 </form>
                 <?php ui_card_end(); ?>
             </div>
@@ -222,7 +225,7 @@ if ($year !== null) {
             <div class="ui-stack">
                 <?php ui_card_start(['title'=>'School information','id'=>'student-school','sub'=>'Kept by the school office']); ?>
                 <?php ui_facts(['Student ID'=>'Not recorded','Class'=>$classes === [] ? 'Not recorded' : implode(', ',preg_replace('/^Class /i', '', $classes)),
-                    'School year'=>$schoolYear ?? 'Not recorded']); ?>
+                    'School year'=>$schoolYear ?? 'Not recorded'], 'student-profile__facts'); ?>
                 <?php ui_card_end(); ?>
 
                 <?php ui_card_start(['title'=>'Family','id'=>'student-family',
@@ -259,7 +262,7 @@ if ($year !== null) {
             <button form="student-profile-details" type="submit" class="ui-btn ui-btn--primary" data-profile-save>Save details</button>
         </div>
 
-        <dialog class="ui-dialog" id="student-profile-leave" aria-labelledby="student-profile-leave-title" aria-describedby="student-profile-leave-text" data-bs2-modal-ready>
+        <dialog class="ui-dialog ui-dialog--leave" id="student-profile-leave" role="alertdialog" aria-labelledby="student-profile-leave-title" aria-describedby="student-profile-leave-text" data-bs2-modal-ready>
             <h2 class="ui-dialog__title" id="student-profile-leave-title">Leave without saving?</h2>
             <p class="ui-dialog__text" id="student-profile-leave-text">1 change will be lost.</p>
             <div class="ui-dialog__actions">

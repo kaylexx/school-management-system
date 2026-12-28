@@ -1389,3 +1389,17 @@ Frames 122:28606 / 122:29264 (list) and 122:29382 / 122:30147 (course), Notes 12
 - Course on phones: "Back" goes to the previous Student screen (D-049, D-051), was "Back to courses"; work as Record items with chevrons; facts as rows 34 apart; cards 12 apart.
 - "Lessons a week" (the frame's label, was "Lessons this week") counts the course's lessons in its latest published week of the last eight, Monday to Friday (D-053); the Lessons card lists the same week, so a holiday week no longer reads as no lessons.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-27 [Claude] S-07 Your account pixel pass
+
+Frames 122:30588 (1440) and 122:31137 (390), Notes 122:31515, spec S-07. Measured with the QA student (fictional data). Evidence: docs/engineering/evidence/student-walkthrough/account-*.png.
+
+- Columns main / 392 side (were 2:1); card heading, subtitle and content 8 apart (were 12 and 4).
+- Fields: rows 8 apart, columns 16 apart, label 4 above the control; every card now sits at the frame's position and height (Personal details 246, Change password 298, School information 180, Family 238, Sign out 144; save bar at 800, 72 high).
+- Read-only fields: the frame shows "Ask the school office to change it" under Last name only; First name and Email carry the same words for screen readers (S-07 accessibility: read-only fields say who can change them). The visible email hint is removed, as in the frame.
+- Password hint "8 to 72 characters" (the frame's words; was "At least 8 characters, up to 72 bytes"). The server rule is unchanged (72 bytes), and its error message still says bytes.
+- School information as Key value rows (Body/Small over Body/Default, 30 apart); Family link 140 high (avatar 34, date and status 12 apart, 30 px chip).
+- Phones: page header 24 under the top bar and 12 above the first card; fields of a pair 16 apart, groups 8 apart; cards 12 apart; save bar 120 high with status in Body/Strong and Body/Small.
+- Leave without saving? now uses the shared 400 px leave dialog (was 560) with role=alertdialog, as on P-11 and T-10. Keep editing keeps the change; Leave goes on; Current password is not correct shows the alert and changes nothing.
+- Student ID still shows "Not recorded": no student ID is stored yet (an institution fact, not marked as done).
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
