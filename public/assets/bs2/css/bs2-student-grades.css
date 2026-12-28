@@ -1,0 +1,70 @@
+.student-grades__filters {
+  display: flex;
+  align-items: end;
+  gap: var(--bs2-space-inline-s);
+}
+
+.student-grades__filters .ui-field { flex: 1; }
+
+.student-grades__metrics,
+.student-grades__layout { margin-top: var(--bs2-layout-grid-gutter); }
+
+.student-grades__metrics { align-items: stretch; }
+
+.student-grades__desktop small {
+  display: block;
+  color: var(--bs2-text-secondary);
+  font: var(--bs2-type-body-supporting);
+}
+
+.student-grades__desktop .ui-table tbody th { padding-block: var(--bs2-space-inset-m); }
+.student-grades__letter { margin-inline-start: 4px; color: var(--bs2-text-secondary); }
+.student-grades__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
+.student-grades__layout .student-grades__mobile { display: none; }
+
+.student-grades__facts {
+  display: grid;
+  gap: var(--bs2-space-stack-s);
+  margin: 0;
+}
+
+.student-grades__facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--bs2-space-inline-s);
+}
+
+.student-grades__facts dd {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+  margin: 0;
+  text-align: end;
+}
+
+.student-grades__facts--count dt { color: var(--bs2-text-secondary); }
+
+.student-grades__skeleton {
+  display: grid;
+  gap: var(--bs2-space-stack-xs);
+  max-width: 176px;
+  margin-top: var(--bs2-space-stack-xs);
+}
+
+.student-grades__skeleton span {
+  height: var(--bs2-component-skeleton-line-height);
+  border-radius: var(--bs2-radius-pill);
+  background: var(--bs2-border-divider);
+}
+
+.student-grades__skeleton span:last-child { width: 70%; }
+
+@media (max-width: 767px) {
+  .student-grades__desktop { display: none; }
+  .student-grades__layout .student-grades__mobile { display: block; }
+  .student-grades__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-grades__metrics .ui-metric__icon { display: none; }
+  .student-grades__metrics .ui-metric__label { padding-right: 0; }
+  .student-grades__filters { flex-direction: column; align-items: stretch; }
+}

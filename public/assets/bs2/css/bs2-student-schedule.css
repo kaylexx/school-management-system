@@ -1,0 +1,73 @@
+.student-schedule__mobile { display: none; }
+
+.student-schedule__weeks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bs2-space-inline-xs);
+}
+
+.student-schedule__table th,
+.student-schedule__table td,
+.student-schedule__mobile .ui-lesson__what { overflow-wrap: anywhere; }
+
+.student-schedule__desktop .ui-card__head { margin-bottom: var(--bs2-space-stack-2xs); }
+.student-schedule__desktop .ui-card__sub { margin-top: var(--bs2-space-stack-s); }
+.student-schedule__desktop .student-schedule__weeks { margin-top: var(--bs2-space-stack-s); }
+
+.student-schedule__desktop .ui-timetable {
+  margin: calc(-1 * var(--bs2-space-inline-xs));
+}
+
+.student-schedule__table thead th {
+  height: 50px;
+  vertical-align: middle;
+  color: var(--bs2-text-primary);
+}
+
+.student-schedule__table tbody th { vertical-align: middle; }
+
+.student-schedule__table .ui-slot {
+  min-height: 84px;
+  padding-block: var(--bs2-space-inset-s);
+}
+
+.student-schedule__table .ui-timetable__today,
+.student-schedule__table .ui-slot--now,
+.student-schedule__mobile .ui-lesson--now { color: var(--bs2-feedback-success-ink); }
+
+.student-schedule__table .ui-timetable__today small,
+.student-schedule__table .ui-slot--now :is(small, .ui-lesson__now),
+.student-schedule__mobile .ui-lesson--now :is(small, .ui-lesson__now) { color: inherit; }
+
+@media (min-width: 1001px) {
+  .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+}
+
+.student-schedule__skeleton {
+  display: grid;
+  gap: var(--bs2-space-stack-xs);
+  max-width: 176px;
+  margin-top: var(--bs2-space-stack-xs);
+}
+
+.student-schedule__skeleton span {
+  height: var(--bs2-component-skeleton-line-height);
+  border-radius: var(--bs2-radius-pill);
+  background: var(--bs2-border-divider);
+}
+
+.student-schedule__skeleton span:last-child { width: 70%; }
+
+@media (max-width: 1000px) {
+  .student-schedule__desktop { display: none; }
+  .student-schedule__mobile { display: grid; gap: var(--bs2-layout-grid-gutter); }
+  .student-schedule__mobile .ui-tabs { margin-bottom: 0; }
+  .student-schedule__mobile .ui-tabs ul { gap: var(--bs2-space-inline-s); flex-wrap: wrap; }
+  .student-schedule__mobile .ui-tabs a { min-height: var(--bs2-control-touch-target); }
+  .student-schedule__mobile .ui-lesson__link {
+    grid-template-columns: minmax(76px, 1fr) minmax(0, 3fr);
+    min-height: var(--bs2-component-lesson-min-height);
+  }
+  .student-schedule__weeks { justify-content: flex-start; }
+}

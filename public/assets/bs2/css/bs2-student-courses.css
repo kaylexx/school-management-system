@@ -1,0 +1,83 @@
+.student-courses__table th:first-child { width: 59%; }
+
+.student-courses__table th small,
+.student-courses__work th small,
+.student-courses__identity p {
+  display: block;
+  color: var(--bs2-text-secondary);
+  font: var(--bs2-type-body-supporting);
+}
+
+.student-courses__table tbody th,
+.student-courses__work tbody th { padding-block: var(--bs2-space-inset-m); }
+
+.student-courses__table .student-courses__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bs2-control-touch-target);
+}
+
+.ui-list.student-courses__mobile,
+.student-courses__back { display: none; }
+
+.student-courses__summary { padding: var(--bs2-space-inset-2xl); }
+
+.student-courses__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--bs2-space-inline-s);
+  margin-bottom: var(--bs2-space-stack-m);
+}
+
+.student-courses__identity h1 { margin: 0; font: var(--bs2-type-heading-section); }
+.student-courses__identity p { margin: var(--bs2-space-stack-2xs) 0 0; }
+.student-courses__identity .bs2-avatar { flex: none; width: 44px; height: 44px; }
+.student-courses__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.student-courses__facts div { min-width: 0; overflow-wrap: anywhere; }
+.student-courses__marks .ui-mark { flex: none; }
+
+.student-courses__marks .ui-list__link {
+  justify-content: space-between;
+  padding: var(--bs2-space-inset-l) var(--bs2-space-inset-m);
+}
+
+.student-courses__detail .ui-stack > .ui-card + .ui-card { margin-top: 0; }
+.student-courses__work td,
+.student-courses__table td { overflow-wrap: anywhere; }
+
+.student-courses__skeleton {
+  display: grid;
+  gap: var(--bs2-space-stack-xs);
+  max-width: 176px;
+  margin-top: var(--bs2-space-stack-xs);
+}
+
+.student-courses__skeleton span {
+  height: var(--bs2-component-skeleton-line-height);
+  border-radius: var(--bs2-radius-pill);
+  background: var(--bs2-border-divider);
+}
+
+.student-courses__skeleton span:last-child { width: 70%; }
+
+@media (max-width: 767px) {
+  .student-courses__desktop,
+  .bs2-main:has(.student-courses__back) .bs2-breadcrumbs { display: none; }
+
+  .ui-list.student-courses__mobile { display: grid; }
+  .student-courses__list { gap: var(--bs2-space-stack-xs); }
+  .student-courses__list .ui-list__row { background: var(--bs2-surface-raised); border-bottom: 1px solid var(--bs2-border-divider); }
+  .student-courses__list .ui-list__link { min-height: 76px; padding: var(--bs2-space-inset-m); }
+
+  .student-courses__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--bs2-control-touch-target);
+    margin-bottom: var(--bs2-space-stack-s);
+  }
+
+  .student-courses__summary { padding: var(--bs2-space-inset-l); }
+  .student-courses__facts { grid-template-columns: minmax(0, 1fr); }
+  .student-courses__facts div { display: flex; justify-content: space-between; }
+  .student-courses__facts dd { text-align: end; }
+}

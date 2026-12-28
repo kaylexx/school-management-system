@@ -1,0 +1,68 @@
+.bs2-main:has([data-student-profile]) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
+.student-profile__layout .ui-stack > .ui-card + .ui-card { margin-top: 0; }
+
+.student-profile__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bs2-space-stack-s) var(--bs2-space-inline-m);
+  align-items: start;
+}
+
+.student-profile__fields .ui-field { min-width: 0; }
+.student-profile__full { grid-column: 1 / -1; }
+
+.student-profile__fields .ui-field__control[readonly] {
+  background: var(--bs2-surface-nested);
+  border-color: var(--bs2-border-divider);
+  color: var(--bs2-text-primary);
+}
+
+.student-profile__family {
+  display: grid;
+  gap: var(--bs2-space-stack-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.student-profile__family li {
+  display: grid;
+  justify-items: start;
+  gap: var(--bs2-space-stack-xs);
+  padding: var(--bs2-space-inset-l);
+  border: 1px solid var(--bs2-border-divider);
+  border-radius: var(--bs2-radius-card);
+}
+
+.student-profile__family p {
+  margin: 0;
+  color: var(--bs2-text-secondary);
+  font: var(--bs2-type-body-supporting);
+}
+
+.student-profile__signout { margin-top: var(--bs2-space-stack-xs); }
+.student-profile__savebar [hidden] { display: none; }
+
+#student-profile-leave .ui-dialog__actions { margin-top: var(--bs2-space-stack-m); }
+#student-profile-leave .ui-dialog__actions form { display: block; margin: 0; }
+
+.student-profile__skeleton {
+  display: grid;
+  gap: var(--bs2-space-stack-xs);
+  max-width: 176px;
+  margin-top: var(--bs2-space-stack-xs);
+}
+
+.student-profile__skeleton span {
+  height: var(--bs2-component-skeleton-line-height);
+  border-radius: var(--bs2-radius-pill);
+  background: var(--bs2-border-divider);
+}
+
+.student-profile__skeleton span:last-child { width: 70%; }
+
+@media (max-width: 767px) {
+  .student-profile__fields { grid-template-columns: minmax(0, 1fr); }
+  .student-profile__savebar { align-items: stretch; flex-direction: column; }
+  .student-profile__savebar .ui-btn { width: 100%; }
+}
