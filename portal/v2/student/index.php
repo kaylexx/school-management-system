@@ -80,7 +80,7 @@ $average = family_mean(array_column($yearGrades, 'percent'));
 
 // "From the school" (S-01 update, DR-20): at most 3 announcements, newest first, read only. A short text is
 // read in the card; a longer one opens in a panel (?announcement=N). The card is left out when there are none.
-const S01_SHORT = 120;
+const S01_SHORT = 250;
 $news = [];
 $panel = null;
 if ($identity !== null) {
@@ -109,7 +109,7 @@ $excerpt = static function (string $body): string {
     if (mb_strlen($body, 'UTF-8') <= S01_SHORT) {
         return $body;
     }
-    $cut = mb_substr($body, 0, S01_SHORT - 20, 'UTF-8');
+    $cut = mb_substr($body, 0, 100, 'UTF-8'); // about two lines in the card; the panel has the rest
     $space = mb_strrpos($cut, ' ', 0, 'UTF-8');
     return rtrim($space > 40 ? mb_substr($cut, 0, $space, 'UTF-8') : $cut, " ,.;:").'…';
 };
@@ -227,7 +227,7 @@ if ($state !== null) {
                     <?php foreach ($news as $row): ?>
                         <li class="s01-news__item">
                         <?php if (mb_strlen($row['body'], 'UTF-8') > S01_SHORT): ?>
-                            <a class="s01-news__link" href="<?= bs2_e($page('index').'?announcement='.$row['announcement_id']) ?>"><strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($excerpt($row['body'])) ?></span></a>
+                            <a class="s01-news__link" href="<?= bs2_e($page('index').'?announcement='.$row['announcement_id']) ?>"><span class="s01-news__text"><strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($excerpt($row['body'])) ?></span></span><?= bs2_icon_svg('chevron-right', null, 18) ?></a>
                         <?php else: ?>
                             <strong><?= bs2_e($row['title']) ?></strong><span><?= bs2_e($row['body']) ?></span>
                         <?php endif; ?>

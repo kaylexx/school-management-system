@@ -1318,3 +1318,9 @@ Tests: shell 142 passed, route guards 178 passed. No new PHP errors; the log has
 - Measured against 160:18736 / 160:19059 / panel 160:19338: card title +17, subtitle +53, list +81, items 78 (98 when the text wraps), 8 apart, card 16 below Latest grades; panel header 77, facts at 16 and 54, text at 92.
 - Tested with three temporary fictional announcements in `baltimoreschool_dev`, removed afterwards (0 left). shell_test 142 PASS, route_guards_test 178 passed, communications_test 60 passed. Evidence: `evidence/student-walkthrough/overview-news-*.png`.
 - Assumption to confirm: the 120-character limit for "longer texts" is my choice; the spec does not give one. Not independently reviewed.
+
+## 2026-12-27 — S-01 card: limit and chevron (owner decision) [Claude]
+
+- The owner set the limit to 250 characters: a text up to 250 characters is read whole in the card; a longer one shows about 100 characters and opens the panel.
+- A longer announcement now shows the Record item's own chevron (18 px, at the frame's chevron position, text column 304/270 wide), so it reads as something to open. This differs from frame 160:18736, where the chevron is hidden; approved by the owner on 2026-12-27 ("add arrow or whatever you think is better").
+- Tested again with temporary fictional announcements in `baltimoreschool_dev`, removed afterwards. shell_test PASS.
