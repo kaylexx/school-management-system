@@ -6,6 +6,7 @@ require_once __DIR__.'/../../lib/account_flow.php';
 require_once __DIR__.'/../../lib/db.php';
 require_once __DIR__.'/../../lib/documents.php';
 require_once __DIR__.'/../../lib/family_overview.php';
+require_once __DIR__.'/../../lib/principal_portal.php';
 
 $viewer = require_role(ROLE_STUDENT);
 if (!isset($_SESSION['auth_epoch'])) {
@@ -20,13 +21,21 @@ header('Cache-Control: private, no-store');
 
 $student = (int) $viewer['userID'];
 $epoch = (int) $_SESSION['auth_epoch'];
+// Student pages that Back may return to (D-049, D-051: Back goes to the previous screen of the same portal).
+const S06_PAGES = [
+    'index' => 'portal/v2/student/index.php', 'grades' => 'portal/v2/student/grades.php',
+    'attendance' => 'portal/v2/student/attendance.php', 'assignments' => 'portal/v2/student/assignments.php',
+    'schedule' => 'portal/v2/student/schedule.php', 'courses' => 'portal/v2/student/courses.php',
+    'documents' => 'portal/v2/student/documents.php', 'profile' => 'portal/v2/student/profile.php',
+];
+
 $requested = $_GET['subject'] ?? null;
 $subject = auth_positive_id($requested);
 $today = grade_today();
 [$monday] = family_week($today);
 $sunday = (new DateTimeImmutable($monday))->modify('+6 days')->format('Y-m-d');
 $state = $schoolName = $year = null;
-$courses = $work = $weeklyLessons = $recentLessons = $weeklyMarks = [];
+$courses = $work = $recentLessons = $weeklyMarks = [];
 try {
     $database = db();
     [$scope, $schoolName, $year, $courses, $work, $subjectNames] = school_transaction($database, [$student],
@@ -60,7 +69,6 @@ try {
         // a holiday week has no lessons, and the list must not shrink to the verified assignments then.
         $from = max($year['begins'], (new DateTimeImmutable($monday))->modify('-8 weeks')->format('Y-m-d'));
         $recentLessons = family_lesson_releases($database, $student, ROLE_STUDENT, $student, $epoch, 'timetable', $from, $sunday, 500);
-        $weeklyLessons = array_values(array_filter($recentLessons, static fn(array $l): bool => $l['date'] >= $monday));
         // A published lesson on the student's verified roster is independent evidence of course membership.
         foreach ($recentLessons as $lesson) {
             if ($lesson['date'] < $year['begins'] || $lesson['date'] > $year['ends']
@@ -126,15 +134,24 @@ if ($state === null) {
             $courses[$id]['rooms'][$lesson['room']] = true;
         }
     }
-    foreach (array_reverse($weeklyLessons) as $lesson) {
-        $id = $subjectRefs[$lesson['subject_ref']] ?? null;
-        if ($id === null) {
+    // Lessons a week (S-06): the course's lessons in its latest published week of the last eight, so a
+    // holiday week does not read as "no lessons". Oldest first, as the Lessons card lists them.
+    $latestWeek = null;
+    foreach ($recentLessons as $lesson) {
+        // School days are Monday to Friday (D-053), as on Schedule.
+        if (($subjectRefs[$lesson['subject_ref']] ?? null) !== $subject || (int) (new DateTimeImmutable($lesson['date']))->format('N') > 5) {
             continue;
         }
-        if ($id === $subject) {
+        $week = family_week($lesson['date'])[0];
+        if ($latestWeek === null || $week > $latestWeek) {
+            $latestWeek = $week;
+            $lessons = [];
+        }
+        if ($week === $latestWeek) {
             $lessons[] = $lesson;
         }
     }
+    usort($lessons, static fn(array $a, array $b): int => [$a['date'], $a['period']] <=> [$b['date'], $b['period']]);
     foreach ($weeklyMarks as $mark) {
         if (($subjectRefs[$mark['subject_ref']] ?? null) !== $subject || !in_array($mark['status'], ['present','late','absent'], true)) {
             continue;
@@ -208,7 +225,7 @@ shell_start([
                 <?php foreach ($courses as $id => $course): ?>
                     <?php $href = $address.'?subject='.$id; ?>
                     <tr><th scope="row">
-                        <a href="<?= bs2_e($href) ?>"><?= bs2_e($course['name']) ?></a>
+                        <a class="student-courses__name" href="<?= bs2_e($href) ?>"><?= bs2_e($course['name']) ?></a>
                         <?php if ($course['teacher'] !== ''): ?><small><?= bs2_e($course['teacher']) ?></small><?php endif; ?>
                     </th>
                     <td><?= bs2_e($course['room'] ?: 'Not recorded') ?></td>
@@ -218,15 +235,17 @@ shell_start([
                 </tbody>
             </table>
         </div>
-        <ul class="ui-list student-courses__mobile student-courses__list">
+        <ul class="ui-workcards student-courses__list" aria-label="Your courses this school year">
             <?php foreach ($courses as $id => $course): ?>
-                <?php ui_list_row(['title'=>$course['name'],
-                    'detail'=>implode(' · ', array_filter([$course['teacher'], grade_percent_label($course['average']) ?: 'no grade yet'])),
-                    'href'=>$address.'?subject='.$id]); ?>
+                <li><a class="ui-workcards__link" href="<?= bs2_e($address.'?subject='.$id) ?>">
+                    <span class="ui-workcards__text"><strong><?= bs2_e($course['name']) ?></strong><span><?= bs2_e(implode(' · ',
+                        array_filter([$course['teacher'], grade_percent_label($course['average']) ?: 'No grade yet']))) ?></span></span>
+                    <?= bs2_icon_svg('chevron-right', null, 18) ?></a></li>
             <?php endforeach; ?>
         </ul>
     <?php else: ?>
-        <a class="bs2-back student-courses__back" href="<?= bs2_e($address) ?>"><?= bs2_icon_svg('chevron-left') ?><span>Back to courses</span></a>
+        <?php // On a phone the breadcrumbs give way to Back, to the previous Student screen (D-049, D-051). ?>
+        <a class="ui-studentrec__back student-courses__back" href="<?= bs2_e(bs2_back_href(S06_PAGES, 'bs2_student_back', 'courses', $address, 'subject')) ?>"><?= bs2_icon_svg('chevron-left', null, 16) ?>Back</a>
         <section class="ui-card student-courses__summary" aria-labelledby="student-course-title">
             <div class="student-courses__identity">
                 <span class="bs2-avatar" aria-hidden="true"><?= bs2_e(bs2_initials_text($detail['name'])) ?></span>
@@ -238,7 +257,7 @@ shell_start([
             </div>
             <?php ui_facts([
                 'Average'=>grade_percent_label($detail['average']) ?: 'No grade yet',
-                'Lessons this week'=>count($lessons),
+                'Lessons a week'=>count($lessons),
                 'Graded work'=>count($detail['graded']),
                 'Attended this week'=>$marks === [] ? 'No released marks' : $attended.' of '.count($marks),
             ], 'ui-facts--row student-courses__facts'); ?>
@@ -256,7 +275,7 @@ shell_start([
                         <tbody>
                         <?php foreach ($detail['work'] as $item): ?>
                             <tr><th scope="row">
-                                <a href="<?= bs2_e($base.'assignments.php?work='.(int)$item['work_id']) ?>"><?= bs2_e($item['title']) ?></a>
+                                <a class="student-courses__name" href="<?= bs2_e($base.'assignments.php?work='.(int)$item['work_id']) ?>"><?= bs2_e($item['title']) ?></a>
                                 <small><?= bs2_e(GRADE_WORK_TYPES[$item['work_type']] ?? 'Work') ?></small>
                             </th><td><?= bs2_e(grade_day_label($item['due_day'])) ?></td>
                             <td class="ui-num"><?= $item['points'] === null ? '—' : bs2_e(grade_points_label($item['points']).' / '.grade_points_label((string)$item['max_points'])) ?></td>
@@ -265,12 +284,14 @@ shell_start([
                         </tbody>
                     </table>
                 </div>
-                <ul class="ui-list student-courses__mobile">
+                <ul class="ui-workcards student-courses__worklist" aria-label="<?= bs2_e('Your released work for '.$detail['name']) ?>">
                     <?php foreach ($detail['work'] as $item): ?>
-                        <?php ui_list_row(['title'=>$item['title'], 'href'=>$base.'assignments.php?work='.(int)$item['work_id'],
-                            'detail'=>$item['points'] === null ? 'Due '.grade_day_label($item['due_day']).' · not graded yet'
+                        <li><a class="ui-workcards__link" href="<?= bs2_e($base.'assignments.php?work='.(int)$item['work_id']) ?>">
+                            <span class="ui-workcards__text"><strong><?= bs2_e($item['title']) ?></strong><span><?= bs2_e($item['points'] === null
+                                ? 'Due '.grade_day_label($item['due_day']).' · not graded yet'
                                 : grade_points_label($item['points']).' / '.grade_points_label((string)$item['max_points'])
-                                    .' points · '.grade_percent_label($item['percent'])]); ?>
+                                    .' points · '.grade_percent_label($item['percent'])) ?></span></span>
+                            <?= bs2_icon_svg('chevron-right', null, 18) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
@@ -279,9 +300,9 @@ shell_start([
             <div class="ui-stack">
                 <?php ui_card_start(['title'=>'Lessons','id'=>'student-course-lessons']); ?>
                 <?php if ($lessons === []): ?>
-                    <p>No lessons have been published for this week.</p>
+                    <p>No lessons have been published for this course yet.</p>
                 <?php else: ?>
-                    <dl class="ui-facts">
+                    <dl class="ui-facts student-courses__lessons">
                         <?php foreach ($lessons as $lesson): ?>
                             <div><dt><?= bs2_e((new DateTimeImmutable($lesson['date']))->format('l')) ?></dt>
                                 <dd><?= bs2_e(family_period_label($lesson['period'])) ?></dd></div>

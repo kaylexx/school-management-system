@@ -1378,3 +1378,14 @@ Frames 122:27686 (1440) and 122:28338 (390), Notes 122:28515, spec S-05. Measure
 - Deviation kept: the Previous week / This week / Next week links are not in the frames (they show a single week). They keep other weeks reachable; left in place for the owner to confirm.
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
 - 2026-12-27 [Claude] Owner confirmed the S-05 week links stay (D-054).
+
+## 2026-12-27 [Claude] S-06 Courses pixel pass
+
+Frames 122:28606 / 122:29264 (list) and 122:29382 / 122:30147 (course), Notes 122:30501, spec S-06. Measured with the QA student (fictional data). Evidence: docs/engineering/evidence/student-walkthrough/courses-*.png and course-*.png.
+
+- List: table 16 under the page header (was 22), rows 62 (were 65), columns Course fills / Room 150 / Average 150 / Actions 120 with the frame's 12 px cell gaps; course names in Label/Strong text colour with a Caption teacher line; "Open" is the 44 px text action with a 16 inset.
+- List on phones: page header 24 under the top bar; the courses are Record items (78 high, 8 apart, 18 px chevron), as in the frame.
+- Course: Person summary 162 high (identity 50, facts 16 below, Body/Small labels); columns main / 392 side, 16 apart, cards hug their content; the work table matches the frame (Work fills, Due 110, Points 120, Percentage 120); Lessons as Key value rows 22 high, 30 apart; attendance marks as Record items with the 30 px chip (checked with sample markup in the browser: no marks are released for the test week).
+- Course on phones: "Back" goes to the previous Student screen (D-049, D-051), was "Back to courses"; work as Record items with chevrons; facts as rows 34 apart; cards 12 apart.
+- "Lessons a week" (the frame's label, was "Lessons this week") counts the course's lessons in its latest published week of the last eight, Monday to Friday (D-053); the Lessons card lists the same week, so a holiday week no longer reads as no lessons.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

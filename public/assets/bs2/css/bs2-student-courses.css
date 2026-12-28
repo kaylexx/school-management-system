@@ -1,49 +1,76 @@
-.student-courses__table th:first-child { width: 59%; }
+/* S-06 Courses (list 122:28606 / 122:29264) and Course (122:29382 / 122:30147). */
+.bs2-app--student .bs2-main:has(.student-courses__table) .bs2-page-header { margin-bottom: var(--bs2-layout-grid-gutter); }
 
-.student-courses__table th small,
-.student-courses__work th small,
-.student-courses__identity p {
-  display: block;
-  color: var(--bs2-text-secondary);
-  font: var(--bs2-type-body-supporting);
-}
+/* Data tables (112:2311): header 38, rows 62, cells 12 apart (6 each side), 14 row inset.
+   Courses: Course fills; Room 150, Average 150 (end), Actions 120 (end). Work: Work fills; Due 110, Points 120, Percentage 120. */
+.student-courses__desktop { border: 1px solid var(--bs2-component-table-divider); border-radius: var(--bs2-component-panel-radius); background: var(--bs2-surface-raised); }
+.student-courses__desktop .ui-table { table-layout: fixed; }
+.student-courses__desktop .ui-table th,
+.student-courses__desktop .ui-table td { height: 62px; padding: var(--bs2-space-inset-xs) 6px; overflow-wrap: anywhere; }
+.student-courses__desktop .ui-table thead th { height: 38px; padding-block: 0; }
+.student-courses__desktop .ui-table :is(th, td):first-child { padding-left: var(--bs2-component-table-row-inset); }
+.student-courses__desktop .ui-table :is(th, td):last-child { padding-right: var(--bs2-component-table-row-inset); }
+.student-courses__table :is(th, td):nth-child(2),
+.student-courses__table :is(th, td):nth-child(3) { width: 162px; }
+.student-courses__table :is(th, td):last-child { width: 140px; }
+.student-courses__work :is(th, td):nth-child(2) { width: 122px; }
+.student-courses__work :is(th, td):nth-child(3) { width: 132px; }
+.student-courses__work :is(th, td):last-child { width: 140px; }
+.student-courses__desktop .student-courses__name { display: block; font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); text-decoration: none; }
+.student-courses__desktop .student-courses__name:hover { text-decoration: underline; }
+.student-courses__desktop tbody small { display: block; font: var(--bs2-type-caption-default); color: var(--bs2-text-secondary); }
+.student-courses__desktop td { font: var(--bs2-type-body-default); }
+.student-courses__desktop td strong { font: var(--bs2-type-body-strong); }
 
-.student-courses__table tbody th,
-.student-courses__work tbody th { padding-block: var(--bs2-space-inset-m); }
-
+/* "Open": the text action, 44 high with a 16 inset. */
 .student-courses__table .student-courses__open {
   display: inline-flex;
   align-items: center;
   min-height: var(--bs2-control-touch-target);
+  padding: 0 var(--bs2-space-inset-l);
+  font: var(--bs2-type-action-button);
+  color: var(--bs2-text-link);
+  text-decoration: none;
 }
+.student-courses__table .student-courses__open:hover { text-decoration: underline; }
 
-.ui-list.student-courses__mobile,
-.student-courses__back { display: none; }
+/* Course: breadcrumb at 24, the Person summary 16 below it (the page header is hidden). */
+.bs2-main:has(.student-courses__summary) .bs2-breadcrumbs { margin-bottom: var(--bs2-space-stack-m); }
 
+/* Person summary (113:1371): 24 inset; identity 50 high, the facts 16 below in four columns 24 apart. */
 .student-courses__summary { padding: var(--bs2-space-inset-2xl); }
+.student-courses__identity { display: flex; align-items: center; gap: var(--bs2-space-inline-s); margin-bottom: var(--bs2-space-stack-m); }
+.student-courses__identity h1 { margin: 0; font: var(--bs2-type-heading-section); color: var(--bs2-text-primary); }
+.student-courses__identity p { margin: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-secondary); }
+.student-courses__identity .bs2-avatar { flex: none; width: 44px; height: 44px; font: var(--bs2-type-body-strong); }
+.student-courses__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--bs2-space-inset-2xl); }
+.student-courses__facts div { gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.student-courses__facts dt { font: var(--bs2-type-body-small); }
+.student-courses__facts dd { font: var(--bs2-type-body-default); }
 
-.student-courses__identity {
-  display: flex;
-  align-items: center;
-  gap: var(--bs2-space-inline-s);
-  margin-bottom: var(--bs2-space-stack-m);
-}
-
-.student-courses__identity h1 { margin: 0; font: var(--bs2-type-heading-section); }
-.student-courses__identity p { margin: var(--bs2-space-stack-2xs) 0 0; }
-.student-courses__identity .bs2-avatar { flex: none; width: 44px; height: 44px; }
-.student-courses__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.student-courses__facts div { min-width: 0; overflow-wrap: anywhere; }
-.student-courses__marks .ui-mark { flex: none; }
-
-.student-courses__marks .ui-list__link {
-  justify-content: space-between;
-  padding: var(--bs2-space-inset-l) var(--bs2-space-inset-m);
-}
-
+/* Columns: main fills, side 392, 16 apart; the cards hug their content. */
+.student-courses__detail { margin-top: var(--bs2-layout-grid-gutter); grid-template-columns: minmax(0, 1fr) minmax(0, 392px); align-items: start; }
 .student-courses__detail .ui-stack > .ui-card + .ui-card { margin-top: 0; }
-.student-courses__work td,
-.student-courses__table td { overflow-wrap: anywhere; }
+.student-courses__detail .ui-card__head { margin-bottom: var(--bs2-space-stack-xs); }
+.student-courses__detail .ui-card > p { margin: 0; }
+
+/* Lessons: Key value rows, 22 high and 8 apart. */
+.student-courses__lessons { gap: var(--bs2-space-stack-xs); }
+.student-courses__lessons div { align-items: center; min-height: 22px; }
+.student-courses__lessons dt { font: var(--bs2-type-body-small); }
+.student-courses__lessons dd { font: var(--bs2-type-body-default); }
+
+/* Attendance this week: Record items (116:1788) with the 30 px attendance chip, 78 high, 8 apart. */
+.student-courses__marks { display: grid; gap: var(--bs2-space-stack-xs); }
+.student-courses__marks .ui-list__row { border: 0; border-bottom: 1px solid var(--bs2-border-divider); }
+.student-courses__marks .ui-list__link {
+  min-height: 0;
+  justify-content: space-between;
+  padding: var(--bs2-space-inset-m) var(--bs2-space-inset-m) calc(var(--bs2-space-inset-m) + var(--bs2-space-stack-s) + 1px);
+}
+.student-courses__marks .ui-list__text strong { font: var(--bs2-type-body-strong); }
+.student-courses__marks .ui-list__text small { font: var(--bs2-type-body-small); }
+.student-courses__marks .ui-mark { flex: none; }
 
 .student-courses__skeleton {
   display: grid;
@@ -51,33 +78,26 @@
   max-width: 176px;
   margin-top: var(--bs2-space-stack-xs);
 }
-
 .student-courses__skeleton span {
   height: var(--bs2-component-skeleton-line-height);
   border-radius: var(--bs2-radius-pill);
   background: var(--bs2-border-divider);
 }
-
 .student-courses__skeleton span:last-child { width: 70%; }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
+  .bs2-app--student .bs2-main:has([data-student-courses]) { padding-top: var(--bs2-space-inset-2xl); }
+  .bs2-app--student .bs2-main:has(.student-courses__list) .bs2-page-header { margin-bottom: var(--bs2-space-stack-s); }
   .student-courses__desktop,
-  .bs2-main:has(.student-courses__back) .bs2-breadcrumbs { display: none; }
+  .bs2-main:has(.student-courses__summary) .bs2-breadcrumbs { display: none; }
 
-  .ui-list.student-courses__mobile { display: grid; }
-  .student-courses__list { gap: var(--bs2-space-stack-xs); }
-  .student-courses__list .ui-list__row { background: var(--bs2-surface-raised); border-bottom: 1px solid var(--bs2-border-divider); }
-  .student-courses__list .ui-list__link { min-height: 76px; padding: var(--bs2-space-inset-m); }
-
-  .student-courses__back {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--bs2-control-touch-target);
-    margin-bottom: var(--bs2-space-stack-s);
-  }
-
+  /* Back (44 high), the summary 12 below; the cards 12 apart. */
+  .student-courses__back { margin-bottom: var(--bs2-space-stack-s); }
   .student-courses__summary { padding: var(--bs2-space-inset-l); }
-  .student-courses__facts { grid-template-columns: minmax(0, 1fr); }
-  .student-courses__facts div { display: flex; justify-content: space-between; }
+  .student-courses__facts { grid-template-columns: minmax(0, 1fr); gap: var(--bs2-space-stack-s); }
+  .student-courses__facts div { display: flex; justify-content: space-between; align-items: center; min-height: 22px; }
   .student-courses__facts dd { text-align: end; }
+  .student-courses__detail,
+  .student-courses__detail .ui-stack { gap: var(--bs2-space-stack-s); }
+  .student-courses__detail { margin-top: var(--bs2-space-stack-s); grid-template-columns: minmax(0, 1fr); }
 }
