@@ -377,7 +377,10 @@ shell_start([
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
     'header'=>[
-        'back'=>$account !== null ? ['label'=>'Back to users','href'=>$backUrl] : null,
+        'back'=>$account !== null ? ['label'=>'Back','href'=>admin_back_href('accounts',$backUrl,'account')] : null,
+        'breadcrumbs'=>$account !== null && $rows ? [['label'=>'Dashboard','href'=>$base.'?view=dashboard'.$schoolQuery],
+            ['label'=>'Users','href'=>$backUrl],
+            ['label'=>trim($rows[0]['firstName'].' '.$rows[0]['surName']) ?: (string)$rows[0]['email'],'href'=>null]] : null,
         'description'=>$view === 'dashboard' ? 'Schools and accounts' : ($account === null && !$loadFailed && $scope ? $directoryDescription : null),
         'actions'=>$view === 'users' && $account === null && $scope && notify_is_simulated()
             ? [['label'=>'Invite staff','href'=>$url . '&invite=1','variant'=>'primary']] : [],

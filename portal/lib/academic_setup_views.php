@@ -303,7 +303,6 @@ function academic_calendar_view(PDO $db, int $school, array $years, ?array $year
         echo '</section>';
     } else {
         $id = (int)$year['year_id'];
-        ui_link_button(['href'=>$url,'label'=>'Back to school years','variant'=>'secondary']);
         echo '<section class="academic-panel"><h2>' . bs2_e($year['year_name']) . '</h2><h3>Terms</h3>';
         $terms = school_query($db,'SELECT term_name,begins,ends FROM academic_term WHERE year_id=? ORDER BY begins',[$id])->fetchAll(PDO::FETCH_NUM);
         academic_table(['Term','First day','Last day'],array_map(static fn(array $t): array => [$t[0],academic_display_date($t[1]),academic_display_date($t[2])],$terms));

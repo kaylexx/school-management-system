@@ -192,15 +192,25 @@ if ($view === 'classes' && $scope) {
         $header['actions'][] = ['label'=>'Add class','href'=>$url.'&panel=class-add'.($prefill ? '&'.http_build_query($prefill) : '')];
     }
 }
+$yearRecord = null;
+if ($view === 'years' && $org !== null && ($yearId = auth_positive_id($_GET['year'] ?? null)) !== null) {
+    $yearRecord = school_query($db,'SELECT year_name FROM academic_year WHERE organization_id=? AND year_id=?',[$org,$yearId])->fetchColumn() ?: null;
+}
+if ($yearRecord !== null) {
+    $header = ['description'=>$scope['schoolName'] ?? null,
+        'back'=>['label'=>'Back','href'=>admin_back_href('setup',$url,'year')],
+        'breadcrumbs'=>[['label'=>'Dashboard','href'=>bs2_url('portal/v2/admin/accounts.php?view=dashboard').($scope ? '&school='.$school : '')],
+            ['label'=>'School years','href'=>$url],['label'=>(string)$yearRecord,'href'=>null]]];
+}
 shell_start([
-    'title'=>$view==='schools' && $grading ? 'Grading scale' : $pages[$view], 'portal'=>'admin',
-    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : []),
+    'title'=>$view==='schools' && $grading ? 'Grading scale' : ($yearRecord ?? $pages[$view]), 'portal'=>'admin',
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($yearRecord !== null ? ['css/bs2-portal.css'] : [])),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
-    'header'=>in_array($view,['schools','classes'],true) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
+    'header'=>(in_array($view,['schools','classes'],true) || $yearRecord !== null) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
     'alerts'=>$error ? [['kind'=>'error','title'=>$view==='schools' ? ($grading?'Scale not saved':'School not saved') : ($view==='classes' ? ($action==='grade-add' ? 'Grade not saved' : 'Class not saved') : 'Academic setup'),'text'=>$error]]
         : (is_string($notice) ? [['kind'=>'success','title'=>($view==='classes' ? $notice : 'Academic setup'),'text'=>($view!=='classes' ? $notice : (str_starts_with($notice,'Class ') && str_ends_with($notice,' was added') ? 'The principal can now add students.' : ''))]] : []),
 ]);

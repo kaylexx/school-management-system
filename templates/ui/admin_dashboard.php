@@ -22,8 +22,8 @@ $metrics = [
     ['Schools', $dashboard['schools'] ?? null, count($missing).' '.(count($missing) === 1 ? 'needs' : 'need').' a principal', 'school'],
     ['Staff accounts', array_sum(array_intersect_key($counts, array_flip([ROLE_ADMIN, ROLE_PRINCIPAL, ROLE_TEACHER]))),
         'Principals, teachers, staff', 'people'],
-    ['Family accounts', $counts[ROLE_PARENT] ?? 0, 'Parents', 'user'],
-    ['Student accounts', $counts[ROLE_STUDENT] ?? 0, 'In '.$studentSchools.($studentSchools === 1 ? ' school' : ' schools'), 'graduation-cap'],
+    ['Family accounts', $counts[ROLE_PARENT] ?? 0, 'Parents', 'people'],
+    ['Student accounts', $counts[ROLE_STUDENT] ?? 0, 'In '.$studentSchools.($studentSchools === 1 ? ' school' : ' schools'), 'people'],
 ];
 ?>
 <div class="ui-stack admin-overview">

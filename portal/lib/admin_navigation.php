@@ -9,8 +9,8 @@ function admin_portal_navigation(string $current, ?int $school = null): array
         'Workspace'=>[
             'dashboard'=>['Dashboard','accounts.php?view=dashboard','home'],
             'users'=>['Users','accounts.php?view=users','user'],
-            'schools'=>['Schools','academic-setup.php?view=schools','book'],
-            'documents'=>['Documents','documents.php','file-text'],
+            'schools'=>['Schools','academic-setup.php?view=schools','school'],
+            'documents'=>['Documents','documents.php','book'],
         ],
         'Academic setup'=>[
             'years'=>['School years','academic-setup.php?view=years','calendar'],
@@ -42,4 +42,22 @@ function admin_account_links(?int $school): array
         ['label'=>'Rooms','href'=>$base.'academic-setup.php?view=rooms'.$query,'icon'=>'building'],
         ['label'=>'Bell periods','href'=>$base.'academic-setup.php?view=bell'.$query,'icon'=>'clock'],
     ];
+}
+
+
+/** Administrator pages that a record's Back link may return to (D-049 rule, applied to Administrator). */
+const ADMIN_PAGES = [
+    'accounts'=>'portal/v2/admin/accounts.php',
+    'setup'=>'portal/v2/admin/academic-setup.php',
+    'documents'=>'portal/v2/admin/documents.php',
+    'subjects'=>'portal/v2/admin/subjects.php',
+    'reports'=>'portal/v2/admin/reports.php',
+    'password'=>'portal/v2/admin/change-password.php',
+];
+
+/** Back returns to the Administrator screen the person came from; without one it goes to $fallback. */
+function admin_back_href(string $page, string $fallback, string $recordKey): string
+{
+    require_once __DIR__.'/principal_portal.php';
+    return bs2_back_href(ADMIN_PAGES, 'bs2_admin_back', $page, $fallback, $recordKey);
 }

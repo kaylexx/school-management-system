@@ -1403,3 +1403,16 @@ Frames 122:30588 (1440) and 122:31137 (390), Notes 122:31515, spec S-07. Measure
 - Leave without saving? now uses the shared 400 px leave dialog (was 560) with role=alertdialog, as on P-11 and T-10. Keep editing keeps the change; Leave goes on; Current password is not correct shows the alert and changes nothing.
 - Student ID still shows "Not recorded": no student ID is stored yet (an institution fact, not marked as done).
 - shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.
+
+## 2026-12-28 [Claude] Administrator audit and navigation fixes
+
+Audit of the Administrator portal (Codex draft, taken over) against the A-01 to A-08 frames and the specification, at 1440 and 390, as the QA administrator (fictional data). Reported to the owner; fixes go step by step.
+
+Navigation fixes (owner-approved, D-055):
+- `admin/index.php` (the A-01 address in the specification) opens the Dashboard; it returned 404.
+- Sidebar icons as in the frames: Schools uses the school icon (was book), Documents the book icon (was file). Dashboard tiles: Family and Student accounts use the people icon, as in 123:7711.
+- User record and School year record: desktop breadcrumb as in 123:10088 and 140:3691; on phones "Back", which returns to the previous Administrator screen (shared `bs2_back_href()` through `admin_back_href()`). The School year record heading is the year's name, as in the frame; its extra "Back to school years" button is removed.
+- Grading scale: the back link reads "Back" (was "Schools" or "District scale") and returns to the previous screen.
+- Invite staff: the owner set the seven-step flow (D-056), to be built as its own step.
+- Seen while reading the code, not yet fixed: the Bell periods summaries show "?" where a separator belongs.
+- shell_test 142 PASS, route_guards_test 178 passed. Not independently reviewed.

@@ -65,7 +65,7 @@ $description = count($schools).' '.(count($schools)===1 ? 'school':'schools');
 $actions = [];
 $back = null;
 if ($grading && $scope) {
-    $back = ['label'=>$exception?'District scale':'Schools','href'=>$exception && $year ? $url.'&scale=district&year='.$year['year_id'] : $directory];
+    $back = ['label'=>'Back','href'=>admin_back_href('setup',$exception && $year ? $url.'&scale=district&year='.$year['year_id'] : $directory,'scale')];
     $description = ($exception ? $scope['schoolName'] : 'District scale').($year ? ' · School year '.$year['year_name'] : '');
 } elseif ($mayRegister && !$listFailed) {
     $actions[] = ['label'=>'Add school','href'=>$url.'&panel=add-school'.$searchQuery,'variant'=>'primary'];

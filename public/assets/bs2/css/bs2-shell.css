@@ -321,3 +321,11 @@
 @media (min-width: 1440px) {
   .bs2-main { padding-top: 24px; }
 }
+
+/* Administrator records: breadcrumb on wider screens, Back on phones (A-02 and A-05 frames; D-049). */
+@media (min-width: 768px) {
+  .bs2-app--admin .bs2-main:has(.bs2-breadcrumbs) .bs2-back { display: none; }
+}
+@media (max-width: 767.98px) {
+  .bs2-app--admin .bs2-main:has(.bs2-back) .bs2-breadcrumbs { display: none; }
+}
