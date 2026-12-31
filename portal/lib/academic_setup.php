@@ -489,6 +489,9 @@ function academic_room_has_future_use(PDO $db, int $school, int $room): bool
         [$school,$room,date('Y-m-d')])->fetchColumn();
 }
 
+/** Stored in school_room.confirmation_ref when an administrator saves a room on A-09 (D-057). */
+const ACADEMIC_ROOM_ADMIN_CONFIRMATION = 'administrator';
+
 /** Called inside the verified academic setup transaction, which also records the audit event. */
 function academic_room_write(PDO $db, int $school, int $actor, string $action, array $input): array
 {
@@ -516,7 +519,9 @@ function academic_room_write(PDO $db, int $school, int $actor, string $action, a
     if ($places > 10000) {
         throw new InvalidArgumentException('Enter a capacity from 1 to 10,000.');
     }
-    $evidence = academic_approval_reference($input);
+    // A-09 asks for no reference (D-057): the administrator's own confirmation is recorded,
+    // with confirmed_by and confirmed_at, because the column is required.
+    $evidence = ACADEMIC_ROOM_ADMIN_CONFIRMATION;
     $shared = (int)(($input['shared_use_allowed'] ?? null) === '1');
     if ($existing) {
         if (($places < (int)$existing['places'] || (!$shared && (int)$existing['shared_use_allowed']))

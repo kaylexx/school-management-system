@@ -135,6 +135,11 @@ if ($method === 'POST') {
                     exit;
                 }
             } else {
+                if ($view === 'rooms') {
+                    $_SESSION['academic_setup_notice'] = match ($action) {
+                        'room-add'=>'Room added', 'room-archive'=>'Room archived', default=>'Room saved',
+                    };
+                }
                 if ($view === 'classes') {
                     $_SESSION['academic_setup_notice'] = match ($action) {
                         'class-add'=>'Class '.trim($_POST['name']).' was added',
@@ -212,6 +217,12 @@ if ($view === 'classes' && $scope) {
         $header['actions'][] = ['label'=>'Add class','href'=>$url.'&panel=class-add'.($prefill ? '&'.http_build_query($prefill) : '')];
     }
 }
+if ($view === 'rooms' && $scope) {
+    // A-09 (281:4673): the description names the school and counts its rooms; Add room is the one action.
+    $rooms = academic_rooms($db,(int)$school,(int)$actor,ROLE_ADMIN);
+    $header = ['description'=>$scope['schoolName'].' · '.count($rooms).(count($rooms) === 1 ? ' room' : ' rooms'),
+        'actions'=>[['label'=>'Add room','href'=>$url.'&panel=room-add']]];
+}
 $yearRecord = null;
 if ($view === 'years' && $org !== null && ($yearId = auth_positive_id($_GET['year'] ?? null)) !== null) {
     $yearRecord = school_query($db,'SELECT year_name FROM academic_year WHERE organization_id=? AND year_id=?',[$org,$yearId])->fetchColumn() ?: null;
@@ -235,15 +246,15 @@ if ($yearRecord !== null) {
 }
 shell_start([
     'title'=>$view==='schools' && $grading ? 'Grading scale' : ($yearRecord ?? $pages[$view]), 'portal'=>'admin',
-    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-years.css'] : ($view === 'bell' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-bell.css'] : []))),
+    'css'=>$view==='schools' ? ['css/bs2-portal.css','css/bs2-admin-schools.css'] : ($view==='classes' ? ['css/bs2-portal.css','css/bs2-admin-classes.css'] : ($view === 'years' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-years.css'] : ($view === 'bell' ? ['css/bs2-portal.css','css/bs2-admin-record.css','css/bs2-admin-bell.css'] : ($view === 'rooms' ? ['css/bs2-portal.css','css/bs2-admin-rooms.css'] : [])))),
     'person'=>['name'=>trim($viewer['firstName'].' '.$viewer['surName']) ?: 'Account',
         'role_label'=>'Administrator','school_label'=>null,'account_href'=>bs2_url('portal/v2/admin/change-password.php')],
     'account_links'=>admin_account_links($scope ? (int)$school : null),
     'nav'=>admin_portal_navigation($view,$scope ? (int)$school : null),
     'sign_out'=>['action'=>bs2_url('portal/v2/sign-out.php'),'csrf_field'=>'csrf','csrf_token'=>account_csrf_token('sign-out')],
-    'header'=>(in_array($view,['schools','classes','bell','years'],true) || $yearRecord !== null) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
-    'alerts'=>$error && $bellPanel === null ? [['kind'=>'error','title'=>$view==='schools' ? ($grading?'Scale not saved':'School not saved') : ($view==='classes' ? ($action==='grade-add' ? 'Grade not saved' : 'Class not saved') : 'Academic setup'),'text'=>$error]]
-        : (is_string($notice) ? [['kind'=>'success','title'=>($view==='classes' ? $notice : 'Academic setup'),'text'=>($view!=='classes' ? $notice : (str_starts_with($notice,'Class ') && str_ends_with($notice,' was added') ? 'The principal can now add students.' : ''))]] : []),
+    'header'=>(in_array($view,['schools','classes','bell','years','rooms'],true) || $yearRecord !== null) && isset($header) ? $header : ['description'=>$scope['schoolName'] ?? null],
+    'alerts'=>$error && $bellPanel === null ? [['kind'=>'error','title'=>$view==='schools' ? ($grading?'Scale not saved':'School not saved') : ($view==='classes' ? ($action==='grade-add' ? 'Grade not saved' : 'Class not saved') : ($view==='rooms' ? 'Room not saved' : 'Academic setup')),'text'=>$error]]
+        : (is_string($notice) ? [['kind'=>'success','title'=>(in_array($view,['classes','rooms'],true) ? $notice : 'Academic setup'),'text'=>($view==='rooms' ? '' : ($view!=='classes' ? $notice : (str_starts_with($notice,'Class ') && str_ends_with($notice,' was added') ? 'The principal can now add students.' : '')))]] : []),
 ]);
 if ($view === 'schools') {
     if ($listFailed || (!$scope && $requested === null)) {
@@ -269,6 +280,13 @@ if (!$scope) {
     }
     shell_state(['kind'=>$requested === null ? 'unavailable' : 'denied','title'=>'No school available',
         'text'=>'A verified school administration grant is required.']);
+    shell_end();
+    exit;
+}
+if ($view === 'rooms') {
+    require dirname(__DIR__,3).'/templates/ui/admin_rooms.php';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-portal.js')).'" defer></script>';
+    echo '<script src="'.bs2_e(bs2_asset('js/bs2-admin-rooms.js')).'" defer></script>';
     shell_end();
     exit;
 }
@@ -304,7 +322,5 @@ if ($view === 'years') {
     academic_calendar_view($db,$school,$years,$year,$district,$url,$panel,(string)($scope['schoolName'] ?? ''));
 } elseif ($view === 'bell') {
     admin_bell_view($db,$school,$url,$district,$_POST,$bellData ?? [],$bellPanel,$error);
-} elseif ($view === 'rooms') {
-    academic_rooms_view($db,$school,$actor,$url);
 }
 shell_end();

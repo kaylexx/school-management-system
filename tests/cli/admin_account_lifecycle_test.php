@@ -223,7 +223,7 @@ try {
     principal_change_school_student_status($db,$principal,$liveEpoch,$student,false,'approved_restore');
     $messages[] = 'PASS verified Principal can close and restore the Student account at the same school';
     $roomName = 'Fixture room ' . bin2hex(random_bytes(5));
-    academic_setup_change($db,$actor,$school,'room-add',['name'=>$roomName,'places'=>'20','approval'=>'QA:ROOM-1']);
+    academic_setup_change($db,$actor,$school,'room-add',['name'=>$roomName,'places'=>'20']);
     $roomId = (int)school_query($db,'SELECT room_id FROM school_room WHERE school_id=? AND room_name=?',[$school,$roomName])->fetchColumn();
     try {
         principal_update_school_room($db,$principal,$liveEpoch+1,$roomId,24,true,'QA:ROOM-2');
