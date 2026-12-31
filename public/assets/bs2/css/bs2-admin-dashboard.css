@@ -1,7 +1,6 @@
 .admin-loading:has(~ .admin-overview),
 .admin-loading:has(~ .bs2-page-state) { display: none; }
 .bs2-main:has(.admin-overview) .bs2-page-header { margin-bottom: 16px; }
-.admin-overview .ui-list__link { min-height: 77px; }
 .admin-overview .ui-grid > *,
 .admin-overview .ui-stack > * { min-width: 0; }
 .admin-overview .admin-totals {
@@ -14,12 +13,23 @@
 .admin-overview .ui-list__row {
     border-bottom: 1px solid var(--bs2-border-divider, #e5ebe5);
 }
+/* A-01 (123:7711): record items are 12 in with the empty Details slot below (78 high), 8 apart. */
 .admin-overview .ui-list__row + .ui-list__row {
     border-top: 0;
+    margin-top: 8px;
 }
 .admin-overview .ui-list__link {
-    padding: 12px;
+    padding: 12px 12px 25px;
 }
+.admin-overview .ui-list__text small,
+.admin-overview .ui-metric__detail,
+.admin-overview p.ui-card__sub {
+    font: var(--bs2-type-body-small);
+}
+/* Card heading to content is 8 (Card component gap). */
+.admin-overview .ui-card__head { margin-bottom: 8px; }
+.admin-overview p.ui-card__sub { margin-top: 0; }
+.admin-overview .ui-status { min-height: 30px; }
 .admin-overview .ui-list__text {
     overflow-wrap: anywhere;
 }
@@ -34,8 +44,9 @@
 @media (max-width: 640px) {
     .admin-overview .ui-metric__icon { display: none; }
     .admin-overview .ui-metric__label { padding: 0; }
-    .admin-overview .ui-list__link { flex-wrap: wrap; }
-    .admin-overview .ui-list__link:has(.ui-status) .ui-list__text { flex-basis: 100%; }
-    .admin-overview .ui-list__chevron { margin-left: auto; }
+    /* 123:8272: the chip stays beside the text, which wraps. */
+    .admin-overview .ui-list__text { flex: 1 1 auto; min-width: 0; }
+    .admin-overview .ui-list__chevron { flex: none; }
+    .bs2-main:has(.admin-overview) .bs2-page-header { margin-bottom: 12px; }
     .admin-overview .ui-metric { overflow-wrap: anywhere; }
 }

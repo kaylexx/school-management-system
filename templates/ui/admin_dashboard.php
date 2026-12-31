@@ -53,7 +53,7 @@ $metrics = [
                 $detail .= $invited ? 'Invited '.(new DateTimeImmutable($item['date']))->format('j F') : 'Cannot sign in';
                 ui_list_row(['title'=>$item['name'] ?: 'Account','detail'=>$detail,
                     'href'=>$base.'?view=users&school='.$item['school'].'&account='.(int)$id,
-                    'status'=>$invited ? ['kind'=>'info','label'=>'Invited'] : ['kind'=>'neutral','label'=>'Turned off','icon'=>'minus-circle']]);
+                    'status'=>$invited ? ['kind'=>'warning','label'=>'Invited'] : ['kind'=>'neutral','label'=>'Turned off','icon'=>'info']]);
             }
             foreach ($requests as $request) {
                 ui_list_row(['title'=>$request['name'],
