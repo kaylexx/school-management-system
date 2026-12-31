@@ -1524,3 +1524,12 @@ The four step-6 commits were pushed (origin/main 3bef1ef). Rooms built from 281:
 - Checked in the browser with the QA administrator: 1440 list against the frame (10 rows, 62 high, 18 radius), Add room and Edit room panels (modal, 440 at x 1000, values filled), the archive confirm (hidden fields school, action, room, confirm), an unknown room ("Room unavailable"), 390 with no sideways scroll and 78 px items. No room was saved through the page.
 - academic_setup_test 35 PASS (new check: a room saved without a reference records the administrator confirmation), admin_account_lifecycle_test 38 PASS, shell_test 142 PASS, route_guards_test 178 passed. timetable_test still skips (shared preview data 'grades-5a18f6'); it must run before review. Not independently reviewed.
 
+
+## 2026-12-31 [Claude] Administrator pixel passes: Dashboard, Change password, Grades and classes, Subjects
+
+Rooms was pushed (origin/main ea6a796). Each page was compared with its frames at 1440 and 390, using the fictional QA data only, and fixed in place.
+- Dashboard (123:7711 / 123:8272), commit 1bf4b96: the Invited chip is a warning; Turned off has the info icon; list rows 12/12/25 inset, 8 apart; body-small detail text; 30 px chips; on phones the text shrinks next to the chevron instead of wrapping under it. Card tops match the frame (heights +2 px for the drawn borders).
+- Change password (123:13248 / 123:13617), commit 637dfe4: the card intro is body-default primary text; the phone field pair is 16 apart. The card positions match the frame exactly.
+- Grades and classes (140:5048 / 140:6299), commit 79c1d60: table columns 110/120/fill/110/180/100, 38 px header on the nested surface, body type in the cells, Open as a text action; No students yet is an info chip. Phone rows are record items (78 high, divider below). Grades in this school uses record items: name, "N classes" and a chevron. The chevron shows that grade's classes (grade filter); the frame draws the chevron without saying where it goes. School year and Status filters stay, as before.
+- Subjects (140:6953 / 140:8083), commit 5157062: table columns 400/110/180/90/190/100, 38 px header, body type, 30 px chips; phone rows are record items with body-strong titles and body-small details.
+- shell_test 142 PASS, route_guards_test 178 passed after each page. Not independently reviewed.
