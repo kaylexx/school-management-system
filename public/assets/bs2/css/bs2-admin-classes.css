@@ -8,57 +8,68 @@
 .class-search { flex-wrap: wrap; }
 .class-query { position: relative; width: min(100%, 320px); }
 .class-query > svg { position: absolute; left: 12px; bottom: 15px; color: var(--bs2-icon-default); pointer-events: none; }
-.class-query input.ui-field__control { padding-left: 38px; }
+.class-query input.ui-field__control { padding-left: 36px; }
 .class-filters .ui-field { width: min(200px,100%); min-width: 0; }
-.class-summary { margin: 12px 0; font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.class-summary { margin: 12px 0; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+
+/* Table (140:5048): Class 110, Grade 120, Class teacher fills, Students 110 (end), Status 180 (12 in), Actions 100 (end). */
 .class-list, .class-grades {
   background: var(--bs2-surface-raised);
   border: 1px solid var(--bs2-border-divider);
   border-radius: 18px;
   overflow: hidden;
 }
-.class-list table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.class-list th, .class-list td {
-  padding: 8px 14px;
-  text-align: left;
-  font: var(--bs2-type-label-default);
-  overflow-wrap: anywhere;
+.class-list table { width: 100%; border-collapse: collapse; }
+.class-list :is(thead, tbody) tr {
+  display: grid;
+  grid-template-columns: 110px 120px minmax(0, 1fr) 110px 180px 100px;
+  column-gap: 12px;
+  align-items: center;
+  padding: 0 14px;
 }
-.class-list thead { background: #f1f5f1; color: var(--bs2-text-secondary); }
-.class-list thead th { height: 39px; }
-.class-list tbody tr { height: 62px; border-top: 1px solid var(--bs2-border-divider); }
-.class-list tbody th { font-weight: 600; }
-.class-list tr > :last-child { text-align: right; }
-.class-list tr > :nth-child(4) { text-align: right; padding-right: 24px; }
+.class-list thead tr { min-height: 38px; background: var(--bs2-surface-nested); }
+.class-list thead th { padding: 8px 0; text-align: left; font: var(--bs2-type-label-default); color: var(--bs2-text-secondary); }
+.class-list tbody tr { min-height: 62px; padding-block: 4px; border-top: 1px solid var(--bs2-border-divider); }
+.class-list tbody th { padding: 0; text-align: left; font: var(--bs2-type-label-strong); color: var(--bs2-text-primary); overflow-wrap: anywhere; }
+.class-list tbody td { padding: 0; font: var(--bs2-type-body-default); color: var(--bs2-text-primary); overflow-wrap: anywhere; }
+.class-list tr > :nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
+.class-list tr > :nth-child(5) { padding-left: 12px; }
+.class-list tr > :nth-child(6) { text-align: right; }
+.class-list .ui-status { min-height: 30px; }
 .class-list td a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 44px;
-  font-weight: 600;
-  color: #175442;
+  padding: 8px 16px;
+  font: var(--bs2-type-action-button);
+  color: var(--bs2-text-link);
   text-decoration: none;
 }
 .class-list td a:hover { text-decoration: underline; }
+.class-list td a svg { display: none; }
 .class-phone { display: none; }
-.class-grades {
-  margin-top: 16px;
-  padding: 16px;
-  display: grid;
-  gap: 8px;
-}
-.class-grades h2 { margin: 0; font: var(--bs2-type-heading-section); }
-.class-grades > div {
+
+/* Grades in this school: Card with record items (12 in, empty Details slot, divider below), 8 apart. */
+.class-grades { margin-top: 16px; padding: 16px; display: grid; gap: 8px; }
+.class-grades h2 { margin: 0; font: var(--bs2-type-heading-section); color: var(--bs2-text-primary); }
+.class-grades ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.class-grades li a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 82px;
   gap: 12px;
-  padding: 12px;
+  min-height: 78px;
+  padding: 12px 12px 25px;
   border-bottom: 1px solid var(--bs2-border-divider);
+  color: var(--bs2-icon-default);
+  text-decoration: none;
 }
-.class-grades strong { overflow-wrap: anywhere; font: var(--bs2-type-body-strong); }
-.class-grades span { color: var(--bs2-text-secondary); white-space: nowrap; }
+.class-grades li a > span { flex: 1; min-width: 0; display: grid; }
+.class-grades li a svg { flex: none; }
+.class-grades strong { font: var(--bs2-type-body-strong); color: var(--bs2-text-primary); overflow-wrap: anywhere; }
+.class-grades small { font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+.class-grades li a:hover strong { text-decoration: underline; }
 .class-grades .ui-btn { justify-self: start; }
 .class-editor { display: grid; gap: 16px; margin-top: 16px; }
 .class-actions { justify-content: flex-end; flex-wrap: wrap; }
@@ -68,10 +79,9 @@
   .enhanced .class-filters > .ui-btn, .class-search .class-extra { display: none; }
   /* School year and Status are not in the frame; Status is 160 so the row stays within 1160. */
   .class-filters .ui-field:has(#status_filter) { width: 160px; }
-  .class-list thead th:nth-child(3) { width: 25%; }
-  .class-list thead th:nth-child(5) { width: 19%; }
-  .class-list thead th:last-child { width: 12%; }
-  .class-list td a svg { display: none; }
+}
+@media (max-width: 1279px) and (min-width: 768px) {
+  .class-list :is(thead, tbody) tr { grid-template-columns: 70px 100px minmax(0, 1fr) 80px 150px 90px; }
 }
 @media (max-width: 767px) {
   .bs2-main .bs2-page-header__row { align-items: start; flex-direction: column; gap: 16px; }
@@ -82,27 +92,31 @@
   .enhanced:not(.expanded) .class-filters { display: none; }
   .class-filters > .ui-btn { justify-self: start; }
   .class-filters .ui-field { width: 100%; }
+  .class-search .class-extra { min-height: 48px; }
+  .class-query { width: auto; }
+  /* Record items (140:6299): 12 px inset with the empty Details slot below (78 high), 8 apart, divider below. */
   .class-list { background: transparent; border: 0; border-radius: 0; overflow: visible; }
-  .class-list :is(table,tbody) { display: block; }
+  .class-list :is(table, tbody) { display: block; }
   .class-list thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .class-list tbody tr {
     display: flex;
     position: relative;
     align-items: center;
-    min-height: 86px;
-    height: auto;
+    gap: 12px;
+    min-height: 78px;
+    padding: 12px 12px 25px;
     background: var(--bs2-surface-raised);
-    padding: 12px;
-    border: 1px solid var(--bs2-border-divider);
-    border-radius: 14px;
-    gap: 8px;
+    border-top: 0;
+    border-bottom: 1px solid var(--bs2-border-divider);
   }
   .class-list tbody tr + tr { margin-top: 8px; }
-  .class-list tbody :is(th,td) { padding: 0; }
-  .class-list tbody th { flex: 1; }
-  .class-list td:is(:nth-child(2),:nth-child(3),:nth-child(4)), .class-list td a span { display: none; }
+  .class-list tbody th { flex: 1; min-width: 0; font: var(--bs2-type-body-strong); }
+  .class-list tr > :nth-child(5) { padding-left: 0; }
+  .class-list td:is(:nth-child(2), :nth-child(3), :nth-child(4)), .class-list td a span { display: none; }
   .class-phone { display: inline; }
-  small.class-phone { display: block; color: var(--bs2-text-secondary); font: var(--bs2-type-body-supporting); }
+  small.class-phone { display: block; font: var(--bs2-type-body-small); color: var(--bs2-text-secondary); }
+  .class-list td a { min-height: 0; padding: 0; color: var(--bs2-icon-default); }
+  .class-list td a svg { display: block; width: 18px; height: 18px; }
   .class-list td a::after { content: ""; position: absolute; inset: 0; }
   .class-grades { margin-top: 12px; }
 

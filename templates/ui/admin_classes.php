@@ -83,7 +83,7 @@ $classesLabel = static fn(int $n):string=>$n.($n===1?' class':' classes');
         <td role="cell"><?= bs2_e($row['grade_name']) ?></td>
         <td role="cell"><?= bs2_e($row['teacher']) ?></td>
         <td role="cell"><?= bs2_e((string)$students) ?></td>
-        <td role="cell"><?php ui_status(['label'=>$row['badge'],'kind'=>$row['badge']==='In use'?'success':'neutral']); ?></td>
+        <td role="cell"><?php ui_status(['label'=>$row['badge'],'kind'=>match ($row['badge']) {'In use'=>'success','No students yet'=>'info',default=>'neutral'}]); ?></td>
         <td role="cell">
           <?php if ($row['editable']): ?>
           <a href="<?= bs2_e($return.'&class='.$id) ?>" aria-label="Open class <?= bs2_e($row['class_name']) ?>"><span>Open</span><?= bs2_icon_svg('chevron-right') ?></a>
@@ -104,9 +104,16 @@ $classesLabel = static fn(int $n):string=>$n.($n===1?' class':' classes');
 endif; ?>
 <section class="class-grades">
   <h2>Grades in this school</h2>
-  <?php foreach ($grades as $g): ?>
-    <div><strong><?= bs2_e($g['grade_name']) ?></strong><span><?= $classesLabel($totals[(int)$g['grade_id']] ?? 0) ?></span></div>
+  <?php if ($grades): ?>
+  <ul>
+  <?php foreach ($grades as $g):
+      $gid = (int)$g['grade_id'];
+      $gradeLink = $url.'&'.http_build_query(array_filter(['grade_filter'=>$gid,'year_filter'=>$yearFilter,'status_filter'=>$status],static fn($v)=>$v!==null && $v!==''));
+  ?>
+    <li><a href="<?= bs2_e($gradeLink) ?>" aria-label="Show classes in <?= bs2_e($g['grade_name']) ?>"><span><strong><?= bs2_e($g['grade_name']) ?></strong><small><?= $classesLabel($totals[$gid] ?? 0) ?></small></span><?= bs2_icon_svg('chevron-right', null, 18) ?></a></li>
   <?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
   <?php if ($district) { ui_link_button(['href'=>$return.'&panel=grade-add','label'=>'Add grade','variant'=>'secondary']); } ?>
 </section>
 <?php
